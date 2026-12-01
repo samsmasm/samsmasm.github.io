@@ -1,6 +1,6 @@
 # Econ revision, `/econrevision`
 
-Temporary self-guided revision site for Sam's **IB1 Economics** class, for the two lessons he is away for: Wednesday 25 and Monday 30 November 2026. It covers the Semester 1 exam (Unit 1 and Unit 2 micro). Built 2026-11-22 from Sam's Word pack. Remove or unlink after the exam unless Sam says otherwise.
+Temporary self-guided revision site for Sam's **IB1 Economics** class, for the two lessons he is away for: Wednesday 25 and Monday 30 November 2026. It covers the Semester 1 exam (Unit 1 and Unit 2 micro). Built 2026-11-22 from Sam's Word pack. Linked from the homepage Economics menu and panel as "IB1 S1 Revision" (added 2026-12-01). Remove or unlink after the exam unless Sam says otherwise.
 
 Sam's brief: `~/notes/Projects/econ-revision/Econ revision website brief.md` (with the Word pack). The vault folder also holds a copy of `index.html`: **edit the copy here, then copy it back to the vault** so the two stay the same (and commit and push both). **Don't change the content**: the site is the pack in web form.
 
