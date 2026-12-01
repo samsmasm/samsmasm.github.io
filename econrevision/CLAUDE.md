@@ -8,7 +8,7 @@ Sam's brief: `~/notes/Projects/econ-revision/Econ revision website brief.md` (wi
 
 One self-contained `index.html`. Sections are `<main> > section` switched by `show(id)` / `go(id)`; `go` shows the Part 1 nudge if the checklist isn't done (`S.part1`), with "Continue anyway". Content is the `DATA` JSON in the script: `G` checklist sections, `GR` graph groups, `TD` tricky differences, `mb` markband.
 
-- **Nav**: Home · 1. Checklist · 2. Graphs · 3. Tricky differences · 4. 10-markers · 5. Targets · unisam.nz, plus the SL/HL switch.
+- **Nav**: Home · 1. Checklist · 2. Graphs · 3. Tricky differences · 4. 10-markers · 5. Targets · 6. Practice (link to practice.html) · unisam.nz, plus the SL/HL switch.
 - **Home** is a numbered path diagram (Sam: students already have a heavy cognitive load). Wednesday: 1 Checklist (start here), 2 Graphs groups 1 to 6, 3 Fix a red (`goReds()` opens the checklist in priorities view). Monday: 4 Tricky differences, 5 Graphs groups 7 to 11 (`goGraphs(7)` scrolls to group 7), 6 One 10-mark question, 7 Targets. Helpers in dashed boxes with dotted links: IBEcon notes, Answer structures (/samples). `renderPath()` shows done ticks.
 - **Checklist**: R/A/G buttons in real colours (selected one outlined, others fade), By topic / My priorities views, expand and collapse. "IB Econ page" links per section (`IBECON_LINKS`; "2.10" must stay before "2.1" so it matches first).
 - **Graphs**: two ticks per sub-point (from memory, checked and fixed); links per group (`IBECON_GRAPH_LINKS`). Group 12 (perfect competition, HL) is flagged not on the exam.
