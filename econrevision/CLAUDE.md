@@ -17,6 +17,12 @@ One self-contained `index.html`. Sections are `<main> > section` switched by `sh
 - **Targets**: "Your priorities" at the top (`renderTargetPrio()`: checklist reds, then ambers, for the student's level), then three boxes.
 - Backup link on Home goes to the Google Doc version of the pack (the .docx is no longer hosted here).
 
+## Practice page (`practice.html`, added 2026-12-01)
+
+A separate page for the 2 December lesson: 61 short exam-style questions (define, calculate, read the graph, draw it, explain), Unit 2 micro plus Unit 1 key concepts and the PPC, with 20 inline SVG diagrams. Linked from the home path as step 8 ("Wednesday 2 December") and back via "Back to revision". Tiles per type plus Mixed set and Retry pile, topic chips, one question per screen, "Check my numbers" for Calculate, Got it / Partly / Missed ratings. SL/HL is shared with `index.html` (it writes `level` into `ib1econ-s1-revision-v1`); its own state is in `ib1econ-s1-practice-v1`.
+
+`practice.html` is **generated**: don't hand-edit content in it. Source is in the vault, `~/notes/Projects/econ-revision/`: `Practice question bank.md`, `Diagram specs.md`, and `build/` (`parse.py` bank to JSON, `svgs.py` diagrams, `dgcss.css`, `template.html`). Rebuild there, then copy `practice.html` here. Calculate key numbers live in `parse.py`.
+
 ## Saving and copying
 
 localStorage key `ib1econ-s1-revision-v1`, wrapped in try/catch. "Copy blank table" and "Copy my answers" on every interactive section (HTML table for Google Docs, plain-text fallback). Copy buttons not yet tested in Google Docs by Sam.
