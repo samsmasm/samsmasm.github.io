@@ -76,6 +76,9 @@ main{max-width:var(--max-width);margin:0 auto;padding:var(--gap)}
 .big{display:block;width:100%;text-align:left;background:var(--colour-surface);border:2px solid var(--colour-accent);color:var(--colour-accent);border-radius:var(--radius);padding:var(--gap);font:inherit;font-weight:bold;cursor:pointer}
 .big span{display:block;font-weight:normal;color:var(--colour-muted);font-size:.88em;margin-top:4px}
 .big:hover{background:var(--colour-subtle)}
+.big.paper{background:var(--colour-accent);color:#fff;grid-column:1/-1}
+.big.paper span{color:#e8ecf5}
+.big.paper:hover{background:var(--colour-accent);opacity:.92}
 .big[disabled]{opacity:.45;cursor:not-allowed}
 .btn{background:var(--colour-accent);color:var(--colour-accent-text);border:0;border-radius:var(--radius);padding:7px 13px;font:inherit;font-size:.9em;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--colour-accent);border:1px solid var(--colour-accent)}
@@ -251,6 +254,7 @@ const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 
 const GROUPS = [["hr","HR (Unit 2)"],["finance","Finance (Unit 3)"],["ops","Operations (Unit 5)"],["toolkit","Toolkit"]];
 const TYPES = [
+  ["paper","Practice paper","A mixed paper like the exam: about 28 marks, about 55 minutes. A new mix each time"],
   ["define","Define","2-mark definitions"],
   ["calc","Calculate","Check your numbers, then see the working"],
   ["graph","Read it","One display, several questions"],
@@ -259,6 +263,40 @@ const TYPES = [
   ["mixed","Mixed set","10 random questions"],
   ["retry","Retry pile","Questions you rated partly or missed"]];
 const typeName = Object.fromEntries(TYPES.map(t => [t[0], t[1]]));
+typeName.koto = "KOTO task";
+
+/* ---- practice paper ---- */
+// KOTO tasks live on the revision page (index.html); the paper sends students there and back.
+const KOTO = {
+  dt: {id:"K_dt2", type:"koto", topic:"BM toolkit", marks:"6", hl:false, link:"index.html#dt2", linkText:"Open KOTO decision tree 2",
+    q:"Open KOTO decision tree 2 (new income for training) in a new tab. On paper: (a) construct a fully labelled decision tree [3]; (b) determine the best option for KOTO, showing all your working [3]. Check your numbers on the KOTO page, then come back here.",
+    a:"Net gain: cooking classes $45,000, café kiosk $48,000. The café kiosk is the best option, so cooking classes is marked as rejected (//).",
+    check:["a square decision point with both options labelled","the cost of each option on its branch","a circle chance node for each option, with probabilities that add to 1","the returns at the end of every branch","the expected value of each option minus its cost (net gain), with working","the best option stated, and the other marked as rejected (//)","a key"]},
+  cpa: {id:"K_cpa1", type:"koto", topic:"BM toolkit", marks:"6", hl:true, link:"index.html#cpa1", linkText:"Open KOTO critical path 1",
+    q:"Open KOTO critical path 1 (opening the restaurant) in a new tab. On paper: (a) copy and complete the critical path diagram and identify the critical path [4]; (b) explain how KOTO could use any float time to make sure the restaurant opens on time [2]. Check your numbers on the KOTO page, then come back here.",
+    a:"Critical path A, B, F, H: 15 weeks. Float: C 1 week, D 6 weeks. For (b): resources (people, money, time) can be moved from C or D, which can be delayed without delaying the opening, to the critical activities, so the restaurant still opens in 15 weeks.",
+    check:["every node split: node number on the left, earliest start time top right, latest finish time bottom right","activities and their durations labelled on the lines, not inside the nodes","correct earliest start times","correct latest finish times","the critical path identified, with the project length","(b) a non-critical activity named from your diagram, and how its float lets KOTO move resources to critical activities"]}
+};
+const byId = id => ITEMS.find(i => i.id === id);
+function buildPaper(){
+  const hl = isHL(), ok = i => hl || !i.hl;
+  const pick = (ids, n) => shuffle(ids.map(byId).filter(i => i && ok(i))).slice(0, n);
+  const defs = t => ITEMS.filter(i => i.type === "define" && ok(i) && i.group === t);
+  const list = [
+    // Section 1: four definitions (8 marks), mostly HR and operations
+    ...shuffle(defs("hr")).slice(0, 2), ...shuffle(defs("ops")).slice(0, 1), ...shuffle([...defs("finance"), ...defs("toolkit")]).slice(0, 1),
+    // Section 2: build a profit and loss account (4) plus one step of one (2)
+    byId("W11"), ...pick(["C16","C17"], 1),
+    // Section 3: two formula-sheet ratios (4)
+    ...(hl ? pick(["C7","C8","C9","C10","C11","C12","C13"], 2) : pick(["C1","C2","C3","C4","C5","C6"], 2)),
+    // Section 4: one explain or distinguish question (4)
+    ...shuffle(ITEMS.filter(i => i.type === "explain" && ok(i) && ["hr","ops"].includes(i.group))).slice(0, 1),
+    // Section 5: KOTO (6): decision tree at SL, critical path at HL
+    hl ? KOTO.cpa : KOTO.dt
+  ].filter(Boolean);
+  return list;
+}
+const paperMarks = list => list.reduce((t, i) => t + (parseInt(i.marks) || 0), 0);
 const isHL = () => S.level === "hl";
 const visible = it => (isHL() || !it.hl) && (!S.topics.length || S.topics.includes(it.group));
 const inRetry = it => ["a","r"].includes(S.rate[it.id]);
@@ -278,9 +316,9 @@ function renderHome(){
     save(); renderHome(); });
   const vis = ITEMS.filter(visible);
   $("#tiles").innerHTML = TYPES.map(([k,l,d]) => {
-    const n = k === "mixed" ? Math.min(10, vis.length) : k === "retry" ? vis.filter(inRetry).length : vis.filter(i => i.type === k).length;
-    const done = k==="mixed"||k==="retry" ? "" : ` <span class="stat">${vis.filter(i => i.type===k && S.rate[i.id]==="g").length}/${n} got it</span>`;
-    return `<button class="big" data-start="${k}"${n?"":" disabled"}>${l} (${n})${done}<span>${d}</span></button>`; }).join("");
+    const n = k === "paper" ? 10 : k === "mixed" ? Math.min(10, vis.length) : k === "retry" ? vis.filter(inRetry).length : vis.filter(i => i.type === k).length;
+    const done = k==="mixed"||k==="retry"||k==="paper" ? "" : ` <span class="stat">${vis.filter(i => i.type===k && S.rate[i.id]==="g").length}/${n} got it</span>`;
+    return `<button class="big${k==="paper"?" paper":""}" data-start="${k}"${n?"":" disabled"}>${l} (${n === 10 && k === "paper" ? (isHL() ? "HL" : "SL") : n})${done}<span>${d}</span></button>`; }).join("");
   $$("[data-start]").forEach(b => b.onclick = () => start(b.dataset.start));
   const all = ITEMS.filter(i => isHL() || !i.hl);
   const g = all.filter(i => S.rate[i.id]==="g").length, a = all.filter(i => S.rate[i.id]==="a").length, r = all.filter(i => S.rate[i.id]==="r").length;
@@ -292,7 +330,8 @@ let run = null; // {type, list, i}
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function start(type){
   let list = ITEMS.filter(visible);
-  if(type === "mixed") list = shuffle(list.slice()).slice(0, 10);
+  if(type === "paper") list = buildPaper();
+  else if(type === "mixed") list = shuffle(list.slice()).slice(0, 10);
   else if(type === "retry") list = list.filter(inRetry);
   else list = list.filter(i => i.type === type);
   if(!list.length) return;
@@ -305,7 +344,7 @@ function dg(id){ return `<div class="dgs">${(SVGS[id]||[]).join("")}</div>`; }
 function renderQ(){
   if(!run) return;
   const it = run.list[run.i], open = !!S.open[it.id];
-  $("#setName").textContent = typeName[run.type] + (S.topics.length ? " · " + S.topics.map(t => GROUPS.find(g=>g[0]===t)[1]).join(", ") : "");
+  $("#setName").textContent = run.type === "paper" ? `Practice paper (${isHL() ? "HL" : "SL"}) · ${paperMarks(run.list)} marks · aim for about 55 minutes, then mark it` : typeName[run.type] + (S.topics.length ? " · " + S.topics.map(t => GROUPS.find(g=>g[0]===t)[1]).join(", ") : "");
   $("#counter").textContent = `${run.i+1} of ${run.list.length}`;
   $("#progBar").style.width = `${(run.i+1)/run.list.length*100}%`;
   const hl = it.hl ? '<span class="hl">HL</span>' : "";
@@ -327,6 +366,10 @@ function renderQ(){
         ${po ? `<div class="answer">${esc(p.a)}</div>` : `<button class="btn ghost" data-revealpart="${pid}">Reveal (${p.l})</button>`}</div>`;
     });
     h += `<p>How did you do on this set overall?</p>${rateBtns(it.id)}`;
+  } else if(it.type === "koto"){
+    h += `<p class="q">${hl}${esc(it.q)}</p><div class="tools"><a class="btn" href="${it.link}" target="_blank" rel="noopener">${esc(it.linkText)}</a></div>`;
+    h += open ? `<div class="answer"><strong>Answers:</strong> ${esc(it.a)}</div><p>Tick what your answer included:</p><div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${it.id}_${k}"${S.ticks[it.id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(it.id)}`
+              : `<div class="tools"><button class="btn ghost" data-reveal>I've done it: show the answers and checklist</button></div>`;
   } else if(it.type === "draw"){
     h += `<p class="q">${hl}${esc(it.q)}</p>${it.qgraph ? dg(it.qgraph) : ""}<p class="muted">Draw it on paper first. Then reveal the model and tick what you included.</p>`;
     h += open ? `${dg(it.graph)}<div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${it.id}_${k}"${S.ticks[it.id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(it.id)}`
@@ -364,9 +407,9 @@ function rowsFor(list, mine){
     if(it.type === "graph"){
       rows.push([`${typeName.graph}: ${it.title}`, "(see the display on the website)", mine ? (rateName[S.rate[it.id]]||"") : ""]);
       it.parts.filter(p => isHL() || !p.hl).forEach(p => rows.push([`(${p.l}) ${p.q}`, mine ? (S.ans[it.id+p.l]||"") : "", ""]));
-    } else if(it.type === "draw"){
+    } else if(it.type === "draw" || it.type === "koto"){
       const ticked = it.check.filter((c,k) => S.ticks[it.id+"_"+k]).length;
-      rows.push([`${typeName.draw}: ${it.q}`, mine ? `Drawn on paper. Included ${ticked} of ${it.check.length} checklist points.` : "Draw on paper", mine ? (rateName[S.rate[it.id]]||"") : ""]);
+      rows.push([`${typeName[it.type]}: ${it.q}`, mine ? `Drawn on paper. Included ${ticked} of ${it.check.length} checklist points.` : "Draw on paper", mine ? (rateName[S.rate[it.id]]||"") : ""]);
     } else {
       let a = mine ? (S.ans[it.id]||"") : "";
       if(mine && it.type === "calc" && S.ans[it.id+"_n"]) a += (a?"\n":"") + `${it.checkLabel}: ${S.ans[it.id+"_n"]}`;
@@ -390,7 +433,7 @@ async function copyRows(title, rows, msgEl){
 $$("[data-copyall]").forEach(b => b.onclick = () => { const mine = b.dataset.copyall === "mine";
   copyRows(mine ? "My practice answers" : "Practice questions", rowsFor(ITEMS.filter(visible), mine), $("#copyMsgHome")); });
 $$("[data-copyset]").forEach(b => b.onclick = () => { const mine = b.dataset.copyset === "mine";
-  copyRows(`${typeName[run.type]}${mine?": my answers":""}`, rowsFor(run.list, mine), $("#copyMsgSet")); });
+  copyRows(`${run.type==="paper" ? `Practice paper (${paperMarks(run.list)} marks)` : typeName[run.type]}${mine?": my answers":""}`, rowsFor(run.list, mine), $("#copyMsgSet")); });
 
 /* ---- misc ---- */
 (function(){ const a = $("#structuresLink"); if(STRUCTURES_URL){ a.href = STRUCTURES_URL; a.target = "_blank"; } else { a.removeAttribute("href"); a.textContent = "the answer structures site (link coming soon)"; } })();
