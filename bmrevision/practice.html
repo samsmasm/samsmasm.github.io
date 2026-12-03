@@ -102,6 +102,8 @@ input[type=number],input[type=text].num{font:inherit;padding:6px 8px;border:1px 
 .rate button.a.on{background:var(--colour-amber);border-color:var(--colour-amber);color:#fff}
 .rate button.r.on{background:var(--colour-red);border-color:var(--colour-red);color:#fff}
 .part{border-top:1px solid var(--colour-subtle);padding:var(--gap-small) 0}
+.pq{border-top:2px solid var(--colour-border);padding:var(--gap) 0 var(--gap-small)}
+.pq:first-of-type{border-top:none;padding-top:0}
 .part textarea{min-height:50px}
 .dgs{display:flex;flex-wrap:wrap;gap:var(--gap-small);justify-content:center;margin:var(--gap-small) 0}
 .dgs .dg{flex:1 1 300px}
@@ -341,60 +343,75 @@ function start(type){
 }
 function rateBtns(id){ return `<div class="rate">${[["g","Got it"],["a","Partly"],["r","Missed"]].map(([k,l]) => `<button class="${k}${S.rate[id]===k?" on":""}" data-rate="${k}">${l}</button>`).join("")}</div>`; }
 function dg(id){ return `<div class="dgs">${(SVGS[id]||[]).join("")}</div>`; }
-function renderQ(){
-  if(!run) return;
-  const it = run.list[run.i], open = !!S.open[it.id];
-  $("#setName").textContent = run.type === "paper" ? `Practice paper (${isHL() ? "HL" : "SL"}) · ${paperMarks(run.list)} marks · aim for about 55 minutes, then mark it` : typeName[run.type] + (S.topics.length ? " · " + S.topics.map(t => GROUPS.find(g=>g[0]===t)[1]).join(", ") : "");
-  $("#counter").textContent = `${run.i+1} of ${run.list.length}`;
-  $("#progBar").style.width = `${(run.i+1)/run.list.length*100}%`;
+function cardBody(it){
+  const open = !!S.open[it.id], id = it.id;
   const hl = it.hl ? '<span class="hl">HL</span>' : "";
-  const head = `<div class="meta"><span>${typeName[it.type]} · ${esc(it.topic)}</span><span>${it.marks?esc(it.marks)+" marks":""}</span></div>`;
-  let h = head;
+  let h = "";
   if(it.type === "define" || it.type === "explain"){
-    h += `<p class="q">${hl}${esc(it.q)}</p><textarea data-ans="${it.id}" placeholder="Your answer (or write it on paper)">${esc(S.ans[it.id])}</textarea>`;
-    h += open ? `<div class="answer"><strong>Model answer:</strong> ${esc(it.a)}</div><p>How did you do?</p>${rateBtns(it.id)}` : `<div class="tools"><button class="btn" data-reveal>Reveal answer</button></div>`;
+    h += `<p class="q">${hl}${esc(it.q)}</p><textarea data-ans="${id}" placeholder="Your answer (or write it on paper)">${esc(S.ans[id])}</textarea>`;
+    h += open ? `<div class="answer"><strong>Model answer:</strong> ${esc(it.a)}</div><p>How did you do?</p>${rateBtns(id)}` : `<div class="tools"><button class="btn" data-reveal="${id}">Reveal answer</button></div>`;
   } else if(it.type === "calc"){
-    h += `<p class="q">${hl}${esc(it.q)}</p><textarea data-ans="${it.id}" placeholder="Your working">${esc(S.ans[it.id])}</textarea>`;
-    h += `<div class="tools"><label>${esc(it.checkLabel)}: <input type="text" inputmode="decimal" class="num" id="numIn" value="${esc(S.ans[it.id+"_n"])}"></label><button class="btn ghost" id="checkBtn">Check my numbers</button></div><div id="checkMsg"></div>`;
-    h += open ? `<div class="answer"><strong>Worked solution:</strong> ${esc(it.a)}</div><p>How did you do?</p>${rateBtns(it.id)}` : `<div class="tools"><button class="btn" data-reveal>Show worked solution</button></div>`;
+    h += `<p class="q">${hl}${esc(it.q)}</p><textarea data-ans="${id}" placeholder="Your working">${esc(S.ans[id])}</textarea>`;
+    h += `<div class="tools"><label>${esc(it.checkLabel)}: <input type="text" inputmode="decimal" class="num" data-num="${id}" value="${esc(S.ans[id+"_n"])}"></label><button class="btn ghost" data-check="${id}">Check my numbers</button></div><div data-checkmsg="${id}"></div>`;
+    h += open ? `<div class="answer"><strong>Worked solution:</strong> ${esc(it.a)}</div><p>How did you do?</p>${rateBtns(id)}` : `<div class="tools"><button class="btn" data-reveal="${id}">Show worked solution</button></div>`;
   } else if(it.type === "graph"){
     h += `<p class="q">${hl}${esc(it.title)}</p>${dg(it.graph)}`;
     it.parts.filter(p => isHL() || !p.hl).forEach(p => {
-      const pid = it.id + p.l, po = !!S.open[pid];
+      const pid = id + p.l, po = !!S.open[pid];
       h += `<div class="part"><strong>(${p.l})</strong> ${p.hl?'<span class="hl">HL</span>':""}${esc(p.q)} <span class="muted">(${p.m})</span>
         <textarea data-ans="${pid}" placeholder="Your answer">${esc(S.ans[pid])}</textarea>
-        ${po ? `<div class="answer">${esc(p.a)}</div>` : `<button class="btn ghost" data-revealpart="${pid}">Reveal (${p.l})</button>`}</div>`;
+        ${po ? `<div class="answer">${esc(p.a)}</div>` : `<button class="btn ghost" data-reveal="${pid}">Reveal (${p.l})</button>`}</div>`;
     });
-    h += `<p>How did you do on this set overall?</p>${rateBtns(it.id)}`;
+    h += `<p>How did you do on this set overall?</p>${rateBtns(id)}`;
   } else if(it.type === "koto"){
     h += `<p class="q">${hl}${esc(it.q)}</p><div class="tools"><a class="btn" href="${it.link}" target="_blank" rel="noopener">${esc(it.linkText)}</a></div>`;
-    h += open ? `<div class="answer"><strong>Answers:</strong> ${esc(it.a)}</div><p>Tick what your answer included:</p><div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${it.id}_${k}"${S.ticks[it.id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(it.id)}`
-              : `<div class="tools"><button class="btn ghost" data-reveal>I've done it: show the answers and checklist</button></div>`;
+    h += open ? `<div class="answer"><strong>Answers:</strong> ${esc(it.a)}</div><p>Tick what your answer included:</p><div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${id}_${k}"${S.ticks[id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(id)}`
+              : `<div class="tools"><button class="btn ghost" data-reveal="${id}">I've done it: show the answers and checklist</button></div>`;
   } else if(it.type === "draw"){
     h += `<p class="q">${hl}${esc(it.q)}</p>${it.qgraph ? dg(it.qgraph) : ""}<p class="muted">Draw it on paper first. Then reveal the model and tick what you included.</p>`;
-    h += open ? `${dg(it.graph)}<div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${it.id}_${k}"${S.ticks[it.id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(it.id)}`
-              : `<div class="tools"><button class="btn" data-reveal>I've drawn it: show the model</button></div>`;
+    h += open ? `${dg(it.graph)}<div class="checklist">${it.check.map((c,k) => `<label><input type="checkbox" data-tick="${id}_${k}"${S.ticks[id+"_"+k]?" checked":""}> ${esc(c)}</label>`).join("")}</div><p>How did you do?</p>${rateBtns(id)}`
+              : `<div class="tools"><button class="btn" data-reveal="${id}">I've drawn it: show the model</button></div>`;
   }
-  const c = $("#qcard"); c.innerHTML = h;
+  return h;
+}
+function cardHead(it, label){
+  return `<div class="meta"><span>${label ? `<b>${label}</b> · ` : ""}${typeName[it.type]} · ${esc(it.topic)}</span><span>${it.marks?esc(it.marks)+" marks":""}</span></div>`;
+}
+function renderQ(){
+  if(!run) return;
+  const paper = run.type === "paper", y = scrollY;
+  $("#setName").textContent = paper ? `Practice paper (${isHL() ? "HL" : "SL"}) · ${paperMarks(run.list)} marks · aim for about 55 minutes, then mark it` : typeName[run.type] + (S.topics.length ? " · " + S.topics.map(t => GROUPS.find(g=>g[0]===t)[1]).join(", ") : "");
+  $("#counter").textContent = paper ? `${run.list.length} questions` : `${run.i+1} of ${run.list.length}`;
+  $("#progBar").style.width = paper ? "100%" : `${(run.i+1)/run.list.length*100}%`;
+  const c = $("#qcard");
+  if(paper){
+    c.innerHTML = `<p class="muted">All ${run.list.length} questions are below. Answer them all first, in the boxes or on paper, then go back and reveal the answers to mark yourself.</p>` +
+      run.list.map((it, k) => `<div class="pq" data-item="${it.id}">${cardHead(it, `Question ${k+1}`)}${cardBody(it)}</div>`).join("") +
+      `<p class="muted" style="text-align:center"><i>End of practice paper</i></p>`;
+  } else {
+    const it = run.list[run.i];
+    c.innerHTML = `<div data-item="${it.id}">${cardHead(it)}${cardBody(it)}</div>`;
+  }
+  const itemOf = el => run.list.find(x => x.id === el.closest("[data-item]").dataset.item);
   c.querySelectorAll("[data-ans]").forEach(t => t.oninput = () => { S.ans[t.dataset.ans] = t.value; save(); });
-  c.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => { S.open[it.id] = true; save(); renderQ(); });
-  c.querySelectorAll("[data-revealpart]").forEach(b => b.onclick = () => { S.open[b.dataset.revealpart] = true; save(); renderQ(); });
-  c.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { S.rate[it.id] = S.rate[it.id] === b.dataset.rate ? undefined : b.dataset.rate; if(!S.rate[it.id]) delete S.rate[it.id]; save(); renderQ(); });
+  c.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => { S.open[b.dataset.reveal] = true; save(); renderQ(); });
+  c.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { const it = itemOf(b); S.rate[it.id] = S.rate[it.id] === b.dataset.rate ? undefined : b.dataset.rate; if(!S.rate[it.id]) delete S.rate[it.id]; save(); renderQ(); });
   c.querySelectorAll("[data-tick]").forEach(x => x.onchange = () => { if(x.checked) S.ticks[x.dataset.tick] = true; else delete S.ticks[x.dataset.tick]; save(); });
-  const cb = $("#checkBtn");
-  if(cb){ const inp = $("#numIn");
-    inp.oninput = () => { S.ans[it.id+"_n"] = inp.value; save(); };
-    cb.onclick = () => {
-      const v = parseFloat(String(inp.value).replace(/[$,\s]/g,""));
-      const t = it.checkVal, vv = /ignore/.test(it.checkLabel) ? Math.abs(v) : v, ok = !isNaN(v) && Math.abs(vv - t) <= Math.max(0.011, Math.abs(t)*0.01);
-      $("#checkMsg").innerHTML = isNaN(v) ? `<div class="answer miss">Enter a number first.</div>` :
-        ok ? `<div class="answer">Correct. Check your working against the worked solution.</div>` : `<div class="answer miss">Not quite. Check your working and try again, or show the worked solution.</div>`;
-    }; }
-  $("#prevBtn").disabled = run.i === 0;
-  $("#nextBtn").textContent = run.i === run.list.length - 1 ? "Finish" : "Next";
+  c.querySelectorAll("[data-num]").forEach(inp => inp.oninput = () => { S.ans[inp.dataset.num+"_n"] = inp.value; save(); });
+  c.querySelectorAll("[data-check]").forEach(cb => cb.onclick = () => {
+    const it = itemOf(cb), inp = c.querySelector(`[data-num="${it.id}"]`), msg = c.querySelector(`[data-checkmsg="${it.id}"]`);
+    const v = parseFloat(String(inp.value).replace(/[$,\s]/g,""));
+    const t = it.checkVal, vv = /ignore/.test(it.checkLabel) ? Math.abs(v) : v, ok = !isNaN(v) && Math.abs(vv - t) <= Math.max(0.011, Math.abs(t)*0.01);
+    msg.innerHTML = isNaN(v) ? `<div class="answer miss">Enter a number first.</div>` :
+      ok ? `<div class="answer">Correct. Check your working against the worked solution.</div>` : `<div class="answer miss">Not quite. Check your working and try again, or show the worked solution.</div>`;
+  });
+  $("#prevBtn").disabled = paper || run.i === 0;
+  $("#prevBtn").style.visibility = paper ? "hidden" : "";
+  $("#nextBtn").textContent = paper || run.i === run.list.length - 1 ? "Finish" : "Next";
+  if(paper) scrollTo(0, y);
 }
 $("#prevBtn").onclick = () => { if(run.i > 0){ run.i--; renderQ(); scrollTo(0,0); } };
-$("#nextBtn").onclick = () => { if(run.i < run.list.length - 1){ run.i++; renderQ(); scrollTo(0,0); } else goHome(); };
+$("#nextBtn").onclick = () => { if(run.type !== "paper" && run.i < run.list.length - 1){ run.i++; renderQ(); scrollTo(0,0); } else goHome(); };
 function goHome(){ run = null; $("#runner").classList.add("hidden"); $("#home").classList.remove("hidden"); renderHome(); scrollTo(0,0); }
 $("#backBtn").onclick = goHome;
 $("#homeLink").onclick = e => { e.preventDefault(); goHome(); };
