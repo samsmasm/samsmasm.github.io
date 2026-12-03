@@ -16,7 +16,11 @@ One self-contained `index.html` (HTML, CSS, JS). No server, no login. Views are 
 - SL/HL chosen on first visit (modal), toggle in the masthead; `body.sl .hlonly` hides HL content. Students who open a later section before the RAG get a nudge with "Continue anyway".
 - `BACKUP_LINK`: the Google Doc version of the pack, shown in "Good to know".
 
-## Practice page (`practice.html`, added 2026-12-01)
+## Practice tab (`index.html#practice`; was `practice.html` until 2026-12-03)
+
+**Moved into `index.html` on 2026-12-03** as the view `#v-practice` (tab "6. Practice", home path step 6 links to `#practice`). `practice.html` is now only a redirect to `index.html#practice`. How it was merged: the practice CSS is scoped under `#v-practice` (its colour variables are set on `#v-practice`, its body, header and heading rules were dropped so the page's own apply); its markup sits inside the view (the duplicate save bar and its own SL/HL modal removed; `#home` and `#runner` renamed `#pr-home` and `#pr-runner`); its script is a separate `<script>` at the end of the body wrapped in its own function scope, so its `S`, `$`, `esc`, `save` do not clash with the page's. Level comes from the page's SL/HL switch: the page's `setLevel()` calls `window.practiceSync()`. Practice answers still use their own localStorage key `bmrev-practice-v1`, so nothing students saved was lost. The vault build (`build/template.html`) still makes a standalone page: it needs reworking to output this view, CSS and script instead, or rebuilds will undo the merge.
+
+### Original notes (practice.html, added 2026-12-01)
 
 A separate page for the end of semester exam (75 minutes, one case with a profit and loss account and a statement of financial position): 72 short exam-style questions on Units 2, 3 (final accounts and formula-sheet ratios only) and 5 plus the toolkit, in five types: Define (18), Calculate (17), Read it (10 sets), Draw it (11), Explain and distinguish (16). 19 inline SVG diagrams; the Lumen Lamps statements are HTML tables. Linked from the tab bar ("6. Practice") and the home path (step 6, "Wednesday 2 December"); back via "Back to revision". An "Also on unisam.nz" box at the top points to IBBM, RatIBro, Definition Drill and QReview.
 
