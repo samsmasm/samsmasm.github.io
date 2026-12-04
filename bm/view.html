@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>BusiNews</title><link rel="icon" href="/geocornsmall.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
+<link rel="stylesheet" href="/bm/bar.css?v=47153ed2">
+<style>body{margin:0}iframe{display:block;width:100%;height:calc(100vh - 44px);height:calc(100dvh - 44px);border:0}</style></head>
+<body><div id="bm-bar"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a><a href="/bm/#home">Home</a><a href="/bm/#learn">Learn</a><a href="/bm/#remember">Remember</a><a href="/bm/#practise">Practise and write</a><a href="/bm/#ratibro">RatIBro</a><a href="/bm/#ia">IA</a><a href="/bm/#explore" aria-current="true">Explore</a><a class="bm-site" href="/">unisam.nz</a></div>
+<iframe id="page" title="BusiNews page"></iframe>
+<script>
+// Shows an original BusiNews page under the portal bar, so the bar never goes away.
+(function(){
+  var f=document.getElementById("page");
+  var u=new URL(new URLSearchParams(location.search).get("p")||"/bm/businews/",location.origin);
+  var q=new URLSearchParams(location.search); q.delete("p");
+  if(u.origin!==location.origin||u.pathname.indexOf("/businews/")!==0){location.replace("/bm/businews/");return}
+  f.addEventListener("load",function(){
+    var d=f.contentDocument; if(!d) return;
+    document.title=d.title;
+    var s=d.createElement("style");
+    s.textContent='img[src*="geocorn"],img[src*="unisam"]{display:none!important}body{background:#f7f6f2!important}';
+    d.head.appendChild(s);
+    // links inside the page stay under the bar
+    d.addEventListener("click",function(e){
+      var a=e.target.closest&&e.target.closest("a[href]"); if(!a) return;
+      var t=new URL(a.href,d.baseURI);
+      if(t.origin!==location.origin){a.target="_blank";a.rel="noopener";return}
+      e.preventDefault();
+      if(/^\/businews\/(index\.html)?$/.test(t.pathname)) location.href="/bm/businews/";
+      else if(t.pathname.indexOf("/businews/")===0) location.href="/bm/view.html?p="+encodeURIComponent(t.pathname+t.search);
+      else location.href="/bm/";
+    });
+  });
+  f.src=u.pathname+u.search;
+})();
+</script>
+</body></html>

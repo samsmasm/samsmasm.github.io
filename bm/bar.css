@@ -1,5 +1,7 @@
 /* One thin bar, identical on the portal and every copied tool. All sizes in px so tool styles cannot change it. */
-#bm-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:18px;width:100%;height:44px;flex:0 0 44px;box-sizing:border-box;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;background:#1e2a4a;border-bottom:3px solid #f4a629;font-family:'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:20px;text-align:left;position:relative;z-index:1000}
+#bm-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:18px;width:100%;height:44px;flex:0 0 44px;box-sizing:border-box;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;background:#1e2a4a;border-bottom:3px solid #f4a629;font-family:'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:20px;text-align:left;position:fixed;top:0;left:0;right:0;z-index:2147483000}
+/* room for the fixed bar, whatever layout the tool's body uses */
+html{padding-top:44px!important;scroll-padding-top:44px}
 #bm-bar a{flex:0 0 auto;display:flex;align-items:center;height:41px;box-sizing:border-box;margin:0;padding:3px 0 0;width:auto;color:#fff;text-decoration:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font:inherit;letter-spacing:0;text-transform:none;text-shadow:none;box-shadow:none}
 #bm-bar a[aria-current]{border-bottom-color:#f4a629}
 #bm-bar a:focus-visible{outline:2px solid #f4a629;outline-offset:-2px}
@@ -12,9 +14,13 @@
 body img[src*="geocorn"]:not(#bm-bar img),body img[src*="unisamicon"],body img[src*="unisamsq"]{display:none!important}
 body a[href="/bm/"]:not(#bm-bar a){display:none!important}
 
-/* pages whose body is centred or padded: pin the bar to the top */
-#bm-bar.bm-newbiz,#bm-bar.bm-qreview{position:fixed;top:0;left:0;right:0}
-body:has(#bm-bar.bm-qreview){padding-top:56px}
-/* IBBM has a fixed menu of its own: let it sit under the bar and stick on scroll */
-body:has(#bm-bar.bm-ibbm) .nav{position:sticky;top:0}
+body:has(#bm-bar.bm-qreview){padding-top:12px}
+/* IBBM has a fixed menu of its own: it sticks just under the bar */
+body:has(#bm-bar.bm-ibbm) .nav{position:sticky;top:44px}
 body:has(#bm-bar.bm-ibbm) main{padding-top:2rem}
+/* things the tools stick to the top of the window stick under the bar instead */
+body:has(#bm-bar.bm-definitions) .poolwrap{top:56px!important}
+body:has(#bm-bar.bm-bmrevision) header.top{top:44px!important}
+@media (min-width:861px){body:has(#bm-bar.bm-busia) aside.sidebar{top:44px!important;max-height:calc(100vh - 44px)}}
+/* phones: the unicorn stays put while the tabs scroll sideways */
+@media (max-width:700px){#bm-bar .bm-brand{position:sticky;left:-14px;z-index:1;background:#1e2a4a;padding-left:14px;margin-left:-14px;padding-right:8px;font-size:0;gap:0}}

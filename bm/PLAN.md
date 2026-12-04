@@ -46,3 +46,5 @@ The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/bui
 - Definition Drill: Business Management only.
 - Busia: the finished A/B test scripts are stripped.
 - Stage 3 content merging may need real forks; decide per tool and stop generating that one.
+
+The bar is fixed to the top of the window on every page. A tool with its own sticky element needs a 44px offset in `bar.css`. BusiNews case and unit pages show under the bar through `bm/view.html`. Rerun `python3 bm/build.py` after editing any css (it stamps the links against caching).

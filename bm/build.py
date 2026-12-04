@@ -4,6 +4,7 @@
 Run from anywhere after changing an original:  python3 bm/build.py
 Never hand-edit the copied folders: they are deleted and rebuilt.
 """
+import hashlib
 import re, shutil, subprocess
 from pathlib import Path
 
@@ -44,21 +45,27 @@ SHOW_CURRENT = ('<script>(function(){var b=document.getElementById("bm-bar"),a=b
 def bar(tool, tab):
     links = "".join('<a href="/bm/#%s"%s>%s</a>' % (k, ' aria-current="true"' if k == tab else "", v) for k, v in TABS)
     return ('<div id="bm-bar" class="bm-%s"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a>%s'
-            '</div>' % (tool, links) + SHOW_CURRENT)
+            '<a class="bm-site" href="/">unisam.nz</a></div>' % (tool, links) + SHOW_CURRENT)
 
 def rewrite(tool, text):
     if tool == "busia":   # the finished A/B test must not run from the copy
         text = re.sub(r'[ \t]*<script src="/busia/ab/assign\.js[^"]*"></script>\n?', "", text)
         text = re.sub(r"\n// A/B test[^\n]*\n\(function\(\)\{[^\n]*ab/ab\.js[^\n]*\n?", "\n", text)
     if tool == "businews":
-        text = text.replace("fetch('cases.json", "fetch('/businews/cases.json").replace('href="cases/', 'href="/businews/cases/')
-        text = text.replace('href="style.css', 'href="/businews/style.css').replace('href="unit.html', 'href="/businews/unit.html')
+        text = text.replace("fetch('cases.json", "fetch('/businews/cases.json").replace('href="cases/', 'href="/bm/view.html?p=/businews/cases/')
+        text = text.replace('href="style.css', 'href="/businews/style.css').replace('href="unit.html', 'href="/bm/view.html?p=/businews/unit.html')
     if tool == "definitions":
         text = text.replace('href="/definitions/"', 'href="/bm/#remember"')
     names = "|".join(t for t in TOOLS if t != "businews")
     text = re.sub(r"""(["'`])/(%s)(?=[/"'`#?])""" % names, r"\1/bm/\2", text)
     text = re.sub(r"""(["'])/businews/?(["'])""", r"\1/bm/businews/\2", text)
     return text.replace('href="/"', 'href="/bm/"')
+
+def stamp(text):
+    def v(m):
+        f = BM / m.group(1)
+        return "/bm/%s?v=%s" % (m.group(1), hashlib.md5(f.read_bytes()).hexdigest()[:8])
+    return re.sub(r"/bm/((?:themes/)?[a-z]+\.css)(?:\?v=\w+)?", v, text)
 
 def main():
     for tool, (tab, only) in TOOLS.items():
@@ -84,6 +91,11 @@ def main():
                 text = re.sub(r"<body[^>]*>", lambda m: m.group(0) + bar(tool, tab), text, count=1)
             dst.write_text(text, encoding="utf-8")
         print(tool, "ok")
+
+    for page in BM.rglob("*.html"):
+        old = page.read_text(errors="surrogateescape")
+        if stamp(old) != old:
+            page.write_text(stamp(old), errors="surrogateescape")
 
 if __name__ == "__main__":
     main()
