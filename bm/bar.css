@@ -1,14 +1,20 @@
-/* The shared portal bar on every copied tool. IDs keep tool styles from winning. */
-#bm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;width:100%;flex:0 0 auto;box-sizing:border-box;margin:0;padding:6px 16px;background:#1e2a4a;border-bottom:4px solid #f4a629;font:15px/1.4 'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;text-align:left;position:relative;z-index:1000}
-#bm-bar a{color:#fff;text-decoration:none;padding:4px 0;margin:0;border:0;border-bottom:3px solid transparent;background:none;font:inherit;width:auto;letter-spacing:0;text-transform:none}
+/* One thin bar, identical on the portal and every copied tool. All sizes in px so tool styles cannot change it. */
+#bm-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:18px;width:100%;height:44px;flex:0 0 44px;box-sizing:border-box;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;background:#1e2a4a;border-bottom:3px solid #f4a629;font-family:'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:20px;text-align:left;position:relative;z-index:1000}
+#bm-bar a{flex:0 0 auto;display:flex;align-items:center;height:41px;box-sizing:border-box;margin:0;padding:3px 0 0;width:auto;color:#fff;text-decoration:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font:inherit;letter-spacing:0;text-transform:none;text-shadow:none;box-shadow:none}
 #bm-bar a[aria-current]{border-bottom-color:#f4a629}
-#bm-bar a:focus-visible{outline:3px solid #f4a629;outline-offset:2px}
-#bm-bar .bm-brand{display:flex;align-items:center;gap:6px;font-weight:700;margin-right:6px}
-#bm-bar img{width:26px;height:26px;margin:0}
+#bm-bar a:focus-visible{outline:2px solid #f4a629;outline-offset:-2px}
+#bm-bar .bm-brand{gap:7px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:16px}
+#bm-bar img{width:28px;height:28px;margin:0;max-width:none}
+#bm-bar .bm-site{margin-left:auto;color:#c9d2ea;font-size:13px}
 @media print{#bm-bar{display:none}}
+
+/* The unicorn appears once, in the bar. "unisam.nz" links inside tools now lead to the portal, so hide them. */
+body img[src*="geocorn"]:not(#bm-bar img),body img[src*="unisamicon"],body img[src*="unisamsq"]{display:none!important}
+body a[href="/bm/"]:not(#bm-bar a){display:none!important}
+
 /* pages whose body is centred or padded: pin the bar to the top */
 #bm-bar.bm-newbiz,#bm-bar.bm-qreview{position:fixed;top:0;left:0;right:0}
-body:has(#bm-bar.bm-qreview){padding-top:60px}
+body:has(#bm-bar.bm-qreview){padding-top:56px}
 /* IBBM has a fixed menu of its own: let it sit under the bar and stick on scroll */
 body:has(#bm-bar.bm-ibbm) .nav{position:sticky;top:0}
 body:has(#bm-bar.bm-ibbm) main{padding-top:2rem}

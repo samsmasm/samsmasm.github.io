@@ -39,7 +39,7 @@ Opus for shared layout, sign-in or saved-progress work and drafting answers; Son
 
 ## Copies (stage 2, 2026-12-04)
 
-The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/build.py` rebuilds every copy from the originals; **never hand-edit the copied folders**. Rerun it after changing an original (copies do not update themselves). `bm/bar.css` styles the shared bar.
+The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/build.py` rebuilds every copy from the originals; **never hand-edit the copied folders**. Rerun it after changing an original (copies do not update themselves). `bm/bar.css` styles the one thin bar (same on portal and copies; the unicorn appears only there). `bm/themes/<tool>.css` gives each copy the sophisticated (Option B) look. RatIBro is deliberately not rethemed.
 
 - Same domain, so copies **share saved browser progress and live databases** (RatIBro, game leaderboards) with the originals. Playing or testing in `/bm` is real data.
 - BusiNews: only the front page is copied; it reads the live case list, and case pages open in `/businews`.

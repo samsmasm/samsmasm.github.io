@@ -15,15 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hype
 h1,h2{font-family:Fraunces,Georgia,serif;font-variant-numeric:lining-nums}
 a{color:var(--bm)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-header{background:var(--masthead);border-bottom:4px solid var(--amber);color:#fff}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.brand{display:flex;align-items:center;gap:10px;padding-top:12px}
-.brand img{width:44px;height:44px}
-.brand h1{font-size:1.35rem;margin:0}
-.brand .home{margin-left:auto;color:var(--sub);font-size:.85rem}
-nav{display:flex;flex-wrap:wrap;gap:0 18px;padding-top:8px}
-nav a{color:#fff;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}
-nav a[aria-current]{border-bottom-color:var(--amber)}
 main{padding-top:20px;padding-bottom:40px}
 section[hidden]{display:none}
 h2{font-size:1.4rem;margin:0 0 12px}
@@ -44,14 +36,10 @@ legend{font-weight:700}
 .ten{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 .ten a{margin-right:14px;white-space:nowrap}
 </style>
+<link rel="stylesheet" href="/bm/bar.css">
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><img src="/geocornsmall.png" alt=""><h1>Business Management</h1><a class="home" href="/">unisam.nz</a></div>
-  <nav>
-    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="#ratibro">RatIBro</a><a href="#ia">IA</a><a href="#explore">Explore</a>
-  </nav>
-</div></header>
+<div id="bm-bar"><a class="bm-brand" href="#home"><img src="/geocornsmall.png" alt="">Business Management</a><a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="#ratibro">RatIBro</a><a href="#ia">IA</a><a href="#explore">Explore</a><a class="bm-site" href="/">unisam.nz</a></div>
 <main class="wrap">
 
 <section id="home">
@@ -159,9 +147,11 @@ legend{font-weight:700}
     if (!document.querySelector("section#" + (id || "home").replace(/[^a-z]/g, ""))) id = "home";
     id = id || "home";
     document.querySelectorAll("main section").forEach(function(s){ s.hidden = s.id !== id; });
-    document.querySelectorAll("nav a").forEach(function(a){
+    document.querySelectorAll("#bm-bar a:not(.bm-brand):not(.bm-site)").forEach(function(a){
       a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
+    var bar = document.getElementById("bm-bar"), cur = bar.querySelector("[aria-current]");
+    bar.scrollLeft = cur && cur.offsetLeft + cur.offsetWidth > bar.clientWidth ? cur.offsetLeft - 60 : 0;
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

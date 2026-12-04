@@ -35,9 +35,16 @@ def wanted(rel):
                 or rel.endswith((".py", ".toml")) or parts[0] in ("ab", "test", "tests", "content_md", "originalfiles")
                 or rel.endswith(("test.js", ".test.mjs")))
 
+FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700'
+         '&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">')
+
+SHOW_CURRENT = ('<script>(function(){var b=document.getElementById("bm-bar"),a=b.querySelector("[aria-current]");'
+                'if(a&&a.offsetLeft+a.offsetWidth>b.clientWidth)b.scrollLeft=a.offsetLeft-60})()</script>')
+
 def bar(tool, tab):
     links = "".join('<a href="/bm/#%s"%s>%s</a>' % (k, ' aria-current="true"' if k == tab else "", v) for k, v in TABS)
-    return '<div id="bm-bar" class="bm-%s"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a>%s</div>' % (tool, links)
+    return ('<div id="bm-bar" class="bm-%s"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a>%s'
+            '</div>' % (tool, links) + SHOW_CURRENT)
 
 def rewrite(tool, text):
     if tool == "busia":   # the finished A/B test must not run from the copy
@@ -68,7 +75,9 @@ def main():
             if src.suffix != ".json":
                 text = rewrite(tool, text)
             if src.suffix == ".html":
-                head = '<link rel="stylesheet" href="/bm/bar.css">'
+                head = FONTS + '<link rel="stylesheet" href="/bm/bar.css">'
+                if (BM / "themes" / (tool + ".css")).exists():
+                    head += '<link rel="stylesheet" href="/bm/themes/%s.css">' % tool
                 if not re.search(r'name=.robots.[^>]*noindex', text):
                     head = '<meta name="robots" content="noindex">' + head
                 text = text.replace("</head>", head + "</head>", 1)
