@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Panel | RatIBro</title>
+  <link rel="icon" type="image/png" href="ratibroicon2sm.png">
+  <link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/bm/bar.css"></head>
+<body><div id="bm-bar" class="bm-ratibro"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a><a href="/bm/#home">Home</a><a href="/bm/#learn">Learn</a><a href="/bm/#remember">Remember</a><a href="/bm/#practise">Practise and write</a><a href="/bm/#ratibro" aria-current="true">RatIBro</a><a href="/bm/#ia">IA</a><a href="/bm/#explore">Explore</a></div>
+<div class="app-shell">
+  <div id="sidebar-container"></div>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-title">Teacher Panel</div>
+      <div class="page-subtitle">View student progress, manage accounts, and export data.</div>
+    </div>
+
+    <div id="access-denied" class="coming-soon hidden">
+      <div class="coming-soon-emoji">🔒</div>
+      <h2>Teacher access only</h2>
+      <p>You need to be logged in as the teacher to view this page.</p>
+    </div>
+
+    <div id="teacher-content" class="hidden">
+      <div class="teacher-tabs">
+        <button class="teacher-tab active" onclick="switchTab('students', this)">Students</button>
+        <button class="teacher-tab" onclick="switchTab('class', this)">Class overview</button>
+        <button class="teacher-tab" onclick="switchTab('accounts', this)">Manage accounts</button>
+      </div>
+
+      <!-- Students tab -->
+      <div id="tab-students">
+        <table class="data-table" id="students-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Real name</th>
+              <th>Topics rated</th>
+              <th>In the green</th>
+              <th>Total attempts</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Class overview tab -->
+      <div id="tab-class" class="hidden">
+        <div class="coming-soon">
+          <div class="coming-soon-emoji">🗂️</div>
+          <h2>Class heatmap</h2>
+          <p>A topic-by-topic view of how the whole class is rating themselves -coming soon.</p>
+        </div>
+      </div>
+
+      <!-- Manage accounts tab -->
+      <div id="tab-accounts" class="hidden">
+        <div class="coming-soon">
+          <div class="coming-soon-emoji">⚙️</div>
+          <h2>Account management</h2>
+          <p>Create student accounts, reset passwords, and label usernames -coming soon.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script type="module">
+  import { onAuthChange, logoutUser, getDisplayName, isTeacher, getAllUsers, setRealName } from './js/firebase.js';
+
+  initTheme();
+
+  onAuthChange(async user => {
+    if (!user) { window.location.replace('index.html'); return; }
+    document.getElementById('sidebar-container').innerHTML =
+      buildSidebar('teacher', getDisplayName(user), isTeacher(user));
+    updateThemeToggle();
+    document.getElementById('logout-btn').addEventListener('click', logoutUser);
+
+    if (!isTeacher(user)) {
+      document.getElementById('access-denied').classList.remove('hidden');
+    } else {
+      document.getElementById('teacher-content').classList.remove('hidden');
+      await loadStudents();
+    }
+  });
+
+  window.switchTab = function(tab, btn) {
+    document.querySelectorAll('.teacher-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    ['students','class','accounts'].forEach(t =>
+      document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+  };
+
+  async function loadStudents() {
+    const users = await getAllUsers();
+    const tbody = document.getElementById('students-tbody');
+
+    if (users.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No student data yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = users.map(u => {
+      const progress = u.progress || {};
+      let rated = 0, greens = 0, attempts = 0;
+      ALL_SKILLS.forEach(s => {
+        const p = progress[s.id];
+        if (p && p.ratings && p.ratings.length) {
+          rated++;
+          attempts += p.attempts || 0;
+          if (p.ratings[p.ratings.length - 1].rating === 4) greens++;
+        }
+      });
+      const name = u.realName || u.displayName || u.email || u.uid;
+      return `
+        <tr>
+          <td><strong>${name}</strong></td>
+          <td>
+            <input type="text" value="${u.realName || ''}"
+              placeholder="Add real name..."
+              style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:var(--surface-2);color:var(--text);font-size:0.8rem;font-weight:600;width:160px;outline:none;"
+              onchange="saveRealName('${u.uid}', this.value)">
+          </td>
+          <td>${rated} / ${ALL_SKILLS.length}</td>
+          <td style="color:var(--rate-green);font-weight:800;">${greens}</td>
+          <td>${attempts}</td>
+          <td></td>
+        </tr>`;
+    }).join('');
+  }
+
+  window.saveRealName = async function(uid, name) {
+    await setRealName(uid, name);
+    showToast('Name saved');
+  };
+</script>
+<script data-goatcounter="https://samsmasm.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

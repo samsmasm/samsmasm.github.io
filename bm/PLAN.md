@@ -28,7 +28,7 @@ Agreed with Sam on 2026-12-04. A one-stop portal for learning IB Business Manage
 ## Stages
 
 - [x] 1. Shell at `/bm`, unlinked and noindex, linking to the existing tools
-- [ ] 2. Common header, navigation and look across the tools, with a way back to `/bm`
+- [x] 2. Tools copied into `/bm/<tool>/` with a shared portal bar (originals untouched). Common look beyond the bar is not done
 - [ ] 3. Real integration: IBBM and Busia content, toolkit pages (a page per tool), permanent toolkit grid (now inside the temporary `/bmrevision`), search
 - [ ] 4. Review question answers, drafted then checked by Sam
 - [ ] 5. Link from the homepage when Sam says so
@@ -36,3 +36,13 @@ Agreed with Sam on 2026-12-04. A one-stop portal for learning IB Business Manage
 ## Models
 
 Opus for shared layout, sign-in or saved-progress work and drafting answers; Sonnet for moving and restyling pages; Haiku for link checks. Subagents only when Sam asks.
+
+## Copies (stage 2, 2026-12-04)
+
+The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/build.py` rebuilds every copy from the originals; **never hand-edit the copied folders**. Rerun it after changing an original (copies do not update themselves). `bm/bar.css` styles the shared bar.
+
+- Same domain, so copies **share saved browser progress and live databases** (RatIBro, game leaderboards) with the originals. Playing or testing in `/bm` is real data.
+- BusiNews: only the front page is copied; it reads the live case list, and case pages open in `/businews`.
+- Definition Drill: Business Management only.
+- Busia: the finished A/B test scripts are stripped.
+- Stage 3 content merging may need real forks; decide per tool and stop generating that one.

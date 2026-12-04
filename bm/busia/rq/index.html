@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IB BM IA: Find Your RQ</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="/unisamicon2.png">
+  <style>
+    .rq-table {
+      width: 100%;
+      max-width: var(--content-max);
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .rq-table th {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    .rq-table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .rq-table tr:nth-child(even) td { background: #fafafa; }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-right: 0.5rem;
+    }
+
+    /* Example cards */
+    .rq-examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      max-width: var(--content-max);
+      margin-bottom: 1rem;
+    }
+    .rq-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .concept-badge {
+      display: inline-block;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-change      { background: #2563eb; }
+    .badge-creativity  { background: #7c3aed; }
+    .badge-ethics      { background: #0d9488; }
+    .badge-sustainability { background: #16a34a; }
+    .rq-card-question {
+      font-style: italic;
+      font-size: 0.88rem;
+      color: #78350f;
+      margin-bottom: 0.5rem;
+      line-height: 1.5;
+    }
+    .rq-card-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Tabs */
+    .tab-group { max-width: var(--content-max); margin-bottom: 1.5rem; }
+    .tab-bar {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border: none;
+      background: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.1s;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-btn:hover  { color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Business type matrix */
+    .biz-matrix {
+      width: 100%;
+      max-width: var(--content-max);
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .biz-matrix th, .biz-matrix td {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .biz-matrix thead th {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      border-color: rgba(255,255,255,0.2);
+    }
+    .biz-matrix thead th.bm-corner {
+      background: #f1f5f9;
+      border-color: var(--border);
+    }
+    .biz-matrix tbody th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      width: 7rem;
+    }
+    .biz-matrix td.bm-recommended {
+      background: #f0fdf4;
+    }
+    .bm-badge {
+      display: inline-block;
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 20px;
+      margin-left: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      vertical-align: middle;
+    }
+
+    /* Form CTA */
+    .form-cta {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      max-width: var(--content-max);
+      text-decoration: none;
+      margin-bottom: 1.5rem;
+      transition: opacity 0.15s;
+    }
+    .form-cta:hover { opacity: 0.88; }
+    .form-cta-body { flex: 1; }
+    .form-cta-title { font-weight: 800; font-size: 1rem; margin-bottom: 0.25rem; }
+    .form-cta-desc  { font-size: 0.85rem; opacity: 0.9; margin: 0; line-height: 1.5; }
+    .form-cta-arrow { font-size: 1.75rem; font-weight: 300; opacity: 0.85; flex-shrink: 0; }
+  </style>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/bm/bar.css"></head>
+<body><div id="bm-bar" class="bm-busia"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a><a href="/bm/#home">Home</a><a href="/bm/#learn">Learn</a><a href="/bm/#remember">Remember</a><a href="/bm/#practise">Practise and write</a><a href="/bm/#ratibro">RatIBro</a><a href="/bm/#ia" aria-current="true">IA</a><a href="/bm/#explore">Explore</a></div>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo"><img src="/geocornsmall.png" alt="" width="44" height="44"><div>IB BM IA <span>Your guide, start to finish</span></div></div>
+    <nav id="main-nav"></nav>
+  </aside>
+
+  <main class="main">
+    <div class="stage-tag">F</div>
+    <h1>Find Your Research Question</h1>
+    <p class="subtitle">This is where most students get stuck. Four activities to help you find and test your RQ.</p>
+
+    <p>A good research question is the foundation of a good IA. Too broad and you cannot go deep enough. Too narrow and you cannot find enough evidence. Too vague and you cannot reach a real conclusion. This stage is about finding something specific, genuinely interesting, and actually researchable.</p>
+
+    <p>Your research question must be about a real, named business. It must connect clearly to one of the four key concepts (Change, Creativity, Ethics, Sustainability). And it must be something you can actually investigate - meaning you can get hold of real supporting documents.</p>
+
+    <h2>What makes a good RQ?</h2>
+    <p>A good BM IA research question:</p>
+    <ul>
+      <li>Names a specific business (not "a company" or "businesses in general")</li>
+      <li>Focuses on a real decision, change, problem, or challenge that business has faced</li>
+      <li>Connects naturally to one of the four key concepts (and ideally contains the concept word in the question itself)</li>
+      <li>Is genuinely open - you do not already know the answer</li>
+      <li>Can be investigated using 3-5 real documents</li>
+      <li>Uses a different business and topic from your BM extended essay, if you are writing one</li>
+    </ul>
+    <p>Your RQ can look back at a recent issue or forward at one the business faces now. Backward-looking is safer. A forward-looking RQ must still be anchored in backward-looking data from your SDs. Draft two or three RQs and compare them before you lock one in.</p>
+
+    <h2>Some examples</h2>
+
+    <div class="rq-examples">
+      <div class="rq-card">
+        <span class="concept-badge badge-change">Change</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Backward-looking</span>
+        <p class="rq-card-question">"How successful was Starbucks's 2024 'Back to Starbucks' change in strategy in restoring sales growth?"</p>
+        <p class="rq-card-note">Marketing (marketing mix) and finance (profitability ratios) through a change lens.</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-sustainability">Sustainability</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Backward-looking</span>
+        <p class="rq-card-question">"Did Unilever's 2024 decision to scale back its sustainability targets harm its brand image?"</p>
+        <p class="rq-card-note">Marketing (brand image) and stakeholder analysis through a sustainability lens.</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-change">Change</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Forward-looking</span>
+        <p class="rq-card-question">"Should company Y change its manufacturing to outsourcing?"</p>
+        <p class="rq-card-note">Operations management and human resource management through a change lens.</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-creativity">Creativity</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Forward-looking</span>
+        <p class="rq-card-question">"How can airline X successfully target segment Y?"</p>
+        <p class="rq-card-note">Market segmentation, promotion, and financial measures through a creativity lens.</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-sustainability">Sustainability</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Forward-looking</span>
+        <p class="rq-card-question">"Should H&amp;M implement a more stringent Code of Conduct for its third-party manufacturers to ensure long-term environmental viability?"</p>
+        <p class="rq-card-note">Operations management (global supply chains) and marketing (brand image and greenwashing).</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-ethics">Ethics</span><span class="concept-badge badge-change" style="margin-left:0.3rem;">Change</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Forward-looking</span>
+        <p class="rq-card-question">"Should Nintendo change its focus from making Rated M games to exclusively kid-friendly content to maintain its brand image?"</p>
+        <p class="rq-card-note">Marketing (branding, product positioning), corporate strategy (Ansoff Matrix), and stakeholder impact.</p>
+      </div>
+      <div class="rq-card">
+        <span class="concept-badge badge-sustainability">Sustainability</span><span style="font-size:0.75rem; color:var(--muted); margin-left:0.4rem;">Forward-looking</span>
+        <p class="rq-card-question">"Should The Coca-Cola Company modify its global bottling processes to meet its 2030 sustainability targets?"</p>
+        <p class="rq-card-note">Operations management (resource management, waste reduction) and stakeholder analysis.</p>
+      </div>
+    </div>
+
+    <p>Good RQs name a specific business, embed a concept, and are phrased as questions that require real thinking to answer. Notice that several of the examples above contain the concept word directly in the question.</p>
+
+    <h2>What kind of business should you choose?</h2>
+    <p>The type of business you choose has a direct impact on what evidence you can find. In practice, prioritise the availability of secondary sources - especially financial accounts, annual reports, and reliable news coverage. A large international public company is often the strongest choice precisely because this data exists and is credible.</p>
+
+    <table class="biz-matrix">
+      <thead>
+        <tr>
+          <th class="bm-corner"></th>
+          <th>Private</th>
+          <th>Public</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Local</th>
+          <td><strong>Primary access possible.</strong> Interviews and visits are achievable. But secondary data is very limited - private local companies rarely appear in the news and publish no financial accounts. Proceed with caution and only after investigating it carefully with me.</td>
+          <td><strong>Can work.</strong> Public local companies exist and primary access may be possible. Make sure there are enough documents beyond what the company itself has released - independent news coverage, analyst commentary, or sector reports - to give your analysis real depth.</td>
+        </tr>
+        <tr>
+          <th>International</th>
+          <td><strong>Secondary data is scarce.</strong> No published financial accounts. Likely doable only where financial information is not required - for example, an RQ focused on marketing strategy or brand ethics where news coverage and company communications are sufficient.</td>
+          <td class="bm-recommended"><strong>Strongest choice.</strong> Annual reports, financial statements, and news coverage are usually abundant. The secondary data advantage almost always outweighs the lack of primary access.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Finding your RQ: pick a route</h2>
+    <p>There is no single right way to arrive at a research question. Choose the route that fits where you are right now.</p>
+
+    <div class="tab-group">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="t1">Start with a business</button>
+        <button class="tab-btn" data-tab="t2">News Hunt</button>
+        <button class="tab-btn" data-tab="t3">Concept or company first</button>
+      </div>
+
+      <div class="tab-panel active" data-tab="t1">
+        <div class="activity">
+          <div class="activity-label">Activity 1</div>
+          <h3>A business you interact with regularly</h3>
+          <p>The best starting point is often a business you already interact with, have worked for, or have a genuine interest in. Complete the table below - on paper or in a document - before you start searching the news.</p>
+          <table class="rq-table">
+            <thead>
+              <tr>
+                <th>Business name</th>
+                <th>What you know about it</th>
+                <th>A decision or change it has made recently</th>
+                <th>Which concept might apply?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>&nbsp;<br>&nbsp;</td><td></td><td></td><td></td></tr>
+              <tr><td>&nbsp;<br>&nbsp;</td><td></td><td></td><td></td></tr>
+              <tr><td>&nbsp;<br>&nbsp;</td><td></td><td></td><td></td></tr>
+              <tr><td>&nbsp;<br>&nbsp;</td><td></td><td></td><td></td></tr>
+              <tr><td>&nbsp;<br>&nbsp;</td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.85rem; color:var(--muted); margin:0;">Print this table, or copy it into your planning document. Fill in at least three rows before moving on.</p>
+        </div>
+        <p>Once you have your list, ask yourself: which of these businesses has made a decision I genuinely want to understand better? That curiosity matters - you will spend weeks on this project.</p>
+      </div>
+
+      <div class="tab-panel" data-tab="t2">
+        <div class="activity">
+          <div class="activity-label">Activity 2</div>
+          <h3>News Hunt: finding a researchable business</h3>
+          <p style="margin-bottom:0.75rem;"><span class="step-num">1</span><strong>Pick a sector you find interesting.</strong> Retail, tech, food and beverage, sport, fashion, healthcare - anything. Write it down.</p>
+          <p style="margin-bottom:0.75rem;"><span class="step-num">2</span><strong>Search for recent news in that sector.</strong> Use Google News, BBC Business, or a business newspaper. Search terms like: "[sector] company decision 2026", "[sector] ethics controversy", "[sector] sustainability strategy". You are looking for a story about a specific named business that has actually done something - not just a trend article.</p>
+          <p style="margin-bottom:0.75rem;"><span class="step-num">3</span><strong>Check whether documents exist.</strong> Before you commit to a business, spend 20 minutes checking: Is there a company annual report or sustainability report? Are there two or three news articles about this specific decision? If the answer to at least two of these is yes, it is worth pursuing.</p>
+          <p style="margin-bottom:0;"><span class="step-num">4</span><strong>Draft a rough RQ.</strong> Write it in the format: "Was [business]'s [decision] successful in [achieving what]?" (backward-looking) or "Should [business] [do something specific] to [achieve what]?" (forward-looking). "To what extent..." also works, but closed questions make the conclusion easier to answer. It does not need to be perfect yet. You will refine it as you gather your documents.</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab="t3">
+        <div class="activity">
+          <div class="activity-label">Activity 3</div>
+          <h3>Two routes to a topic</h3>
+          <p style="margin-bottom:0.75rem;"><span class="step-num">1</span><strong>Start with a concept.</strong> Which of the four concepts are you most interested in? Once you have one, find examples of it happening in the business world: a company changing direction, a brand being accused of greenwashing, an ethical controversy, a creative business model. That example becomes your company and your RQ.</p>
+          <p style="margin-bottom:0;"><span class="step-num">2</span><strong>Start with a company.</strong> Which company are you interested in? Once you have one, look for ways it connects to the four concepts:</p>
+          <ul style="margin-top:0.5rem; margin-bottom:0;">
+            <li>Changing strategy, structure, or market</li>
+            <li>Reviewing or reporting on sustainability</li>
+            <li>Doing something creative or unconventional</li>
+            <li>Being ethically challenged or scrutinised</li>
+          </ul>
+          <p style="font-size:0.85rem; color:var(--muted); margin-top:0.75rem; margin-bottom:0;">One of those threads becomes your concept, and the specific question you want to answer becomes your RQ.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Before you lock in your RQ</h2>
+    <p>Before committing, run two quick checks.</p>
+
+    <p><strong>Pass 1: Common problems to rule out</strong></p>
+    <ul>
+      <li><strong>Too descriptive:</strong> "What did Nike do about sweatshops?" is a research topic, not a research question. It leads to a report, not an analysis.</li>
+      <li><strong>Too broad:</strong> "How has Apple been innovative?" gives you no way to scope the project - Apple has been innovative in too many ways.</li>
+      <li><strong>No concept angle:</strong> If you cannot immediately see which of the four concepts fits, the question might not be right for BM IA.</li>
+      <li><strong>No evidence available:</strong> If you cannot find at least three relevant documents within 20 minutes, you will struggle to build the analysis.</li>
+    </ul>
+
+    <p><strong>Pass 2: Test it positively</strong></p>
+    <ul>
+      <li>What might an answer look like?</li>
+      <li>What information would you need to arrive at that answer?</li>
+      <li>What business management tools could you draw on?</li>
+      <li>How will the concept provide a thread through your analysis?</li>
+    </ul>
+
+    <p>Do a quick 20-minute search for available evidence. If you cannot find anything useful, reconsider the RQ.</p>
+
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdgRPP7_vS8w4kBERIs8fyYJMkPsEUst51UdKP1gonQS8gLmw/viewform?usp=header" target="_blank" rel="noopener" class="form-cta">
+      <div class="form-cta-body">
+        <div class="form-cta-title">IB BM IA RQ Form</div>
+        <div class="form-cta-desc">I love acronyms. This form is an excuse to use a lot of them - and to help you explore whether your RQ is strong, and help <em>me</em> assess it. Once your RQ is signed off, the rest of the project has a foundation to build on.</div>
+      </div>
+      <span class="form-cta-arrow">→</span>
+    </a>
+
+    <a class="next-btn" href="../concept/">Next: Key Concept <span class="arrow">→</span></a>
+  </main>
+</div>
+<script src="../nav.js?v=20261018d"></script>
+<script>
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var group = this.closest('.tab-group');
+      group.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      group.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      group.querySelector('.tab-panel[data-tab="' + this.dataset.tab + '"]').classList.add('active');
+    });
+  });
+</script>
+<script data-goatcounter="https://samsmasm.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

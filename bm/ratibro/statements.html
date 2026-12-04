@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statements | RatIBro</title>
+  <link rel="icon" type="image/png" href="ratibroicon2sm.png">
+  <link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/bm/bar.css"></head>
+<body><div id="bm-bar" class="bm-ratibro"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a><a href="/bm/#home">Home</a><a href="/bm/#learn">Learn</a><a href="/bm/#remember">Remember</a><a href="/bm/#practise">Practise and write</a><a href="/bm/#ratibro" aria-current="true">RatIBro</a><a href="/bm/#ia">IA</a><a href="/bm/#explore">Explore</a></div>
+<div class="app-shell">
+  <div id="sidebar-container"></div>
+
+  <main class="main-content">
+
+    <!-- ── Setup screen ── -->
+    <div id="setup-screen" class="practice-setup">
+      <div class="page-title">Statements</div>
+      <div class="practice-desc">
+        Practise constructing financial statements from real IB-format data.
+      </div>
+
+      <div class="setup-label">Statement type</div>
+      <div class="stmt-type-picker">
+        <button class="stmt-type-btn selected" data-t="pl"       onclick="selectType(this)">P&amp;L</button>
+        <button class="stmt-type-btn"           data-t="sfp"      onclick="selectType(this)">SFP</button>
+        <button class="stmt-type-btn"           data-t="cashflow" onclick="selectType(this)">Cash Flow</button>
+        <button class="stmt-type-btn"           data-t="budget"   onclick="selectType(this)">Budget</button>
+        <button class="stmt-type-btn"           data-t="surprise" onclick="selectType(this)">Surprise me</button>
+        <button class="stmt-type-btn wide"      data-t="all"      onclick="selectType(this)">All statements</button>
+      </div>
+
+      <div class="setup-label">Mode</div>
+      <div class="mode-picker">
+        <button class="mode-btn selected" id="mode-fill"    onclick="selectMode('fill')">Fill in blanks</button>
+        <button class="mode-btn"          id="mode-figures" onclick="selectMode('figures')">Work from figures</button>
+      </div>
+
+      <div class="setup-label">Data</div>
+      <div class="mode-picker">
+        <button class="mode-btn selected" id="diff-just" onclick="selectDiff('just')">Just the numbers</button>
+        <button class="mode-btn" disabled  id="diff-hunt" onclick="selectDiff('hunt')">Make me hunt</button>
+      </div>
+
+      <button class="btn-primary" onclick="startSession()">Start</button>
+      <br><button class="btn-help" onclick="showHelp(STATEMENTS_HELP)">? Help</button>
+    </div>
+
+    <!-- ── Session screen ── -->
+    <div id="session-screen" class="hidden">
+      <div class="def-session">
+
+        <!-- Progress bar (all-statements mode only) -->
+        <div class="progress-bar-track" id="all-progress-track" style="display:none">
+          <div class="progress-bar-fill" id="all-progress-fill" style="width:0%"></div>
+        </div>
+
+        <div id="stmt-card" class="stmt-card"></div>
+
+        <div class="def-actions" id="stmt-actions">
+          <button class="btn-secondary" onclick="skipStatement()">Skip</button>
+          <button class="btn-secondary btn-reveal" id="stmt-reveal-btn" onclick="revealStatement()">Reveal answer</button>
+        </div>
+
+        <div class="rating-panel" id="rating-panel">
+          <div class="rating-panel-q">How well did you do?</div>
+          <div class="rating-options">
+            <button class="rating-option" data-r="1" onclick="submitRating(1)"><span class="rating-emoji">😬</span>Don't know it</button>
+            <button class="rating-option" data-r="2" onclick="submitRating(2)"><span class="rating-emoji">🤔</span>Shaky</button>
+            <button class="rating-option" data-r="3" onclick="submitRating(3)"><span class="rating-emoji">😊</span>Getting there</button>
+            <button class="rating-option" data-r="4" onclick="submitRating(4)"><span class="rating-emoji">🎉</span>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Done screen ── -->
+    <div id="done-screen" class="hidden">
+      <div class="session-summary">
+        <div class="summary-title">Done!</div>
+        <div class="summary-sub" id="done-sub"></div>
+        <div class="summary-actions">
+          <button class="btn-outline" onclick="window.location.href='dashboard.html'">View dashboard</button>
+          <button class="btn-primary" style="padding:11px 24px;width:auto;" onclick="restartSetup()">Go again</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script type="module">
+import { onAuthChange, logoutUser, getDisplayName, isTeacher, ensureUserDoc, recordAttempt } from './js/firebase.js';
+
+initTheme();
+
+let currentUser = null;
+onAuthChange(async user => {
+  if (!user) { window.location.replace('index.html'); return; }
+  currentUser = user;
+  await ensureUserDoc(user);
+  document.getElementById('sidebar-container').innerHTML =
+    buildSidebar('statements', getDisplayName(user), isTeacher(user));
+  updateThemeToggle();
+  document.getElementById('logout-btn').addEventListener('click', logoutUser);
+
+  // Pre-select type and mode from URL params (e.g. from dashboard practice button)
+  const urlParams = new URLSearchParams(location.search);
+  const urlType = urlParams.get('type');
+  const urlMode = urlParams.get('mode');
+  const urlHunt = urlParams.get('hunt');
+  if (urlType && ['pl','sfp','cashflow','budget'].includes(urlType)) {
+    stmtType = urlType;
+    document.querySelectorAll('.stmt-type-btn').forEach(b =>
+      b.classList.toggle('selected', b.dataset.t === urlType)
+    );
+  }
+  if (urlMode && ['fill','figures'].includes(urlMode)) {
+    selectMode(urlMode);
+  }
+  if (urlHunt === '1') {
+    huntMode = true;
+    document.getElementById('diff-hunt')?.classList.add('selected');
+    document.getElementById('diff-just')?.classList.remove('selected');
+  }
+});
+
+// ── State ──
+let stmtType        = 'pl';
+let stmtMode        = 'fill';
+let huntMode        = false;
+let allQueue        = [];   // for 'all' mode: array of statement objects
+let allFiguresPhase = false; // true while showing combined figures list in all+figures mode
+let allFiguresStmts = [];   // snapshot of all 4 stmts for combined list
+let current         = null; // current statement object
+
+// ── Setup selections ──
+window.selectType = function(btn) {
+  document.querySelectorAll('.stmt-type-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  stmtType = btn.dataset.t;
+};
+
+window.selectMode = function(mode) {
+  stmtMode = mode;
+  document.getElementById('mode-fill').classList.toggle('selected', mode === 'fill');
+  document.getElementById('mode-figures').classList.toggle('selected', mode === 'figures');
+  const huntBtn = document.getElementById('diff-hunt');
+  if (mode === 'fill') {
+    huntBtn.disabled = true;
+    // Reset to 'just' if hunt was selected
+    if (huntMode) {
+      huntMode = false;
+      document.getElementById('diff-just').classList.add('selected');
+      huntBtn.classList.remove('selected');
+    }
+  } else {
+    huntBtn.disabled = false;
+  }
+};
+
+window.selectDiff = function(diff) {
+  huntMode = diff === 'hunt';
+  document.getElementById('diff-just').classList.toggle('selected', !huntMode);
+  document.getElementById('diff-hunt').classList.toggle('selected',  huntMode);
+};
+
+// ── Session start ──
+window.startSession = function() {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('session-screen').classList.remove('hidden');
+  document.getElementById('done-screen').classList.add('hidden');
+
+  if (stmtType === 'all') {
+    allQueue = generateAllStatements(huntMode);
+    const track = document.getElementById('all-progress-track');
+    track.style.display = 'block';
+    document.getElementById('all-progress-fill').style.width = '0%';
+    if (stmtMode === 'figures') {
+      allFiguresPhase = true;
+      allFiguresStmts = [...allQueue];
+      document.getElementById('stmt-card').innerHTML = renderAllFigures(allFiguresStmts);
+      document.getElementById('rating-panel').classList.remove('visible');
+      document.getElementById('stmt-reveal-btn').disabled = false;
+      document.getElementById('stmt-reveal-btn').textContent = 'Reveal statements';
+      document.getElementById('stmt-actions').style.display = '';
+    } else {
+      allFiguresPhase = false;
+      loadNext();
+    }
+  } else {
+    allQueue = [];
+    document.getElementById('all-progress-track').style.display = 'none';
+    current = generateStatement(stmtType, huntMode);
+    renderCard(current);
+  }
+};
+
+function loadNext() {
+  if (allQueue.length === 0) { showDone(); return; }
+  current = allQueue.shift();
+  const total = stmtType === 'all' ? 4 : 3;
+  const done  = total - allQueue.length;
+  document.getElementById('all-progress-fill').style.width = ((done - 1) / total * 100) + '%';
+  renderCard(current);
+}
+
+// ── Render dispatcher ──
+function renderCard(stmt) {
+  document.getElementById('rating-panel').classList.remove('visible');
+  document.getElementById('stmt-reveal-btn').disabled = false;
+  document.getElementById('stmt-reveal-btn').textContent = 'Reveal answer';
+  document.getElementById('stmt-actions').style.display = '';
+
+  const card = document.getElementById('stmt-card');
+  // In all+figures mode, each statement is shown as a complete table (student already has the combined list)
+  const useComplete = stmtType === 'all' && stmtMode === 'figures';
+  if (stmt.type === 'pl')       card.innerHTML = useComplete ? renderPLComplete(stmt)     : (stmtMode === 'fill' ? renderPLFill(stmt)     : renderPLFigures(stmt));
+  if (stmt.type === 'sfp')      card.innerHTML = useComplete ? renderSFPComplete(stmt)    : (stmtMode === 'fill' ? renderSFPFill(stmt)    : renderSFPFigures(stmt));
+  if (stmt.type === 'cashflow') card.innerHTML = useComplete ? renderCFComplete(stmt)     : (stmtMode === 'fill' ? renderCFFill(stmt)     : renderCFFigures(stmt));
+  if (stmt.type === 'budget')   card.innerHTML = useComplete ? renderBudgetComplete(stmt) : (stmtMode === 'fill' ? renderBudgetFill(stmt) : renderBudgetFigures(stmt));
+  if (useComplete) {
+    document.getElementById('stmt-actions').style.display = 'none';
+    document.getElementById('rating-panel').classList.add('visible');
+  }
+}
+
+// ── Formatting helpers ──
+function fv(n) {
+  // IB format: positive = "1,500", negative = "(1,500)"
+  const abs = Math.abs(Math.round(n));
+  const s = abs.toLocaleString();
+  return n < 0 ? `(${s})` : s;
+}
+
+function stmtHeader(stmt, subtitle) {
+  return `<div class="stmt-meta">
+    <div class="stmt-company">${stmt.company}</div>
+    <div class="stmt-subtitle">${subtitle}</div>
+    <div class="stmt-unit">Figures in $000</div>
+  </div>`;
+}
+
+function decoyBlock(decoys) {
+  if (!decoys.length) return '';
+  const items = decoys.map(d => `<span class="decoy-item"><span class="decoy-label">${d.label}</span><span class="decoy-val">${fv(d.value)}</span></span>`).join('');
+  return `<div class="decoy-block"><span class="decoy-heading">Additional information provided:</span>${items}</div>`;
+}
+
+// ── All-statements combined figures list ──
+function renderAllFigures(stmts) {
+  const allFigs = [];
+  stmts.forEach(stmt => {
+    if (stmt.type === 'pl') {
+      stmt.rows.filter(r => r.given).forEach(r =>
+        allFigs.push({ label: r.label, value: r.neg ? -r.value : r.value })
+      );
+      if (huntMode) stmt.decoys.forEach(d => allFigs.push({ label: d.label, value: d.value }));
+    } else if (stmt.type === 'sfp') {
+      stmt.rows.filter(r => r.given && !r.type).forEach(r => {
+        allFigs.push({ label: r.label, value: r.detail != null ? r.detail : r.total });
+      });
+      if (huntMode) stmt.decoys.forEach(d => allFigs.push({ label: d.label, value: d.value }));
+    } else if (stmt.type === 'cashflow') {
+      const { months } = stmt;
+      allFigs.push({ label: 'Opening balance (Month 1)', value: months[0].openingBal });
+      months.forEach(m => {
+        m.inflows.forEach(f  => allFigs.push({ label: `${m.name} - ${f.label}`, value: f.value }));
+        m.outflows.forEach(f => allFigs.push({ label: `${m.name} - ${f.label}`, value: f.value }));
+      });
+      if (huntMode) stmt.decoys.forEach(d => allFigs.push({ label: d.label, value: d.value }));
+    } else if (stmt.type === 'budget') {
+      stmt.rows.filter(r => r.givenBudgeted).forEach(r => {
+        allFigs.push({ label: `${r.label} - Budgeted`, value: r.budgeted });
+        allFigs.push({ label: `${r.label} - Actual`,   value: r.actual   });
+      });
+      if (huntMode) stmt.decoys.forEach(d => allFigs.push({ label: d.label, value: d.value }));
+    }
+  });
+  allFigs.sort(() => Math.random() - 0.5);
+  const list = allFigs.map(f =>
+    `<div class="fig-row"><span class="fig-label">${f.label}</span><span class="fig-val">${fv(f.value)}</span></div>`
+  ).join('');
+  return `<div class="stmt-meta">
+    <div class="stmt-company">${stmts[0].company}</div>
+    <div class="stmt-subtitle">All statements: complete set of figures</div>
+    <div class="stmt-unit">Figures in $000</div>
+  </div>
+  <div class="figures-list">
+    <div class="figures-heading">All figures provided. Work out each of the four statements on paper, then reveal them one by one ($000)</div>
+    ${list}
+  </div>`;
+}
+
+// ── P&L ──
+function renderPLFill(stmt) {
+  const rows = stmt.rows.map(r => {
+    const label = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const display = r.neg ? fv(-r.value) : fv(r.value);
+    if (r.given) {
+      return `<tr class="stmt-row-given"><td>${label}</td><td class="stmt-val">${display}</td></tr>`;
+    } else {
+      return `<tr class="stmt-row-calc"><td>${label}</td>
+        <td><input class="stmt-input" type="text" data-answer="${r.value}" placeholder="?" autocomplete="off"></td></tr>`;
+    }
+  }).join('');
+
+  return stmtHeader(stmt, 'Statement of Profit or Loss: year ended 31 December 20XX')
+    + decoyBlock(stmt.decoys)
+    + `<table class="stmt-table">
+        <thead><tr><th>Category</th><th class="stmt-val-col">$000</th></tr></thead>
+        <tbody>${rows}</tbody>
+       </table>`;
+}
+
+function renderPLFigures(stmt) {
+  const givenItems = stmt.rows.filter(r => r.given);
+  const allItems = (huntMode
+    ? [...givenItems, ...stmt.decoys.map(d => ({ label: d.label, value: d.value, given: true }))]
+    : [...givenItems]
+  ).sort(() => Math.random() - 0.5);
+
+  const list = allItems.map(r =>
+    `<div class="fig-row"><span class="fig-label">${r.label}</span><span class="fig-val">${fv(r.value)}</span></div>`
+  ).join('');
+
+  return stmtHeader(stmt, 'Statement of Profit or Loss: year ended 31 December 20XX')
+    + `<div class="figures-list"><div class="figures-heading">Figures provided ($000)</div>${list}</div>`;
+}
+
+// ── SFP ──
+function renderSFPFill(stmt) {
+  const rows = stmt.rows.map(r => {
+    if (r.type === 'header') return `<tr class="stmt-section-hdr"><td colspan="3"><strong>${r.label}</strong></td></tr>`;
+    if (r.type === 'spacer') return `<tr class="stmt-spacer"><td colspan="3"></td></tr>`;
+    const label = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const hasDetail = r.detail != null;
+    const hasTotal  = r.total  != null;
+    const detailStr = hasDetail ? fv(r.detail) : '';
+    const totalStr  = hasTotal  ? fv(r.total)  : '';
+
+    if (!r.given) {
+      // Total column is blank
+      return `<tr class="stmt-row-calc">
+        <td>${label}</td><td class="stmt-detail"></td>
+        <td class="stmt-total"><input class="stmt-input" type="text" data-answer="${hasTotal ? r.total : r.detail}" placeholder="?"></td>
+      </tr>`;
+    }
+    return `<tr class="stmt-row-given">
+      <td>${label}</td>
+      <td class="stmt-detail">${detailStr}</td>
+      <td class="stmt-total">${totalStr}</td>
+    </tr>`;
+  }).join('');
+
+  return stmtHeader(stmt, 'Statement of Financial Position: as at 31 December 20XX')
+    + decoyBlock(stmt.decoys)
+    + `<table class="stmt-table stmt-two-col">
+        <thead><tr><th>Category</th><th class="stmt-detail-col">$000</th><th class="stmt-val-col">$000</th></tr></thead>
+        <tbody>${rows}</tbody>
+       </table>`;
+}
+
+function renderSFPFigures(stmt) {
+  const givenRows = stmt.rows.filter(r => r.given && !r.type);
+  const allItems = (huntMode
+    ? [...givenRows, ...stmt.decoys.map(d => ({ label: d.label, detail: d.value, given: true }))]
+    : [...givenRows]
+  ).sort(() => Math.random() - 0.5);
+
+  const list = allItems.map(r => {
+    const val = r.detail != null ? r.detail : (r.total != null ? r.total : r.value);
+    return `<div class="fig-row"><span class="fig-label">${r.label}</span><span class="fig-val">${fv(val)}</span></div>`;
+  }).join('');
+
+  return stmtHeader(stmt, 'Statement of Financial Position: as at 31 December 20XX')
+    + `<div class="figures-list"><div class="figures-heading">Figures provided ($000)</div>${list}</div>`;
+}
+
+// ── Cash Flow ──
+function renderCFFill(stmt) {
+  const { months } = stmt;
+  const heads = months.map(m => `<th class="stmt-val-col">${m.name}</th>`).join('');
+
+  function inputCell(val, idx) {
+    return `<td class="stmt-val"><input class="stmt-input stmt-input-sm" type="text" data-answer="${val}" data-col="${idx}" placeholder="?"></td>`;
+  }
+  function givenCell(val) {
+    return `<td class="stmt-val">${fv(val)}</td>`;
+  }
+
+  let html = `<thead><tr><th></th>${heads}</tr></thead><tbody>`;
+
+  // Opening balance — month 1 given, months 2&3 blank
+  html += `<tr class="stmt-row-calc"><td><strong>Opening balance</strong></td>
+    ${givenCell(months[0].openingBal)}
+    ${inputCell(months[1].openingBal, 1)}
+    ${inputCell(months[2].openingBal, 2)}
+  </tr>`;
+
+  // Inflow section header
+  html += `<tr class="stmt-section-hdr"><td colspan="4"><strong>Cash inflows</strong></td></tr>`;
+  // Inflow line items — all given
+  const inflowKeys = months[0].inflows.map(f => f.label);
+  inflowKeys.forEach((label, li) => {
+    const cells = months.map(m => givenCell(m.inflows[li].value)).join('');
+    html += `<tr class="stmt-row-given"><td>${label}</td>${cells}</tr>`;
+  });
+  // Total inflows — blank
+  html += `<tr class="stmt-row-calc"><td><strong>Total cash inflows</strong></td>
+    ${months.map((m, i) => inputCell(m.totalInflows, i)).join('')}</tr>`;
+
+  // Outflow section header
+  html += `<tr class="stmt-section-hdr"><td colspan="4"><strong>Cash outflows</strong></td></tr>`;
+  const outflowKeys = months[0].outflows.map(f => f.label);
+  outflowKeys.forEach((label, li) => {
+    const cells = months.map(m => givenCell(m.outflows[li].value)).join('');
+    html += `<tr class="stmt-row-given"><td>${label}</td>${cells}</tr>`;
+  });
+  // Total outflows — blank
+  html += `<tr class="stmt-row-calc"><td><strong>Total cash outflows</strong></td>
+    ${months.map((m, i) => inputCell(m.totalOutflows, i)).join('')}</tr>`;
+
+  // Net cash flow — blank
+  html += `<tr class="stmt-row-calc"><td><strong>Net cash flow</strong></td>
+    ${months.map((m, i) => inputCell(m.netCF, i)).join('')}</tr>`;
+
+  // Closing balance — blank
+  html += `<tr class="stmt-row-calc"><td><strong>Closing balance</strong></td>
+    ${months.map((m, i) => inputCell(m.closingBal, i)).join('')}</tr>`;
+
+  html += '</tbody>';
+
+  return stmtHeader(stmt, 'Cash Flow Forecast: first three months of 20XX')
+    + decoyBlock(stmt.decoys)
+    + `<div class="stmt-cf-scroll"><table class="stmt-table stmt-cf">${html}</table></div>`;
+}
+
+function renderCFFigures(stmt) {
+  const { months } = stmt;
+  const allFigures = [];
+  months.forEach(m => {
+    allFigures.push({ label: `${m.name} - Opening balance`, value: m.openingBal });
+    m.inflows.forEach(f  => allFigures.push({ label: `${m.name} - ${f.label}`,       value: f.value }));
+    m.outflows.forEach(f => allFigures.push({ label: `${m.name} - ${f.label}`,       value: f.value }));
+  });
+
+  let items = (huntMode
+    ? [...allFigures, ...stmt.decoys.map(d => ({ label: d.label, value: d.value }))]
+    : [...allFigures]
+  ).sort(() => Math.random() - 0.5);
+
+  const list = items.map(r =>
+    `<div class="fig-row"><span class="fig-label">${r.label}</span><span class="fig-val">${fv(r.value)}</span></div>`
+  ).join('');
+
+  return stmtHeader(stmt, 'Cash Flow Forecast: first three months of 20XX')
+    + `<div class="figures-list"><div class="figures-heading">Figures provided ($000)</div>${list}</div>`;
+}
+
+// ── Reveal ──
+window.revealStatement = function() {
+  document.getElementById('stmt-reveal-btn').disabled = true;
+
+  // All+figures: transition from combined list to first statement
+  if (allFiguresPhase) {
+    allFiguresPhase = false;
+    current = allQueue.shift();
+    const card = document.getElementById('stmt-card');
+    if (current.type === 'pl')       card.innerHTML = renderPLComplete(current);
+    if (current.type === 'sfp')      card.innerHTML = renderSFPComplete(current);
+    if (current.type === 'cashflow') card.innerHTML = renderCFComplete(current);
+    if (current.type === 'budget')   card.innerHTML = renderBudgetComplete(current);
+    document.getElementById('stmt-actions').style.display = 'none';
+    document.getElementById('rating-panel').classList.add('visible');
+    return;
+  }
+
+  const c = current;
+
+  if (stmtMode === 'fill') {
+    document.querySelectorAll('#stmt-card .stmt-input').forEach(input => {
+      const answer  = parseFloat(input.dataset.answer);
+      const fa      = input.dataset.fa; // set on variance cells only
+      const raw     = input.value.replace(/,/g, '').trim();
+
+      let correct;
+      let displayText;
+
+      if (fa) {
+        // Variance cell — check number AND F/A
+        const numStr  = raw.replace(/[FfAa\[\]\s]/g, '');
+        const faStr   = (raw.match(/[FfAa]/)||[''])[0].toUpperCase();
+        const student = parseFloat(numStr);
+        const numOk   = !isNaN(student) && Math.round(student) === Math.round(answer);
+        const faOk    = faStr === fa;
+        correct       = numOk && faOk;
+        displayText   = correct ? '✓' : `${fv(answer)} ${fa}`;
+      } else {
+        const student = parseFloat(raw.replace(/[\(\)]/g, ''));
+        correct       = !isNaN(student) && Math.round(student) === Math.round(answer);
+        displayText   = correct ? '✓' : fv(answer);
+      }
+
+      const badge = document.createElement('span');
+      badge.className = 'stmt-check ' + (correct ? 'stmt-check-ok' : 'stmt-check-bad');
+      badge.textContent = displayText;
+      if (fa && !correct) {
+        const faSpan = document.createElement('span');
+        faSpan.className = 'fa-tag ' + (fa === 'F' ? 'fa-f' : 'fa-a');
+        faSpan.textContent = fa;
+        input.replaceWith(badge);
+        badge.after(faSpan);
+      } else {
+        input.replaceWith(badge);
+      }
+    });
+  } else {
+    // Figures mode — replace the figures list with the complete table
+    const card = document.getElementById('stmt-card');
+    if (c.type === 'pl')       card.innerHTML = renderPLComplete(c);
+    if (c.type === 'sfp')      card.innerHTML = renderSFPComplete(c);
+    if (c.type === 'cashflow') card.innerHTML = renderCFComplete(c);
+    if (c.type === 'budget')   card.innerHTML = renderBudgetComplete(c);
+  }
+
+  document.getElementById('stmt-actions').style.display = 'none';
+  document.getElementById('rating-panel').classList.add('visible');
+};
+
+// ── Complete-table renderers (used after reveal in figures mode) ──
+function renderPLComplete(stmt) {
+  const rows = stmt.rows.map(r => {
+    const label   = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const display = r.neg ? fv(-r.value) : fv(r.value);
+    const cls     = r.given ? 'stmt-row-given' : 'stmt-row-calc';
+    return `<tr class="${cls}"><td>${label}</td><td class="stmt-val">${display}</td></tr>`;
+  }).join('');
+  return stmtHeader(stmt, 'Statement of Profit or Loss: year ended 31 December 20XX')
+    + `<table class="stmt-table"><thead><tr><th>Category</th><th class="stmt-val-col">$000</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderSFPComplete(stmt) {
+  const rows = stmt.rows.map(r => {
+    if (r.type === 'header') return `<tr class="stmt-section-hdr"><td colspan="3"><strong>${r.label}</strong></td></tr>`;
+    if (r.type === 'spacer') return `<tr class="stmt-spacer"><td colspan="3"></td></tr>`;
+    const label = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const cls   = r.given ? 'stmt-row-given' : 'stmt-row-calc';
+    return `<tr class="${cls}">
+      <td>${label}</td>
+      <td class="stmt-detail">${r.detail != null ? fv(r.detail) : ''}</td>
+      <td class="stmt-total">${r.total  != null ? fv(r.total)  : ''}</td>
+    </tr>`;
+  }).join('');
+  return stmtHeader(stmt, 'Statement of Financial Position: as at 31 December 20XX')
+    + `<table class="stmt-table stmt-two-col"><thead><tr><th>Category</th><th class="stmt-detail-col">$000</th><th class="stmt-val-col">$000</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderCFComplete(stmt) {
+  const { months } = stmt;
+  const heads = months.map(m => `<th class="stmt-val-col">${m.name}</th>`).join('');
+  function gCell(val) { return `<td class="stmt-val">${fv(val)}</td>`; }
+  let html = `<thead><tr><th></th>${heads}</tr></thead><tbody>`;
+  html += `<tr class="stmt-row-calc"><td><strong>Opening balance</strong></td>${months.map(m => gCell(m.openingBal)).join('')}</tr>`;
+  html += `<tr class="stmt-section-hdr"><td colspan="4"><strong>Cash inflows</strong></td></tr>`;
+  months[0].inflows.forEach((_, li) => {
+    html += `<tr class="stmt-row-given"><td>${months[0].inflows[li].label}</td>${months.map(m => gCell(m.inflows[li].value)).join('')}</tr>`;
+  });
+  html += `<tr class="stmt-row-calc"><td><strong>Total cash inflows</strong></td>${months.map(m => gCell(m.totalInflows)).join('')}</tr>`;
+  html += `<tr class="stmt-section-hdr"><td colspan="4"><strong>Cash outflows</strong></td></tr>`;
+  months[0].outflows.forEach((_, li) => {
+    html += `<tr class="stmt-row-given"><td>${months[0].outflows[li].label}</td>${months.map(m => gCell(m.outflows[li].value)).join('')}</tr>`;
+  });
+  html += `<tr class="stmt-row-calc"><td><strong>Total cash outflows</strong></td>${months.map(m => gCell(m.totalOutflows)).join('')}</tr>`;
+  html += `<tr class="stmt-row-calc"><td><strong>Net cash flow</strong></td>${months.map(m => gCell(m.netCF)).join('')}</tr>`;
+  html += `<tr class="stmt-row-calc"><td><strong>Closing balance</strong></td>${months.map(m => gCell(m.closingBal)).join('')}</tr>`;
+  html += '</tbody>';
+  return stmtHeader(stmt, 'Cash Flow Forecast: first three months of 20XX')
+    + `<div class="stmt-cf-scroll"><table class="stmt-table stmt-cf">${html}</table></div>`;
+}
+
+// ── Budget ──
+function budgetTableHead() {
+  return `<thead><tr><th></th><th class="stmt-val-col">Budgeted<br>$000</th><th class="stmt-val-col">Actual<br>$000</th><th class="stmt-val-col">Variance<br>$000</th></tr></thead>`;
+}
+
+function faTag(fa, revealed) {
+  if (!revealed) return '';
+  const cls = fa === 'F' ? 'fa-tag fa-f' : 'fa-tag fa-a';
+  return ` <span class="${cls}">${fa}</span>`;
+}
+
+function renderBudgetFill(stmt) {
+  // Blank: variance column for all rows, and budgeted+actual for excess row
+  const rows = stmt.rows.map(r => {
+    const label = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const cls   = r.bold ? 'stmt-row-calc' : 'stmt-row-given';
+    const bCell = r.givenBudgeted
+      ? `<td class="stmt-val">${fv(r.budgeted)}</td>`
+      : `<td class="stmt-val"><input class="stmt-input" type="text" data-answer="${r.budgeted}" data-col="b" placeholder="?"></td>`;
+    const aCell = r.givenActual
+      ? `<td class="stmt-val">${fv(r.actual)}</td>`
+      : `<td class="stmt-val"><input class="stmt-input" type="text" data-answer="${r.actual}" data-col="a" placeholder="?"></td>`;
+    const vCell = `<td class="stmt-val"><input class="stmt-input stmt-input-var" type="text" data-answer="${r.variance}" data-fa="${r.fa}" data-col="v" placeholder="e.g. 15 F"></td>`;
+    return `<tr class="${cls}"><td>${label}</td>${bCell}${aCell}${vCell}</tr>`;
+  }).join('');
+  return stmtHeader(stmt, 'Budget: period ended 31 December 20XX')
+    + decoyBlock(stmt.decoys)
+    + `<table class="stmt-table">${budgetTableHead()}<tbody>${rows}</tbody></table>`;
+}
+
+function renderBudgetFigures(stmt) {
+  const figs = [];
+  stmt.rows.filter(r => r.givenBudgeted).forEach(r => {
+    figs.push({ label: `${r.label} - Budgeted`, value: r.budgeted });
+    figs.push({ label: `${r.label} - Actual`,   value: r.actual   });
+  });
+  if (huntMode) stmt.decoys.forEach(d => figs.push({ label: d.label, value: d.value }));
+  figs.sort(() => Math.random() - 0.5);
+  const list = figs.map(f =>
+    `<div class="fig-row"><span class="fig-label">${f.label}</span><span class="fig-val">${fv(f.value)}</span></div>`
+  ).join('');
+  return stmtHeader(stmt, 'Budget: period ended 31 December 20XX')
+    + `<div class="figures-list"><div class="figures-heading">Figures provided ($000)</div>${list}</div>`;
+}
+
+function renderBudgetComplete(stmt) {
+  const rows = stmt.rows.map(r => {
+    const label = r.bold ? `<strong>${r.label}</strong>` : r.label;
+    const cls   = r.bold ? 'stmt-row-calc' : 'stmt-row-given';
+    return `<tr class="${cls}">
+      <td>${label}</td>
+      <td class="stmt-val">${fv(r.budgeted)}</td>
+      <td class="stmt-val">${fv(r.actual)}</td>
+      <td class="stmt-val">${fv(r.variance)}${faTag(r.fa, true)}</td>
+    </tr>`;
+  }).join('');
+  return stmtHeader(stmt, 'Budget: period ended 31 December 20XX')
+    + `<table class="stmt-table">${budgetTableHead()}<tbody>${rows}</tbody></table>`;
+}
+
+// ── Rating & progression ──
+window.submitRating = async function(rating) {
+  document.getElementById('rating-panel').classList.remove('visible');
+  try {
+    if (currentUser) await recordAttempt(currentUser.uid, current.skillId, rating);
+  } catch(e) { console.warn('recordAttempt failed:', e); }
+
+  if (stmtType === 'all' && allQueue.length > 0) {
+    loadNext();
+  } else {
+    showDone();
+  }
+};
+
+window.skipStatement = function() {
+  if (allFiguresPhase) { allFiguresPhase = false; showDone(); return; }
+  if (stmtType === 'all' && allQueue.length > 0) {
+    loadNext();
+  } else {
+    showDone();
+  }
+};
+
+function showDone() {
+  document.getElementById('session-screen').classList.add('hidden');
+  document.getElementById('done-screen').classList.remove('hidden');
+  const typeNames = { pl: 'Statement of Profit or Loss', sfp: 'Statement of Financial Position', cashflow: 'Cash Flow Forecast', budget: 'Budget', surprise: 'statement' };
+  document.getElementById('done-sub').textContent = stmtType === 'all'
+    ? 'You worked through all four statements.'
+    : `You completed a ${typeNames[stmtType] || 'statement'}.`;
+}
+
+window.restartSetup = function() {
+  document.getElementById('done-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+};
+
+window.goToDashboard = function() { window.location.href = 'dashboard.html'; };
+
+window.STATEMENTS_HELP = `
+  <h3>How to use Statements</h3>
+  <div class="help-item"><strong>Fill in blanks</strong><span>The statement table is drawn for you with calculated rows left blank. Fill in the blanks, then reveal to check.</span></div>
+  <div class="help-item"><strong>Work from figures</strong><span>You get a list of figures only. Construct the full statement on paper, then reveal the complete table to check your work.</span></div>
+  <div class="help-item"><strong>Just the numbers</strong><span>Shows only the figures you need for this statement.</span></div>
+  <div class="help-item"><strong>Make me hunt</strong><span>Adds a few extra irrelevant figures to the list so you have to think about which ones to use.</span></div>
+  <div class="help-item"><strong>All statements</strong><span>Generates one set of data for a company and you work through all four statement types (P&amp;L, SFP, Cash Flow, Budget). In Work from figures mode, all figures are shown at once so you can do all four on paper before revealing.</span></div>
+  <div class="help-item"><strong>Surprise me</strong><span>Picks a random statement type for you.</span></div>
+  <div class="help-item"><strong>Budget variance</strong><span>When filling in the variance column, write the number followed by F (favourable) or A (adverse), e.g. "50 F".</span></div>
+  <div class="help-item"><strong>Rating buttons</strong><span>Your ratings are tracked on the dashboard. Be honest so weaker areas come up more often.</span></div>
+`;
+</script>
+<script data-goatcounter="https://samsmasm.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slop Study Generator</title>
+  <link rel="icon" type="image/png" href="smile2.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #06061a;
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(124, 58, 237, 0.1) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(8, 145, 178, 0.08) 0%, transparent 55%);
+      min-height: 100vh;
+    }
+    .card { background: #0c0c22; border-radius: 14px; }
+    .card-controls { border: 1px solid rgba(255,255,255,0.07); }
+    .card-scenario  { border: 1px solid rgba(34, 211, 238, 0.25); }
+    .card-theory    { border: 1px solid rgba(168, 85, 247, 0.25); }
+    .card-output    { border: 1px solid rgba(168, 85, 247, 0.2); }
+    .card-result    { border: 1px solid rgba(34, 211, 238, 0.2); }
+
+    .slot-item {
+      min-height: 52px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      font-size: 0.78rem; font-weight: 500;
+      padding: 8px 14px; text-align: center;
+      color: #475569;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+      overflow: hidden; white-space: nowrap;
+    }
+    .slot-item.spinning {
+      color: rgba(148,163,184,0.6);
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.1);
+    }
+    .slot-item.locked-companies {
+      color: #22d3ee;
+      background: rgba(34,211,238,0.06);
+      border-color: rgba(34,211,238,0.4);
+      box-shadow: 0 0 14px rgba(34,211,238,0.15), inset 0 0 10px rgba(34,211,238,0.04);
+      animation: lockIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: normal; overflow: visible;
+    }
+    .slot-item.locked-products {
+      color: #fb923c;
+      background: rgba(251,146,60,0.06);
+      border-color: rgba(251,146,60,0.4);
+      box-shadow: 0 0 14px rgba(251,146,60,0.15), inset 0 0 10px rgba(251,146,60,0.04);
+      animation: lockIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: normal; overflow: visible;
+    }
+    .slot-item.locked-locations {
+      color: #4ade80;
+      background: rgba(74,222,128,0.06);
+      border-color: rgba(74,222,128,0.4);
+      box-shadow: 0 0 14px rgba(74,222,128,0.15), inset 0 0 10px rgba(74,222,128,0.04);
+      animation: lockIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: normal; overflow: visible;
+    }
+    .slot-item.locked-theory {
+      color: #c084fc;
+      background: rgba(168,85,247,0.06);
+      border-color: rgba(168,85,247,0.4);
+      box-shadow: 0 0 14px rgba(168,85,247,0.15), inset 0 0 10px rgba(168,85,247,0.04);
+      animation: lockIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: normal; overflow: visible;
+    }
+    @keyframes lockIn {
+      0%   { transform: scale(0.93); opacity: 0.4; }
+      60%  { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+    .slot-item.interactive { cursor: pointer; }
+    .slot-item.interactive:hover { filter: brightness(1.25); }
+    .slot-item.pressing { transform: scale(0.95); transition: transform 0.1s; }
+    .slot-item.editing { cursor: text; }
+    .slot-item.editing input {
+      background: transparent; border: none; outline: none;
+      color: inherit; font: inherit; font-size: 0.78rem;
+      width: 100%; text-align: center; padding: 0;
+    }
+
+    .spin-btn {
+      background: linear-gradient(135deg, #7c3aed 0%, #0e7490 100%);
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+    }
+    .spin-btn:hover:not(:disabled) {
+      transform: scale(1.04);
+      box-shadow: 0 6px 30px rgba(124,58,237,0.5), 0 0 60px rgba(8,145,178,0.2);
+    }
+    .spin-btn:active:not(:disabled) { transform: scale(0.96); }
+    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .spin-btn.pulsing {
+      opacity: 1 !important;
+      animation: spinPulse 0.7s ease-in-out infinite;
+    }
+    @keyframes spinPulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(124,58,237,0.35); }
+      50%      { box-shadow: 0 4px 40px rgba(124,58,237,0.7), 0 0 80px rgba(8,145,178,0.3); }
+    }
+
+    .gen-btn {
+      background: linear-gradient(135deg, #7c3aed, #a21caf);
+      border-radius: 8px;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+    .gen-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,58,237,0.45); }
+    .gen-btn:active:not(:disabled) { transform: scale(0.97); }
+    .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .copy-btn {
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-radius: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .copy-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(5,150,105,0.4); }
+    .copy-btn.done  { background: linear-gradient(135deg, #047857, #065f46); }
+
+    .results-in { animation: slideUp 0.45s cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .prompt-area {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(168,85,247,0.25);
+      border-radius: 9px;
+      color: #cbd5e1;
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.75;
+      resize: none;
+      width: 100%;
+      padding: 14px 16px;
+    }
+    .prompt-area:focus {
+      outline: none;
+      border-color: rgba(168,85,247,0.5);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.08);
+    }
+
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .loader {
+      width: 17px; height: 17px;
+      border: 2px solid rgba(168,85,247,0.2);
+      border-top-color: #a855f7;
+      border-radius: 50%;
+      animation: spin360 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .glow-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(124,58,237,0.4), rgba(8,145,178,0.35), transparent);
+    }
+    .reel-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .sub-reel-tag {
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .dot-cyan   { box-shadow: 0 0 8px rgba(34,211,238,0.9); }
+    .dot-purple { box-shadow: 0 0 8px rgba(168,85,247,0.9); }
+    .dot-green  { box-shadow: 0 0 8px rgba(74,222,128,0.9); }
+
+    .topic-pill {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+    .topic-pill.active {
+      background: rgba(124,58,237,0.15);
+      border-color: rgba(124,58,237,0.45);
+      color: #a78bfa;
+    }
+    .topic-pill.unit-pill { font-weight: 700; }
+    .topic-pill.unit-pill.active {
+      background: rgba(124,58,237,0.22);
+      border-color: rgba(124,58,237,0.55);
+      color: #c4b5fd;
+    }
+    .topic-pill.unit-pill.partial {
+      background: rgba(124,58,237,0.07);
+      border-color: rgba(124,58,237,0.3);
+      border-style: dashed;
+      color: #7c6ad0;
+    }
+    .topic-pill:hover:not(.active):not(.partial) { border-color: rgba(255,255,255,0.2); color: #94a3b8; }
+
+    .toggle-btn {
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toggle-btn.active {
+      background: rgba(124,58,237,0.2);
+      border-color: rgba(124,58,237,0.5);
+      color: #a78bfa;
+    }
+    .toggle-btn:hover:not(.active) { border-color: rgba(255,255,255,0.2); color: #94a3b8; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #7c3aed;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { background: #a78bfa; }
+    input[type="range"]::-moz-range-thumb {
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #7c3aed;
+      border: none;
+      cursor: pointer;
+    }
+
+    .exam-paper-hdr {
+      background: #0d0d20;
+      border-bottom: 2px solid #c9a227;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .exam-paper-body {
+      background: #fffef7;
+      padding: 26px 30px 32px;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #16120a;
+      font-size: 0.9rem;
+      line-height: 1.85;
+    }
+    .exam-paper-body p + p { margin-top: 0.9rem; }
+    .exam-paper-body strong { font-weight: 700; color: #0a0800; }
+    .exam-paper-body em { font-style: italic; color: #3a2e0a; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #06061a; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.35); border-radius: 3px; }
+
+    @keyframes slop-shimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes slop-wobble {
+      0%,100% { transform: rotate(-1.5deg) scale(1); }
+      50%      { transform: rotate(1.5deg) scale(1.02); }
+    }
+    .slop-title {
+      font-size: clamp(2rem, 8vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      background: linear-gradient(90deg,
+        #ff3cac, #ff6b00, #ffe600, #00ff94,
+        #00c3ff, #a855f7, #ff3cac, #ff6b00);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: slop-shimmer 4s linear infinite, slop-wobble 6s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(255,60,172,0.55)) drop-shadow(0 0 40px rgba(168,85,247,0.3));
+      display: inline-block;
+    }
+  </style>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/bm/bar.css"></head>
+<body class="text-slate-300 antialiased"><div id="bm-bar" class="bm-slopstudy"><a class="bm-brand" href="/bm/"><img src="/geocornsmall.png" alt="">Business Management</a><a href="/bm/#home">Home</a><a href="/bm/#learn">Learn</a><a href="/bm/#remember">Remember</a><a href="/bm/#practise" aria-current="true">Practise and write</a><a href="/bm/#ratibro">RatIBro</a><a href="/bm/#ia">IA</a><a href="/bm/#explore">Explore</a></div>
+
+  <!-- Password gate -->
+  <div id="gateOverlay" style="
+    position:fixed; inset:0; z-index:9999;
+    background:#06061a;
+    display:flex; align-items:center; justify-content:center;
+  ">
+    <div style="
+      background:#0c0c22;
+      border:1px solid rgba(168,85,247,0.35);
+      border-radius:16px;
+      padding:40px 44px;
+      max-width:360px; width:90%;
+      text-align:center;
+      box-shadow:0 0 60px rgba(124,58,237,0.2);
+    ">
+      <div style="font-size:2.2rem; margin-bottom:16px;">🐉</div>
+      <p style="font-size:0.95rem; color:#94a3b8; margin-bottom:22px; letter-spacing:0.01em;">What's our animal?</p>
+      <input id="gateInput" type="text" autocomplete="off" spellcheck="false"
+        placeholder="..."
+        style="
+          width:100%; padding:10px 14px;
+          background:rgba(0,0,0,0.4);
+          border:1px solid rgba(168,85,247,0.3);
+          border-radius:8px;
+          color:#e2e8f0; font-size:0.9rem;
+          text-align:center; outline:none;
+          margin-bottom:14px;
+          font-family:inherit;
+        ">
+      <div id="gateError" style="color:#f87171; font-size:0.78rem; min-height:1.2em; margin-bottom:10px;"></div>
+      <button id="gateBtn" style="
+        width:100%; padding:10px;
+        background:linear-gradient(135deg,#7c3aed,#a21caf);
+        border:none; border-radius:8px;
+        color:#fff; font-size:0.85rem; font-weight:600;
+        cursor:pointer; letter-spacing:0.04em;
+        transition:opacity 0.15s;
+      ">Enter</button>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-4 py-12">
+
+    <header class="text-center mb-10">
+      <div class="mb-3">
+        <span class="slop-title">✦ Slop Study Generator ✦</span>
+      </div>
+      <p class="text-slate-600 text-xs tracking-widest uppercase mb-1">IB Business Management &middot; Case Study Generator</p>
+      <p class="text-slate-700 text-xs italic">(formerly known as CaseGen)</p>
+      <div class="glow-divider mt-7"></div>
+    </header>
+
+    <!-- Controls -->
+    <div class="card card-controls p-5 mb-5">
+      <div class="flex flex-wrap items-center gap-5 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="reel-tag text-slate-500">Style</span>
+          <button class="toggle-btn active" id="btnSurreal">Surreal</button>
+          <button class="toggle-btn" id="btnRealistic">Mostly Realistic</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="reel-tag text-slate-500">Level</span>
+          <button class="toggle-btn active" id="btnSL">SL</button>
+          <button class="toggle-btn" id="btnHL">SL + HL</button>
+        </div>
+      </div>
+      <div class="glow-divider mb-3"></div>
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div style="flex-shrink:0; display:flex; flex-direction:column; gap:5px; align-items:flex-start; padding-top:1px;">
+          <span class="reel-tag text-slate-500">Topics</span>
+          <button id="btnAllTopics" class="topic-pill unit-pill">All</button>
+        </div>
+        <div id="topicsGrid" style="flex:1; display:flex; flex-direction:column; gap:5px;"></div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:7px;">
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="checkCalc" checked class="w-3.5 h-3.5 accent-purple-500">
+          <span style="font-size:0.7rem; color:#94a3b8;">Include calculation questions</span>
+        </label>
+        <span id="termCount" style="font-size:0.68rem; color:#475569;"></span>
+      </div>
+    </div>
+
+    <!-- Slot Machine -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-7">
+
+      <!-- Scenario Reel -->
+      <div class="card card-scenario p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-2 h-2 rounded-full bg-cyan-400 dot-cyan"></div>
+          <span class="reel-tag text-cyan-400">Scenario</span>
+        </div>
+        <span class="sub-reel-tag text-cyan-600">Companies</span>
+        <div id="companiesReel" class="flex flex-col gap-2 mb-3"></div>
+        <span class="sub-reel-tag text-amber-600">Products</span>
+        <div id="productsReel" class="flex flex-col gap-2 mb-3"></div>
+        <span class="sub-reel-tag text-green-600">Locations</span>
+        <div id="locationsReel" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- Theory Reel -->
+      <div class="card card-theory p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-2 h-2 rounded-full bg-purple-400 dot-purple"></div>
+          <span class="reel-tag text-purple-400">Theory</span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div id="th-0" class="slot-item">&#8212;</div>
+          <div id="th-1" class="slot-item">&#8212;</div>
+          <div id="th-2" class="slot-item">&#8212;</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Spin Button -->
+    <div class="flex justify-center mb-10">
+      <button id="spinBtn" class="spin-btn px-11 py-4 text-white font-bold text-sm tracking-wider">
+        <span id="spinLabel">&#9889; SPIN</span>
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="hidden">
+
+      <div class="glow-divider mb-8"></div>
+
+      <!-- Summary -->
+      <div class="card card-result p-5 mb-6">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-5">
+          <div>
+            <span class="reel-tag text-cyan-400 block mb-2">Companies</span>
+            <div id="coTable" class="space-y-1 text-sm text-cyan-100/90"></div>
+          </div>
+          <div>
+            <span class="reel-tag text-amber-400 block mb-2">Products</span>
+            <div id="prTable" class="space-y-1 text-sm text-amber-100/90"></div>
+          </div>
+          <div>
+            <span class="reel-tag text-green-400 block mb-2">Locations</span>
+            <div id="loTable" class="space-y-1 text-sm text-green-100/90"></div>
+          </div>
+          <div>
+            <span class="reel-tag text-purple-400 block mb-2">Theory Terms</span>
+            <div id="thTable" class="space-y-1 text-sm text-purple-100/90"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt -->
+      <div class="card card-output p-5 mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-green-400 dot-green"></div>
+            <span class="reel-tag text-green-400">Prompt</span>
+          </div>
+          <span class="text-slate-600 text-xs">Send to any AI, or use the button below</span>
+        </div>
+        <textarea id="promptOut" class="prompt-area" rows="5" readonly spellcheck="false"></textarea>
+        <div class="flex items-center gap-3 mt-3 flex-wrap">
+          <button id="copyBtn" class="copy-btn px-5 py-2 text-white font-semibold text-xs flex items-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copyLabel">Copy Prompt</span>
+          </button>
+          <button id="generateBtn" class="gen-btn px-6 py-2 text-white font-semibold text-xs flex items-center gap-2" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span id="generateLabel">Generate Case Study</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output: IB exam paper -->
+      <div id="outputCard" class="hidden mt-1" style="border-radius:10px; overflow:hidden; border:1px solid #c9a227;">
+        <div id="outputLoading" class="flex items-center gap-3 px-6 py-5 text-slate-500 text-sm" style="background:#0d0d20;">
+          <div class="loader"></div>
+          <span>Generating case study and questions...</span>
+        </div>
+        <div id="outputContent" class="hidden">
+          <div class="exam-paper-hdr">
+            <div>
+              <div style="font-size:0.58rem; letter-spacing:0.2em; text-transform:uppercase; color:#64748b; font-family:system-ui,sans-serif; font-weight:600;">IB Business Management</div>
+              <div style="font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:#c9a227; font-family:system-ui,sans-serif; font-weight:700; margin-top:3px;">IB Business Management &ndash; Practice Paper</div>
+            </div>
+            <button id="copyOutputBtn" class="copy-btn px-4 py-1.5 text-white font-semibold text-xs flex items-center gap-2">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="copyOutputLabel">Copy</span>
+            </button>
+          </div>
+          <div class="exam-paper-body"><div id="outputText"></div></div>
+        </div>
+        <div id="outputError" class="hidden px-6 py-4 text-sm text-red-400" style="background:#0d0d20;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const overlay = document.getElementById('gateOverlay');
+      if (sessionStorage.getItem('slop_auth') === '1') { overlay.remove(); return; }
+      const input = document.getElementById('gateInput');
+      const err   = document.getElementById('gateError');
+      function attempt() {
+        if (input.value.trim().toLowerCase() === 'dragon') {
+          sessionStorage.setItem('slop_auth', '1');
+          overlay.remove();
+        } else {
+          err.textContent = 'Wrong answer. Try again.';
+          input.value = '';
+          input.focus();
+        }
+      }
+      document.getElementById('gateBtn').addEventListener('click', attempt);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
+      input.focus();
+    })();
+
+    const WORKER_URL = 'https://casegen.samgetsstuffdone.workers.dev';
+
+    const SYSTEM_INSTRUCTION = 'You are an IB Business Management examiner writing engaging case studies for students. Write in a narrative style: give the company a brief backstory, describe a current challenge or decision it faces, and weave financial figures naturally into the story. The case study should read like a short business profile with a human angle, not a financial report. Financial data (costs, prices, revenue) should appear where the story calls for it, not as a list. Then write exam questions at AO2/AO3 level using the theory terms provided. Use IB Command Terms such as Analyse, Evaluate, or To what extent. Number each question. Do not use em dashes. Do not bold words mid-sentence.';
+
+    const COOLDOWN_MS = 60000;
+
+    const WORDS = {
+      surreal: {
+        companies: [
+          'Intergalactic Sandstone Polishers','The Sentient Toaster Collective','Gravity-Defying Hat Importers',
+          'Nebula-Based Accountant Squad','Quantum Soup Architects','Telepathic Hamster Logistics',
+          'Invisible Ink Manufacturers','Time-Traveling Debt Collectors','Dream-Harvesting Conglomerate',
+          'Levitating Llama Enterprises','Bioluminescent Moss Promoters','Psychic Umbrella Repairers',
+          'Parallel Universe Real Estate','Cloud-Sculpting Cooperatives','Subatomic Pizza Bakers',
+          'Extraterrestrial Tea Blenders','Glitch-in-the-Matrix Handymen','Mythological Creature HR',
+          'Astral Plane Interior Design','Robotic Hummingbird Breeders','Void-Saturated Fashion House',
+          'Reverse-Aging Logistics','Multidimensional Stationery Hub','Sentient Dust Bunny Relocators',
+          'Comet-Tail Weavers','Black Hole Garbage Disposal','Shadow-Puppet Private Investigators',
+          'Galactic Hitchhiker Insurance','Binary Star Botanists','Paradox-Proof Safe Crackers',
+          'Liquid Gold Plumbers','Cosmic Dust Sweepers','Ancient Deity PR Firm',
+          'Solar Flare Harnessers','Ghost-Writing Phantoms','Stardust Jewelers',
+          'Aurora Borealis Painters','Memory-Wiping Sanitizers','Gravity-Switch Technicians',
+          'Infinite Loop Consultants'
+        ],
+        products: [
+          'Dehydrated Oceans','Self-Writing Apologies','Inflatable Portals','Bottled Moonlight',
+          'Recursive Breakfast Cereal','Teleporting Socks','Echo-Location Spectacles','Edible Geometry',
+          'Hovering Teapots','Non-Euclidean Suitcases','Instant-Atmosphere Spray','Mood-Altering Wallpaper',
+          'Weightless Lead','Solar-Powered Flashlights','Time-Dilation Watches','Liquid Sound Recordings',
+          'Floating Garden Soil','Synthetic Nostalgia','Anti-Gravity Paperweights','Infinite-Sided Dice',
+          'Universal Translation Chewing Gum','Glowing Water','Frozen Lightning Bolts','Magnetic Memory Foam',
+          'Self-Folding Reality','Invisible Safety Vests','Clockwork Butterflies','Portable Shade',
+          'Scented Static','Dream-Recording Pillowcases','Unbreakable Bubbles','Miniature Black Holes',
+          'Solar System Marbles','Liquid Glass Fabrics','Hover-Boots','Zero-Calorie Sunlight',
+          'Flying Carpets','Telepathic Earplugs','Pocket-Sized Storm Clouds','Reversible Time-Sand'
+        ],
+        locations: [
+          'The Underwater Volcano Library','A Floating Island of Forgotten Keys','The Diamond Desert of Mars',
+          'An Underground Rainforest','The Vertical City of Glass','A Moon Made of Green Cheese',
+          'The Infinite Mirror Maze','A Castle Built of Clouds','The Neon Swamp',
+          'A Forest of Singing Trees','The Bottomless Tea Room','A Planet of Purple Sand',
+          'The Giant Mushroom Valley','A City Inside a Clock','The Crystal Caves of Saturn',
+          'A Village in a Bubble','The Sky-High Treehouse','A Beach of Black Pearls',
+          'The Floating Opera House','A Tunnel Through Time','The Garden of Metal Flowers',
+          'A Mountain of Melting Wax','The City of Echoes','A Bridge Between Dimensions',
+          'The Island of Lost Shadows','A Palace of Perpetual Twilight','The Canyon of Whispers',
+          'A Sea of Liquid Silver','The Flying Observatory','A Fortress of Books',
+          'The Jungle of Gears','A River of Starlight','The Valley of Falling Stars',
+          'A Town Where It Rains Gold','The Labyrinth of Dreams','A Meadow of Blue Fire',
+          'The Tower of Frozen Wind','A Crater of Cosmic Dust','The Archipelago of Wonders',
+          'A Temple of Silent Bells'
+        ]
+      },
+      realistic: {
+        companies: [
+          'Sustainable Timber Co','Urban Logistics Group','Global Fintech Solutions',
+          'Artisan Coffee Roasters','Green Energy Partners','Precision Medical Labs',
+          'Digital Marketing Collective','Boutique Hotel Group','Smart Home Systems',
+          'Specialized Dental Practice','Fleet Management Inc','Independent Publishers',
+          'Craft Brewery Association','Solar Installation Experts','Luxury Car Rentals',
+          'Commercial Real Estate','Cloud Storage Providers','Industrial Design Studio',
+          'Organic Farm Network','Venture Capital Group','Cybersecurity Services',
+          'E-commerce Logistics','Renewable Power Corp','Professional Consulting',
+          'Landscape Architecture','International Logistics','Educational Tech',
+          'Premium Pet Supplies','Wholesale Grocery','Event Planning Inc',
+          'Marine Engineering','Private Equity Firm','Construction Management',
+          'Legal Advisory Group','Public Relations Firm','Travel Management',
+          'Recruitment Agency','Interior Design Firm','Tech Support Services',
+          'Corporate Catering'
+        ],
+        products: [
+          'Electric Scooters','Wireless Earbuds','Ergonomic Office Chairs','Organic Protein Powder',
+          'Smart Thermostats','Reusable Water Bottles','High-Performance Laptops','Solar Chargers',
+          'Sustainable Yoga Mats','Gourmet Chocolate Bars','Noise-Canceling Headphones',
+          'Biodegradable Cleaning Supplies','Professional Cameras','Compact Espresso Machines',
+          'Portable Power Banks','Natural Skincare Serums','Smart Watches','Weighted Blankets',
+          'Designer Sunglasses','Air Purifiers','Mechanical Keyboards','All-Weather Hiking Boots',
+          'Smart Light Bulbs','Electric Toothbrushes','Eco-Friendly Backpacks',
+          'High-Thread Count Linens','Wireless Charging Pads','Fitness Trackers',
+          'Artisan Sourdough','Bamboo Cutting Boards','Premium Olive Oil',
+          'Vacuum Insulated Flasks','Cordless Drills','High-Speed Routers',
+          'Tablet Computers','Memory Foam Pillows','Bluetooth Speakers',
+          'Compact Blenders','Stainless Steel Cookware','LED Desk Lamps'
+        ],
+        locations: [
+          'Downtown Business District','Coastal Resort Town','Suburban Shopping Mall',
+          'Mountain Ski Village','Technology Research Park','University Campus',
+          'Industrial Port','Metropolitan Airport','Rural Farming Community',
+          'Regional Distribution Center','Historic City Center','Medical Research Hub',
+          'Tropical Holiday Island','Urban Arts District','Financial District',
+          'Waterfront Development','Luxury Housing Estate','Sustainable Forest',
+          'National Park','Central Railway Station','Suburban Business Park',
+          'High-Street Retail Row','Corporate Headquarters','Botanical Research Garden',
+          'Convention Center','Marine Terminal','Logistics Warehouse',
+          'Craft Market Square','Modern Hospital Complex','Public Library Plaza',
+          'Government District','Renewable Energy Farm','Scientific Observatory',
+          'Boutique Shopping Street','Urban Parklands','Residential Suburb',
+          'Commercial Office Tower','Port Authority','Exhibition Hall',
+          'International Trade Zone'
+        ]
+      }
+    };
+
+    const THEORY_DATA = [
+      { id:'1', label:'Unit 1', chapters:[
+        { id:'1.1', terms:['Primary sector','Secondary sector','Tertiary sector','Quaternary sector','Entrepreneurship','Start-up challenges','Start-up opportunities'] },
+        { id:'1.2', terms:['Private sector','Public sector','Sole traders','Partnerships','Privately held companies','Publicly held companies','For-profit social enterprises','Cooperatives','Non-governmental organizations (NGOs)'] },
+        { id:'1.3', terms:['Vision statement','Mission statement','Growth','Profit','Protecting shareholder value','Ethical objectives','Strategic objectives','Tactical objectives','Corporate social responsibility (CSR)'] },
+        { id:'1.4', terms:['Internal stakeholders','External stakeholders','Stakeholder conflict'] },
+        { id:'1.5', terms:['Internal economies of scale','External economies of scale','Diseconomies of scale','Internal growth','External growth','Mergers and acquisitions (M&As)','Takeovers','Joint ventures','Strategic alliances','Franchising'] },
+        { id:'1.6', terms:['Host countries'] },
+      ], hlTerms:["Porter's generic strategies",'Simple linear regression'] },
+      { id:'2', label:'Unit 2', chapters:[
+        { id:'2.1', terms:['Human resource planning','Demographic change','Labour mobility','Immigration','Flexi-time','Gig economy','Resistance to change'] },
+        { id:'2.2', terms:['Delegation','Span of control','Levels of hierarchy','Chain of command','Bureaucracy','Centralization','Decentralization','Delayering','Matrix structure','Flat or horizontal charts','Tall or vertical charts'] },
+        { id:'2.3', terms:['Management and leadership','Autocratic','Paternalistic','Democratic','Laissez-faire','Situational leadership'] },
+        { id:'2.4', terms:['Taylor','Maslow','Herzberg motivation-hygiene theory','Salary','Wages','Commission','Performance-related pay','Profit-related pay','Employee share ownership schemes','Fringe payments','Job enrichment','Job rotation','Job enlargement','Empowerment','Purpose','Teamwork','Induction training','On the job training','Off the job training'] },
+        { id:'2.6', terms:['Formal methods of communication','Informal methods of communication','Barriers to communication'] },
+      ], hlTerms:['Force field analysis',"Hofstede's cultural dimensions",'Project-based organization',"Charles Handy's Shamrock Organization",'Scientific thinking','Intuitive thinking',"McClelland's acquired needs theory","Deci and Ryan's self-determination theory",'Equity theory','Expectancy theory','Labour turnover','Formative appraisal','Summative appraisal','360-degree feedback','Self-appraisal','Methods of recruitment','Internal recruitment','External recruitment','Organizational culture',"Handy's Gods of management",'Cultural clashes','Collective bargaining','Work-to-rule','Strike action','Threats of redundancies','Closure and lockouts','Conciliation','Arbitration','Employee participation','Industrial democracy','No-strike agreement','Single-union agreement'] },
+      { id:'3', label:'Unit 3', chapters:[
+        { id:'3.1', terms:['Capital expenditure','Revenue expenditure'] },
+        { id:'3.2', terms:['Personal funds','Retained profit','Sale of assets','Share capital','Loan capital','Overdrafts','Trade credit','Crowdfunding','Leasing','Microfinance providers','Business angels'] },
+        { id:'3.3', terms:['Fixed costs','Variable costs','Direct costs','Indirect costs','Total revenue','Revenue streams'] },
+        { id:'3.4', terms:['Profit and loss account','Balance sheet','Intangible assets'] },
+        { id:'3.5', terms:['Gross profit margin','Profit margin','Return on capital employed (ROCE)','Current ratio','Acid test ratio'] },
+        { id:'3.7', terms:['Profit and cash flow difference','Working capital','Liquidity position','Cash flow forecasts','Investment and profit relationship'] },
+        { id:'3.8', terms:['Payback period','Average rate of return (ARR)'] },
+      ], hlTerms:['Contribution','Straight line method depreciation','Units of production method depreciation','Stock turnover','Debtor days','Creditor days','Gearing ratio','Insolvency','Bankruptcy','Net Present Value (NPV)','Cost centres','Profit centres','Constructing a budget','Variances'] },
+      { id:'4', label:'Unit 4', chapters:[
+        { id:'4.1', terms:['Market orientation','Product orientation','Market share','Market growth'] },
+        { id:'4.2', terms:['Segmentation','Targeting','Positioning','Niche market','Mass market','Unique selling point','Differentiation'] },
+        { id:'4.4', terms:['Primary market research','Secondary market research','Qualitative research','Quantitative research','Quota sampling','Random sampling','Convenience sampling'] },
+        { id:'4.5', terms:['Product life cycle','Product portfolio','Extension strategies','Branding awareness','Branding development','Branding loyalty','Branding value','Cost-plus pricing','Penetration pricing','Loss leader','Predatory pricing','Premium pricing','Above the line promotion','Below the line promotion','Through the line promotion','Social media marketing','Distribution channels','Employee-customer relationships','Delivery processes','Physical evidence'] },
+      ], hlTerms:['Gantt chart','Critical path analysis','Market leadership','Sales forecasting','Dynamic pricing','Competitive pricing','Contribution pricing','Price elasticity of demand','International marketing'] },
+      { id:'5', label:'Unit 5', chapters:[
+        { id:'5.1', terms:['Role of operations management'] },
+        { id:'5.2', terms:['Job production','Batch production','Mass production','Flow production','Mass customization'] },
+        { id:'5.4', terms:['Outsourcing','Subcontracting','Offshoring','Insourcing','Reshoring'] },
+        { id:'5.5', terms:['Total contribution','Contribution per unit','Break-even quantity','Profit or loss','Margin of safety','Target profit output','Target price'] },
+      ], hlTerms:['Lean production','Less waste','Continuous improvement','Kaizen','Just-in-time (JIT)','Cradle to cradle design','Quality control','Quality assurance','Quality circle','Benchmarking','Total quality management (TQM)','National and international quality standards','Local and global supply chain process','Just-in-case (JIC)','Lead time','Buffer stock','Reorder level','Reorder quantity','Capacity utilization rate','Defect rate','Labour productivity','Capital productivity','Productivity rate','Operating leverage','Cost to buy (CTB)','Cost to make (CTM)','Crisis management','Contingency planning','Research and development','Intellectual property protection','Copyrights','Patents','Trademarks','Incremental innovation','Disruptive innovation','Data analytics','Database','Cybersecurity','Cybercrime','Critical infrastructures','Artificial neural networks','Data centres','Cloud computing','Virtual reality','The internet of things','Artificial intelligence','Big data','Customer loyalty programmes','Digital Taylorism','Data mining'] },
+    ];
+
+    let spinning = false;
+    let generating = false;
+    let cooldownTimer = null;
+    let selCompanies = [], selProducts = [], selLocations = [], selTheory = [];
+    let currentStyle = 'surreal';
+    let currentLevel = 'sl';
+    let selectedChapters = new Set();
+    let lastOutputRaw = '';
+
+    function pickUnique(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function buildTheoryPool() {
+      const pool = [];
+      for (const unit of THEORY_DATA) {
+        let unitHasSelection = false;
+        for (const ch of unit.chapters) {
+          if (selectedChapters.has(ch.id)) { pool.push(...ch.terms); unitHasSelection = true; }
+        }
+        if (currentLevel === 'hl' && unitHasSelection) pool.push(...unit.hlTerms);
+      }
+      return pool;
+    }
+
+    function isUnitFull(unit) { return unit.chapters.every(ch => selectedChapters.has(ch.id)); }
+    function isUnitPartial(unit) { return !isUnitFull(unit) && unit.chapters.some(ch => selectedChapters.has(ch.id)); }
+    function areAllSelected() { return THEORY_DATA.every(isUnitFull); }
+
+    function renderTopicGrid() {
+      const grid = document.getElementById('topicsGrid');
+      grid.innerHTML = '';
+      for (const unit of THEORY_DATA) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap;';
+        const full = isUnitFull(unit), partial = isUnitPartial(unit);
+        const uBtn = document.createElement('button');
+        uBtn.className = 'topic-pill unit-pill' + (full ? ' active' : partial ? ' partial' : '');
+        uBtn.textContent = unit.label;
+        uBtn.addEventListener('click', () => toggleUnit(unit.id));
+        row.appendChild(uBtn);
+        for (const ch of unit.chapters) {
+          const cBtn = document.createElement('button');
+          cBtn.className = 'topic-pill' + (selectedChapters.has(ch.id) ? ' active' : '');
+          cBtn.textContent = ch.id;
+          cBtn.addEventListener('click', () => toggleChapter(ch.id));
+          row.appendChild(cBtn);
+        }
+        grid.appendChild(row);
+      }
+      const allBtn = document.getElementById('btnAllTopics');
+      allBtn.className = 'topic-pill unit-pill' + (areAllSelected() ? ' active' : '');
+    }
+
+    function updateTermCount() {
+      const n = buildTheoryPool().length;
+      const el = document.getElementById('termCount');
+      if (el) el.textContent = n + ' term' + (n !== 1 ? 's' : '') + ' available';
+    }
+
+    function toggleChapter(chId) {
+      selectedChapters.has(chId) ? selectedChapters.delete(chId) : selectedChapters.add(chId);
+      renderTopicGrid(); updateTermCount();
+    }
+
+    function toggleUnit(unitId) {
+      const unit = THEORY_DATA.find(u => u.id === unitId);
+      if (!unit) return;
+      if (isUnitFull(unit)) { unit.chapters.forEach(ch => selectedChapters.delete(ch.id)); }
+      else { unit.chapters.forEach(ch => selectedChapters.add(ch.id)); }
+      renderTopicGrid(); updateTermCount();
+    }
+
+    function toggleAll() {
+      if (areAllSelected()) { selectedChapters.clear(); }
+      else { for (const u of THEORY_DATA) for (const ch of u.chapters) selectedChapters.add(ch.id); }
+      renderTopicGrid(); updateTermCount();
+    }
+
+    function initTopicSelector() {
+      const unit1 = THEORY_DATA.find(u => u.id === '1');
+      if (unit1) unit1.chapters.forEach(ch => selectedChapters.add(ch.id));
+      renderTopicGrid();
+      updateTermCount();
+      document.getElementById('btnAllTopics').addEventListener('click', toggleAll);
+    }
+
+    function renderCells(reelId, prefix, count) {
+      const reel = document.getElementById(reelId);
+      reel.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.id = `${prefix}-${i}`;
+        el.className = 'slot-item';
+        el.textContent = '—';
+        reel.appendChild(el);
+      }
+    }
+
+    function updateReelLayout(nCo, nPr, nLo) {
+      renderCells('companiesReel', 'co', nCo);
+      renderCells('productsReel',  'pr', nPr);
+      renderCells('locationsReel', 'lo', nLo);
+    }
+
+    function animateReel(id, pool, finalWord, lockClass, startDelay) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          el.className = 'slot-item spinning';
+          const totalMs = 1800, minInterval = 55, maxInterval = 380;
+          let elapsed = 0;
+          function tick() {
+            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+            const eased = Math.min(elapsed / totalMs, 1) ** 2;
+            const interval = minInterval + (maxInterval - minInterval) * eased;
+            elapsed += interval;
+            if (elapsed >= totalMs) {
+              el.textContent = finalWord;
+              el.className = 'slot-item ' + lockClass;
+              resolve();
+            } else {
+              setTimeout(tick, interval);
+            }
+          }
+          tick();
+        }, startDelay);
+      });
+    }
+
+    function buildPrompt(companies, products, locations, theory) {
+      const co = companies.join(', ');
+      const pr = products.join(' and ');
+      const lo = locations.join(' and ');
+      const th = theory.join(', ');
+      const coLabel = companies.length > 1 ? 'companies' : 'company';
+      const prLabel = products.length > 1 ? 'products' : 'product';
+      const useCalc = document.getElementById('checkCalc').checked;
+      const qSection = useCalc
+        ? `Then write five questions. First write two calculation questions (numbered 1 and 2): each must use a specific IB BM formula drawn from anywhere in the IB BM curriculum, state the formula, and identify the relevant figures from the case study. Then write three analytical questions (numbered 3, 4, and 5) at AO2/AO3 level using the theory terms ${th} and IB Command Terms such as Analyse, Evaluate, or To what extent.`
+        : `Then write three analytical questions (numbered 1, 2, and 3) at AO2/AO3 level using the theory terms ${th} and IB Command Terms such as Analyse, Evaluate, or To what extent.`;
+      const figureNote = useCalc ? ' Make sure the case study contains the specific figures a student would need to attempt calculations.' : '';
+      return `Write a 200-word case study about the ${coLabel} ${co}, which sells the ${prLabel} ${pr} and operates in ${lo}. This is for IB Business Management ${currentLevel.toUpperCase()} students. Give the company a brief backstory and then focus on a specific challenge or decision it is currently facing. Before writing, note that the written questions will be about these theory terms: ${th}.${figureNote} Write as a narrative, not a financial summary. ${qSection}`;
+    }
+
+    function getCellPool(prefix) {
+      const ws = WORDS[currentStyle];
+      return { co: ws.companies, pr: ws.products, lo: ws.locations, th: buildTheoryPool() }[prefix] || [];
+    }
+    function getLockClass(prefix) {
+      return { co: 'locked-companies', pr: 'locked-products', lo: 'locked-locations', th: 'locked-theory' }[prefix];
+    }
+    function getSelections(prefix) {
+      return { co: selCompanies, pr: selProducts, lo: selLocations, th: selTheory }[prefix] || [];
+    }
+
+    function updateResultsTable() {
+      const n = (i, c) => `<span class="text-${c}-700 font-mono text-xs mt-px">${i}.</span>`;
+      document.getElementById('coTable').innerHTML = selCompanies.map((w,i) => `<div class="flex gap-2">${n(i+1,'cyan')}<span>${w}</span></div>`).join('');
+      document.getElementById('prTable').innerHTML = selProducts.map( (w,i) => `<div class="flex gap-2">${n(i+1,'amber')}<span>${w}</span></div>`).join('');
+      document.getElementById('loTable').innerHTML = selLocations.map((w,i) => `<div class="flex gap-2">${n(i+1,'green')}<span>${w}</span></div>`).join('');
+      document.getElementById('thTable').innerHTML = selTheory.map(   (w,i) => `<div class="flex gap-2">${n(i+1,'purple')}<span>${w}</span></div>`).join('');
+    }
+
+    function refreshPrompt() {
+      document.getElementById('promptOut').value = buildPrompt(selCompanies, selProducts, selLocations, selTheory);
+    }
+
+    function enterEditMode(el, prefix, index) {
+      if (el.classList.contains('editing')) return;
+      const saved = el.textContent;
+      el.classList.add('editing');
+      el.innerHTML = '';
+      const input = document.createElement('input');
+      input.value = saved;
+      el.appendChild(input);
+      input.focus();
+      input.select();
+      let done = false;
+      function confirm() {
+        if (done) return;
+        done = true;
+        const val = input.value.trim() || saved;
+        el.innerHTML = '';
+        el.textContent = val;
+        el.classList.remove('editing');
+        getSelections(prefix)[index] = val;
+        updateResultsTable();
+        refreshPrompt();
+      }
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); confirm(); }
+        if (e.key === 'Escape') { done = true; el.textContent = saved; el.classList.remove('editing'); }
+      });
+      input.addEventListener('blur', confirm);
+    }
+
+    async function rerollCell(el, prefix, index) {
+      if (spinning) return;
+      const pool = getCellPool(prefix);
+      const sel  = getSelections(prefix);
+      const others = sel.filter((_, i) => i !== index);
+      const available = pool.filter(w => !others.includes(w));
+      if (!available.length) return;
+      const word = available[Math.floor(Math.random() * available.length)];
+      el.classList.remove('interactive');
+      await animateReel(el.id, pool, word, getLockClass(prefix), 0);
+      el.classList.add('interactive');
+      sel[index] = word;
+      updateResultsTable();
+      refreshPrompt();
+    }
+
+    function attachCellInteraction(el, prefix, index) {
+      if (el.dataset.ia) return;
+      el.dataset.ia = '1';
+      el.classList.add('interactive');
+      el.title = 'Click to reroll · Hold to edit';
+      let timer = null, longFired = false;
+      el.addEventListener('pointerdown', () => {
+        if (spinning || el.classList.contains('editing')) return;
+        longFired = false;
+        el.classList.add('pressing');
+        timer = setTimeout(() => {
+          longFired = true;
+          el.classList.remove('pressing');
+          enterEditMode(el, prefix, index);
+        }, 650);
+      });
+      el.addEventListener('pointerup', () => {
+        clearTimeout(timer);
+        el.classList.remove('pressing');
+        if (!longFired && !spinning && !el.classList.contains('editing')) rerollCell(el, prefix, index);
+        longFired = false;
+      });
+      el.addEventListener('pointercancel', () => { clearTimeout(timer); el.classList.remove('pressing'); longFired = false; });
+      el.addEventListener('contextmenu', e => e.preventDefault());
+    }
+
+    function attachAllCellInteractions() {
+      selCompanies.forEach((_, i) => attachCellInteraction(document.getElementById(`co-${i}`), 'co', i));
+      selProducts.forEach( (_, i) => attachCellInteraction(document.getElementById(`pr-${i}`), 'pr', i));
+      selLocations.forEach((_, i) => attachCellInteraction(document.getElementById(`lo-${i}`), 'lo', i));
+      selTheory.forEach(   (_, i) => attachCellInteraction(document.getElementById(`th-${i}`), 'th', i));
+    }
+
+    function startCooldown() {
+      const btn = document.getElementById('spinBtn');
+      btn.disabled = true;
+      const end = Date.now() + COOLDOWN_MS;
+      cooldownTimer = setInterval(() => {
+        if (spinning) return;
+        const remaining = Math.ceil((end - Date.now()) / 1000);
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          btn.disabled = false;
+          document.getElementById('spinLabel').textContent = '⚡ SPIN';
+        } else {
+          document.getElementById('spinLabel').textContent = `⏳ ${remaining}s`;
+        }
+      }, 200);
+    }
+
+    function renderMarkdown(raw) {
+      const esc = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return '<p>' + esc
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+        .replace(/\n\n+/g, '</p><p>')
+        .replace(/\n/g, '<br>') + '</p>';
+    }
+
+    async function generate() {
+      if (generating) return;
+      generating = true;
+
+      const genBtn        = document.getElementById('generateBtn');
+      const genLabel      = document.getElementById('generateLabel');
+      const outputCard    = document.getElementById('outputCard');
+      const outputLoading = document.getElementById('outputLoading');
+      const outputContent = document.getElementById('outputContent');
+      const outputError   = document.getElementById('outputError');
+
+      genBtn.disabled = true;
+      genLabel.textContent = 'Generating...';
+      outputCard.classList.remove('hidden');
+      outputLoading.classList.remove('hidden');
+      outputContent.classList.add('hidden');
+      outputError.classList.add('hidden');
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: document.getElementById('promptOut').value,
+            systemInstruction: SYSTEM_INSTRUCTION
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || errData?.error || `Worker returned ${response.status}`);
+        }
+
+        const data = await response.json();
+        const text = data?.content?.[0]?.text;
+        if (!text) throw new Error(`[${data?._status}] ${data?.error?.message || JSON.stringify(data?.error) || 'Unexpected response format.'}`);
+
+        lastOutputRaw = text;
+        document.getElementById('outputText').innerHTML = renderMarkdown(text);
+        outputLoading.classList.add('hidden');
+        outputContent.classList.remove('hidden');
+
+      } catch (err) {
+        outputLoading.classList.add('hidden');
+        outputError.classList.remove('hidden');
+        outputError.textContent = `Error: ${err.message}`;
+      }
+
+      genBtn.disabled = false;
+      genLabel.textContent = 'Regenerate';
+      generating = false;
+    }
+
+    async function spin() {
+      if (spinning || cooldownTimer) return;
+
+      const theoryPool = buildTheoryPool();
+      if (theoryPool.length < 3) {
+        alert('Select at least one topic with enough terms (need at least 3).');
+        return;
+      }
+
+      spinning = true;
+
+      // Counts randomised on each spin (sliders removed — see git commit 81f5a60 to restore)
+      const nCo = Math.random() < 0.5 ? 1 : 2;
+      const nPr = Math.random() < 0.5 ? 1 : 2;
+      const nLo = Math.random() < 0.5 ? 1 : 2;
+      const nQ  = 3;
+      const wordSet = WORDS[currentStyle];
+
+      const spinBtn   = document.getElementById('spinBtn');
+      const spinLabel = document.getElementById('spinLabel');
+      const results   = document.getElementById('results');
+      const genBtn    = document.getElementById('generateBtn');
+
+      spinBtn.classList.add('pulsing');
+      spinLabel.textContent = '⚡ SPINNING...';
+      genBtn.disabled = true;
+      document.getElementById('generateLabel').textContent = 'Generate Case Study';
+      startCooldown();
+
+      results.classList.add('hidden');
+      document.getElementById('outputCard').classList.add('hidden');
+
+      updateReelLayout(nCo, nPr, nLo);
+      ['th-0','th-1','th-2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'slot-item';
+        el.textContent = '—';
+      });
+
+      selCompanies = pickUnique(wordSet.companies, nCo);
+      selProducts  = pickUnique(wordSet.products,  nPr);
+      selLocations = pickUnique(wordSet.locations,  nLo);
+      selTheory    = pickUnique(theoryPool, 3);
+
+      const animations = [];
+      let delay = 0;
+      selCompanies.forEach((w, i) => { animations.push(animateReel(`co-${i}`, wordSet.companies, w, 'locked-companies', delay)); delay += 180; });
+      selProducts.forEach( (w, i) => { animations.push(animateReel(`pr-${i}`, wordSet.products,  w, 'locked-products',  delay)); delay += 180; });
+      selLocations.forEach((w, i) => { animations.push(animateReel(`lo-${i}`, wordSet.locations,  w, 'locked-locations',  delay)); delay += 180; });
+      selTheory.forEach(   (w, i) => { animations.push(animateReel(`th-${i}`, theoryPool,         w, 'locked-theory',     delay)); delay += 90; });
+      await Promise.all(animations);
+
+      updateResultsTable();
+      refreshPrompt();
+
+      results.classList.remove('hidden');
+      results.classList.remove('results-in');
+      void results.offsetWidth;
+      results.classList.add('results-in');
+
+      attachAllCellInteractions();
+
+      spinBtn.classList.remove('pulsing');
+      spinning = false;
+      genBtn.disabled = false;
+    }
+
+
+    // Style toggle
+    document.getElementById('btnSurreal').addEventListener('click', () => {
+      currentStyle = 'surreal';
+      document.getElementById('btnSurreal').classList.add('active');
+      document.getElementById('btnRealistic').classList.remove('active');
+    });
+    document.getElementById('btnRealistic').addEventListener('click', () => {
+      currentStyle = 'realistic';
+      document.getElementById('btnRealistic').classList.add('active');
+      document.getElementById('btnSurreal').classList.remove('active');
+    });
+
+    // Level toggle — SL = SL terms only, HL = SL + HL terms
+    document.getElementById('btnSL').addEventListener('click', () => {
+      currentLevel = 'sl';
+      document.getElementById('btnSL').classList.add('active');
+      document.getElementById('btnHL').classList.remove('active');
+      updateTermCount();
+    });
+    document.getElementById('btnHL').addEventListener('click', () => {
+      currentLevel = 'hl';
+      document.getElementById('btnHL').classList.add('active');
+      document.getElementById('btnSL').classList.remove('active');
+      updateTermCount();
+    });
+
+    document.getElementById('spinBtn').addEventListener('click', spin);
+    document.getElementById('generateBtn').addEventListener('click', generate);
+    document.getElementById('checkCalc').addEventListener('change', refreshPrompt);
+
+    document.getElementById('copyBtn').addEventListener('click', function() {
+      const text = document.getElementById('promptOut').value;
+      if (!text) return;
+      const lbl = document.getElementById('copyLabel');
+      navigator.clipboard.writeText(text).then(() => {
+        this.classList.add('done'); lbl.textContent = 'Copied!';
+        setTimeout(() => { this.classList.remove('done'); lbl.textContent = 'Copy Prompt'; }, 2000);
+      }).catch(() => {
+        document.getElementById('promptOut').select();
+        document.execCommand('copy');
+        this.classList.add('done'); lbl.textContent = 'Copied!';
+        setTimeout(() => { this.classList.remove('done'); lbl.textContent = 'Copy Prompt'; }, 2000);
+      });
+    });
+
+    document.getElementById('copyOutputBtn').addEventListener('click', function() {
+      if (!lastOutputRaw) return;
+      const lbl = document.getElementById('copyOutputLabel');
+      navigator.clipboard.writeText(lastOutputRaw).then(() => {
+        this.classList.add('done'); lbl.textContent = 'Copied!';
+        setTimeout(() => { this.classList.remove('done'); lbl.textContent = 'Copy'; }, 2000);
+      }).catch(() => {
+        this.classList.add('done'); lbl.textContent = 'Copied!';
+        setTimeout(() => { this.classList.remove('done'); lbl.textContent = 'Copy'; }, 2000);
+      });
+    });
+
+    initTopicSelector();
+    updateReelLayout();
+  </script>
+
+</body>
+</html>
