@@ -1,0 +1,38 @@
+# BM portal, `/bm`: plan
+
+Agreed with Sam on 2026-12-04. A one-stop portal for learning IB Business Management, usable by any student or school, with **no weekly updating**. Organised by what the student is doing, not by syllabus and not by week. Deep integration is preferred over a page of links to old sites.
+
+## Structure
+
+| Tab | Contents |
+|---|---|
+| Home | Three review questions, then a "Got ten minutes?" row (Birds of a Feather, Definition Drill, BusiNews). Nothing else: Sam does not want it crowded |
+| Learn | IBBM notes, Business Management Toolkit, You're the Boss, Stock Shock |
+| Remember | Definition Drill, Birds of a Feather (its main home), toolkit grid |
+| Practise and write | Exam technique, Slop Study, BM samples (later), bmgrind (later) |
+| RatIBro | Kept whole, as its own tab. Not merged with bmgrind or Definition Drill |
+| IA | Busia (tab is called "IA") |
+| Explore | BusiNews, case studies, Newbiz |
+
+## Decisions
+
+- Review Questions stops being a separate entry; its questions become the front page. Keep a full-screen classroom view (`/qreview`) reachable.
+- The bank holds **questions only, no answers**. Answers would need drafting and Sam's checking.
+- bmgrind: keep space, but do not show it publicly until Sam is ready. Its case bank stays private.
+- BM samples: later, reusing the `/samples` step-by-step format, probably at `/samples/bm/`.
+- Future: "Where am I at?" quick quiz (recall plus short application questions; a signal only). Possible calendar with no dates to maintain.
+- Out: marketinghub (superseded by IBBM), ibnews.
+- RatIBro: leave its workings, sign-in and saved progress alone.
+- Moving tools must not strand saved browser progress, and old addresses must keep working or redirect.
+
+## Stages
+
+- [x] 1. Shell at `/bm`, unlinked and noindex, linking to the existing tools
+- [ ] 2. Common header, navigation and look across the tools, with a way back to `/bm`
+- [ ] 3. Real integration: IBBM and Busia content, toolkit pages (a page per tool), permanent toolkit grid (now inside the temporary `/bmrevision`), search
+- [ ] 4. Review question answers, drafted then checked by Sam
+- [ ] 5. Link from the homepage when Sam says so
+
+## Models
+
+Opus for shared layout, sign-in or saved-progress work and drafting answers; Sonnet for moving and restyling pages; Haiku for link checks. Subagents only when Sam asks.
