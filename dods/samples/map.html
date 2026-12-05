@@ -64,7 +64,7 @@
 
 <script src="../vendor/maplibre/maplibre-gl.js"></script>
 <script type="module">
-import { excerptFragment } from '../js/excerpt.js';
+import { excerptFragment } from '../js/excerpt.js?v=20261205b';
 const C = { paper: '#F4F3EF', ink: '#2A2622', ink2: '#5C554E', ink3: '#6B645C', red: '#A3412F', sea: '#8A9BA3', seaFill: '#DDE3E5', seaInk: '#566A75', rule: '#C9C5BC' };
 const NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']];
 const glyphs = location.href.replace(/samples\/[^/]*$/, '') + 'glyphs/{fontstack}/{range}.pbf';
@@ -115,7 +115,7 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const fmt = (a, b) => { if (!a) return ''; const [y, m, d] = a.split('-').map(Number); if (!b || b === a) return `${d} ${MONTHS[m-1]} ${y}`;
   const [y2, m2, d2] = b.split('-').map(Number); return m === m2 ? `${d} to ${d2} ${MONTHS[m-1]} ${y}` : `${d} ${MONTHS[m-1]} to ${d2} ${MONTHS[m2-1]} ${y2}`; };
 
-Promise.all(['../data/route.geojson', '../data/places.json', '../data/excerpts.json', '../data/diary.json'].map(u => fetch(u).then(r => r.json())))
+Promise.all(['../data/route.geojson?v=20261205b', '../data/places.json?v=20261205b', '../data/excerpts.json?v=20261205b', '../data/diary.json?v=20261205b'].map(u => fetch(u).then(r => r.json())))
 .then(([route, places, ex, diary]) => {
   const P = Object.fromEntries(places.map(p => [p.id, p]));
   const byPlace = {}; for (const e of ex.excerpts) (byPlace[e.place] ||= []).push(e);
