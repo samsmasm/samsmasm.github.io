@@ -35,6 +35,10 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 | `people.html` | People in the diary, from data/people.json, with an optional picture per person from `data/people_images.json` (`{ "<id>": {"src": "people/x.jpg", "alt": "...", "credit": "..."} }`, empty: Claude may not add photos of real people; Sam can) | Stage 4 |
 | `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF made from it with headless Chrome (A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
 | `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by a script on Sam's Mac (rotate, crop at gutter, contrast). Pages 5 to 37 mapped by order and checked on eight pages | Stage 4 |
+| `book.html` | The journal (stage 4): page turn (StPageFlip, vendored) on wide screens with notes in the outer margins and the originals under the book; one continuous scroll under 1000px; person drawer; jump list; #p42 and #M_anchor links. Leaves follow the original book: even pages on the left | Stage 4, first version |
+| `people.html` | People in the diary, from data/people.json, with an optional picture per person from `data/people_images.json` (`{ "<id>": {"src": "people/x.jpg", "alt": "...", "credit": "..."} }`, empty: Claude may not add photos of real people; Sam can) | Stage 4 |
+| `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF made from it with headless Chrome (A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
+| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by a script on Sam's Mac (rotate, crop at gutter, contrast). Pages 5 to 37 mapped by order and checked on eight pages | Stage 4 |
 | `data/route.geojson` | 40 legs: mode, confidence (described/reconstructed), vessel, pages, note, geometry. Longitudes run on past 180 for the homeward voyage so the loop draws unbroken | Stage 2, done except rail refinement |
 | `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, built from `tools/excerpts_src.py` by `tools/build_excerpts.py` (each checked against diary.json) | Stage 2, for Sam to review |
 | `data/figures.json`, `figures.csv` | 84 then-and-now figures, quotes verified against diary.json | Stage 2/5, 1885 side only |
@@ -50,6 +54,10 @@ python3 tools/build_legs.py data/route.geojson data/places.json data/rail_waypoi
 ## Checking routes against the real coastline
 
 Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake and boat legs were checked against the OpenFreeMap water polygons in the built-in browser on the live map page: `map.queryRenderedFeatures` on the `water` layer at densified route points, after `map.jumpTo` and `map.redraw()`. The pane is usually hidden, so timers are throttled: wait with a MessageChannel loop, not setTimeout. Fixed on 5 December 2026: Auckland approach (now the Rangitoto Channel, not over Rangitoto), Great Mercury Island (landing at Huruhi Harbour; Peach Tree Grove behind Peachgrove Bay at the south end, from a comment on the transcription), Mercury Bay, Lake Wakatipu, Lake Tarawera, Wellington, Lyttelton and Otago harbours, Cook Strait (east of Arapawa Island).
+
+## Sam's intro on the site
+
+`js/pages.js introHtml()` leaves out two paragraphs of Sam's intro that belong to the Word file: the note about adding Word comments and the contact line with his phone number and email addresses (the site has the feedback form instead). Everything else is his text unchanged.
 
 ## Sam's intro on the site
 
