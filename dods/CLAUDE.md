@@ -11,7 +11,8 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 3. Use pandoc 3.x (the cloud container has 3.1.3). **Pandoc 2.9 on Sam's Mac mishandles the tracked changes inside links** (it drops "&", "Mr Michie", "[K?]" and more). The parser output was checked word for word against both the docx (pandoc 3) and `website handover/data/transcription.md`: 12,350 words, no differences.
 4. People entries: always carry the review note (researched in 2026 by Claude, not reviewed). People text is taken from the docx, not the older people.json, because Sam has edited it there (e.g. his own notes under Henry Dods).
 5. No em dashes anywhere in site text. Dods's own drawn line (block 31) is shown as a short CSS rule, not a dash character.
-6. Not committed or pushed yet. Nothing here is linked from any index.
+6. Pushed 5 December 2026; nothing here is linked from any index.
+7. **Pushing:** git push does not work from Sam's Mac folder through the desktop bridge (blocked). Link the repo to the session with add_repo (push access), clone, register_repo_root, copy the changes in and push from the cloud clone. Then `git fetch` and `git reset --keep origin/main` in the Mac copy so the two match.
 
 ## What is here (status 5 December 2026)
 
