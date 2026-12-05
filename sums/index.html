@@ -1449,7 +1449,26 @@ function seq5Q() {
   const hide = k === 'neg' ? pickOne([3, 4, 4]) : rnd(0, 4), ans = terms[hide];
   return { kind: 'seq', terms, hide, ans, neg: ans < 0, say: terms.map((v, i) => i === hide ? 'what' : v < 0 ? `minus ${-v}` : v).join(', ') + '?' };
 }
+// Year 6 (F1c): counting with negative numbers. Below 0 all the way (−6, −8, −10, or
+// −14, −12, −10 forwards), or across 0 going up (−7, −4, −1, 2, 5) or down; any term can
+// be hidden. As in Year 5 a negative answer prints its minus before the line.
+function seq6Q() {
+  const k = pickOne(['below', 'up', 'down']), step = pickOne([1, 2, 2, 3, 4, 5, 10]);
+  let terms;
+  if (k === 'below') {
+    const s = step >= 5 ? -rnd(1, step === 10 ? 2 : 4) * step : -rnd(1, 12); // the term nearest 0 (never past −60)
+    terms = range(0, 4).map(i => s - i * step);
+    if (Math.random() < 0.5) terms = terms.reverse(); // forwards, up towards 0
+  } else {
+    const s = -(rnd(1, 3) * step + (step >= 5 ? 0 : rnd(0, step - 1))); // below 0, and 4 steps on is above 0
+    terms = range(0, 4).map(i => s + i * step);
+    if (k === 'down') terms = terms.reverse();
+  }
+  const hide = rnd(0, 4), ans = terms[hide];
+  return { kind: 'seq', yr: 6, type: k, terms, hide, ans, neg: ans < 0, say: terms.map((v, i) => i === hide ? 'what' : v < 0 ? `minus ${-v}` : v).join(', ') + '?' };
+}
 function seqQ(yr) {
+  if (yr === 6) return seq6Q();
   if (yr === 5) return seq5Q();
   for (let t = 0; t < 60; t++) {
     let step, start, max;
@@ -2729,6 +2748,7 @@ const DEC_KINDS = ['pic', 'line', 'addsub', 'ten'];
 const decTwo = (v, q) => ({ kind: 'dec', two: true, dp: 1, parts: [Math.floor(v / 10), v % 10], v, ans: tenths(v), ...q });
 function decQ(yr, kinds) {
   const kind = pickOne(kinds);
+  if (yr === 6) return dec6Q(kind);
   if (yr === 5) return dec5Q(kind);
   if (kind === 'pic') {
     if (Math.random() < 0.25) { // the fraction link: 3/10 = 0.3, 1/2 = 0.5
@@ -2807,6 +2827,63 @@ function dec5Q(kind) {
   }
   return hTwo(23 * 10, { form: 'expr', text: '23 ÷ 10', say: '23 divided by 10' });
 }
+// Decimals, Year 6 (F1c): thousandths. Values kept in thousandths (1235 = 1.235);
+// every decimal answer is two blanks with q.dp = 3 (0.005 is 005 after the point;
+// 0.25 may be written 25 or 250). A thousandth is too small to draw on a card, so
+// Picture is the fraction link (2/5, 3/4, 45/1000) or expanded form (3 + 0.4 + 0.007).
+// Number line: one hundredth cut into thousandths. Add and take away to three
+// places (some a tenth or hundredth with a thousandth); × and ÷ by 10, 100, 1,000.
+const tstr = v => (v / 1000).toFixed(3).replace(/\.?0+$/, ''); // 5 → "0.005", 250 → "0.25"
+const kTwo = (v, q) => ({ kind: 'dec', yr: 6, two: true, dp: 3, parts: [Math.floor(v / 1000), v % 1000], v, ans: tstr(v), ...q });
+function dec6Q(kind) {
+  for (let t = 0; t < 300; t++) {
+    if (kind === 'pic') {
+      if (Math.random() < 0.5) { // the fraction link
+        const f = pickOne(['fifth', 'quarter', 'th', 'th', 'h']);
+        let n, d;
+        if (f === 'fifth') [n, d] = [rnd(1, 4), 5];
+        else if (f === 'quarter') [n, d] = pickOne([[1, 4], [3, 4], [1, 2]]);
+        else if (f === 'h') { [n, d] = [rnd(1, 99), 100]; if (n % 10 === 0) continue; }
+        else { [n, d] = [rnd(1, 999), 1000]; if (n % 10 === 0) continue; }
+        return kTwo(n * 1000 / d, { form: 'frac', n, d, say: `${n} over ${d}. Write it as a decimal.` });
+      }
+      // expanded form: a thousandths part and one or two of ones, tenths, hundredths (zero parts left out)
+      const ds = [rnd(1, 9), rnd(1, 9), rnd(1, 9)], keep = Math.random() < 0.5 ? 1 : 2, on = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, keep);
+      const th = rnd(1, 9), place = [1000, 100, 10], parts = [0, 1, 2].filter(i => on.includes(i)).map(i => ds[i] * place[i]).concat(th);
+      if (Math.random() < 1 / 3) parts.sort(() => Math.random() - 0.5); // shuffled about a third of the time
+      const text = parts.map(tstr).join(' + ');
+      return kTwo(sumOf(parts), { form: 'expr', text, say: signWords(text) });
+    }
+    if (kind === 'line') { // between t/100 and (t+1)/100, never on an end
+      const h = rnd(1, 199);
+      return kTwo(h * 10 + rnd(1, 9), { form: 'hline', lo: h * 10 });
+    }
+    if (kind === 'addsub') {
+      const op = pickOne(['+', '−']), mix = Math.random() < 0.35; // a tenth or a hundredth with a thousandth: 0.4 + 0.125
+      let a = rnd(11, 8999), b = mix ? (Math.random() < 0.5 ? rnd(1, 9) * 100 : rnd(1, 99) * 10) : rnd(11, Math.random() < 0.5 ? 999 : 4999);
+      if (a % 10 === 0 || (!mix && b % 10 === 0)) continue;
+      if (Math.random() < 0.5) [a, b] = [b, a];
+      if (op === '−' && b >= a) [a, b] = [b, a];
+      const r = op === '+' ? a + b : a - b;
+      if (r <= 0 || r % 1000 === 0) continue;
+      const text = `${tstr(a)} ${op} ${tstr(b)}`;
+      return kTwo(r, { form: 'expr', text, say: signWords(text) });
+    }
+    // × and ÷ by 10, 100, 1,000: 7 ÷ 1000 = 0.007, 3.5 ÷ 100 = 0.035, 0.045 × 100 = 4.5, 0.007 × 1000 = 7 (one blank)
+    const by = pickOne([10, 100, 1000]);
+    if (Math.random() < 0.5) {
+      const x = Math.random() < 0.5 ? rnd(1, 9999) * 1000 : Math.random() < 0.5 ? rnd(1, 999) * 100 : rnd(1, 999) * 10; // the number shown, in thousandths
+      if (x % 10000 === 0 || x % by || (x / by) % 1000 === 0) continue; // never a round number, the answer to three places and never whole
+      return kTwo(x / by, { form: 'expr', text: `${tstr(x)} ÷ ${by}`, say: `${tstr(x)} divided by ${by}` });
+    }
+    const v = rnd(1, 9999); // the number shown, in thousandths
+    if (v % 1000 === 0 || v * by / 1000 > 9999) continue;
+    const r = v * by, text = `${tstr(v)} × ${by}`, say = `${tstr(v)} times ${by}`;
+    if (r % 1000 === 0) return { kind: 'expr', text, say, ans: r / 1000 };
+    return kTwo(r, { form: 'expr', text, say });
+  }
+  return kTwo(35, { form: 'expr', text: '3.5 ÷ 100', say: '3.5 divided by 100' });
+}
 // a hundred square for each whole one, then one with v % 100 shaded, a column of ten at a time
 function decGridSvg(v) {
   const full = Math.floor(v / 100), part = v % 100, nb = full + (part ? 1 : 0), u = 3.2, S = 10 * u, gap = 4;
@@ -2829,7 +2906,8 @@ function decHLineSvg(q) {
   const ax = 10 + (q.v - q.lo) * 10;
   s += `<path d="M${ax} 2v12" stroke-width="1.4"/><path d="M${ax - 3.2} 10.5 L${ax} 15.5 L${ax + 3.2} 10.5z" fill="currentColor" stroke="none"/>`;
   const lab = (x, t) => `<text x="${x}" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">${t}</text>`;
-  return s + lab(10, (q.lo / 100).toFixed(1)) + lab(110, ((q.lo + 10) / 100).toFixed(1)) + '</svg>';
+  const [u, f] = q.dp === 3 ? [1000, 2] : [100, 1]; // Year 6: a hundredth cut into thousandths (0.23 to 0.24)
+  return s + lab(10, (q.lo / u).toFixed(f)) + lab(110, ((q.lo + 10) / u).toFixed(f)) + '</svg>';
 }
 // bars cut into ten: full bars for the ones, then one bar with some tenths shaded.
 // Always drawn in the room of three bars, so every card prints the same size.
@@ -4249,7 +4327,7 @@ const ACTS = {
   seq: {
     name: 'Number patterns', ages: [5, 8], setup: 'opts', say: 'What number is missing?',
     pic: textSvg(['2, 4, 6, ?']),
-    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · 1s, 2s, 10s'], [2, '2 · 3s, 5s, to 120'], [3, '3 · 4s, 8s, 100s, growing'], [4, '4 · 7s, 25s, 1000s, doubling'], [5, '5 · 12s, 100,000s, decimals, below 0']] }],
+    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · 1s, 2s, 10s'], [2, '2 · 3s, 5s, to 120'], [3, '3 · 4s, 8s, 100s, growing'], [4, '4 · 7s, 25s, 1000s, doubling'], [5, '5 · 12s, 100,000s, decimals, below 0'], [6, '6 · below 0, up and down']] }],
     defaults: age => ({ yr: age === 5 ? 1 : 3, n: age === 5 ? 6 : 12 }),
     make: c => seqQ(c.yr),
     key: c => `seq~${c.yr}|${c.n}`,
@@ -4401,13 +4479,13 @@ const ACTS = {
     name: 'Decimals', ages: [8], setup: 'opts', say: 'Write the decimal.',
     pic: decBarsSvg(13),
     options: [
-      { key: 'yr', label: 'Year', values: [[4, '4 · tenths'], [5, '5 · hundredths']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['pic', 'Picture'], ['line', 'Number line'], ['addsub', 'Add and take away'], ['ten', '× and ÷ by 10 (100 in Year 5)']] },
+      { key: 'yr', label: 'Year', values: [[4, '4 · tenths'], [5, '5 · hundredths'], [6, '6 · thousandths']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['pic', 'Picture or fraction'], ['line', 'Number line'], ['addsub', 'Add and take away'], ['ten', '× and ÷ by 10 (100 in Year 5, 1000 in Year 6)']] },
     ],
     defaults: () => ({ yr: 4, kinds: ['pic', 'line', 'addsub', 'ten'], n: 12 }),
     make: c => decQ(c.yr, c.kinds),
     key: c => `dec~${c.yr}|${DEC_KINDS.filter(k => c.kinds.includes(k)).join(',')}|${c.n}`,
-    label: k => { const [y, kinds, n] = k.split('|'); return `Decimals · Year ${y} · ${kinds.split(',').map(x => ({ pic: 'picture', line: 'number line', addsub: '+ −', ten: y === '5' ? '× ÷ 10, 100' : '× ÷ 10' })[x]).join(', ')} · ${n} questions`; },
+    label: k => { const [y, kinds, n] = k.split('|'); return `Decimals · Year ${y} · ${kinds.split(',').map(x => ({ pic: y === '6' ? 'fraction, parts' : 'picture', line: 'number line', addsub: '+ −', ten: y === '6' ? '× ÷ 10, 100, 1000' : y === '5' ? '× ÷ 10, 100' : '× ÷ 10' })[x]).join(', ')} · ${n} questions`; },
   },
   units: {
     name: 'Change units', ages: [8], setup: 'opts', say: 'Change it to the other unit.',
@@ -5013,13 +5091,14 @@ function qMarkup(q) {
       pw = txt.length * 0.56;
     } else {
       top = `<div class="words">${q.form === 'frac' ? `<span class="fr"><span>${q.n}</span><span>${q.d}</span></span>` : q.text}</div>`;
-      pw = q.form === 'frac' ? (q.d === 100 ? 2.4 : 2) : q.text.length * 0.56;
+      pw = q.form === 'frac' ? (q.d === 1000 ? 2.9 : q.d === 100 ? 2.4 : 2) : q.text.length * 0.56;
     }
-    const eq = q.form === 'frac' || q.form === 'expr' || q.form === 'seq', ln = '<span class="ln"></span>';
+    // three places (Year 6): a longer line after the point
+    const eq = q.form === 'frac' || q.form === 'expr' || q.form === 'seq', ln = '<span class="ln"></span>', ln2 = q.dp === 3 ? '<span class="ln w"></span>' : ln, more = q.dp === 3 ? 0.6 : 0;
     return {
       cls: 'pic2', anchor: '.sep',
-      html: `${top}<div class="ans">${q.form === 'seq' ? '<span class="bx"></span>' : ''}${eq ? '<span class="u">=</span>' : ''}${ln}<span class="sep pt">.</span>${ln}</div>`,
-      vars: { '--h': ph + 3.3, '--c': Math.max(pw, eq ? 5.6 + (q.form === 'seq' ? 1.2 : 0) : 4.9) + 1.2 },
+      html: `${top}<div class="ans">${q.form === 'seq' ? '<span class="bx"></span>' : ''}${eq ? '<span class="u">=</span>' : ''}${ln}<span class="sep pt">.</span>${ln2}</div>`,
+      vars: { '--h': ph + 3.3, '--c': Math.max(pw, (eq ? 5.6 + (q.form === 'seq' ? 1.2 : 0) : 4.9) + more) + 1.2 },
     };
   }
   // change units: "3 weeks", then "= ___ days", or two blanks "= __ h __ min"

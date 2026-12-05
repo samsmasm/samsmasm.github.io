@@ -326,14 +326,14 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19): Order (new), True or false, Times and divide, Story sums; and Times bonds' Kind Squares and cubes (Times bonds has no Year row).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns; and Times bonds' Kind Squares and cubes (Times bonds has no Year row).
 
 ### Number
 - Read, write, compare and order any whole number.
 - Factor pairs of any product up to 12 × 12.
 - Round to the nearest 10 up to the nearest million; round hundredths to the nearest whole or tenth.
 - Square and cube numbers and the ² and ³ signs. Knows: squares to 144, cubes to 125. ✓ (Order, Year 6: squares inside sums, 5 + 3², (4 + 8)², F1a; Times bonds, Kind Squares and cubes: 7² = ___, ☐² = 49, 3³ = ___, F1b)
-- Count forwards and backwards with negative numbers (from −6, back in 2s).
+- Count forwards and backwards with negative numbers (from −6, back in 2s). ✓ (Number patterns, Year 6: below 0 back and forwards, −6, −8, −10, and across 0 up and down, −7, −4, −1, 2, 5; a minus printed before the line when the answer is below 0; F1c)
 
 ### Operations
 - Order of operations: brackets, then squaring, then × and ÷ left to right, then + and − left to right. ✓ (Order, Year 6: pairs of sums that differ only in their brackets, 3 + 4 × 2 and (3 + 4) × 2, 10 − 4 + 3 and 10 − (4 + 3); F1a)
@@ -343,12 +343,12 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19): Order (new), True or false, Times 
 - Write the remainder as a whole number, a fraction or a rounded decimal, whichever suits the story (⅙ of 31 = 31 ÷ 6 = 5⅙). ✓ partly (Story sums, Year 6: the story decides, round up for vans or trips, round down for full boxes, or what is left over; whole numbers only, no fraction or decimal remainders; F1b)
 
 ### Fractions, decimals, percentages and money
-- Tenths, hundredths and thousandths; compare and order numbers to three decimal places.
+- Tenths, hundredths and thousandths; compare and order numbers to three decimal places. ✓ partly (Decimals, Year 6: thousandths as fractions, 45/1000 = 0.045, expanded form 3 + 0.4 + 0.007, and on a line from 0.23 to 0.24; comparing to three places not yet; F1c)
 - Know ½, ¼, ¾, ⅕, ⅖, ⅗, ⅘ as decimals and percentages; change decimals to fractions and percentages (0.31 = ³¹⁄₁₀₀ = 31%).
-- Multiply and divide by 10, 100 and 1,000 (1.3 × 10 = 13).
+- Multiply and divide by 10, 100 and 1,000 (1.3 × 10 = 13). ✓ (Decimals, Year 6: 7 ÷ 1000 = 0.007, 3.5 ÷ 100 = 0.035, 0.045 × 100 = 4.5; F1c)
 - Find equal fractions and simplify them; compare and order fractions where one bottom number is a multiple of all the others; change between mixed numbers and improper fractions.
 - Add and subtract fractions and mixed numbers where one bottom number is a multiple of the other.
-- Add and subtract decimals to three places.
+- Add and subtract decimals to three places. ✓ (Decimals, Year 6: 2.345 + 1.27, 0.4 − 0.125; F1c)
 - A non-unit fraction of a number (⅔ of 240); the whole from a non-unit fraction (¾ of a set is 90).
 - 1%, 10%, 20%, 25%, 50% and 75% of a number; the whole from a percentage (75% is 24).
 - Compare two amounts and find missing values with fractions, decimals and percentages.

@@ -158,7 +158,7 @@ const fakeSpeech = () => {
   const sugg = await page.evaluate(() => [0, 1, 2, 3, 6, 8].map(y => {
     setYear(y); return `${y}:${view}:${group()}:${reads() ? 'r' : '-'}:${loadCfg('clock').yr}:${loadCfg('seq').yr}:${loadCfg('clock').n}`;
   }).join(' '));
-  ok(sugg === '0:1:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:5:5:12 8:6:8:-:5:5:12', 'year → page, tiles, read aloud, starting year: ' + sugg);
+  ok(sugg === '0:1:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:5:6:12 8:6:8:-:5:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
   await page.click('#yearTiles [data-year="2"]');
   ok((await tiles('#actTiles')).length === 24 &&(await page.$eval('#title', e => e.textContent)) === 'Everyone · Year 2', 'Year 2: its own page');
   await page.click('#actTiles [data-act="graph"]');
@@ -168,7 +168,7 @@ const fakeSpeech = () => {
   await page.click('#yearTiles [data-year="8"]');
   ok(await page.evaluate(() => view === 6 && /highest so far/.test($('#yMine').textContent) && $('#yMine').textContent.includes('Year 8')), 'Year 8: the Year 6 page, marked the highest so far');
   const p6 = await tiles('#actTiles');
-  ok(p6.includes('Order') && p6.includes('True or false') && p6.includes('Times and divide') && p6.includes('Story sums') && p6.includes('Sums') && p6.includes('Arrays') && !p6.includes('Add and take away') && !p6.includes('Chance'), 'Year 6 page: Order, True or false, Times and divide, Story sums and the older tiles without years (F1b) ' + p6.join(', '));
+  ok(p6.includes('Order') && p6.includes('True or false') && p6.includes('Times and divide') && p6.includes('Story sums') && p6.includes('Decimals') && p6.includes('Number patterns') && p6.includes('Sums') && p6.includes('Arrays') && !p6.includes('Add and take away') && !p6.includes('Chance'), 'Year 6 page: Order, True or false, Times and divide, Story sums, Decimals, Number patterns and the older tiles without years (F1c) ' + p6.join(', '));
   await page.evaluate(() => turnPage(-1));
   const y5 = await tiles('#actTiles');
   ok(['Add and take away', 'Times and divide', 'Number patterns', 'Place value', 'Sums', 'Decimals', 'Money', 'Clocks', 'Change units', 'Angles', 'Map', 'Shapes', 'Graphs'].every(t => y5.includes(t)) && !y5.includes('Rulers'), 'Year 5 page: the activities with a Year 5 (and the older tiles without years), not the Year 4-only ones ' + y5.join(', '));
@@ -1087,6 +1087,28 @@ const fakeSpeech = () => {
     c.q = { kind: 'seq', terms: [9, 6, 3, 0, -3], hide: 3, ans: 0, neg: false }; layout(c); sizeCanvas(c);
     return minus && r.ok && r.text === '−2' && !c.el.querySelector('.al').textContent.includes('−');
   }), 'below 0: the minus is printed before the line, she writes 2 for −2 (read as −2)');
+  // F1c: Number patterns Year 6: below 0 both ways, and across 0 going up or down
+  const s6 = await page.evaluate(() => {
+    const bad = [], kinds = {}, hid = { neg: 0, pos: 0 };
+    for (let i = 0; i < 600; i++) {
+      const q = seqQ(6), t = q.terms, d = t[1] - t[0];
+      if (t.length !== 5 || !t.every((v, j) => !j || v - t[j - 1] === d) || !d || q.ans !== t[q.hide] || q.neg !== (q.ans < 0) || Math.min(...t) >= 0 || Math.abs(Math.min(...t)) > 60 || Math.max(...t) > 60) bad.push(JSON.stringify(q));
+      const k = Math.max(...t) < 0 ? (d < 0 ? 'back' : 'forward') : d > 0 && t[0] < 0 && t[4] > 0 ? 'up' : d < 0 && t[0] > 0 && t[4] < 0 ? 'down' : 'other';
+      if (k === 'other' || q.type !== { back: 'below', forward: 'below', up: 'up', down: 'down' }[k]) bad.push('type ' + JSON.stringify(q));
+      kinds[k] = (kinds[k] || 0) + 1;
+      if (k === 'up' || k === 'down') hid[q.ans < 0 ? 'neg' : 'pos']++;
+      if (q.say.includes('minus') !== t.some((v, j) => j !== q.hide && v < 0) || !q.say.endsWith('?')) bad.push('say ' + q.say);
+    }
+    if (Object.keys(kinds).sort().join() !== 'back,down,forward,up') bad.push('kinds ' + JSON.stringify(kinds));
+    if (hid.neg < 60 || hid.pos < 60) bad.push('hidden across 0 ' + JSON.stringify(hid));
+    if (seqQ(5).yr === 6) bad.push('Year 5 changed');
+    return bad.slice(0, 4);
+  });
+  ok(s6.length === 0, 'Number patterns Year 6: below 0 back and forwards, across 0 up and down, any term hidden, minus read aloud ' + s6.join(' | '));
+  await yearSheet('seq', 6, 'Number patterns');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/26-seq-y6.png' });
+  ok(await page.evaluate(() => cards.every(c => c.el.querySelectorAll('.eq .bx').length === 1 && (c.el.querySelector('.eq').textContent.match(/−/g) || []).length === c.q.terms.filter((v, j) => j !== c.q.hide && v < 0).length && (c.q.ans < 0) === [...c.el.querySelectorAll('.al span')].some(s => s.textContent === '−'))), 'Number patterns Year 6: one box, minus signs in the pattern, a minus before the line only when the answer is below 0');
+  ok(await page.evaluate(() => labelFor('seq~6|12') === 'Number patterns · Year 6 · 12 questions' && ACTS.seq.key({ yr: 6, n: 6 }) === 'seq~6|6'), 'Number patterns Year 6 record key and label');
   for (const yr of [4, 3, 1, 2]) await yearSheet('seq', yr, 'Number patterns');
   ok(await page.evaluate(() => cards.every(c => c.el.querySelectorAll('.eq .bx').length === 1)), 'Number patterns: one box in the pattern');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/26-seq.png' });
@@ -1850,6 +1872,69 @@ const fakeSpeech = () => {
   });
   ok(Object.values(dr5).every(Boolean), 'Decimals Year 5 reading: 1.05 must be 05 after the point, 1.3 and 1.30 both right, .47 right ' + JSON.stringify(dr5));
   ok(await page.evaluate(() => [labelFor('dec~5|pic,line,addsub,ten|12'), labelFor('dec~4|ten|6'), cardSay(decQ(5, ['addsub']))].join(' / ')).then(s => /^Decimals · Year 5 · picture, number line, \+ −, × ÷ 10, 100 · 12 questions \/ Decimals · Year 4 · × ÷ 10 · 6 questions \/ \d+(\.\d+)? (plus|take away) \d+(\.\d+)?$/.test(s)), 'Decimals Year 5 label and read aloud');
+
+  // ---- F1c: Decimals Year 6: thousandths
+  const d6 = await page.evaluate(() => {
+    const bad = [], forms = {}, K = s => Math.round(+s * 1000);
+    let mixed = 0, adds = 0, link = 0, pics = 0, three = 0, all = 0;
+    const bys = new Set();
+    for (const kind of ['pic', 'line', 'addsub', 'ten']) for (let i = 0; i < 500; i++) {
+      const q = decQ(6, [kind]), f = q.form || 'whole';
+      forms[kind + ':' + f] = 1;
+      if (q.kind === 'dec') {
+        const v = q.v; all++;
+        if (!q.two || q.dp !== 3 || q.yr !== 6 || q.parts[0] !== Math.floor(v / 1000) || q.parts[1] !== v % 1000 || v % 1000 === 0 || K(q.ans) !== v || /\.\d*0$/.test(q.ans)) bad.push('parts ' + JSON.stringify(q));
+        if (f === 'hline' && (v <= q.lo || v >= q.lo + 10 || q.lo % 10 || q.lo < 10 || q.lo > 1990)) bad.push('hline ' + JSON.stringify(q));
+        if (f === 'frac' && (q.n * 1000 / q.d !== v || ![2, 4, 5, 100, 1000].includes(q.d) || (q.d >= 100 && q.n % 10 === 0))) bad.push('frac ' + JSON.stringify(q));
+        if (kind === 'pic') { pics++; if (f === 'frac') link++; }
+        if (v % 10) three++;
+      }
+      if (f === 'expr' || f === 'whole') {
+        const t = q.text.split(' '), got = q.kind === 'dec' ? q.v : q.ans * 1000;
+        if (/\.\d*0\b/.test(q.text)) bad.push('trailing zero ' + q.text);
+        if (kind === 'pic') { // expanded form: parts with one digit each, the last place a thousandth
+          const ps = q.text.split(' + ');
+          if (ps.length < 2 || ps.length > 3 || ps.some(p => !/^([1-9]|0\.0{0,2}[1-9])$/.test(p)) || new Set(ps.map(p => p.length)).size !== ps.length || !ps.some(p => p.length === 5) || ps.reduce((a, p) => a + K(p), 0) !== got) bad.push('parts form ' + q.text);
+          continue;
+        }
+        const [a, op, b] = t, want = op === '+' ? K(a) + K(b) : op === '−' ? K(a) - K(b) : op === '÷' ? K(a) / +b : K(a) * +b;
+        if (want !== got || got <= 0) bad.push('sum ' + q.text + ' ' + q.ans);
+        if (op === '÷' && (K(a) % 10000 === 0 || ![10, 100, 1000].includes(+b))) bad.push('div ' + q.text);
+        if (op === '×' && (K(a) % 1000 === 0 || ![10, 100, 1000].includes(+b) || (got % 1000 === 0) !== (q.kind === 'expr'))) bad.push('times ' + q.text);
+        if (kind === 'ten') bys.add(op + b);
+        if (kind === 'addsub') { adds++; if ([a, b].some(x => !/\.\d\d\d$/.test(x))) mixed++; if (![a, b].some(x => /\.\d\d\d$/.test(x))) bad.push('no thousandths ' + q.text); }
+      }
+    }
+    if (mixed / adds < 0.2 || mixed / adds > 0.6) bad.push('a tenth or hundredth with a thousandth ' + mixed + '/' + adds);
+    if (link / pics < 0.35 || link / pics > 0.65) bad.push('fraction link ' + link + '/' + pics);
+    if (three / all < 0.6) bad.push('few thousandths ' + three + '/' + all);
+    if (bys.size !== 6) bad.push('× ÷ by ' + [...bys]);
+    if (Object.keys(forms).sort().join() !== 'addsub:expr,line:hline,pic:expr,pic:frac,ten:expr,ten:whole') bad.push('forms ' + Object.keys(forms));
+    if (decQ(5, ['pic']).dp !== 2) bad.push('Year 5 changed');
+    return bad.slice(0, 4);
+  });
+  ok(d6.length === 0, 'Decimals Year 6: fifths, quarters, n/100 and n/1000, expanded form, a hundredth cut into thousandths, + and − to three places, × ÷ 10, 100, 1000; never a whole answer in two blanks ' + d6.join(' | '));
+  for (const [k, shot] of [[['pic'], '55-dec6-pic'], [['line'], '55-dec6-line'], [['addsub', 'ten'], '55-dec6-sums']]) {
+    await page.evaluate(k => { hideDone(); act = 'dec'; buildSheet({ yr: 6, kinds: k, n: 12 }); show('sheet'); }, k);
+    ok((await fits()).length === 0, `Decimals Year 6 (${k}) fits ` + (await fits()).join(' '));
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${shot}.png` });
+    const w = await writeAllAndMark();
+    ok(w.length === 0, `Decimals Year 6 (${k}): read and marked right ` + w.join(' | '));
+  }
+  ok(await page.evaluate(() => { hideDone(); buildSheet({ yr: 6, kinds: ['line'], n: 6 }); const c = cards[0]; c.q = kTwo(1237, { form: 'hline', lo: 1230 }); layout(c); sizeCanvas(c); return [...c.el.querySelectorAll('svg text')].map(t => t.textContent).join('|') === '1.23|1.24' && c.el.querySelectorAll('svg line').length === 12 && c.el.querySelectorAll('.ans .ln.w').length === 1; }), 'Decimals Year 6 line: 1.23 to 1.24 in ten steps, both ends labelled, a longer line after the point');
+  const dr6 = await page.evaluate(() => {
+    const c = cards[0], out = {};
+    const at = (v, w) => { c.q = kTwo(v, { form: 'expr', text: '1 ÷ 1000', say: '' }); layout(c); sizeCanvas(c); writeNum(c, w); return readAnswer(c); };
+    let r = at(1005, ['1', '005']); out.plain = r.ok && r.text === '1.005';
+    out.places = !at(1005, ['1', '05']).ok;    // 1.05 is not 1.005
+    out.tenth = at(250, ['0', '25']).ok;        // 0.25 for 0.250
+    out.trailing = at(250, ['0', '250']).ok;
+    out.noZero = at(47, ['', '047']).ok;        // ".047"
+    out.wrong = !at(47, ['0', '47']).ok;        // 0.47 is not 0.047
+    return out;
+  });
+  ok(Object.values(dr6).every(Boolean), 'Decimals Year 6 reading: 1.005 must be 005 after the point, 0.25 and 0.250 both right, .047 right ' + JSON.stringify(dr6));
+  ok(await page.evaluate(() => [labelFor('dec~6|pic,line,addsub,ten|12'), ACTS.dec.key({ yr: 6, kinds: ['ten', 'pic'], n: 6 })].join(' / ')) === 'Decimals · Year 6 · fraction, parts, number line, + −, × ÷ 10, 100, 1000 · 12 questions / dec~6|pic,ten|6', 'Decimals Year 6 record key and label');
 
   const fdq = await page.evaluate(() => {
     const bad = [];
@@ -2714,7 +2799,7 @@ const fakeSpeech = () => {
   });
   ok(decq.length === 0, 'Decimals Year 4: pictures to 2.9, a line from 0 to 2, 3/10 and 1/2, + and − (a third cross a whole), ÷ 10 to tenths, × 10 to wholes; never a whole answer in two blanks ' + decq.join(' | '));
   await page.click('#actTiles [data-act="dec"]');
-  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'pic,line,addsub,ten' && $('#optBlock [data-key="yr"]').children.length === 2), 'Decimals setup: Years 4 and 5, Year 4 chosen, all four kinds');
+  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'pic,line,addsub,ten' && $('#optBlock [data-key="yr"]').children.length === 3), 'Decimals setup: Years 4 to 6, Year 4 chosen, all four kinds');
   await page.click('#newBtn');
   ok(await page.evaluate(() => cards.every(c => c.q.kind === 'expr' || (c.el.querySelectorAll('.ans .ln').length === 2 && c.el.querySelector('.ans .sep').textContent === '.'))), 'Decimals cards: two blanks round a printed point (one line for a whole answer)');
   ok((await fits()).length === 0, 'Decimals fit ' + (await fits()).join(' '));
@@ -3864,7 +3949,8 @@ const fakeSpeech = () => {
       ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }],
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
-      ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }]]) {
+      ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));
