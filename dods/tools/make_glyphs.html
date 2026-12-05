@@ -1,0 +1,19 @@
+<!doctype html><html><head><style>
+@font-face{font-family:"SS4";src:url("SourceSerif4-Roman.woff2");font-weight:200 900;font-style:normal}
+@font-face{font-family:"SS4";src:url("SourceSerif4-Italic.woff2");font-weight:200 900;font-style:italic}
+</style></head><body><span style="font-family:SS4">a</span><span style="font-family:SS4;font-style:italic">a</span>
+<script type="module">
+import TinySDF from './node_modules/@mapbox/tiny-sdf/index.js';
+window.makeRange = async (spec, codes) => {
+  await document.fonts.load(`${spec.style} ${spec.weight} 24px SS4`);
+  const sdf = new TinySDF({fontSize:24, buffer:3, radius:8, cutoff:0.25, fontFamily:'SS4', fontWeight:String(spec.weight), fontStyle:spec.style});
+  if (spec.caps) sdf.ctx.fontVariantCaps = spec.caps;
+  const out = [];
+  for (const id of codes) {
+    const c = sdf.draw(String.fromCharCode(id));
+    out.push({id, w:c.glyphWidth, h:c.glyphHeight, left:c.glyphLeft, top:c.glyphTop - 27, adv:Math.round(c.glyphAdvance), data:Array.from(c.data)});
+  }
+  return out;
+};
+window.ready = true;
+</script></body></html>
