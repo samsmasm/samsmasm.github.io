@@ -55,7 +55,7 @@
 <header class="masthead">
   <a class="title" href="./">Henry Dods · Journal of a visit to New Zealand, 1884 to 1885</a>
   <nav aria-label="Site">
-    <a href="./" aria-current="page">Map</a><a href="samples/book.html">Book</a><a href="samples/ledger.html">Then and now</a>
+    <a href="./" aria-current="page">Map</a><a href="book.html">Book</a><a href="people.html">People</a><a href="samples/ledger.html">Then and now</a>
   </nav>
 </header>
 <div class="wrap">
@@ -78,7 +78,7 @@ import { excerptFragment } from './js/excerpt.js?v=20261205c';
 import { mountFeedback } from './js/feedback.js?v=20261205c';
 mountFeedback(document.getElementById('feedback'));
 
-const V = '20261205d';
+const V = '20261205e';
 const C = { paper: '#F4F3EF', ink: '#2A2622', ink2: '#5C554E', ink3: '#6B645C', red: '#A3412F', sea: '#8A9BA3', seaFill: '#DDE3E5', seaInk: '#566A75' };
 const NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']];
 const base = location.href.replace(/[^/]*([?#].*)?$/, '');
@@ -214,7 +214,7 @@ function excerptsHtml(es) {
     q.append('“', frag || e.quote, '”');
     if (e.words <= 14) q.classList.add('short');
     const cite = document.createElement('p'); cite.className = 'cite';
-    cite.innerHTML = `${fmt(e.date_start, e.date_end) || 'Undated'}, p. ${e.pages[0]} · <a href="samples/book.html#p${e.pages[0]}">Read more in the book</a>`;
+    cite.innerHTML = `${fmt(e.date_start, e.date_end) || 'Undated'}, p. ${e.pages[0]} · <a href="book.html#p${e.pages[0]}">Read more in the book</a>`;
     box.append(q, cite);
   }
   return box;
@@ -253,7 +253,7 @@ function openLeg(i) {
       'osm-rail-trace (partly bridged)': 'The line follows the old railway as mapped in OpenStreetMap; short gaps where the old line is not mapped are drawn straight.',
       'rail-waypoints': 'Drawn station to station; the exact line is still to be traced.', 'searoute': 'Drawn along a usual shipping route.',
       'hand-traced': 'Drawn by hand from his description.' }[pr.source] || ''}</p>
-    <p class="cite">${pr.pages.length ? `Pages ${pr.pages[0]}${pr.pages.length > 1 ? ' to ' + pr.pages[pr.pages.length - 1] : ''} · <a href="samples/book.html#p${pr.pages[0]}">Read it in the book</a>` : ''}</p>
+    <p class="cite">${pr.pages.length ? `Pages ${pr.pages[0]}${pr.pages.length > 1 ? ' to ' + pr.pages[pr.pages.length - 1] : ''} · <a href="book.html#p${pr.pages[0]}">Read it in the book</a>` : ''}</p>
     <p><button class="btn" type="button" data-stop="${pr.frm}">${from}</button> · <button class="btn" type="button" data-stop="${pr.to}">${to}</button></p>`);
   panel.querySelector('[data-back]').onclick = openJourney;
   panel.querySelectorAll('[data-stop]').forEach(b => b.onclick = () => openStop(b.dataset.stop));

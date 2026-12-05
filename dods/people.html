@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>People in the diary · Henry Dods, 1884 to 1885</title>
+<meta name="description" content="Short biographies of the people Henry Dods names in his 1884-85 journal of a visit to New Zealand.">
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/survey.css">
+<style>
+  .page { display: grid; grid-template-columns: 14rem minmax(0, 38rem); column-gap: 3rem; justify-content: center; padding: 2.2rem 2rem 3rem; }
+  .index { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; font-size: 14.5px; line-height: 1.35; }
+  .index ol { list-style: none; margin: 0; padding: 0; }
+  .index li { margin: 0 0 0.45rem; }
+  .index a { color: var(--ink-2); }
+  .index a:hover { color: var(--red); }
+  .index .lab { display: block; font-size: 12px; font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--ink-3); }
+  h1 { font-size: 34px; font-weight: 400; margin: 0 0 1rem; }
+  .intro { font-size: 15.5px; color: var(--ink-2); border-bottom: 3px double var(--ink-2); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .intro em { font-style: normal; }
+  .intro strong { font-weight: 500; font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--ink); }
+  .intro p { margin: 0 0 0.6rem; }
+  article { border-bottom: 1px solid var(--rule); padding: 0.4rem 0 1.4rem; margin-bottom: 1.2rem; scroll-margin-top: 1rem; }
+  article h2 { font-size: 25px; font-weight: 400; margin: 0.15rem 0 0.5rem; line-height: 1.25; }
+  article .lab { font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-weight: 500; font-size: 15px; color: var(--ink-2); }
+  article .body { font-size: 16.5px; line-height: 1.55; }
+  article .body strong { font-weight: 500; font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--ink-2); }
+  article .body p { margin: 0 0 0.7rem; }
+  article figure { float: right; width: 11rem; margin: 0.2rem 0 0.8rem 1.2rem; }
+  article figure img { width: 100%; display: block; border: 1px solid var(--rule); }
+  article figure figcaption { font-size: 12.5px; color: var(--ink-2); margin-top: 0.3rem; }
+  article:target h2 { color: var(--red); }
+  @media (max-width: 899px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1.2rem; }
+    .index { position: static; max-height: none; margin-bottom: 1.5rem; columns: 2; }
+    article figure { float: none; width: 60%; margin: 0 0 1rem; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="title" href="./">Henry Dods · Journal of a visit to New Zealand, 1884 to 1885</a>
+  <nav aria-label="Site"><a href="./">Map</a><a href="book.html">Book</a><a href="people.html" aria-current="page">People</a><a href="samples/ledger.html">Then and now</a></nav>
+</header>
+<main class="page">
+  <nav class="index" aria-label="People"><ol id="index"></ol></nav>
+  <div>
+    <h1>People in the diary</h1>
+    <div class="intro" id="intro"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<footer class="footer">
+  <span><img src="/geocornsmall.png" alt="">unisam.nz</span>
+  <div id="feedback"></div>
+</footer>
+<script type="module">
+import { mountFeedback } from './js/feedback.js?v=20261205e';
+mountFeedback(document.getElementById('feedback'));
+const V = '20261205e';
+const [P, PI] = await Promise.all(['data/people.json', 'data/people_images.json'].map(u => fetch(`${u}?v=${V}`).then(r => r.ok ? r.json() : {})));
+document.getElementById('intro').innerHTML = P.intro_html;
+const plain = h => { const t = document.createElement('div'); t.innerHTML = h; return t.textContent; };
+document.getElementById('index').innerHTML = P.people.map(p => `<li><a href="#${p.id}">${plain(p.heading_html).replace(/\s*\(.*\)$/, '')}<span class="lab">${p.label || ''}</span></a></li>`).join('');
+document.getElementById('list').innerHTML = P.people.map(p => {
+  const img = PI[p.id];
+  return `<article id="${p.id}"><h2>${p.heading_html}</h2>
+    ${img ? `<figure><img src="${img.src}" alt="${img.alt || ''}" loading="lazy"><figcaption>${img.credit || ''}</figcaption></figure>` : ''}
+    <div class="body">${p.html}</div></article>`;
+}).join('');
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The journal · Henry Dods, 1884 to 1885</title>
+<meta name="description" content="The full transcription of Henry Dods's 1884-85 journal of a visit to New Zealand, page by page, with the original handwriting.">
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/survey.css">
+<style>
+  body { background: var(--paper-2); }
+  .masthead, .footer { background: var(--paper); }
+  .bar { max-width: 1320px; margin: 1.2rem auto 0.8rem; padding: 0 2rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: baseline; justify-content: space-between; }
+  .bar h1 { font-size: 28px; font-weight: 400; margin: 0; }
+  .bar .tools { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: baseline; }
+  .bar select { font: inherit; font-size: 15px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink-3); border-radius: 0; padding: 0.2rem 0.4rem; max-width: 16rem; }
+  .where { font-size: 14px; color: var(--ink-2); font-variant-numeric: oldstyle-nums; min-width: 7rem; text-align: center; }
+
+  /* Wide screens: two leaves that turn, notes in the outer margins */
+  .desk { max-width: 1320px; margin: 0 auto; padding: 0 1rem 1rem; display: grid; grid-template-columns: 13rem minmax(0, 1fr) 13rem; gap: 1.4rem; align-items: start; }
+  .notes { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); padding-top: 1.2rem; }
+  .notes .note { margin: 0 0 0.9rem; }
+  .notes .note p { margin: 0 0 0.3rem; display: inline; }
+  .notes .no, .inline-notes .no { color: var(--red); margin-right: 0.3em; font-variant-numeric: oldstyle-nums; }
+  .kind { font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 500; color: var(--ink-2); }
+  .notes a, .inline-notes a { word-break: break-word; }
+  .notes .note.flash { color: var(--ink); }
+  #book { margin: 0 auto; }
+  .leaf { background: var(--paper); overflow: hidden; }
+  .leaf .in { height: 100%; display: flex; flex-direction: column; padding: 1.4rem 1.8rem 1rem; }
+  .leaf.even .in { border-right: 1px solid var(--rule); }
+  .runhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 13px; margin-bottom: 0.9rem; flex: none; }
+  .runhead .pg { color: var(--ink-2); font-variant-numeric: oldstyle-nums; }
+  .text { flex: 1; overflow-y: auto; font-size: 16.5px; line-height: 1.5; padding-right: 0.2rem; }
+  .text p { margin: 0 0 0.65em; }
+  .text p.date { margin: 0.9em 0 0.25em; }
+  .text p.heading { margin: 1em 0 0.5em; padding-top: 0.5em; border-top: 1px solid var(--rule); }
+  .text p.heading:first-child { margin-top: 0; }
+  .text p.editorial, .ed { color: var(--ink-2); font-size: 0.86em; font-variant-caps: all-small-caps; letter-spacing: 0.05em; }
+  .text p.rule { text-align: center; }
+  .text p.pgnote { margin: 0; line-height: 0.8; text-align: right; }
+  .dods-line { display: inline-block; width: 2.4em; border-top: 1px solid var(--ink-2); vertical-align: middle; }
+  .text .missing, .text .aside { color: var(--ink-2); font-size: 15px; }
+  .foot { flex: none; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rule); padding-top: 0.45rem; margin-top: 0.6rem; font-size: 13px; color: var(--ink-2); }
+  .front h2 { font-size: 30px; font-weight: 400; margin: 2.5rem 0 0.5rem; line-height: 1.2; }
+  .front .sub { color: var(--ink-2); }
+  .front .text { font-size: 15.5px; }
+  .front ul { padding-left: 1.1rem; margin: 0 0 0.7em; }
+  .flash-target { background: #f3e2c9; transition: background 1.5s; }
+
+  .originals { max-width: 1320px; margin: 0 auto 1.5rem; padding: 0 1rem; display: none; }
+  .originals.open { display: grid; grid-template-columns: 13rem 1fr 1fr 13rem; gap: 1.4rem; }
+  .originals figure { margin: 0; }
+  .originals img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: #fff; }
+  .originals figcaption { font-size: 13px; color: var(--ink-2); margin-top: 0.3rem; }
+
+  /* Person drawer */
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 28rem; max-width: 100%; background: var(--paper); border-left: 1px solid var(--rule); overflow-y: auto; padding: 1.5rem 1.8rem 2rem; z-index: 50; transform: translateX(105%); transition: transform 200ms ease-out; }
+  .drawer.open { transform: none; }
+  .drawer h2 { font-size: 24px; font-weight: 400; margin: 0.2rem 0 0.4rem; }
+  .drawer .body { font-size: 15.5px; line-height: 1.5; }
+  .drawer .body strong { font-weight: 500; font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--ink-2); }
+  .drawer .review { font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 0.6rem; margin-top: 1rem; }
+  .drawer .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .drawer figure { margin: 0 0 1rem; } .drawer figure img { max-width: 100%; display: block; } .drawer figcaption { font-size: 12.5px; color: var(--ink-2); }
+
+  /* Phones and narrow windows: one continuous scroll */
+  .scroll { max-width: 40rem; margin: 0 auto; padding: 0 1.1rem 2rem; display: none; }
+  .scroll section { background: var(--paper); padding: 1.1rem 1.2rem 0.8rem; margin: 0 0 0.9rem; }
+  .scroll .text { overflow: visible; font-size: 17px; }
+  .inline-notes { font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); margin-top: 0.8rem; padding-top: 0.5rem; }
+  .inline-notes p { margin: 0 0 0.35rem; }
+  .scroll figure { margin: 0.6rem 0 0; display: none; } .scroll figure.open { display: block; }
+  .scroll figure img { width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+  body.narrow .desk, body.narrow .originals, body.narrow #prev, body.narrow #next, body.narrow .where, body.narrow #toggleScans { display: none !important; }
+  body.narrow .scroll { display: block; }
+  @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="title" href="./">Henry Dods · Journal of a visit to New Zealand, 1884 to 1885</a>
+  <nav aria-label="Site"><a href="./">Map</a><a href="book.html" aria-current="page">Book</a><a href="people.html">People</a><a href="samples/ledger.html">Then and now</a></nav>
+</header>
+
+<div class="bar">
+  <h1>The journal</h1>
+  <div class="tools">
+    <label class="sr-only" for="jump">Go to</label>
+    <select id="jump"></select>
+    <button class="btn" id="prev" type="button">Previous</button>
+    <span class="where" id="where" aria-live="polite"></span>
+    <button class="btn" id="next" type="button">Next</button>
+    <button class="btn boxed" id="toggleScans" type="button" aria-expanded="false" aria-controls="originals">Show the originals</button>
+    <a class="btn" href="Henry-Dods-journal-1884-1885.pdf" download>Download (PDF)</a>
+  </div>
+</div>
+
+<main>
+  <div class="desk">
+    <aside class="notes" id="notesL" aria-label="Notes to the left-hand page"></aside>
+    <div id="book"></div>
+    <aside class="notes" id="notesR" aria-label="Notes to the right-hand page"></aside>
+  </div>
+  <div class="originals" id="originals" aria-live="polite"></div>
+  <div class="scroll" id="scroll"></div>
+</main>
+
+<aside class="drawer" id="drawer" aria-live="polite" aria-label="Person"></aside>
+
+<footer class="footer">
+  <span><img src="/geocornsmall.png" alt="">unisam.nz</span>
+  <div id="feedback"></div>
+</footer>
+
+<script src="vendor/page-flip/page-flip.browser.js"></script>
+<script type="module">
+import { buildPages, splitFarming, pageDates, introHtml, noteHtml } from './js/pages.js?v=20261205e';
+import { mountFeedback } from './js/feedback.js?v=20261205e';
+mountFeedback(document.getElementById('feedback'));
+const V = '20261205e';
+const START = location.hash.slice(1);
+const [D, P, intro, SC, PI] = await Promise.all(['data/diary.json', 'data/people.json', 'data/intro.json', 'data/scans.json', 'data/people_images.json']
+  .map(u => fetch(`${u}?v=${V}`).then(r => r.ok ? r.json() : {})));
+await document.fonts.ready;
+const B = buildPages(D);
+const [p86, farming] = splitFarming(B.pages[86]);
+const scans = SC.pages || {};
+
+// Leaves in the order of the original book: diary pages on the same side as in the journal (even pages on the left)
+const leaves = [];
+leaves.push({ key: 'title', kind: 'front', html: `<h2>The journal of Henry D. Dods</h2><p class="sub">A visit to New Zealand, December 1884 to May 1885</p>
+  <p>Transcribed by Sam Graham, 2018 to 2023, and checked against the handwriting with the help of AI in 2026.</p>
+  <p>Turn the pages with the arrows, the keyboard or by dragging a corner. The notes to each page sit beside it. “Show the originals” shows the handwriting under the book.</p>` });
+{ // the introduction runs over two leaves, so that the diary pages fall on the same side as in the journal
+  const t = document.createElement('div'); t.innerHTML = introHtml(intro);
+  const kids = [...t.children], cut = Math.ceil(kids.length / 2) - 1;
+  const half = (a, z) => kids.slice(a, z).map(n => n.outerHTML).join('');
+  leaves.push({ key: 'intro', kind: 'front', head: 'Introduction', html: half(0, cut) });
+  leaves.push({ key: 'intro-2', kind: 'front', head: 'Introduction', html: half(cut) });
+}
+leaves.push({ key: 'how', kind: 'front', head: 'How to read the transcription', html: `<ul>
+  <li><span class="guess">[word?]</span> is a best guess at a word.</li><li><span class="illegible">[illegible]</span> marks a word that could not be read.</li>
+  <li><s class="struck">Struck-through</s> words were crossed out by Dods.</li><li>A thin upright line <span class="pb"></span> marks where a new page of the diary begins.</li>
+  <li><span class="heading-sam">[Place names]</span> are Sam's headings, not Dods's.</li><li>Dods's spelling, capitals and abbreviations are kept.</li></ul>
+  <p>Notes are Sam's own, or marked <span class="kind">Transcription note</span>, <span class="kind">Claude note</span> or <span class="kind">Claude's note</span>.</p>
+  <p>Names in red open a short biography. These were researched in 2026 by Claude (Anthropic's AI) and have not yet been reviewed, so some identifications may be wrong.</p>
+  <p>Pages 40 and 41 are missing from the photocopy.</p>` });
+leaves.push({ key: 'front', kind: 'page', label: 'Title page', frag: B.lead, scan: 'front' });
+for (let p = 5; p <= 86; p++) {
+  if (p === 28 || p === 29) continue;            // Dods's numbering skips 28 and 29; nothing is missing
+  if (p === 40 || p === 41) { leaves.push({ key: 'p' + p, kind: 'missing', page: p }); continue; }
+  leaves.push({ key: 'p' + p, kind: 'page', page: p, frag: p === 86 ? p86 : B.pages[p], scan: String(p) });
+}
+leaves.push({ key: 'farming-1', kind: 'page', label: 'Unnumbered page', frag: farming, scan: 'farming-1', datesOf: 86 });
+leaves.push({ key: 'farming-2', kind: 'page', label: 'Unnumbered page', frag: null, scan: 'farming-2', aside: 'The notes on farming run over two unnumbered pages at the end of the journal. The whole passage is given on the facing page.' });
+leaves.push({ key: 'end', kind: 'front', html: '<p class="aside" style="margin-top:3rem">The end of the journal.</p><p><a href="people.html">People in the diary</a></p><p><a href="./">Back to the map</a></p>' });
+if (leaves.length % 2) leaves.push({ key: 'blank', kind: 'front', html: '' });
+
+function leafEl(L, i) {
+  const el = document.createElement('div');
+  el.className = 'leaf ' + (i % 2 ? 'odd' : 'even'); el.dataset.key = L.key; el.dataset.density = 'soft';
+  const in_ = document.createElement('div'); in_.className = 'in'; el.append(in_);
+  const pageNo = L.page ? `p. ${L.page}` : (L.label || '');
+  const dates = L.page ? pageDates(D, L.page) : (L.datesOf ? pageDates(D, L.datesOf) : '');
+  in_.innerHTML = `<div class="runhead"><span class="date">${L.kind === 'front' ? (L.head || '') : dates}</span><span class="pg">${pageNo}</span></div><div class="text"></div>`;
+  const t = in_.querySelector('.text');
+  if (L.kind === 'front') { el.classList.add('front'); t.innerHTML = L.html; }
+  else if (L.kind === 'missing') t.innerHTML = `<p class="missing">Page ${L.page} is missing from the photocopy.</p>`;
+  else { if (L.frag) t.append(L.frag.cloneNode(true)); if (L.aside) t.insertAdjacentHTML('beforeend', `<p class="aside">${L.aside}</p>`); }
+  if (L.kind === 'page' && scans[L.scan]) in_.insertAdjacentHTML('beforeend', `<div class="foot"><span>${scans[L.scan].file.replace('Henry Dods diary3_', '').replace('.pdf', '')}, ${scans[L.scan].half}</span><span>${pageNo}</span></div>`);
+  return el;
+}
+function notesFor(L) {
+  const box = document.createElement('div');
+  if (!L || !L.frag) return box;
+  const tmp = document.createElement('div'); tmp.append(L.frag.cloneNode(true));
+  for (const a of tmp.querySelectorAll('sup.fn a')) {
+    const n = Number(a.dataset.fn), f = D.footnotes[n - 1]; if (!f) continue;
+    box.insertAdjacentHTML('beforeend', `<div class="note" id="note-${n}"><span class="no">${n}</span>${noteHtml(f)}</div>`);
+  }
+  return box;
+}
+
+// Jump list: Sam's headings and their first page
+const jump = document.getElementById('jump');
+jump.innerHTML = '<option value="">Go to a place or page</option>' + ['title', 'intro'].map(k => `<option value="${k}">${k === 'title' ? 'Title' : 'Introduction'}</option>`).join('');
+const seen = new Set();
+for (const b of D.blocks) if (b.type === 'heading' && b.pages[0] && !seen.has(b.text + b.pages[0])) {
+  seen.add(b.text + b.pages[0]);
+  jump.insertAdjacentHTML('beforeend', `<option value="p${b.pages[0]}">${b.text.replace(/[\[\]]/g, '')} · p. ${b.pages[0]}</option>`);
+}
+jump.insertAdjacentHTML('beforeend', '<option value="farming-1">Thoughts on moving</option>');
+
+const narrow = () => innerWidth < 1000;
+const keyIndex = k => leaves.findIndex(L => L.key === k);
+let flip = null;
+
+function wide() {
+  document.body.classList.remove('narrow');
+  const bookEl = document.getElementById('book');
+  leaves.forEach((L, i) => bookEl.append(leafEl(L, i)));
+  const avail = Math.min(innerWidth - 2 * (13 * 16 + 22.4) - 40, 1000);
+  const pw = Math.max(330, Math.floor(avail / 2)), ph = Math.min(Math.max(560, innerHeight - 190), 760);
+  flip = new St.PageFlip(bookEl, { width: pw, height: ph, size: 'fixed', showCover: false, usePortrait: false, drawShadow: true, maxShadowOpacity: 0.25,
+    flippingTime: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700, mobileScrollSupport: false, disableFlipByClick: true, showPageCorners: true });
+  flip.on('flip', e => update(e.data));
+  flip.on('init', () => { update(flip.getCurrentPageIndex()); if (START) setTimeout(() => fromHash(START), 50); });
+  flip.loadFromHTML(bookEl.querySelectorAll('.leaf'));
+  document.getElementById('prev').onclick = () => flip.flipPrev();
+  document.getElementById('next').onclick = () => flip.flipNext();
+  addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === 'ArrowLeft') flip.flipPrev(); if (e.key === 'ArrowRight') flip.flipNext(); });
+  update(flip.getCurrentPageIndex());
+}
+function goKey(k, highlightId) {
+  const i = keyIndex(k); if (i < 0) return;
+  if (flip) { flip.turnToPage(i - (i % 2)); update(flip.getCurrentPageIndex()); }
+  else document.getElementById('s-' + k)?.scrollIntoView({ block: 'start' });
+  if (highlightId) setTimeout(() => {
+    const els = document.querySelectorAll(`[id="${highlightId}"]`);
+    els.forEach(el => { const t = el.nextElementSibling || el.parentElement; t.classList.add('flash-target'); setTimeout(() => t.classList.remove('flash-target'), 2500); if (!flip) el.scrollIntoView({ block: 'center' }); });
+  }, 300);
+}
+function update(i) {
+  const l = i - (i % 2), L = leaves[l], R = leaves[l + 1];
+  const lab = x => x ? (x.page ? 'p. ' + x.page : (x.kind === 'page' ? (x.label || '') : '')) : '';
+  document.getElementById('where').textContent = [lab(L), lab(R)].filter(Boolean).join(' and ') || ' ';
+  const nl = document.getElementById('notesL'), nr = document.getElementById('notesR');
+  nl.replaceChildren(notesFor(L)); nr.replaceChildren(notesFor(R));
+  const og = document.getElementById('originals');
+  og.innerHTML = '<div></div>' + [L, R].map(x => x && scans[x.scan] ? `<figure><img src="${scans[x.scan].image}" alt="The original handwriting of ${lab(x) || 'this page'}" loading="lazy"><figcaption>${lab(x)} · ${scans[x.scan].file}, PDF page ${scans[x.scan].pdf_page}, ${scans[x.scan].half} half</figcaption></figure>` : '<div></div>').join('') + '<div></div>';
+  const key = L && L.page ? 'p' + L.page : (L ? L.key : '');
+  history.replaceState(null, '', '#' + (R && R.page && !(L && L.page) ? 'p' + R.page : key));
+}
+document.getElementById('toggleScans').onclick = e => { const o = document.getElementById('originals').classList.toggle('open'); e.target.setAttribute('aria-expanded', o); e.target.textContent = o ? 'Hide the originals' : 'Show the originals'; };
+
+function scroll() {
+  document.body.classList.add('narrow');
+  const box = document.getElementById('scroll');
+  leaves.forEach(L => {
+    if (L.key === 'blank') return;
+    const s = document.createElement('section'); s.id = 's-' + L.key;
+    const el = leafEl(L, 0).querySelector('.in'); el.style.padding = '0'; el.style.border = '0';
+    s.append(...el.childNodes);
+    const n = notesFor(L); if (n.children.length) { n.className = 'inline-notes'; s.append(n); }
+    if (L.kind === 'page' && scans[L.scan]) {
+      s.insertAdjacentHTML('beforeend', `<p><button class="btn boxed" type="button" aria-expanded="false">Show the original for this page</button></p><figure><img src="${scans[L.scan].image}" alt="The original handwriting" loading="lazy"></figure>`);
+      const b = s.querySelector('button'), fig = s.querySelector('figure');
+      b.onclick = () => { const o = fig.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Hide the original' : 'Show the original for this page'; };
+    }
+    box.append(s);
+  });
+}
+if (narrow()) scroll(); else wide();
+let wasNarrow = narrow();
+addEventListener('resize', () => { if (narrow() !== wasNarrow) location.reload(); });
+
+// People drawer
+const drawer = document.getElementById('drawer');
+function openPerson(id) {
+  const p = P.people.find(x => x.id === id); if (!p) return;
+  const img = PI && PI[id];
+  drawer.innerHTML = `<div class="top"><span class="label">${p.label || ''}</span><button class="btn" type="button" data-close>Close</button></div>
+    <h2>${p.heading_html}</h2>${img ? `<figure><img src="${img.src}" alt="${img.alt || ''}"><figcaption>${img.credit || ''}</figcaption></figure>` : ''}
+    <div class="body">${p.html}</div><p class="review">${P.review_note} <a href="people.html#${id}">Open in People</a></p>`;
+  drawer.querySelector('[data-close]').onclick = () => drawer.classList.remove('open');
+  drawer.classList.add('open'); drawer.scrollTop = 0; drawer.querySelector('[data-close]').focus();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.person'); if (a) { e.preventDefault(); openPerson(a.dataset.person); return; }
+  const m = e.target.closest('a.mention'); if (m) { e.preventDefault(); drawer.classList.remove('open'); fromHash(m.getAttribute('href').split('#')[1]); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer.classList.remove('open'); });
+jump.onchange = () => { if (jump.value) goKey(jump.value); jump.value = ''; };
+
+function fromHash(h) {
+  if (!h) return;
+  if (/^p\d+$/.test(h)) return goKey(h);
+  if (h.startsWith('M_')) {
+    const L = leaves.find(x => x.frag && x.frag.querySelector && x.frag.querySelector(`[id="${h}"]`));
+    return L ? goKey(L.key, h) : undefined;
+  }
+  if (keyIndex(h) >= 0) goKey(h);
+}
+if (!flip) fromHash(START);
+</script>
+</body>
+</html>
