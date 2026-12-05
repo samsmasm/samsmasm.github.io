@@ -2,7 +2,7 @@
 
 The house style for unisam.nz/dods. It is separate from the site-wide `AESTHETIC.md` and overrides it inside `dods/`. Every page in this folder should be checkable against this file.
 
-Status: draft for Sam's approval (stage 1, December 2026). Sample pages are in `samples/`.
+Status: draft for Sam's approval (stage 1, December 2026). The pages built from it are `index.html` (map), `book.html`, `people.html` and `ledger.html`.
 
 ## 1. The idea in one paragraph
 

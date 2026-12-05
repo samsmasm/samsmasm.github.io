@@ -23,7 +23,7 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 | `fonts/` | Source Serif 4 variable, Latin subset with all OpenType features (small caps, old-style figures). OFL | Done |
 | `glyphs/` | Map label glyphs in Source Serif 4 (Regular, Medium, Italic, Small Caps), made by `tools/make_glyphs.mjs` | Done |
 | `vendor/maplibre/` | MapLibre GL JS 5.24.1 | Done |
-| `samples/map.html`, `book.html`, `ledger.html` | Stage 1 sample pages, all driven by `data/` | For approval |
+| `ledger.html` | Then and now (moved from samples/ on 5 December 2026; the stage 1 samples were removed). Butter card complete, Wellington price list 1885 side only | Stage 5 to do |
 | `scans/p042.webp`, `p043.webp` | Pages 42 and 43 cut from chunk13.pdf page 2 | Sample only |
 | `data/diary.json` | 247 blocks, 79 entries (ISO dates), 57 footnotes, 78 pages with page-to-scan index (pages 38 on), 63 People mention anchors | Stage 2, done |
 | `data/intro.json`, `data/people.json` | Sam's intro; 39 People entries as html from the docx | Stage 2, done |
@@ -75,7 +75,7 @@ Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake an
 
 ## Next steps
 
-1. **Sam approves the look** (stage 1). Open `samples/map.html`, `book.html`, `ledger.html` over http (GitHub Pages, or `python3 -m http.server` in the repo root; file:// will not load the data).
+1. Stage 1 look: Sam has seen the samples and moved on; the sample folder was removed once the real pages existed. Pages need http (GitHub Pages or `python3 -m http.server`); file:// will not load the data.
 2. **Check the basemap in a real browser.** The OpenFreeMap tiles and AWS terrain could not be reached from Claude's sandbox, so the map sample has only been seen with the route and labels, not the land, water and hillshade. Check the colours, that roads and railways are gone, and that the hillshade is faint enough.
 3. Stage 2 leftovers: spot-check places.json; scan index for pages 5 to 37 (chunk1 to chunk12). Overpass works from the built-in browser (overpass-api.de or maps.mail.ru), not from the sandbox shell; move results out by printing them and checking a hash in both places.
 4. Stage 3 map: first version live at /dods/. Still to do: phone check, label crowding where stops cluster, link the book once it exists.
