@@ -193,7 +193,7 @@ for (const b of D.blocks) if (b.type === 'heading' && b.pages[0] && !seen.has(b.
 }
 jump.insertAdjacentHTML('beforeend', '<option value="farming-1">Thoughts on moving</option>');
 
-const narrow = () => innerWidth < 1000;
+const narrow = () => innerWidth < 1180;
 const keyIndex = k => leaves.findIndex(L => L.key === k);
 let flip = null;
 
@@ -201,7 +201,7 @@ function wide() {
   document.body.classList.remove('narrow');
   const bookEl = document.getElementById('book');
   leaves.forEach((L, i) => bookEl.append(leafEl(L, i)));
-  const avail = Math.min(innerWidth - 2 * (13 * 16 + 22.4) - 40, 1000);
+  const avail = Math.min(bookEl.parentElement.clientWidth - 2 * (13 * 16 + 22.4), 1000) - 8;
   const pw = Math.max(330, Math.floor(avail / 2)), ph = Math.min(Math.max(560, innerHeight - 190), 760);
   flip = new St.PageFlip(bookEl, { width: pw, height: ph, size: 'fixed', showCover: false, usePortrait: false, drawShadow: true, maxShadowOpacity: 0.25,
     flippingTime: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700, mobileScrollSupport: false, disableFlipByClick: true, showPageCorners: true });
