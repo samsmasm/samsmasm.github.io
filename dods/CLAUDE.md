@@ -29,6 +29,8 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 | `data/intro.json`, `data/people.json` | Sam's intro; 39 People entries as html from the docx | Stage 2, done |
 | `data/places.json` | 119 places with coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Stage 2, needs a spot check |
 | `data/rail_waypoints.json` | 1885 station waypoints for 11 rail legs | Stage 2, interim |
+| `index.html` | Home page map (stage 3): whole journey, journey list, place panels with excerpts, leg panels, zoom-in opens nearest place, feedback form. noindex until Sam approves | Stage 3, first version |
+| `data/rail_traces.json` | Rail legs traced on OSM railways (incl. closed lines) via Overpass in the built-in browser; Hornby to Lincoln bridged straight; England still waypoints | Done |
 | `data/route.geojson` | 40 legs: mode, confidence (described/reconstructed), vessel, pages, note, geometry. Longitudes run on past 180 for the homeward voyage so the loop draws unbroken | Stage 2, done except rail refinement |
 | `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, built from `tools/excerpts_src.py` by `tools/build_excerpts.py` (each checked against diary.json) | Stage 2, for Sam to review |
 | `data/figures.json`, `figures.csv` | 84 then-and-now figures, quotes verified against diary.json | Stage 2/5, 1885 side only |
@@ -59,8 +61,8 @@ Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake an
 
 1. **Sam approves the look** (stage 1). Open `samples/map.html`, `book.html`, `ledger.html` over http (GitHub Pages, or `python3 -m http.server` in the repo root; file:// will not load the data).
 2. **Check the basemap in a real browser.** The OpenFreeMap tiles and AWS terrain could not be reached from Claude's sandbox, so the map sample has only been seen with the route and labels, not the land, water and hillshade. Check the colours, that roads and railways are gone, and that the hillshade is faint enough.
-3. Stage 2 leftovers: excerpts for every stop (and several for Auckland, Mercury Island, Wellington, Christchurch); spot-check places.json; trace rail legs on OSM current/disused/abandoned railways (Overpass is blocked in the sandbox: either allow overpass-api.de or run a fetch script on the Mac); scan index for pages 5 to 37 (chunk1 to chunk12).
-4. Stage 3 map: home view of the whole loop, panel behaviour on phones, list of places view, excerpt markup shared with the book.
+3. Stage 2 leftovers: spot-check places.json; scan index for pages 5 to 37 (chunk1 to chunk12). Overpass works from the built-in browser (overpass-api.de or maps.mail.ru), not from the sandbox shell; move results out by printing them and checking a hash in both places.
+4. Stage 3 map: first version live at /dods/. Still to do: phone check, label crowding where stops cluster, link the book once it exists.
 5. Stage 4 book: StPageFlip, all scans cut and rotated (script from the p42/43 work), PDF of the transcription, People page, feedback form (app `dods`, POST to /feedback/api/report).
 6. Stage 5 then and now: modern figures and sources for each of the 84 rows (butter is done as the example: Stats NZ June 2026, $8.29 per 500 g).
 7. When committing: add an entry for this project in `tracker/projects.md` (on Sam's Linux machine) and run `tracker/publish.py`.
