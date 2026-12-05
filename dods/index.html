@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Henry Dods's journal: a visit to New Zealand, 1884 to 1885</title>
+<meta name="description" content="Henry Dods's diary of a scouting trip to New Zealand and back, December 1884 to May 1885, transcribed by his family: a map of the journey and the full text.">
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="css/survey.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
+  .wrap { flex: 1; display: flex; min-height: 0; position: relative; }
+  #map { flex: 1; min-width: 0; background: var(--sea-fill); }
+  .panel { width: 27rem; max-width: 100%; background: var(--paper); border-left: 1px solid var(--rule); overflow-y: auto; padding: 1.6rem 2rem 2rem; }
+  .panel.enter { animation: panel-in 200ms ease-out; }
+  @keyframes panel-in { from { transform: translateX(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+  .panel h1 { font-size: 30px; font-weight: 400; margin: 0 0 0.6rem; line-height: 1.2; }
+  .panel h2 { font-size: 28px; font-weight: 400; margin: 0.15rem 0 0.2rem; line-height: 1.2; }
+  .panel .lede { font-size: 17px; color: var(--ink-2); margin: 0 0 1.2rem; }
+  .panel .region { font-size: 15px; color: var(--ink-2); margin: 0 0 1.2rem; }
+  .panel blockquote { margin: 0 0 1rem; padding: 0; font-size: 18px; line-height: 1.55; }
+  .panel blockquote.short { font-size: 20px; }
+  .panel .cite { font-size: 14px; color: var(--ink-2); margin: -0.5rem 0 1.5rem; }
+  .panel .note1885, .panel .placenote { font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 0.7rem; margin-top: 1.4rem; }
+  .panel .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.2rem; }
+  .panel .legmode { font-size: 15px; color: var(--ink-2); margin: 0 0 1rem; }
+  .panel .legnote { font-size: 17px; }
+  .journey { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .journey li { border-bottom: 1px solid var(--rule); }
+  .journey button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; cursor: pointer; font-size: 16px; }
+  .journey button:hover .nm, .journey button:focus-visible .nm { color: var(--red); }
+  .journey button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .journey .dt { font-size: 14px; color: var(--ink-2); font-variant-numeric: oldstyle-nums; white-space: nowrap; }
+  .journey .sec { font-variant-caps: all-small-caps; letter-spacing: 0.07em; font-weight: 500; font-size: 14px; color: var(--ink-2); padding: 0.9rem 0 0.2rem; border-bottom: 0; }
+  .key { position: absolute; left: 1rem; bottom: 1.6rem; background: var(--paper); border: 1px solid var(--rule); padding: 0.55rem 0.8rem; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .key svg { vertical-align: middle; margin-right: 0.45rem; }
+  .maplibregl-ctrl-attrib { font-family: var(--serif); font-size: 11px; background: rgba(244,243,239,0.85) !important; }
+  .maplibregl-ctrl-group { border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--rule); }
+  .maplibregl-ctrl-group button { border-radius: 0 !important; }
+  .footer { flex: none; }
+  @media (max-width: 719px) {
+    body { display: block; height: auto; }
+    .wrap { flex-direction: column; }
+    #map { height: 58vh; }
+    .panel { width: 100%; border-left: 0; border-top: 1px solid var(--rule); padding: 1.3rem 1.25rem; }
+    .key { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel.enter { animation: none; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="title" href="./">Henry Dods · Journal of a visit to New Zealand, 1884 to 1885</a>
+  <nav aria-label="Site">
+    <a href="./" aria-current="page">Map</a><a href="samples/book.html">Book</a><a href="samples/ledger.html">Then and now</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div id="map" role="region" aria-label="Map of the journey. The same places are listed in order in the panel."></div>
+  <div class="key" aria-hidden="true">
+    <div><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#A3412F" stroke-width="2"/></svg>route as described</div>
+    <div><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#A3412F" stroke-width="2" stroke-dasharray="6 4"/></svg>route reconstructed</div>
+    <div><svg width="34" height="10"><circle cx="17" cy="5" r="3.5" fill="#F4F3EF" stroke="#A3412F" stroke-width="1.5"/></svg>place he wrote about</div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<footer class="footer">
+  <span><img src="/geocornsmall.png" alt="">unisam.nz</span>
+  <div id="feedback"></div>
+</footer>
+
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script type="module">
+import { excerptFragment } from './js/excerpt.js?v=20261205c';
+import { mountFeedback } from './js/feedback.js?v=20261205c';
+mountFeedback(document.getElementById('feedback'));
+
+const V = '20261205d';
+const C = { paper: '#F4F3EF', ink: '#2A2622', ink2: '#5C554E', ink3: '#6B645C', red: '#A3412F', sea: '#8A9BA3', seaFill: '#DDE3E5', seaInk: '#566A75' };
+const NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']];
+const base = location.href.replace(/[^/]*([?#].*)?$/, '');
+const style = {
+  version: 8, glyphs: base + 'glyphs/{fontstack}/{range}.pbf',
+  sources: {
+    omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+    dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 12, encoding: 'terrarium', attribution: 'Terrain: Mapzen, AWS Open Data' },
+  },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': C.paper } },
+    { id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-shadow-color': 'rgba(42,38,34,0.32)', 'hillshade-highlight-color': 'rgba(255,255,255,0.15)', 'hillshade-accent-color': 'rgba(0,0,0,0)', 'hillshade-exaggeration': 0.35 } },
+    { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': C.seaFill } },
+    { id: 'coast', type: 'line', source: 'omt', 'source-layer': 'water', paint: { 'line-color': C.sea, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.3, 8, 0.7, 12, 1] } },
+    { id: 'rivers', type: 'line', source: 'omt', 'source-layer': 'waterway', filter: ['in', ['get', 'class'], ['literal', ['river', 'canal']]], paint: { 'line-color': C.sea, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 12, 1.4] } },
+    { id: 'border', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': C.ink3, 'line-width': 0.6, 'line-dasharray': [4, 3], 'line-opacity': 0.6 } },
+    { id: 'water-name', type: 'symbol', source: 'omt', 'source-layer': 'water_name',
+      layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Italic'], 'text-size': ['match', ['get', 'class'], 'ocean', 15, 'sea', 13, 12], 'text-letter-spacing': ['match', ['get', 'class'], 'ocean', 0.25, 'sea', 0.15, 0.05], 'text-max-width': 8 },
+      paint: { 'text-color': C.seaInk } },
+    { id: 'peaks', type: 'symbol', source: 'omt', 'source-layer': 'mountain_peak', minzoom: 9, filter: ['<=', ['get', 'rank'], 3], layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Italic'], 'text-size': 11 }, paint: { 'text-color': C.ink3 } },
+    { id: 'country', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['==', ['get', 'class'], 'country'], maxzoom: 7,
+      layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Small Caps'], 'text-size': 14, 'text-letter-spacing': 0.18, 'text-max-width': 7 }, paint: { 'text-color': C.ink2 } },
+    { id: 'region', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['==', ['get', 'class'], 'state'], minzoom: 5, maxzoom: 9,
+      layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Small Caps'], 'text-size': 12, 'text-letter-spacing': 0.2 }, paint: { 'text-color': C.ink3 } },
+    { id: 'towns', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]], minzoom: 6,
+      layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 11, 10, 13] }, paint: { 'text-color': C.ink3, 'text-halo-color': C.paper, 'text-halo-width': 1.2 } },
+    { id: 'villages', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['village', 'hamlet', 'island']]], minzoom: 10.5,
+      layout: { 'text-field': NAME, 'text-font': ['Source Serif 4 Regular'], 'text-size': 12 }, paint: { 'text-color': C.ink3, 'text-halo-color': C.paper, 'text-halo-width': 1.2 } },
+  ],
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map = new maplibregl.Map({ container: 'map', style, center: [175, -18], zoom: innerWidth < 720 ? 0.4 : 1.25, minZoom: 0.3, renderWorldCopies: true,
+  attributionControl: { compact: true, customAttribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } });
+window.map = map;
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt = (a, b) => { if (!a) return ''; const [y, m, d] = a.split('-').map(Number); if (!b || b === a) return `${d} ${MONTHS[m-1]} ${y}`;
+  const [y2, m2, d2] = b.split('-').map(Number); if (y === y2 && m === m2) return `${d} to ${d2} ${MONTHS[m-1]} ${y}`;
+  return y === y2 ? `${d} ${MONTHS[m-1]} to ${d2} ${MONTHS[m2-1]} ${y}` : `${d} ${MONTHS[m-1]} ${y} to ${d2} ${MONTHS[m2-1]} ${y2}`; };
+const short = n => n.replace(/\s*\(.*\)\s*$/, '').replace(/,.*$/, '');
+const MODE = { rail: 'By rail', sea: 'By sea', 'lake-steamer': 'By lake steamer', coach: 'By coach', boat: 'By boat and on foot', ride: 'On horseback' };
+
+const [route, places, ex, diary] = await Promise.all(['data/route.geojson', 'data/places.json', 'data/excerpts.json', 'data/diary.json'].map(u => fetch(`${u}?v=${V}`).then(r => r.json())));
+const P = Object.fromEntries(places.map(p => [p.id, p]));
+const blocks = Object.fromEntries(diary.blocks.map(b => [b.i, b]));
+const byPlace = {}; for (const e of ex.excerpts) (byPlace[e.place] ||= []).push(e);
+for (const k in byPlace) byPlace[k].sort((a, b) => (a.date_start || '').localeCompare(b.date_start || '') || a.block - b.block);
+
+// Stops in journey order: the order legs and excerpts first reach them
+const firstSeen = {};
+route.features.forEach((f, i) => {
+  const pr = f.properties;
+  for (const [id, d] of [[pr.frm, pr.start], [pr.to, pr.end || pr.start]]) if (!(id in firstSeen) || d < firstSeen[id].d) firstSeen[id] = { i, d };
+});
+for (const id in byPlace) { const d = byPlace[id].map(e => e.date_start).filter(Boolean).sort()[0]; if (d) firstSeen[id] = { i: firstSeen[id]?.i ?? 999, d }; }
+const stopIds = Object.keys(firstSeen).filter(id => P[id] && (byPlace[id] || route.features.some(f => f.properties.frm === id || f.properties.to === id)))
+  .sort((a, b) => (firstSeen[a].d || '').localeCompare(firstSeen[b].d || '') || firstSeen[a].i - firstSeen[b].i);
+// homeward places past 180 degrees sit on the eastern copy so they lie on the line
+const homeward = new Set(['cape-horn', 'rio-de-janeiro', 'fogo', 'tenerife']);
+const lonOf = id => P[id].lon + (homeward.has(id) ? 360 : 0);
+const stops = { type: 'FeatureCollection', features: stopIds.map((id, i) => ({ type: 'Feature', id: i,
+  properties: { id, label: short(P[id].name), hasText: !!byPlace[id] }, geometry: { type: 'Point', coordinates: [lonOf(id), P[id].lat] } })) };
+route.features.forEach((f, i) => { f.id = i; });
+
+let route_ready = false, pending = null;
+function initLayers() {
+  map.addSource('route', { type: 'geojson', data: route });
+  map.addSource('stops', { type: 'geojson', data: stops });
+  map.addLayer({ id: 'route-hit', type: 'line', source: 'route', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 12 } });
+  map.addLayer({ id: 'route-sel', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': C.red, 'line-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 0.25, 0], 'line-width': 7 } });
+  map.addLayer({ id: 'route-known', type: 'line', source: 'route', filter: ['==', ['get', 'confidence'], 'described'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.red, 'line-width': 2 } });
+  map.addLayer({ id: 'route-recon', type: 'line', source: 'route', filter: ['==', ['get', 'confidence'], 'reconstructed'], layout: { 'line-join': 'round' }, paint: { 'line-color': C.red, 'line-width': 2, 'line-dasharray': [3, 2] } });
+  map.addLayer({ id: 'stops', type: 'circle', source: 'stops', minzoom: 2.5,
+    paint: { 'circle-radius': ['case', ['boolean', ['feature-state', 'sel'], false], 5, 3.5], 'circle-color': ['case', ['boolean', ['feature-state', 'sel'], false], C.red, C.paper], 'circle-stroke-color': C.red, 'circle-stroke-width': 1.5 } });
+  map.addLayer({ id: 'stop-names', type: 'symbol', source: 'stops', minzoom: 4.5,
+    layout: { 'text-field': ['get', 'label'], 'text-font': ['Source Serif 4 Medium'], 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-optional': true, 'text-padding': 3 },
+    paint: { 'text-color': C.ink, 'text-halo-color': C.paper, 'text-halo-width': 1.5 } });
+  for (const L of ['stops', 'route-hit']) {
+    map.on('mouseenter', L, () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', L, () => map.getCanvas().style.cursor = '');
+  }
+  map.on('click', e => {
+    const s = map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['stops'] });
+    if (s.length) return openStop(s[0].properties.id, { fly: false });
+    const r = map.queryRenderedFeatures([[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['route-hit'] });
+    if (r.length) openLeg(r[0].id);
+  });
+  route_ready = true;
+  if (pending) { const p = pending; pending = null; p(); }
+}
+if (map.isStyleLoaded()) initLayers(); else map.once('load', initLayers);
+const whenReady = fn => route_ready ? fn() : (pending = fn);
+
+const panel = document.getElementById('panel');
+let selStop = null, selLeg = null, userPicked = false;
+function clearSel() {
+  if (selStop !== null) map.setFeatureState({ source: 'stops', id: selStop }, { sel: false });
+  if (selLeg !== null) map.setFeatureState({ source: 'route', id: selLeg }, { sel: false });
+  selStop = selLeg = null;
+}
+function show(html) {
+  panel.innerHTML = html; panel.scrollTop = 0;
+  panel.classList.remove('enter'); void panel.offsetWidth; panel.classList.add('enter');
+}
+
+function openJourney() {
+  whenReady(clearSel);
+  userPicked = false;
+  let lastSec = null;
+  const rows = stopIds.map(id => {
+    const es = byPlace[id] || [];
+    const ds = es.map(e => e.date_start).filter(Boolean).sort(), de = es.map(e => e.date_end || e.date_start).filter(Boolean).sort();
+    const dates = ds.length ? fmt(ds[0], de[de.length - 1]) : fmt(firstSeen[id].d);
+    const sec = (ds[0] || firstSeen[id].d || '') < '1885-01-19' ? 'Outward' : (ds[0] || firstSeen[id].d || '') < '1885-04-12' ? 'New Zealand' : 'Homeward';
+    const head = sec !== lastSec ? `<li class="sec">${sec}</li>` : ''; lastSec = sec;
+    return `${head}<li><button type="button" data-id="${id}"><span class="nm">${short(P[id].name)}</span><span class="dt">${dates.replace(/ 188[45]$/, '')}</span></button></li>`;
+  }).join('');
+  show(`<h1>A visit to New Zealand, 1884 to 1885</h1>
+    <p class="lede">Henry Dods sailed from Plymouth in December 1884 to see whether New Zealand would suit his family, and came home by Cape Horn and Rio in May 1885. Choose a place on the map or below to read what he wrote there.</p>
+    <ul class="journey">${rows}</ul>`);
+  panel.querySelectorAll('.journey button').forEach(b => b.addEventListener('click', () => openStop(b.dataset.id)));
+}
+
+function excerptsHtml(es) {
+  const box = document.createElement('div');
+  for (const e of es) {
+    const q = document.createElement('blockquote');
+    const frag = excerptFragment(blocks[e.block].html, e.match);
+    if (frag) frag.querySelectorAll('a.person').forEach(a => a.replaceWith(...a.childNodes));
+    q.append('“', frag || e.quote, '”');
+    if (e.words <= 14) q.classList.add('short');
+    const cite = document.createElement('p'); cite.className = 'cite';
+    cite.innerHTML = `${fmt(e.date_start, e.date_end) || 'Undated'}, p. ${e.pages[0]} · <a href="samples/book.html#p${e.pages[0]}">Read more in the book</a>`;
+    box.append(q, cite);
+  }
+  return box;
+}
+
+function openStop(id, { fly = true } = {}) {
+  whenReady(() => {
+    clearSel(); userPicked = true;
+    selStop = stopIds.indexOf(id); map.setFeatureState({ source: 'stops', id: selStop }, { sel: true });
+    if (fly) map.flyTo({ center: [lonOf(id), P[id].lat], zoom: Math.max(map.getZoom(), 7.5), duration: reduce ? 0 : 1400 });
+  });
+  const p = P[id], es = byPlace[id] || [];
+  const ds = es.map(e => e.date_start).filter(Boolean).sort(), de = es.map(e => e.date_end || e.date_start).filter(Boolean).sort();
+  const names = (p.diary_names || []).filter(n => short(n) !== short(p.name));
+  show(`<div class="bar"><span class="date">${ds.length ? fmt(ds[0], de[de.length - 1]) : ''}</span><button class="btn" type="button" data-back>All places</button></div>
+    <h2>${p.name}</h2>
+    <p class="region">${p.region}${names.length ? ` · <em>${names[0]}</em> in the diary` : ''}${p.visited === false ? ' · seen, not visited' : ''}</p>
+    <div class="ex"></div>
+    ${p.note_1885 ? `<p class="note1885">${p.note_1885}</p>` : ''}
+    ${p.precision && p.precision !== 'exact' ? `<p class="placenote">Position on the map is ${p.precision === 'area' ? 'the general area' : 'approximate'}.</p>` : ''}`);
+  const box = panel.querySelector('.ex');
+  if (es.length) box.append(excerptsHtml(es)); else box.innerHTML = '<p class="cite">Dods passed through here without writing about it.</p>';
+  panel.querySelector('[data-back]').onclick = openJourney;
+  history.replaceState(null, '', '#' + id);
+}
+
+function openLeg(i) {
+  const f = route.features[i], pr = f.properties;
+  clearSel(); userPicked = true; selLeg = i; map.setFeatureState({ source: 'route', id: i }, { sel: true });
+  const from = P[pr.frm] ? short(P[pr.frm].name) : pr.frm, to = P[pr.to] ? short(P[pr.to].name) : pr.to;
+  show(`<div class="bar"><span class="date">${fmt(pr.start, pr.end)}</span><button class="btn" type="button" data-back>All places</button></div>
+    <h2>${from} to ${to}</h2>
+    <p class="legmode">${MODE[pr.mode] || pr.mode}${pr.vessel ? `, <em>${pr.vessel}</em>` : ''} · ${pr.confidence === 'described' ? 'route as described' : 'route reconstructed'}</p>
+    ${pr.note ? `<p class="legnote">${pr.note}</p>` : ''}
+    <p class="placenote">${{ 'osm-rail-trace': 'The line follows the railway as mapped in OpenStreetMap, including lines since closed.',
+      'osm-rail-trace (partly bridged)': 'The line follows the old railway as mapped in OpenStreetMap; short gaps where the old line is not mapped are drawn straight.',
+      'rail-waypoints': 'Drawn station to station; the exact line is still to be traced.', 'searoute': 'Drawn along a usual shipping route.',
+      'hand-traced': 'Drawn by hand from his description.' }[pr.source] || ''}</p>
+    <p class="cite">${pr.pages.length ? `Pages ${pr.pages[0]}${pr.pages.length > 1 ? ' to ' + pr.pages[pr.pages.length - 1] : ''} · <a href="samples/book.html#p${pr.pages[0]}">Read it in the book</a>` : ''}</p>
+    <p><button class="btn" type="button" data-stop="${pr.frm}">${from}</button> · <button class="btn" type="button" data-stop="${pr.to}">${to}</button></p>`);
+  panel.querySelector('[data-back]').onclick = openJourney;
+  panel.querySelectorAll('[data-stop]').forEach(b => b.onclick = () => openStop(b.dataset.stop));
+}
+
+// Zooming into part of the route opens the nearest place, unless the reader has chosen something
+map.on('moveend', ev => {
+  if (!ev.originalEvent || userPicked || map.getZoom() < 7) return;
+  const c = map.getCenter(); let best = null, bd = Infinity;
+  for (const id of stopIds) { if (!byPlace[id]) continue; const dx = (lonOf(id) - c.lng) * Math.cos(c.lat * Math.PI / 180), dy = P[id].lat - c.lat; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = id; } }
+  const b = map.getBounds(); if (best && b.contains([lonOf(best), P[best].lat])) { openStop(best, { fly: false }); userPicked = false; }
+});
+
+const start = location.hash.slice(1);
+if (start && P[start]) openStop(start); else openJourney();
+</script>
+</body>
+</html>
