@@ -21,7 +21,9 @@
   .panel h2 { font-size: 28px; font-weight: 400; margin: 0.15rem 0 0.2rem; }
   .panel .region { font-size: 15px; color: var(--ink-2); margin: 0 0 1.2rem; }
   .panel blockquote { margin: 0 0 1rem; padding: 0; font-size: 18px; line-height: 1.55; }
-  .panel .cite { font-size: 14px; color: var(--ink-2); margin: -0.4rem 0 1.4rem; }
+  .panel .cite { font-size: 14px; color: var(--ink-2); margin: -0.5rem 0 1.5rem; }
+  .panel blockquote.short { font-size: 20px; }
+  .panel blockquote a.person { color: inherit; }
   .panel .note1885 { font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 0.7rem; margin-top: 1.4rem; }
   .panel .more { display: inline-block; margin-top: 0.2rem; }
   .panel .close { float: right; }
@@ -61,7 +63,8 @@
 <nav id="list" class="sr-only" aria-label="Places in order"></nav>
 
 <script src="../vendor/maplibre/maplibre-gl.js"></script>
-<script>
+<script type="module">
+import { excerptFragment } from '../js/excerpt.js';
 const C = { paper: '#F4F3EF', ink: '#2A2622', ink2: '#5C554E', ink3: '#6B645C', red: '#A3412F', sea: '#8A9BA3', seaFill: '#DDE3E5', seaInk: '#566A75', rule: '#C9C5BC' };
 const NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']];
 const glyphs = location.href.replace(/samples\/[^/]*$/, '') + 'glyphs/{fontstack}/{range}.pbf';
@@ -105,6 +108,7 @@ const style = {
 
 const map = new maplibregl.Map({ container: 'map', style, center: [172, -20], zoom: 1.3, renderWorldCopies: true, attributionControl: { compact: true,
   customAttribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } });
+window.map = map;
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -114,10 +118,11 @@ const fmt = (a, b) => { if (!a) return ''; const [y, m, d] = a.split('-').map(Nu
 Promise.all(['../data/route.geojson', '../data/places.json', '../data/excerpts.json', '../data/diary.json'].map(u => fetch(u).then(r => r.json())))
 .then(([route, places, ex, diary]) => {
   const P = Object.fromEntries(places.map(p => [p.id, p]));
-  const stopIds = [...new Set(route.features.flatMap(f => [f.properties.frm, f.properties.to]))].filter(id => P[id]);
   const byPlace = {}; for (const e of ex.excerpts) (byPlace[e.place] ||= []).push(e);
+  const stopIds = [...new Set(route.features.flatMap(f => [f.properties.frm, f.properties.to]).concat(ex.excerpts.map(e => e.place)))].filter(id => P[id]);
+  const blocks = Object.fromEntries(diary.blocks.map(b => [b.i, b]));
   // a homeward stop east of 180 is drawn on the eastern copy so it sits on the line
-  const homeward = new Set(['rio-de-janeiro', 'tenerife']);
+  const homeward = new Set(['rio-de-janeiro', 'tenerife', 'fogo', 'cape-horn']);
   const stops = { type: 'FeatureCollection', features: stopIds.map(id => ({ type: 'Feature', id: stopIds.indexOf(id),
     properties: { id, name: P[id].name, hasText: !!byPlace[id] },
     geometry: { type: 'Point', coordinates: [P[id].lon + (homeward.has(id) ? 360 : 0), P[id].lat] } })) };
@@ -141,16 +146,25 @@ Promise.all(['../data/route.geojson', '../data/places.json', '../data/excerpts.j
   let sel = null;
   const panel = document.getElementById('panel');
   function open(id) {
-    const p = P[id]; const es = byPlace[id] || [];
+    const p = P[id]; const es = (byPlace[id] || []).slice().sort((a, b) => (a.date_start || '').localeCompare(b.date_start || '') || a.block - b.block);
     if (sel !== null) map.setFeatureState({ source: 'stops', id: sel }, { sel: false });
     sel = stopIds.indexOf(id); map.setFeatureState({ source: 'stops', id: sel }, { sel: true });
-    const dates = es.length ? fmt(es[0].date_start, es[es.length-1].date_end || es[es.length-1].date_start) : '';
+    const ds = es.map(e => e.date_start).filter(Boolean).sort(), de = es.map(e => e.date_end || e.date_start).filter(Boolean).sort();
+    const dates = ds.length ? fmt(ds[0], de[de.length - 1]) : '';
     panel.innerHTML = `<button class="btn close" type="button">Close</button><span class="date">${dates}</span><h2>${p.name}</h2>
       <p class="region">${p.region}${p.diary_names && p.diary_names[0] && p.diary_names[0] !== p.name ? ` · <em>${p.diary_names[0]}</em> in the diary` : ''}</p>
-      ${es.map(e => `<blockquote>“${e.quote.replace(/&/g, '&amp;').replace(/(\[[^\]]*\?\])/g, '<span class="guess">$1</span>').replace(/\[sic\]/g, '<span class="sic">[sic]</span>')}”</blockquote>
-        <p class="cite">${fmt(e.date_start, e.date_end)}, p. ${e.pages[0]}<br><a class="more" href="book.html#p${e.pages[0]}">Read more in the book</a></p>`).join('')
-        || '<p class="cite">No excerpt chosen yet for this stop.</p>'}
-      ${p.note_1885 ? `<p class="note1885">${p.note_1885}</p>` : ''}`;
+      <div class="excerpts"></div>${p.note_1885 ? `<p class="note1885">${p.note_1885}</p>` : ''}`;
+    const box = panel.querySelector('.excerpts');
+    if (!es.length) box.innerHTML = '<p class="cite">No excerpt chosen yet for this stop.</p>';
+    for (const e of es) {
+      const q = document.createElement('blockquote');
+      const frag = excerptFragment(blocks[e.block].html, e.match);
+      q.append('\u201c', frag || e.quote, '\u201d');
+      if (e.words <= 14) q.classList.add('short');
+      const cite = document.createElement('p'); cite.className = 'cite';
+      cite.innerHTML = `${fmt(e.date_start, e.date_end)}, p. ${e.pages[0]} · <a href="book.html#p${e.pages[0]}">Read more in the book</a>`;
+      box.append(q, cite);
+    }
     panel.querySelector('.close').onclick = () => { panel.classList.add('hidden'); map.setFeatureState({ source: 'stops', id: sel }, { sel: false }); };
     panel.classList.remove('hidden');
   }

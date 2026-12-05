@@ -66,6 +66,16 @@ def leg(id, frm, to, start, end, mode, confidence, coords, source, pages, note='
     LEGS.append(dict(id=id, frm=frm, to=to, start=start, end=end or start, mode=mode, confidence=confidence,
                      coords=coords, source=source, pages=pages, note=note, vessel=vessel, check_land=check_land))
 
+WLG_OUT = [[174.78, -41.283], [174.80, -41.278], [174.825, -41.282], [174.845, -41.292], [174.85, -41.31], [174.848, -41.33],
+           [174.845, -41.355], [174.845, -41.38], [174.85, -41.40], [174.855, -41.42]]   # Wellington wharf out through the heads
+WLG_IN = WLG_OUT[::-1]
+LYT_OUT = [[172.72, -43.607], [172.73, -43.611], [172.745, -43.611], [172.76, -43.61], [172.80, -43.60], [172.84, -43.588], [172.88, -43.578]]
+OTAGO_IN = [[170.85, -45.70], [170.775, -45.755], [170.715, -45.777], [170.71, -45.787], [170.69, -45.792], [170.66, -45.80], [170.645, -45.808], [170.633, -45.815]]
+TARAWERA = [[176.383, -38.2167], [176.40, -38.213], [176.43, -38.206], [176.445, -38.215], [176.445, -38.228], [176.445, -38.24],
+            [176.448, -38.25], [176.44, -38.258], [176.43, -38.262]]   # Te Wairoa landing, across Lake Tarawera, walk over to Rotomahana
+AKL_OUT = [[174.770, -36.842], [174.80, -36.838], [174.822, -36.834], [174.826, -36.815], [174.822, -36.80], [174.815, -36.78],
+           [174.81, -36.76], [174.81, -36.74], [174.82, -36.72]]
+
 # ---------- Outward
 leg('manchester-plymouth', 'manchester', 'plymouth', '1884-12-05', None, 'rail', 'described',
     rail('manchester-plymouth'), 'rail-waypoints', [5],
@@ -76,7 +86,7 @@ leg('plymouth-hobart', 'plymouth', 'hobart', '1884-12-06', '1885-01-12', 'sea', 
     vessel='Ionic', check_land=True)
 leg('hobart-wellington', 'hobart', 'wellington', '1885-01-13', '1885-01-20', 'sea', 'described',
     [[147.34, -42.88], [147.6, -43.3], [148.5, -43.6], [152, -42.5], [160, -41.2], [168, -40.6], [172.5, -40.35],
-     [173.6, -40.42], [174.2, -40.85], [174.45, -41.2], [174.62, -41.36], [174.83, -41.37], [174.845, -41.30], [174.80, -41.285], [174.78, -41.283]],
+     [173.6, -40.42], [174.2, -40.85], [174.45, -40.95], [174.55, -41.15], [174.6, -41.33], [174.7, -41.43]] + WLG_IN,
     'hand-traced', [7, 8],
     'Across the Tasman to Cook Strait, passing the north-west coast of the South Island with Mount Taranaki in view to the north.',
     vessel='Ionic', check_land=True)
@@ -87,9 +97,9 @@ leg('wellington-lower-hutt', 'wellington', 'lower-hutt', '1885-01-24', None, 'ra
 
 # ---------- To Otago
 leg('wellington-port-chalmers', 'wellington', 'port-chalmers', '1885-01-28', '1885-01-30', 'sea', 'described',
-    [[174.78, -41.283], [174.80, -41.29], [174.845, -41.30], [174.83, -41.38], [174.6, -41.55], [174.4, -41.9],
+    WLG_OUT + [[174.6, -41.55], [174.4, -41.9],
      [173.9, -42.4], [173.5, -43.0], [173.35, -43.5], [173.3, -43.9], [172.9, -44.2], [172.2, -44.5], [171.6, -44.75], [171.2, -45.2],
-     [170.9, -45.6], [170.76, -45.77], [170.72, -45.785], [170.66, -45.80], [170.625, -45.815]],
+     [170.9, -45.6]] + OTAGO_IN,
     'hand-traced', [18, 19], 'Down the east coast with the South Island in view, anchoring off the Otago Heads before steaming up to Port Chalmers.',
     check_land=True)
 leg('port-chalmers-dunedin', 'port-chalmers', 'dunedin', '1885-01-30', None, 'rail', 'described',
@@ -100,10 +110,11 @@ leg('invercargill-kingston', 'invercargill', 'kingston', '1885-02-04', None, 'ra
     rail('invercargill-kingston'), 'rail-waypoints', [30, 31])
 
 # ---------- Lake Wakatipu
-WAKA_S = [[168.7135, -45.3330], [168.722, -45.30], [168.735, -45.26], [168.745, -45.20], [168.742, -45.13],
-          [168.73, -45.075], [168.70, -45.047], [168.665, -45.037]]
-WAKA_N = [[168.665, -45.037], [168.62, -45.052], [168.56, -45.072], [168.50, -45.078], [168.45, -45.065],
-          [168.41, -45.03], [168.395, -44.97], [168.385, -44.91], [168.37, -44.865], [168.352, -44.845]]
+WAKA_S = [[168.72, -45.33], [168.74, -45.30], [168.745, -45.28], [168.73, -45.25], [168.725, -45.22], [168.72, -45.19],
+          [168.73, -45.16], [168.735, -45.14], [168.73, -45.115], [168.725, -45.10], [168.705, -45.08], [168.69, -45.06], [168.67, -45.045], [168.663, -45.040]]
+WAKA_N = [[168.663, -45.040], [168.64, -45.06], [168.60, -45.075], [168.55, -45.085], [168.48, -45.09], [168.445, -45.08],
+          [168.445, -45.07], [168.42, -45.04], [168.415, -45.01], [168.405, -44.98], [168.385, -44.95], [168.38, -44.91],
+          [168.37, -44.88], [168.365, -44.86], [168.355, -44.848]]
 leg('kingston-queenstown', 'kingston', 'queenstown', '1885-02-04', None, 'lake-steamer', 'described', WAKA_S, 'hand-traced', [31, 32])
 leg('queenstown-kinloch', 'queenstown', 'kinloch-wakatipu', '1885-02-06', None, 'lake-steamer', 'described', WAKA_N, 'hand-traced', [33])
 leg('kinloch-queenstown', 'kinloch-wakatipu', 'queenstown', '1885-02-10', None, 'lake-steamer', 'described', WAKA_N[::-1], 'hand-traced', [38, 39])
@@ -137,16 +148,15 @@ leg('kinloch-christchurch', 'kinloch-banks-peninsula', 'christchurch', '1885-02-
 leg('christchurch-lyttelton-1', 'christchurch', 'lyttelton', '1885-02-20', None, 'rail', 'reconstructed',
     rail('christchurch-lyttelton'), 'rail-waypoints', [51], 'He sailed from Lyttelton at 8; the rail tunnel was the usual way to the port.')
 leg('lyttelton-wellington', 'lyttelton', 'wellington', '1885-02-20', '1885-02-21', 'sea', 'described',
-    [[172.72, -43.607], [172.76, -43.62], [172.82, -43.62], [172.9, -43.58], [173.15, -43.45], [173.6, -42.9], [174.1, -42.3],
-     [174.45, -41.85], [174.7, -41.5], [174.83, -41.38], [174.845, -41.30], [174.80, -41.285], [174.78, -41.283]],
+    LYT_OUT + [[173.15, -43.45], [173.6, -42.9], [174.1, -42.3], [174.45, -41.85], [174.7, -41.5]] + WLG_IN,
     'hand-traced', [51], vessel='Tarawera', check_land=True)
 leg('wellington-auckland', 'wellington', 'auckland', '1885-02-21', '1885-02-24', 'sea', 'described',
-    [[174.78, -41.283], [174.80, -41.29], [174.845, -41.30], [174.83, -41.37], [174.84, -41.44], [175.0, -41.52], [175.25, -41.67],
+    WLG_OUT + [[175.0, -41.52], [175.25, -41.67],
      [175.45, -41.63], [175.85, -41.5], [176.15, -41.25], [176.5, -40.9], [176.75, -40.45], [177.15, -40.0], [177.25, -39.7],
      [177.05, -39.52], [176.95, -39.48],  # off Napier, 22nd
      [177.25, -39.5], [177.6, -39.45], [178.05, -39.3], [178.15, -39.0], [178.1, -38.72],   # off Gisborne, 23rd
      [178.45, -38.4], [178.65, -37.9], [178.72, -37.65], [178.4, -37.4], [177.6, -37.3], [176.8, -37.1], [176.3, -36.8], [175.95, -36.45],
-     [175.75, -36.36], [175.55, -36.36], [175.38, -36.41], [175.15, -36.55], [174.98, -36.68], [174.92, -36.75], [174.85, -36.82], [174.78, -36.84]],
+     [175.75, -36.36], [175.55, -36.36], [175.38, -36.41], [175.15, -36.55], [174.98, -36.66], [174.86, -36.70]] + AKL_OUT[::-1][1:],
     'hand-traced', [51, 52], 'Calling off Napier and Gisborne without going ashore, then round East Cape to Auckland past Rangitoto.',
     vessel='Tarawera', check_land=True)
 
@@ -161,11 +171,10 @@ leg('ohinemutu-te-wairoa', 'ohinemutu', 'te-wairoa', '1885-03-02', None, 'coach'
     [[176.252, -38.133], [176.258, -38.15], [176.265, -38.165], [176.29, -38.18], [176.315, -38.19], [176.33, -38.205],
      [176.35, -38.212], [176.383, -38.2167]], 'hand-traced', [57, 58], 'Eleven miles past two small lakes (Tikitapu and Rotokakahi) to Te Wairoa.')
 leg('te-wairoa-terraces', 'te-wairoa', 'pink-and-white-terraces', '1885-03-03', None, 'boat', 'reconstructed',
-    [[176.383, -38.2167], [176.395, -38.218], [176.41, -38.228], [176.424, -38.242], [176.432, -38.254], [176.428, -38.262], [176.42, -38.265]],
+    TARAWERA,
     'hand-traced', [58], 'By boat across Lake Tarawera, then on foot to Lake Rotomahana and the terraces. Both were destroyed in the eruption of 10 June 1886.')
 leg('terraces-ohinemutu', 'pink-and-white-terraces', 'ohinemutu', '1885-03-03', None, 'coach', 'reconstructed',
-    [[176.42, -38.265], [176.428, -38.262], [176.432, -38.254], [176.424, -38.242], [176.41, -38.228], [176.395, -38.218], [176.383, -38.2167],
-     [176.35, -38.212], [176.33, -38.205], [176.315, -38.19], [176.29, -38.18], [176.265, -38.165], [176.258, -38.15], [176.252, -38.133]],
+    TARAWERA[::-1] + [[176.35, -38.212], [176.33, -38.205], [176.315, -38.19], [176.29, -38.18], [176.265, -38.165], [176.258, -38.15], [176.252, -38.133]],
     'hand-traced', [59], 'Back across the lake and on to Ohinemutu the same evening.')
 leg('ohinemutu-cambridge', 'ohinemutu', 'cambridge', '1885-03-04', None, 'coach', 'reconstructed',
     LEGS[-5]['coords'][::-1] if False else [[176.252, -38.133], [176.24, -38.11], [176.215, -38.085], [176.16, -38.09], [176.08, -38.10],
@@ -175,26 +184,27 @@ leg('cambridge-auckland', 'cambridge', 'auckland', '1885-03-05', None, 'rail', '
     rail('auckland-cambridge', reverse=True), 'rail-waypoints', [59, 60])
 
 # ---------- Hauraki Gulf and Coromandel
-AKL_OUT = [[174.78, -36.84], [174.85, -36.82], [174.88, -36.80], [174.86, -36.76]]
 leg('auckland-waiwera', 'auckland', 'waiwera', '1885-03-12', None, 'sea', 'described',
-    AKL_OUT + [[174.9, -36.70], [174.9, -36.64], [174.88, -36.59], [174.8, -36.565], [174.73, -36.558], [174.703, -36.56]], 'hand-traced', [61],
+    AKL_OUT + [[174.86, -36.68], [174.875, -36.63], [174.85, -36.598], [174.78, -36.575], [174.73, -36.562], [174.703, -36.56]], 'hand-traced', [61],
     'A rough five-hour passage; passengers landed through the surf by boat and cart.', check_land=True)
 leg('waiwera-auckland', 'waiwera', 'auckland', '1885-03-19', None, 'sea', 'reconstructed',
     LEGS[-1]['coords'][::-1], 'hand-traced', [63], 'Back in Auckland by the 19th; the diary does not say how. Probably by steamer.')
-GULF_E = [[174.84, -36.72], [174.95, -36.62], [175.1, -36.52], [175.3, -36.43], [175.45, -36.35], [175.62, -36.38], [175.78, -36.47],
-          [175.86, -36.53]]
+GULF_E = [[174.82, -36.72], [174.95, -36.66], [175.1, -36.55], [175.25, -36.48], [175.38, -36.42], [175.48, -36.40], [175.6, -36.45],
+          [175.68, -36.52], [175.72, -36.57], [175.745, -36.60], [175.76, -36.612]]
+HURUHI = [[175.76, -36.612], [175.776, -36.608], [175.777, -36.601]]   # into Huruhi Harbour from the south
+ISLAND_TO_BAY = [[175.776, -36.608], [175.772, -36.625], [175.775, -36.645], [175.79, -36.66], [175.81, -36.68], [175.83, -36.74], [175.80, -36.78], [175.75, -36.81], [175.71, -36.826]]
 leg('auckland-mercury-bay', 'auckland', 'mercury-bay-whitianga', '1885-03-23', '1885-03-24', 'sea', 'described',
-    AKL_OUT + GULF_E + [[175.89, -36.565], [175.88, -36.575], [175.89, -36.6], [175.86, -36.68], [175.80, -36.77], [175.74, -36.82], [175.71, -36.83]],
+    AKL_OUT + GULF_E[1:] + [[175.776, -36.608]] + ISLAND_TO_BAY[1:],
     'hand-traced', [64, 65], 'Glenelg. Off Mercury Island before dawn; the wind was too strong for a boat to come out, so he was carried on and put ashore at Mercury Bay.',
     vessel='Glenelg', check_land=True)
 leg('mercury-bay-island', 'mercury-bay-whitianga', 'great-mercury-island', '1885-03-25', None, 'sea', 'described',
-    [[175.71, -36.83], [175.74, -36.82], [175.80, -36.77], [175.86, -36.68], [175.89, -36.6], [175.88, -36.578]],
+    ISLAND_TO_BAY[::-1] + [[175.777, -36.601]],
     'hand-traced', [67, 68], 'Glenelg again, with the injured woodman aboard; landed by boat at the island after nine at night.', vessel='Glenelg', check_land=True)
 leg('island-ride', 'great-mercury-island', 'peach-tree-grove', '1885-03-27', None, 'ride', 'reconstructed',
-    [[175.885, -36.575], [175.90, -36.59], [175.915, -36.60], [175.93, -36.607], [175.94, -36.615]], 'hand-traced', [69, 70],
+    [[175.786, -36.607], [175.795, -36.612], [175.80, -36.62], [175.802, -36.627], [175.806, -36.632]], 'hand-traced', [69, 70],
     'On horseback along the south coast to Peach Tree Grove and back across the middle of the island.')
 leg('island-auckland', 'great-mercury-island', 'auckland', '1885-03-27', '1885-03-28', 'sea', 'described',
-    [[175.88, -36.578], [175.89, -36.565], [175.86, -36.53]] + GULF_E[::-1][1:] + AKL_OUT[::-1], 'hand-traced', [70],
+    HURUHI[::-1] + GULF_E[::-1][1:] + AKL_OUT[::-1][1:], 'hand-traced', [70],
     'Night steamer to Auckland, arriving early in the morning.', check_land=True)
 
 # ---------- South again and home
@@ -206,7 +216,7 @@ leg('wellington-lyttelton', 'wellington', 'lyttelton', '1885-04-06', '1885-04-07
 leg('lyttelton-christchurch', 'lyttelton', 'christchurch', '1885-04-07', '1885-04-10', 'rail', 'described',
     rail('christchurch-lyttelton', reverse=True), 'rail-waypoints', [73, 74, 75], 'Several trips up to Christchurch while staying at the British Hotel, Lyttelton.')
 
-HORN = [[172.72, -43.607], [172.76, -43.62], [172.82, -43.60], [172.86, -43.585], [173.1, -43.6], [173.3, -43.75], [174, -44.4], [180, -46.5], [190, -48.6], [200, -50.2], [215, -52.2],
+HORN = LYT_OUT + [[173.1, -43.6], [173.3, -43.75], [174, -44.4], [180, -46.5], [190, -48.6], [200, -50.2], [215, -52.2],
         [230, -53.6], [245, -54.7], [260, -55.5], [275, -56.1], [287, -56.35], [292.7, -56.35],  # off Cape Horn, 30 miles
         [295.5, -55.6], [296.5, -54.6], [297.5, -52.5], [299, -49.5], [302, -46.0], [306, -42.5], [309.5, -37.0], [312.5, -31.5],
         [315.0, -26.5], [316.4, -23.6], [316.83, -23.02], [316.84, -22.93]]

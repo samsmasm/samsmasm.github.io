@@ -30,7 +30,7 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 | `data/places.json` | 119 places with coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Stage 2, needs a spot check |
 | `data/rail_waypoints.json` | 1885 station waypoints for 11 rail legs | Stage 2, interim |
 | `data/route.geojson` | 40 legs: mode, confidence (described/reconstructed), vessel, pages, note, geometry. Longitudes run on past 180 for the homeward voyage so the loop draws unbroken | Stage 2, done except rail refinement |
-| `data/excerpts.json` | 20 draft excerpts, each checked against diary.json | Stage 2, partial |
+| `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, built from `tools/excerpts_src.py` by `tools/build_excerpts.py` (each checked against diary.json) | Stage 2, for Sam to review |
 | `data/figures.json`, `figures.csv` | 84 then-and-now figures, quotes verified against diary.json | Stage 2/5, 1885 side only |
 | `tools/` | `parse_diary.py`, `build_legs.py`, `make_glyphs.mjs` | |
 
@@ -40,6 +40,10 @@ Rebuild data (in an environment with pandoc 3, searoute, shapely):
 python3 tools/parse_diary.py "Dods full diary with people.docx" data data/people_source.json "website handover/data/page_images.md"
 python3 tools/build_legs.py data/route.geojson data/places.json data/rail_waypoints.json land50.geojson
 ```
+
+## Checking routes against the real coastline
+
+Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake and boat legs were checked against the OpenFreeMap water polygons in the built-in browser on the live map page: `map.queryRenderedFeatures` on the `water` layer at densified route points, after `map.jumpTo` and `map.redraw()`. The pane is usually hidden, so timers are throttled: wait with a MessageChannel loop, not setTimeout. Fixed on 5 December 2026: Auckland approach (now the Rangitoto Channel, not over Rangitoto), Great Mercury Island (landing at Huruhi Harbour; Peach Tree Grove behind Peachgrove Bay at the south end, from a comment on the transcription), Mercury Bay, Lake Wakatipu, Lake Tarawera, Wellington, Lyttelton and Otago harbours, Cook Strait (east of Arapawa Island).
 
 ## Assumptions made (tell Sam)
 
