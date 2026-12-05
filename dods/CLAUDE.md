@@ -1,67 +1,84 @@
 # dods/: Henry Dods's journal, 1884 to 1885 (unisam.nz/dods)
 
-Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, December 1884 to May 1885. The full brief is `~/Downloads/Henry Dods diary/website handover/BRIEF.md` on Sam's MacBook; read it first. Folder name `dods` is still to be confirmed by Sam.
+Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, December 1884 to May 1885. Sam's great-great-grandfather. The full brief is `~/Downloads/Henry Dods diary/website handover/BRIEF.md` on Sam's MacBook; read it first. The folder name `dods` is still to be confirmed by Sam.
 
-**Look:** `STYLEBOOK.md` ("Survey office"). This folder deliberately does NOT follow the site-wide AESTHETIC.md. One font (Source Serif 4, self-hosted), cool paper, brown-black ink, survey red only for route, links and dates.
+**Look:** `STYLEBOOK.md` ("Survey office"). This folder deliberately does NOT follow the site-wide AESTHETIC.md. One font (Source Serif 4, self-hosted), cool paper, brown-black ink, survey red only for route, links and dates. No cards, shadows, rounded corners, pills, gradients or emoji.
 
-## Rules
+## How to work with Sam
 
-1. Never change Dods's words. Never overwrite `Dods full diary with people.docx` (the master); read from it.
-2. Everything is generated from `data/`; `data/diary.json`, `intro.json` and `people.json` are generated from the docx by `tools/parse_diary.py`. Do not hand-edit them; rerun the script.
-3. Use pandoc 3.x (the cloud container has 3.1.3). **Pandoc 2.9 on Sam's Mac mishandles the tracked changes inside links** (it drops "&", "Mr Michie", "[K?]" and more). The parser output was checked word for word against both the docx (pandoc 3) and `website handover/data/transcription.md`: 12,350 words, no differences.
-4. People entries: always carry the review note (researched in 2026 by Claude, not reviewed). People text is taken from the docx, not the older people.json, because Sam has edited it there (e.g. his own notes under Henry Dods).
-5. No em dashes anywhere in site text. Dods's own drawn line (block 31) is shown as a short CSS rule, not a dash character.
-6. Pushed 5 December 2026; nothing here is linked from any index.
-7. **Pushing:** git push does not work from Sam's Mac folder through the desktop bridge (blocked). Link the repo to the session with add_repo (push access), clone, register_repo_root, copy the changes in and push from the cloud clone. Then `git fetch` and `git reset --keep origin/main` in the Mac copy so the two match.
+1. Never address him by name. Do not ask him questions or steer: make sensible calls and say what was assumed.
+2. No em dashes, anywhere (site text, notes, replies). British/NZ spelling.
+3. Numbered items are real numbered lists.
+4. Do not change Sam's wording unless the meaning needs it.
+
+## Rules for the content
+
+1. Never change Dods's words. Never overwrite `Dods full diary with people.docx` (the master, in `~/Downloads/Henry Dods diary/`); read from it.
+2. Everything is generated from `data/`. `data/diary.json`, `intro.json` and `people.json` come from the docx via `tools/parse_diary.py`. Do not hand-edit them; rerun the script. Same for `route.geojson` (`tools/build_legs.py`) and `excerpts.json` (`tools/excerpts_src.py` then `tools/build_excerpts.py`).
+3. Use pandoc 3.x (the cloud container has 3.1.3). **Pandoc 2.9 on Sam's Mac mishandles the tracked changes inside links** (it drops "&", "Mr Michie", "[K?]" and more). The parser output was checked word for word against the docx (pandoc 3) and `website handover/data/transcription.md`: 12,350 words, no differences. The PDF word check (12,314 vs 12,310) differs only in how joined paragraphs are tokenised.
+4. People entries must always carry the review note: researched in 2026 by Claude, not reviewed. People text is taken from the docx, not an older people.json, because Sam has edited it there (for example his own notes under Henry Dods).
+5. Dods's own drawn line (block 31) is shown as a short CSS rule, not a dash character.
+6. No photos of real people are added by Claude. `data/people_images.json` is `{}`; Sam can fill it (`{ "<id>": {"src": "people/x.jpg", "alt": "...", "credit": "..."} }`).
+7. Nothing here is linked from any index yet. `index.html` carries noindex until Sam approves.
+
+## Pushing (important)
+
+`git push` does not work from Sam's Mac folder through the desktop bridge (403, blocked). Method that works:
+
+1. `add_repo` (owner samsmasm, repo samsmasm.github.io, access push), clone to `/home/claude/samsmasm.github.io`, `register_repo_root`.
+2. Copy the changes into the clone, commit (never `git add -A` at the repo root; add `dods/` paths only), push with `git -c push.negotiate=true push`.
+3. In the Mac copy: `git fetch` then `git reset -q --keep origin/main` so the two match.
+
+The scan images (about 13 MB, 79 files) cannot be uploaded from the Mac to the cloud (staging times out). They are committed in Sam's Mac copy and he pushes them himself with `git pull --rebase --autostash` then `git push` (remote is SSH: `git@github.com:samsmasm/samsmasm.github.io.git`). Give him single-line commands with no quotes; pasted curly quotes break zsh.
+
+Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tracker/projects.md` (private, on Sam's Linux machine, not reachable from here) and run `python3 tracker/publish.py`. Not yet done for dods. Claude cannot push `.github/workflows`.
 
 ## What is here (status 5 December 2026)
 
 | Path | What | State |
 |---|---|---|
 | `STYLEBOOK.md` | Survey office style book | Draft for Sam's approval |
-| `css/survey.css` | Tokens and base type | Draft |
+| `css/survey.css` | Tokens, base type, masthead, footer, feedback form | Draft |
 | `fonts/` | Source Serif 4 variable, Latin subset with all OpenType features (small caps, old-style figures). OFL | Done |
-| `glyphs/` | Map label glyphs in Source Serif 4 (Regular, Medium, Italic, Small Caps), made by `tools/make_glyphs.mjs` | Done |
-| `vendor/maplibre/` | MapLibre GL JS 5.24.1 | Done |
-| `ledger.html` | Then and now (moved from samples/ on 5 December 2026; the stage 1 samples were removed). Butter card complete, Wellington price list 1885 side only | Stage 5 to do |
-| `scans/p042.webp`, `p043.webp` | Pages 42 and 43 cut from chunk13.pdf page 2 | Sample only |
-| `data/diary.json` | 247 blocks, 79 entries (ISO dates), 57 footnotes, 78 pages with page-to-scan index (pages 38 on), 63 People mention anchors | Stage 2, done |
-| `data/intro.json`, `data/people.json` | Sam's intro; 39 People entries as html from the docx | Stage 2, done |
-| `data/places.json` | 119 places with coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Stage 2, needs a spot check |
-| `data/rail_waypoints.json` | 1885 station waypoints for 11 rail legs | Stage 2, interim |
-| `index.html` | Home page map (stage 3): whole journey, journey list, place panels with excerpts, leg panels, zoom-in opens nearest place, feedback form. noindex until Sam approves | Stage 3, first version |
-| `data/rail_traces.json` | Rail legs traced on OSM railways (incl. closed lines) via Overpass in the built-in browser; Hornby to Lincoln bridged straight; England still waypoints | Done |
-| `book.html` | The journal (stage 4): page turn (StPageFlip, vendored) on wide screens with notes in the outer margins and the originals under the book; one continuous scroll under 1000px; person drawer; jump list; #p42 and #M_anchor links. Leaves follow the original book: even pages on the left | Stage 4, first version |
-| `people.html` | People in the diary, from data/people.json, with an optional picture per person from `data/people_images.json` (`{ "<id>": {"src": "people/x.jpg", "alt": "...", "credit": "..."} }`, empty: Claude may not add photos of real people; Sam can) | Stage 4 |
-| `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF made from it with headless Chrome (A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
-| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by a script on Sam's Mac (rotate, crop at gutter, contrast). Pages 5 to 37 mapped by order and checked on eight pages | Stage 4 |
-| `book.html` | The journal (stage 4): page turn (StPageFlip, vendored) on wide screens with notes in the outer margins and the originals under the book; one continuous scroll under 1000px; person drawer; jump list; #p42 and #M_anchor links. Leaves follow the original book: even pages on the left | Stage 4, first version |
-| `people.html` | People in the diary, from data/people.json, with an optional picture per person from `data/people_images.json` (`{ "<id>": {"src": "people/x.jpg", "alt": "...", "credit": "..."} }`, empty: Claude may not add photos of real people; Sam can) | Stage 4 |
-| `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF made from it with headless Chrome (A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
-| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by a script on Sam's Mac (rotate, crop at gutter, contrast). Pages 5 to 37 mapped by order and checked on eight pages | Stage 4 |
-| `data/route.geojson` | 40 legs: mode, confidence (described/reconstructed), vessel, pages, note, geometry. Longitudes run on past 180 for the homeward voyage so the loop draws unbroken | Stage 2, done except rail refinement |
-| `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, built from `tools/excerpts_src.py` by `tools/build_excerpts.py` (each checked against diary.json) | Stage 2, for Sam to review |
-| `data/figures.json`, `figures.csv` | 84 then-and-now figures, quotes verified against diary.json | Stage 2/5, 1885 side only |
-| `tools/` | `parse_diary.py`, `build_legs.py`, `make_glyphs.mjs` | |
+| `glyphs/` | Map label glyphs in Source Serif 4 (four stacks), made by `tools/make_glyphs.mjs` | Done |
+| `vendor/maplibre/`, `vendor/page-flip/` | MapLibre GL JS 5.24.1; StPageFlip 2.0.7 | Done |
+| `index.html` | Home page map: whole journey, journey list (Outward, New Zealand, Homeward), place and leg panels with excerpts, zoom-in opens nearest place, key, feedback form | Stage 3, first version |
+| `book.html` | The journal: page turn on wide screens, notes in the outer margins, originals (scans) hidden until "Show the originals", person drawer, jump list, `#p42` and `#M_anchor` links; one continuous scroll under 1000px. Leaves follow the original book: even pages on the left | Stage 4, first version |
+| `people.html` | People in the diary, from `data/people.json`, optional picture per person | Stage 4 |
+| `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF from it (headless Chrome, A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
+| `ledger.html` | Then and now (moved from samples/, which was deleted). Butter card complete (Stats NZ June 2026, $8.29 per 500 g); Wellington price list has 1885 side only, "to come" for today | Stage 5 to do |
+| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. On GitHub: p042 and p043 only until Sam pushes the rest | Stage 4, push pending |
+| `data/diary.json` | 247 blocks, 79 entries (ISO dates), footnotes, pages with scan index, People mention anchors | Done |
+| `data/intro.json`, `people.json` | Sam's intro; 39 People entries as html from the docx | Done |
+| `data/places.json` | 119 places: coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Needs a spot check |
+| `data/rail_waypoints.json`, `rail_traces.json` | 1885 station waypoints; rail legs traced on OSM railways (incl. closed lines) via Overpass | Done; England still station to station; Hornby to Lincoln bridged straight |
+| `data/route.geojson` | 40 legs: mode, confidence (described solid, reconstructed dashed), vessel, pages, note. Longitudes run past 180 for the homeward voyage so the loop draws unbroken | Done |
+| `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, each checked against diary.json | For Sam to review |
+| `data/figures.json`, `figures.csv` | 84 then-and-now figures, quotes verified against diary.json | 1885 side only |
+| `js/` | `excerpt.js` (keeps transcription markup), `feedback.js` (form, POST to /feedback/api/report, app `dods`), `pages.js` (page building, intro, notes) | Done |
+| `tools/` | `parse_diary.py`, `build_legs.py`, `build_excerpts.py`, `excerpts_src.py`, `make_glyphs.mjs` | |
 
-Rebuild data (in an environment with pandoc 3, searoute, shapely):
+Rebuild data (needs pandoc 3, searoute, shapely):
 
 ```
 python3 tools/parse_diary.py "Dods full diary with people.docx" data data/people_source.json "website handover/data/page_images.md"
 python3 tools/build_legs.py data/route.geojson data/places.json data/rail_waypoints.json land50.geojson
+python3 tools/build_excerpts.py
 ```
+
+Data files are fetched with a `?v=` version string (`V` in `index.html`); bump it when data changes or browsers serve stale copies.
 
 ## Checking routes against the real coastline
 
-Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake and boat legs were checked against the OpenFreeMap water polygons in the built-in browser on the live map page: `map.queryRenderedFeatures` on the `water` layer at densified route points, after `map.jumpTo` and `map.redraw()`. The pane is usually hidden, so timers are throttled: wait with a MessageChannel loop, not setTimeout. Fixed on 5 December 2026: Auckland approach (now the Rangitoto Channel, not over Rangitoto), Great Mercury Island (landing at Huruhi Harbour; Peach Tree Grove behind Peachgrove Bay at the south end, from a comment on the transcription), Mercury Bay, Lake Wakatipu, Lake Tarawera, Wellington, Lyttelton and Otago harbours, Cook Strait (east of Arapawa Island).
+Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake and boat legs were checked against the OpenFreeMap water polygons in the built-in browser on the live map page: `map.queryRenderedFeatures` on the `water` layer at densified route points, after `map.jumpTo` and `map.redraw()`. The pane is usually hidden, so timers are throttled: wait with a MessageChannel loop, not setTimeout. Fixed on 5 December 2026: Auckland approach (the Rangitoto Channel, not over Rangitoto), Great Mercury Island (landing at Huruhi Harbour; Peach Tree Grove behind Peachgrove Bay at the south end, from a comment in the transcription), Mercury Bay, Lake Wakatipu, Lake Tarawera, Wellington, Lyttelton and Otago harbours, Cook Strait (east of Arapawa Island).
+
+Overpass works from the built-in browser (overpass-api.de or maps.mail.ru), not from the sandbox shell. Move results out by printing them and checking a hash in both places.
+
+The map draws a coastline layer only from zoom 7 up, to hide the seam at 180 degrees.
 
 ## Sam's intro on the site
 
-`js/pages.js introHtml()` leaves out two paragraphs of Sam's intro that belong to the Word file: the note about adding Word comments and the contact line with his phone number and email addresses (the site has the feedback form instead). Everything else is his text unchanged.
-
-## Sam's intro on the site
-
-`js/pages.js introHtml()` leaves out two paragraphs of Sam's intro that belong to the Word file: the note about adding Word comments and the contact line with his phone number and email addresses (the site has the feedback form instead). Everything else is his text unchanged.
+`js/pages.js introHtml()` leaves out two paragraphs that belong to the Word file: the note about adding Word comments, and the contact line with his phone number and email addresses (the site has the feedback form instead). Everything else is his text unchanged.
 
 ## Assumptions made (tell Sam)
 
@@ -69,16 +86,16 @@ Natural Earth (used in `build_legs.py`) is too coarse for harbours. Sea, lake an
 2. Hobart entry is undated: given 10 to 16 January 1885. The Oamaru fragment after the missing pages: 12 to 14 February 1885.
 3. Outward voyage drawn via the Cape of Good Hope (reconstructed, dashed). The diary ends among the Canaries on 17 May; Canaries to Plymouth is dashed.
 4. Kingston back to Dunedin (missing pages 40 and 41) drawn via Lumsden and Gore, dashed.
-5. Mercury Bay = the Whitianga timber settlement; "Mercury Island" = Great Mercury Island (Ahuahu).
+5. Mercury Bay is the Whitianga timber settlement; "Mercury Island" is Great Mercury Island (Ahuahu).
 6. The unisam unicorn appears only small in the footer, not in the masthead.
 7. Comparability words: data says good / rough / poor; the site shows Close / Rough / Loose.
+8. Pages need http (GitHub Pages or `python3 -m http.server`); file:// will not load the data.
 
 ## Next steps
 
-1. Stage 1 look: Sam has seen the samples and moved on; the sample folder was removed once the real pages existed. Pages need http (GitHub Pages or `python3 -m http.server`); file:// will not load the data.
-2. **Check the basemap in a real browser.** The OpenFreeMap tiles and AWS terrain could not be reached from Claude's sandbox, so the map sample has only been seen with the route and labels, not the land, water and hillshade. Check the colours, that roads and railways are gone, and that the hillshade is faint enough.
-3. Stage 2 leftovers: spot-check places.json; scan index for pages 5 to 37 (chunk1 to chunk12). Overpass works from the built-in browser (overpass-api.de or maps.mail.ru), not from the sandbox shell; move results out by printing them and checking a hash in both places.
-4. Stage 3 map: first version live at /dods/. Still to do: phone check, label crowding where stops cluster, link the book once it exists.
-5. Stage 4 book: StPageFlip, all scans cut and rotated (script from the p42/43 work), PDF of the transcription, People page, feedback form (app `dods`, POST to /feedback/api/report).
-6. Stage 5 then and now: modern figures and sources for each of the 84 rows (butter is done as the example: Stats NZ June 2026, $8.29 per 500 g).
-7. When committing: add an entry for this project in `tracker/projects.md` (on Sam's Linux machine) and run `tracker/publish.py`.
+1. Sam pushes the scans from his Mac (`git push` in `~/samsmasm.github.io`); then check "Show the originals" at unisam.nz/dods/book.html.
+2. Stage 5, then and now: modern figures and sources for the 84 rows (butter is the finished example). Sonnet subagents in batches, or shortlist about 15 to 20 rows useful in class. Build more ledger pages from `data/figures.json`.
+3. Stage 6, finishing: phone testing of map and book, accessibility, page titles and link previews, label crowding where stops cluster, spot-check `places.json`, test that the feedback form reaches the inbox, final check of site text against the master, remove noindex when Sam approves, confirm the folder name.
+4. Stage 7, later: Papers Past research on unidentified people (People section keeps the review note).
+5. Add the project to `tracker/projects.md` and run `tracker/publish.py` (Sam's Linux machine).
+6. Remake the PDF whenever data changes.
