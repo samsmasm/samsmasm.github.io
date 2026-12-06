@@ -20,6 +20,8 @@ export function excerptFragment(blockHtml, match, { keepNotes = false } = {}) {
   }
   const r = document.createRange();
   r.setStart(sN, sO); r.setEnd(eN, eO);
-  // include a page break that sits exactly at a boundary inside the range
-  return r.cloneContents();
+  const frag = r.cloneContents();
+  // page-break marks are for the book; in a quotation they only get in the way
+  frag.querySelectorAll('.pb').forEach(n => n.remove());
+  return frag;
 }

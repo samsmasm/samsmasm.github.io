@@ -46,7 +46,7 @@ Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tr
 | `book.html` | The journal: page turn on wide screens, notes in the outer margins, originals (scans) hidden until "Show the originals", person drawer, jump list, `#p42` and `#M_anchor` links; one continuous scroll under 1000px. Leaves follow the original book: even pages on the left | Stage 4, first version |
 | `people.html` | People in the diary, from `data/people.json`, optional picture per person | Stage 4 |
 | `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF from it (headless Chrome, A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
-| `ledger.html` | Then and now: 11 cards (24 figures) built by `tools/build_ledger.py` from `data/figures.json` and `data/today.json`; quotes pulled live from diary.json. Do not hand-edit between the cards markers | Stage 5, first pass; today's figures gathered 6 Dec 2026 by Sonnet subagents, not yet checked by a person |
+| `ledger.html` | Then and now: 9 cards (20 figures, no distances), each money figure also shown in 2026 dollars (RBNZ inflation calculator, general CPI, £1 in 1885 Q1 = $255.08 in 2026 Q3) built by `tools/build_ledger.py` from `data/figures.json` and `data/today.json`; quotes pulled live from diary.json. Do not hand-edit between the cards markers | Stage 5, first pass; today's figures gathered 6 Dec 2026 by Sonnet subagents, not yet checked by a person |
 | `data/today.json` | Today's figures with value, unit, as-of date, source URL, method and comparability note (merged from three research runs) | Needs a human check |
 | `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. On GitHub: p042 and p043 only until Sam pushes the rest | Stage 4, push pending |
 | `data/diary.json` | 247 blocks, 79 entries (ISO dates), footnotes, pages with scan index, People mention anchors | Done |
@@ -85,7 +85,7 @@ The map draws a coastline layer only from zoom 7 up, to hide the seam at 180 deg
 
 1. Font: Source Serif 4. Newsreader and Libre Caslon Text lack true small caps and old-style figures.
 2. Hobart entry is undated: given 10 to 16 January 1885. The Oamaru fragment after the missing pages: 12 to 14 February 1885.
-3. Outward voyage drawn via the Cape of Good Hope (reconstructed, dashed). The diary ends among the Canaries on 17 May; Canaries to Plymouth is dashed.
+3. Outward voyage (Plymouth to Hobart) is drawn solid, by Sam's decision, since the ship certainly called at Hobart; the path between is still the usual route round the Cape of Good Hope. The diary ends among the Canaries on 17 May; Canaries to Plymouth is dashed.
 4. Kingston back to Dunedin (missing pages 40 and 41) drawn via Lumsden and Gore, dashed.
 5. Mercury Bay is the Whitianga timber settlement; "Mercury Island" is Great Mercury Island (Ahuahu).
 6. The unisam unicorn appears only small in the footer, not in the masthead.

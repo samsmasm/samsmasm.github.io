@@ -85,9 +85,9 @@ AKL_OUT = [[174.770, -36.842], [174.80, -36.838], [174.822, -36.834], [174.826, 
 leg('manchester-plymouth', 'manchester', 'plymouth', '1884-12-05', None, 'rail', 'described',
     rail('manchester-plymouth'), 'rail-waypoints', [5],
     'Midland train from Manchester, changing at Bristol. Stations between are the usual route of the day, not named by Dods.')
-leg('plymouth-hobart', 'plymouth', 'hobart', '1884-12-06', '1885-01-12', 'sea', 'reconstructed',
+leg('plymouth-hobart', 'plymouth', 'hobart', '1884-12-06', '1885-01-12', 'sea', 'described',
     sea([-4.14, 50.36], [147.34, -42.88]), 'searoute', [5, 6],
-    'Ionic, Shaw Savill and Albion line. Dods records only the Bay of Biscay; the pages for the rest of the voyage are missing or were never written. Drawn by the usual route round the Cape of Good Hope.',
+    'Ionic, Shaw Savill and Albion line, which called at Hobart on the way. Dods records only the Bay of Biscay; the pages for the rest of the voyage are missing or were never written, so the line between is drawn by the usual route round the Cape of Good Hope.',
     vessel='Ionic', check_land=True)
 leg('hobart-wellington', 'hobart', 'wellington', '1885-01-13', '1885-01-20', 'sea', 'described',
     [[147.34, -42.88], [147.6, -43.3], [148.5, -43.6], [152, -42.5], [160, -41.2], [168, -40.6], [172.5, -40.35],
