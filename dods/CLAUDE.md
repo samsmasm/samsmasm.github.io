@@ -46,7 +46,8 @@ Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tr
 | `book.html` | The journal: page turn on wide screens, notes in the outer margins, originals (scans) hidden until "Show the originals", person drawer, jump list, `#p42` and `#M_anchor` links; one continuous scroll under 1000px. Leaves follow the original book: even pages on the left | Stage 4, first version |
 | `people.html` | People in the diary, from `data/people.json`, optional picture per person | Stage 4 |
 | `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF from it (headless Chrome, A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
-| `ledger.html` | Then and now (moved from samples/, which was deleted). Butter card complete (Stats NZ June 2026, $8.29 per 500 g); Wellington price list has 1885 side only, "to come" for today | Stage 5 to do |
+| `ledger.html` | Then and now: 11 cards (24 figures) built by `tools/build_ledger.py` from `data/figures.json` and `data/today.json`; quotes pulled live from diary.json. Do not hand-edit between the cards markers | Stage 5, first pass; today's figures gathered 6 Dec 2026 by Sonnet subagents, not yet checked by a person |
+| `data/today.json` | Today's figures with value, unit, as-of date, source URL, method and comparability note (merged from three research runs) | Needs a human check |
 | `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. On GitHub: p042 and p043 only until Sam pushes the rest | Stage 4, push pending |
 | `data/diary.json` | 247 blocks, 79 entries (ISO dates), footnotes, pages with scan index, People mention anchors | Done |
 | `data/intro.json`, `people.json` | Sam's intro; 39 People entries as html from the docx | Done |
@@ -94,7 +95,7 @@ The map draws a coastline layer only from zoom 7 up, to hide the seam at 180 deg
 ## Next steps
 
 1. Sam pushes the scans from his Mac (`git push` in `~/samsmasm.github.io`); then check "Show the originals" at unisam.nz/dods/book.html.
-2. Stage 5, then and now: modern figures and sources for the 84 rows (butter is the finished example). Sonnet subagents in batches, or shortlist about 15 to 20 rows useful in class. Build more ledger pages from `data/figures.json`.
+2. Stage 5, then and now: first pass done for 24 figures (rail, butter, Wellington prices, mortgages, town populations, journeys, wages, ship speed). Known weak spots: fares are July 2024 Metlink; mutton uses roasting lamb; hotel is room-only CBRE average; Whitianga from an aggregator; f56 Auckland to Cambridge 56 miles looks short against the road. Not done: f43 (start point lost), rents, land and sheep prices. Check `data/today.json` sources by hand, then add more cards in `tools/build_ledger.py`.
 3. Stage 6, finishing: phone testing of map and book, accessibility, page titles and link previews, label crowding where stops cluster, spot-check `places.json`, test that the feedback form reaches the inbox, final check of site text against the master, remove noindex when Sam approves, confirm the folder name.
 4. Stage 7, later: Papers Past research on unidentified people (People section keeps the review note).
 5. Add the project to `tracker/projects.md` and run `tracker/publish.py` (Sam's Linux machine).
