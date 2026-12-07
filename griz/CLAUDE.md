@@ -34,6 +34,12 @@ Questions come from any AI chatbot: the setup view has a "What should the quiz c
 
 ## Game modes
 
+Chosen on setup with two radio cards (Standard, Pass / Steal). The game keeps its own mode (`G.mode`), shown and switchable on the board by the **Mode** button in the top bar (undoable, not while a question is open). A resumed game keeps the mode it was built with.
+
+
+Chosen on setup with two radio cards (Standard, Pass / Steal). The game keeps its own mode (`G.mode`), shown and switchable on the board by the **Mode** button in the top bar (undoable, not while a question is open). A resumed game keeps the mode it was built with.
+
+
 - **Standard (no negatives):** Reveal Answer, then Correct (+live points) or Wrong (0).
 - **Pass/Steal:** before revealing, the active team can **Pass** (no penalty) or answer **Wrong** (loses the live points); either moves to the next team. When every team has had a go, the tile closes. After a reveal, Wrong also loses the live points.
 

@@ -119,6 +119,12 @@ select, input[type="text"], input[type="number"] {
     font-family: inherit; font-size: 1rem; width: 100%; padding: 9px 11px; color: var(--ink);
     background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px;
 }
+.mode-choice { display: flex; flex-direction: column; gap: 8px; }
+.mode-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); cursor: pointer; margin: 0; }
+.mode-choice label:has(input:checked) { border: 2px solid var(--amber); background: var(--surface); padding: 9px 11px; }
+.mode-choice input { margin-top: 4px; accent-color: var(--masthead); }
+.mode-choice span { font-size: 0.95rem; color: var(--muted); }
+.mode-choice b { display: block; color: var(--ink); }
 .team-setup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .team-row { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; }
 .team-row input { font-size: 1rem; }
@@ -315,11 +321,11 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <section class="card">
             <h2>Settings</h2>
             <div class="field">
-                <label class="label" for="game-mode-select">Game mode</label>
-                <select id="game-mode-select">
-                    <option value="standard">Standard (no negatives)</option>
-                    <option value="pass">Pass / Steal (wrong answers lose points)</option>
-                </select>
+                <span class="label" id="mode-label">Game mode</span>
+                <div class="mode-choice" role="radiogroup" aria-labelledby="mode-label">
+                    <label><input type="radio" name="game-mode" value="standard" checked> <span><b>Standard</b> Wrong answers score 0. Reveal, then Correct or Wrong.</span></label>
+                    <label><input type="radio" name="game-mode" value="pass"> <span><b>Pass / Steal</b> Wrong answers lose points. A team can pass, and the next team can steal.</span></label>
+                </div>
             </div>
             <div class="field">
                 <label class="label" for="team-count">Teams</label>
@@ -404,6 +410,7 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <div id="scoreboard"></div>
         <div class="game-tools">
             <button type="button" class="btn-secondary btn-small" id="undo-btn" onclick="undo()" disabled>Undo</button>
+            <button type="button" class="btn-secondary btn-small" id="mode-btn" onclick="toggleGameMode()" title="Switch between Standard and Pass / Steal">Mode</button>
             <button type="button" class="btn-quiet btn-small" id="end-btn" onclick="endGame()">End game</button>
         </div>
     </div>
@@ -611,10 +618,12 @@ function beep(kind) {
 }
 
 /* ---------- setup form, remembered between visits ---------- */
+function getMode() { const r = document.querySelector('input[name="game-mode"]:checked'); return r ? r.value : 'standard'; }
+function setMode(v) { const r = document.querySelector(`input[name="game-mode"][value="${v === 'pass' ? 'pass' : 'standard'}"]`); if (r) r.checked = true; }
 function saveSetup() {
     store.set('griz:setup', {
         csv: $('csv-input').value, brief: $('brief-input').value,
-        mode: $('game-mode-select').value, decay: $('decay-rate-input').value,
+        mode: getMode(), decay: $('decay-rate-input').value,
         count: $('team-count').value, names: Array.from(document.querySelectorAll('#team-inputs input')).map(i => i.value)
     });
 }
@@ -622,7 +631,7 @@ function restoreSetup() {
     const s = store.get('griz:setup'); if (!s) return [];
     if (typeof s.csv === 'string') $('csv-input').value = s.csv;
     if (typeof s.brief === 'string') $('brief-input').value = s.brief;
-    if (s.mode) $('game-mode-select').value = s.mode;
+    if (s.mode) setMode(s.mode);
     if (s.decay !== undefined) $('decay-rate-input').value = s.decay;
     if (s.count) $('team-count').value = s.count;
     return Array.isArray(s.names) ? s.names : [];
@@ -644,7 +653,8 @@ function updateTeamInputs(initial) {
     }
     saveSetup();
 }
-['brief-input', 'game-mode-select', 'decay-rate-input'].forEach(id => $(id).addEventListener('input', saveSetup));
+['brief-input', 'decay-rate-input'].forEach(id => $(id).addEventListener('input', saveSetup));
+document.querySelectorAll('input[name="game-mode"]').forEach(r => r.addEventListener('change', saveSetup));
 
 /* ---------- CSV: read, check, preview ---------- */
 function analyse(raw) {
@@ -744,7 +754,7 @@ function gameInfo(g, at) {
     const all = g.cats.flatMap(c => c.qs), played = all.filter(q => q.res).length;
     const when = at ? new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const scores = g.teams.map(t => `${t.name} ${t.score}`).join(', ');
-    return `${played} of ${all.length} tiles played. ${scores}.${when ? ' Saved ' + when + '.' : ''}`;
+    return `${g.mode === 'pass' ? 'Pass / Steal' : 'Standard'} mode. ${played} of ${all.length} tiles played. ${scores}.${when ? ' Saved ' + when + '.' : ''}`;
 }
 function refreshResume() {
     let g = G, at = null;
@@ -789,7 +799,7 @@ function buildFromCSV() {
 function startGame(cats) {
     const teams = Array.from(document.querySelectorAll('#team-inputs input')).map((inp, i) => ({ name: inp.value.trim() || `Team ${i + 1}`, score: 0 }));
     G = {
-        v: 1, mode: $('game-mode-select').value, decay: Math.max(0, parseFloat($('decay-rate-input').value) || 0),
+        v: 1, mode: getMode(), decay: Math.max(0, parseFloat($('decay-rate-input').value) || 0),
         active: 0, over: false, teams,
         cats: cats.map((c, k) => ({
             name: c.name, hue: hueFor(k, cats.length),
@@ -917,6 +927,7 @@ function renderTools() {
     const u = $('undo-btn');
     u.disabled = !last; u.textContent = last ? `Undo: ${last.label}` : 'Undo';
     u.title = last ? `Undo: ${last.label}` : 'Nothing to undo';
+    if (G) $('mode-btn').textContent = G.mode === 'pass' ? 'Mode: Pass / Steal' : 'Mode: Standard';
     $('end-btn').textContent = G && G.over ? 'Results' : endArmed ? 'Press again to end' : 'End game';
     $('winner-undo').classList.toggle('hidden', !last);
     $('modal-undo').classList.toggle('hidden', !(Q && history.length > Q.histLen));
@@ -1134,6 +1145,15 @@ $('points-form').addEventListener('submit', () => {
     G.teams[pointsTeam].score += a;
     renderAll();
 });
+
+function toggleGameMode() {
+    if (!G || Q) return;
+    const next = G.mode === 'pass' ? 'standard' : 'pass';
+    snap(`Mode changed to ${next === 'pass' ? 'Pass / Steal' : 'Standard'}`);
+    G.mode = next; setMode(next); saveSetup();
+    renderAll();
+    toast(next === 'pass' ? 'Pass / Steal: wrong answers lose points, teams can pass and steal' : 'Standard: wrong answers score 0');
+}
 
 /* ---------- ending ---------- */
 function endGame() {
