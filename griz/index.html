@@ -120,6 +120,24 @@ select, input[type="text"], input[type="number"] {
     background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px;
 }
 .mode-choice { display: flex; flex-direction: column; gap: 8px; }
+.switch-row { display: flex !important; gap: 10px; align-items: flex-start; margin: 8px 0 0 !important; cursor: pointer; }
+.switch-row input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--masthead); flex: none; }
+.switch-row span { font-size: 0.95rem; color: var(--muted); }
+.switch-row b { display: block; color: var(--ink); }
+.rate-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 28px; color: var(--muted); font-size: 0.95rem; }
+.rate-row input { width: 80px; padding: 6px 8px; }
+.rate-row.off { opacity: 0.45; }
+
+/* bottom bar: keyboard keys and the three rule switches, always on screen in a game */
+.key-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap;
+    padding: 6px 24px; background: var(--surface-2); border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.key-bar .keys { flex: 1 1 320px; }
+.key-bar kbd { font-family: inherit; font-weight: 700; color: var(--ink); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; background: var(--surface); }
+.rules { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.rule-btn { padding: 4px 10px; font-size: 0.85rem; border-radius: 8px; background: var(--surface); color: var(--muted); border: 1px solid var(--line-strong); font-weight: 700; }
+.rule-btn[aria-pressed="true"] { color: var(--ink); border: 2px solid var(--amber); padding: 3px 9px; }
+body.in-game #board-container { padding-bottom: 56px; }
+body.in-game .modal { padding-bottom: 52px; }
 .mode-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); cursor: pointer; margin: 0; }
 .mode-choice label:has(input:checked) { border: 2px solid var(--amber); background: var(--surface); padding: 9px 11px; }
 .mode-choice input { margin-top: 4px; accent-color: var(--masthead); }
@@ -228,8 +246,7 @@ textarea {
 .control-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .control-row button { font-size: 1.1rem; padding: 13px 28px; }
 .quiet-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.kbd-hint { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
-.kbd-hint kbd { font-family: inherit; font-weight: 700; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; background: var(--surface-2); }
+
 
 #math-answer-input { background: var(--bg); border: 3px solid var(--line-strong); color: var(--ink); font-family: var(--font-head); font-size: calc(3.4rem * var(--scale)); width: min(300px, 80%); text-align: center; padding: 6px 10px; border-radius: 12px; margin: 10px 0; }
 #math-answer-input:focus { outline: none; border-color: var(--amber); }
@@ -323,8 +340,8 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
             <div class="field">
                 <span class="label" id="mode-label">Game mode</span>
                 <div class="mode-choice" role="radiogroup" aria-labelledby="mode-label">
-                    <label><input type="radio" name="game-mode" value="standard" checked> <span><b>Standard</b> Wrong answers score 0. Reveal, then Correct or Wrong.</span></label>
-                    <label><input type="radio" name="game-mode" value="pass"> <span><b>Pass / Steal</b> Wrong answers lose points. A team can pass, and the next team can steal.</span></label>
+                    <label><input type="radio" name="game-mode" value="standard" checked> <span><b>Standard</b> The active team answers. Reveal, then Correct or Wrong.</span></label>
+                    <label><input type="radio" name="game-mode" value="pass"> <span><b>Pass / Steal</b> A team can pass or get it wrong, and the next team gets a go.</span></label>
                 </div>
             </div>
             <div class="field">
@@ -336,8 +353,14 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
                 </select>
             </div>
             <div class="field" style="margin-bottom:0;">
-                <label class="label" for="decay-rate-input">Point decay (points per second)</label>
-                <input type="number" id="decay-rate-input" value="1" min="0" step="any" inputmode="decimal">
+                <span class="label">Scoring</span>
+                <label class="switch-row"><input type="checkbox" id="neg-input"> <span><b>Wrong answers lose points</b> A wrong answer takes the tile's current value off the team.</span></label>
+                <label class="switch-row"><input type="checkbox" id="countdown-input" checked> <span><b>Points count down</b> The tile's value drops while the team thinks.</span></label>
+                <div class="rate-row" id="rate-row">
+                    <label for="decay-rate-input">Drop by</label>
+                    <input type="number" id="decay-rate-input" value="1" min="0.1" step="any" inputmode="decimal">
+                    <span>points per second</span>
+                </div>
             </div>
         </section>
         <section class="card">
@@ -410,12 +433,21 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <div id="scoreboard"></div>
         <div class="game-tools">
             <button type="button" class="btn-secondary btn-small" id="undo-btn" onclick="undo()" disabled>Undo</button>
-            <button type="button" class="btn-secondary btn-small" id="mode-btn" onclick="toggleGameMode()" title="Switch between Standard and Pass / Steal">Mode</button>
             <button type="button" class="btn-quiet btn-small" id="end-btn" onclick="endGame()">End game</button>
         </div>
     </div>
     <div id="board-container"><div id="board"></div></div>
 </main>
+
+<div class="key-bar hidden" id="key-bar">
+    <div class="keys" id="key-hints"></div>
+    <div class="rules" role="group" aria-label="Rules for this game">
+        <span>Rules:</span>
+        <button type="button" class="rule-btn" id="rule-pass" onclick="toggleRule('pass')" aria-pressed="false">Pass / Steal</button>
+        <button type="button" class="rule-btn" id="rule-neg" onclick="toggleRule('negative')" aria-pressed="false">Minus for wrong</button>
+        <button type="button" class="rule-btn" id="rule-count" onclick="toggleRule('countdown')" aria-pressed="false">Countdown</button>
+    </div>
+</div>
 
 <!-- Times tables -->
 <div id="tt-modal" class="modal">
@@ -466,7 +498,6 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
                     <button type="button" id="btn-final-wrong" class="btn-bad" onclick="handleFinalWrong()">Wrong</button>
                 </div>
             </div>
-            <p class="kbd-hint" id="kbd-hint"></p>
         </div>
 
         <div id="math-logic-ui" class="hidden" style="width:100%;">
@@ -623,7 +654,7 @@ function setMode(v) { const r = document.querySelector(`input[name="game-mode"][
 function saveSetup() {
     store.set('griz:setup', {
         csv: $('csv-input').value, brief: $('brief-input').value,
-        mode: getMode(), decay: $('decay-rate-input').value,
+        mode: getMode(), decay: $('decay-rate-input').value, neg: $('neg-input').checked, countdown: $('countdown-input').checked,
         count: $('team-count').value, names: Array.from(document.querySelectorAll('#team-inputs input')).map(i => i.value)
     });
 }
@@ -633,6 +664,8 @@ function restoreSetup() {
     if (typeof s.brief === 'string') $('brief-input').value = s.brief;
     if (s.mode) setMode(s.mode);
     if (s.decay !== undefined) $('decay-rate-input').value = s.decay;
+    if (typeof s.neg === 'boolean') $('neg-input').checked = s.neg;
+    if (typeof s.countdown === 'boolean') $('countdown-input').checked = s.countdown;
     if (s.count) $('team-count').value = s.count;
     return Array.isArray(s.names) ? s.names : [];
 }
@@ -655,6 +688,8 @@ function updateTeamInputs(initial) {
 }
 ['brief-input', 'decay-rate-input'].forEach(id => $(id).addEventListener('input', saveSetup));
 document.querySelectorAll('input[name="game-mode"]').forEach(r => r.addEventListener('change', saveSetup));
+['neg-input', 'countdown-input'].forEach(id => $(id).addEventListener('change', () => { syncRateRow(); saveSetup(); }));
+function syncRateRow() { const on = $('countdown-input').checked; $('rate-row').classList.toggle('off', !on); $('decay-rate-input').disabled = !on; }
 
 /* ---------- CSV: read, check, preview ---------- */
 function analyse(raw) {
@@ -754,7 +789,8 @@ function gameInfo(g, at) {
     const all = g.cats.flatMap(c => c.qs), played = all.filter(q => q.res).length;
     const when = at ? new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const scores = g.teams.map(t => `${t.name} ${t.score}`).join(', ');
-    return `${g.mode === 'pass' ? 'Pass / Steal' : 'Standard'} mode. ${played} of ${all.length} tiles played. ${scores}.${when ? ' Saved ' + when + '.' : ''}`;
+    const rules = [g.mode === 'pass' ? 'Pass / Steal' : 'Standard', (g.negative ?? g.mode === 'pass') ? 'minus for wrong' : null, (g.countdown ?? g.decay > 0) ? 'countdown' : null].filter(Boolean).join(', ');
+    return `Rules: ${rules}. ${played} of ${all.length} tiles played. ${scores}.${when ? ' Saved ' + when + '.' : ''}`;
 }
 function refreshResume() {
     let g = G, at = null;
@@ -764,11 +800,17 @@ function refreshResume() {
     if (show) $('resume-info').textContent = gameInfo(g, at);
     discardArmed = false; $('discard-btn').textContent = 'Discard';
 }
+/* Games saved before 7 Dec 2026 tied negatives to Pass / Steal and used decay 0 for no countdown. */
+function upgradeGame(g) {
+    if (typeof g.negative !== 'boolean') g.negative = g.mode === 'pass';
+    if (typeof g.countdown !== 'boolean') { g.countdown = g.decay > 0; if (!(g.decay > 0)) g.decay = 1; }
+}
 function resumeGame() {
     if (!G) {
         const s = store.get('griz:game'); if (!s || !s.g) return refreshResume();
         G = s.g; history = Array.isArray(s.h) ? s.h : []; Q = null;
     }
+    upgradeGame(G);
     renderAll(); showGame(); focusFirstTile();
 }
 function discardGame() {
@@ -799,7 +841,7 @@ function buildFromCSV() {
 function startGame(cats) {
     const teams = Array.from(document.querySelectorAll('#team-inputs input')).map((inp, i) => ({ name: inp.value.trim() || `Team ${i + 1}`, score: 0 }));
     G = {
-        v: 1, mode: getMode(), decay: Math.max(0, parseFloat($('decay-rate-input').value) || 0),
+        v: 2, mode: getMode(), decay: Math.max(0.1, parseFloat($('decay-rate-input').value) || 1), negative: $('neg-input').checked, countdown: $('countdown-input').checked,
         active: 0, over: false, teams,
         cats: cats.map((c, k) => ({
             name: c.name, hue: hueFor(k, cats.length),
@@ -811,10 +853,11 @@ function startGame(cats) {
     renderAll(); showGame(); focusFirstTile();
 }
 
-function showGame() { $('setup-view').classList.add('hidden'); $('game-view').classList.remove('hidden'); $('setup-btn').hidden = false; }
+function showGame() { document.body.classList.add('in-game'); $('key-bar').classList.remove('hidden'); $('setup-view').classList.add('hidden'); $('game-view').classList.remove('hidden'); $('setup-btn').hidden = false; }
 function showSetup() {
     if (Q) backToBoard();
     closeWinner();
+    document.body.classList.remove('in-game'); $('key-bar').classList.add('hidden');
     $('game-view').classList.add('hidden'); $('setup-view').classList.remove('hidden'); $('setup-btn').hidden = true;
     replaceArmed = false; setMsg('setup-msg', ''); refreshResume();
 }
@@ -927,7 +970,7 @@ function renderTools() {
     const u = $('undo-btn');
     u.disabled = !last; u.textContent = last ? `Undo: ${last.label}` : 'Undo';
     u.title = last ? `Undo: ${last.label}` : 'Nothing to undo';
-    if (G) $('mode-btn').textContent = G.mode === 'pass' ? 'Mode: Pass / Steal' : 'Mode: Standard';
+    renderKeyBar();
     $('end-btn').textContent = G && G.over ? 'Results' : endArmed ? 'Press again to end' : 'End game';
     $('winner-undo').classList.toggle('hidden', !last);
     $('modal-undo').classList.toggle('hidden', !(Q && history.length > Q.histLen));
@@ -947,6 +990,7 @@ function undo() {
     const e = history.pop(); if (!e) return;
     endArmed = false;
     G = JSON.parse(e.g);
+    syncSetupFromGame();
     closeWinner();
     if (e.q) { Q = JSON.parse(e.q); Q.running = false; showQuestion(); }
     else if (Q) { Q = null; qModal.classList.remove('active'); }
@@ -958,7 +1002,7 @@ function undo() {
    Points fall in whole-second steps, measured against the clock so a throttled tab cannot slow them. */
 function livePoints() {
     if (!Q) return 0;
-    return Math.max(0, Math.round(Q.base - G.decay * Math.floor(liveElapsed() / 1000)));
+    return Math.max(0, Math.round(Q.base - (G.countdown ? G.decay : 0) * Math.floor(liveElapsed() / 1000)));
 }
 function startClock() { if (!Q || Q.running || Q.revealed) return; Q.tick = Date.now(); Q.running = true; renderLive(); }
 function stopClock() { if (Q && Q.running) { Q.elapsed += Date.now() - Q.tick; Q.running = false; } renderLive(); }
@@ -968,11 +1012,12 @@ function renderLive() {
     const p = livePoints();
     $('live-reward-text').textContent = p;
     $('decay-bar').style.width = (Q.base > 0 ? Math.max(0, Math.min(1, p / Q.base)) * 100 : 0) + '%';
-    if (G.mode === 'pass') $('btn-steal-wrong').textContent = `Wrong (-${p})`;
+    if (G.mode === 'pass') $('btn-steal-wrong').textContent = G.negative ? `Wrong (-${p})` : 'Wrong (0)';
     const paused = !Q.running && !Q.revealed;
     $('value-box').classList.toggle('paused', paused);
-    $('paused-tag').classList.toggle('hidden', !paused);
-    $('pause-btn').classList.toggle('hidden', Q.revealed || G.decay === 0);
+    $('paused-tag').classList.toggle('hidden', !paused || !G.countdown);
+    document.querySelector('.decay-track').classList.toggle('hidden', !G.countdown);
+    $('pause-btn').classList.toggle('hidden', Q.revealed || !G.countdown);
     $('pause-btn').textContent = Q.running ? 'Pause' : 'Resume';
 }
 setInterval(renderLive, 200);
@@ -1028,12 +1073,8 @@ function showQuestion() {
         if (Q.revealed) {
             const p = livePoints();
             $('btn-award').textContent = `Correct (+${p})`;
-            $('btn-final-wrong').textContent = pass ? `Wrong (-${p})` : 'Wrong (0)';
+            $('btn-final-wrong').textContent = G.negative ? `Wrong (-${p})` : 'Wrong (0)';
         }
-        $('kbd-hint').innerHTML = (pass
-            ? 'Keys: <kbd>R</kbd> reveal, <kbd>P</kbd> pass, <kbd>W</kbd> wrong'
-            : 'Keys: <kbd>R</kbd> reveal, then <kbd>C</kbd> correct or <kbd>W</kbd> wrong')
-            + ', <kbd>Space</kbd> pause, <kbd>U</kbd> undo, <kbd>Esc</kbd> back to board';
     }
     renderLive(); renderTools();
     if (!qModal.classList.contains('active')) qModal.classList.add('active');
@@ -1076,8 +1117,8 @@ function passToNextTeam() {
 }
 function handleStealWrong() {
     if (!Q || Q.revealed || G.mode !== 'pass') return;
-    const p = livePoints();
-    snap(`${teamName(G.active)} wrong (-${p})`);
+    const p = G.negative ? livePoints() : 0;
+    snap(`${teamName(G.active)} wrong${p ? ` (-${p})` : ''}`);
     G.teams[G.active].score -= p;
     Q.tried[G.active] = 'wrong';
     beep('bad');
@@ -1096,7 +1137,7 @@ function awardPoints() {
 }
 function handleFinalWrong() {
     if (!Q) return;
-    const p = G.mode === 'pass' ? livePoints() : 0;
+    const p = G.negative ? livePoints() : 0;
     snap(`${teamName(G.active)} wrong${p ? ` (-${p})` : ''}`);
     G.teams[G.active].score -= p;
     finish('wrong', G.active);
@@ -1146,13 +1187,47 @@ $('points-form').addEventListener('submit', () => {
     renderAll();
 });
 
-function toggleGameMode() {
+const K = k => `<kbd>${k}</kbd>`;
+function renderKeyBar() {
+    if (!G) return;
+    let h;
+    if (!Q) h = `click a tile to open it, ${K('U')} undo`;
+    else if (curQ().isMath) h = `type the answer and press ${K('Enter')}, ${K('Esc')} back to board`;
+    else if (!Q.revealed) h = `${K('R')} reveal` + (G.mode === 'pass' ? `, ${K('P')} pass, ${K('W')} wrong` : '')
+        + (G.countdown ? `, ${K('Space')} pause` : '') + `, ${K('U')} undo, ${K('Esc')} back to board`;
+    else h = `${K('C')} correct, ${K('W')} wrong, ${K('U')} undo, ${K('Esc')} back to board`;
+    $('key-hints').innerHTML = 'Keys: ' + h;          // static strings only
+    const set = (id, on, label) => {
+        const b = $(id); b.setAttribute('aria-pressed', on); b.textContent = `${label}: ${on ? 'on' : 'off'}`;
+        b.disabled = !!Q; b.title = Q ? 'Go back to the board to change the rules' : 'Click to turn on or off for this game';
+    };
+    set('rule-pass', G.mode === 'pass', 'Pass / Steal');
+    set('rule-neg', G.negative, 'Minus for wrong');
+    set('rule-count', G.countdown, 'Countdown');
+}
+/* Turn a rule on or off for the game in progress (undoable), and keep the setup form in step. */
+function syncSetupFromGame() {
+    setMode(G.mode); $('neg-input').checked = !!G.negative; $('countdown-input').checked = !!G.countdown;
+    $('decay-rate-input').value = G.decay; syncRateRow(); saveSetup();
+}
+function toggleRule(which) {
     if (!G || Q) return;
-    const next = G.mode === 'pass' ? 'standard' : 'pass';
-    snap(`Mode changed to ${next === 'pass' ? 'Pass / Steal' : 'Standard'}`);
-    G.mode = next; setMode(next); saveSetup();
-    renderAll();
-    toast(next === 'pass' ? 'Pass / Steal: wrong answers lose points, teams can pass and steal' : 'Standard: wrong answers score 0');
+    let msg;
+    if (which === 'pass') {
+        snap('Pass / Steal ' + (G.mode === 'pass' ? 'off' : 'on'));
+        G.mode = G.mode === 'pass' ? 'standard' : 'pass';
+        msg = G.mode === 'pass' ? 'Pass / Steal on: a team can pass, and the next team gets a go' : 'Pass / Steal off';
+    } else if (which === 'negative') {
+        snap('Minus for wrong ' + (G.negative ? 'off' : 'on'));
+        G.negative = !G.negative;
+        msg = G.negative ? 'Wrong answers now lose points' : 'Wrong answers now score 0';
+    } else {
+        snap('Countdown ' + (G.countdown ? 'off' : 'on'));
+        G.countdown = !G.countdown; if (!(G.decay > 0)) G.decay = 1;
+        msg = G.countdown ? `Points count down, ${G.decay} per second` : 'Points stay at the tile value';
+    }
+    syncSetupFromGame();
+    renderAll(); toast(msg);
 }
 
 /* ---------- ending ---------- */
@@ -1334,6 +1409,7 @@ function downloadExample() { download('griz-example.csv', EXAMPLE_CSV); }
 /* ---------- start ---------- */
 applyPrefs();
 updateTeamInputs(restoreSetup());
+syncRateRow();
 initMathGrid();
 $('prompt-preview').value = buildPrompt();
 renderPreview();

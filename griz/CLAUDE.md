@@ -32,16 +32,15 @@ Parsed with `header: true`, so column names must match exactly. Only `category`,
 
 Questions come from any AI chatbot: the setup view has a "What should the quiz cover?" box and a **Copy prompt** button that wraps the brief in `PROMPT_TEMPLATE` (in the script). It replaced Sam's custom GPT, "Griz CSV generator", which is being shut down. The prompt asks for a four-column CSV in one code block, every question and answer double-quoted, five questions per category at 100 to 500, short single-term answers, text-only questions, and a self-check before replying. If you change the CSV format, change `PROMPT_TEMPLATE` with it.
 
-## Game modes
+## Rules
 
-Chosen on setup with two radio cards (Standard, Pass / Steal). The game keeps its own mode (`G.mode`), shown and switchable on the board by the **Mode** button in the top bar (undoable, not while a question is open). A resumed game keeps the mode it was built with.
+Three independent rules, set on setup and stored on the game (`G.mode`, `G.negative`, `G.countdown`, with rate `G.decay`):
 
+- **Game mode:** Standard (the active team answers, Reveal then Correct or Wrong) or **Pass / Steal** (before the reveal the active team can Pass or answer Wrong; either moves to the next team; when every team has had a go the tile closes).
+- **Wrong answers lose points** (`negative`, default off): every Wrong, before or after the reveal, takes the live value off the team. Off means Wrong scores 0.
+- **Points count down** (`countdown`, default on) at `decay` points per second (default 1). Off means the tile keeps its full value and the Pause button and bar are hidden.
 
-Chosen on setup with two radio cards (Standard, Pass / Steal). The game keeps its own mode (`G.mode`), shown and switchable on the board by the **Mode** button in the top bar (undoable, not while a question is open). A resumed game keeps the mode it was built with.
-
-
-- **Standard (no negatives):** Reveal Answer, then Correct (+live points) or Wrong (0).
-- **Pass/Steal:** before revealing, the active team can **Pass** (no penalty) or answer **Wrong** (loses the live points); either moves to the next team. When every team has had a go, the tile closes. After a reveal, Wrong also loses the live points.
+During a game the **bottom bar** shows the keys that work right now and three rule buttons (Pass / Steal, Minus for wrong, Countdown) that switch each rule for that game. They are undoable, disabled while a question is open, and keep the setup form in step. Games saved before 7 Dec 2026 (no `negative` or `countdown`) are upgraded on resume: negatives on only if they were in Pass / Steal.
 
 ## Times Tables Tool
 
@@ -51,7 +50,9 @@ The modal builds a board with one column per chosen table (1 to 12). Each column
 
 Option B "sophisticated" from `AESTHETIC.md` (navy masthead with amber rule, paper page, Fraunces headings, Atkinson Hyperlegible body, `/geocornsmall.png` logo). Each category column gets its own muted hue (header, tile tint and numerals are all derived from `--h`). It follows the system light/dark setting and the masthead **Dark/Light** button overrides it for the visit, because it is projected in classrooms and some rooms want dark. Team names, categories and questions are inserted with `textContent` only, never `innerHTML` (the only `innerHTML` is static SVG shapes and the `DISCUSS` and key-hint strings). Masthead also has A- / A+ (text size 70% to 180%, scales questions, answers, tiles and scores) and Sound on/off (two short Web Audio tones for correct and wrong, off by default). Team colours `--t0` to `--t5` are a second cue; the shape carries the meaning.
 
-## Keyboard (question modal)
+## Keyboard
+
+Shown in the bottom bar, which changes with what is on screen.
 
 `R` reveal, `C` correct, `W` wrong, `P` pass (Pass/Steal), Space pause, `U` or Ctrl/Cmd+Z undo, `Esc` back to the board without using the tile. The times-table box takes Enter.
 
