@@ -444,6 +444,7 @@
       <div class="row gap-8">
         <button class="btn btn-ghost" onclick="saveBackup()">⬇ Save backup</button>
         <label class="btn btn-ghost" style="cursor:pointer">⬆ Load backup<input type="file" accept=".json" style="display:none" onchange="onBackupUpload(event)"></label>
+        <button class="btn btn-ghost" style="color:var(--danger)" onclick="clearStudents()">🗑 Clear all students</button>
       </div>
       <div id="backup-msg" style="margin-top:8px"></div>
     </div>
@@ -1438,6 +1439,20 @@ function saveBackup(){
   a.download = `rcg_backup_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function clearStudents(){
+  const n = (load().students||[]).length;
+  if(!n){ alert('There are no students to clear.'); return; }
+  const setNote = getActiveSetId() ? '\n\nThis will also detach the active saved set, so the saved copy keeps its students.' : '';
+  if(!confirm(`Delete all ${n} students, including their traits, edits and flags? Banks and preambles are kept. This cannot be undone.${setNote}`)) return;
+  if(confirm('Download a backup first? (OK = download backup, Cancel = skip)')) saveBackup();
+  setActiveSetId(null);
+  update(s=>{ s.students = []; });
+  selId = null; editingId = null;
+  const m = document.getElementById('csv-msg');
+  if(m) m.innerHTML = '<p class="status-msg status-ok">All students cleared.</p>';
+  renderAll();
 }
 
 function onBackupUpload(e){
