@@ -8,7 +8,7 @@ One self-contained `index.html` (inline CSS and JS, about 1,200 lines). Dependen
 
 **Storage.** localStorage keys: `griz:game` (the whole game `G` plus the last 25 undo steps, written after every change), `griz:setup` (CSV, brief, mode, decay, team names), `griz:prefs` (text size, sound, theme). While a question is open the game is saved as it was when the question opened, so a reload never half-applies one. No student data is stored anywhere: only team names, scores and questions.
 
-**Saved decks.** Google sign-in (same project and sign-in as Checkin and Lineup: coldwar-d8109), collection `grizDecks` with `ownerUid, title, csv, brief, count, createdAt, updatedAt`, private to the owner. Rules are the `grizDecks` block near the end of `../checkin/firestore.rules`; **Sam must re-paste that whole file into the coldwar-d8109 console** whenever it changes (added 2026-12-07). Until he does, saving gives `permission-denied`.
+**Saved decks.** Google sign-in (same project and sign-in as Checkin and Lineup: coldwar-d8109), collection `grizDecks` with `ownerUid, title, csv, brief, count, createdAt, updatedAt`, private to the owner. Sign in / Sign out (with first name) sits in the masthead and the account email shows on the Saved decks card. The sign-in is shared with every unisam.nz tool on that Firebase project (Checkin, Lineup, tracker), so someone already signed in there is signed in here without asking. Rules are the `grizDecks` block near the end of `../checkin/firestore.rules`; **Sam must re-paste that whole file into the coldwar-d8109 console** whenever it changes (added 2026-12-07). Until he does, saving gives `permission-denied`.
 
 ## How a game runs
 

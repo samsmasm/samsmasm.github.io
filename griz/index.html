@@ -290,6 +290,7 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
     </span>
     <button class="mast-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-pressed="false">Sound off</button>
     <button class="mast-btn" id="fs-btn" type="button" onclick="toggleFullscreen()" aria-pressed="false">Full screen</button>
+    <button class="mast-btn" id="auth-btn" type="button" hidden></button>
     <button class="mast-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-pressed="false">Dark</button>
     <a href="/">unisam.nz</a>
 </header>
@@ -372,7 +373,7 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
     <section class="card" id="decks-card">
         <div class="csv-head">
             <h2>Saved decks</h2>
-            <span class="label" id="deck-user"></span>
+            <span class="muted" id="deck-user" style="font-size:0.9rem;"></span>
         </div>
         <p class="muted" id="deck-status">Loading...</p>
         <div class="btn-group" style="margin-top:10px;">
@@ -386,7 +387,6 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
                 <button type="button" class="btn-secondary hidden" id="deck-saveas">Save as new</button>
             </div>
             <ul class="deck-list" id="deck-list"></ul>
-            <button type="button" class="btn-quiet" id="deck-signout" style="margin-top:10px;">Sign out</button>
         </div>
         <div id="deck-msg" class="msg" role="status" aria-live="polite" style="margin-top:8px;"></div>
     </section>
@@ -1353,7 +1353,11 @@ try {
 function render() {
     $('deck-signin').classList.toggle('hidden', !!user);
     $('deck-signed').classList.toggle('hidden', !user);
-    $('deck-user').textContent = user ? (user.email || user.displayName || '') : '';
+    $('deck-user').textContent = user ? 'Signed in as ' + (user.email || user.displayName || '') : '';
+    const ab = $('auth-btn'); ab.hidden = false;
+    const first = user && user.displayName ? user.displayName.split(' ')[0] : '';
+    ab.textContent = user ? (first ? `Sign out (${first})` : 'Sign out') : 'Sign in';
+    ab.title = user ? `Signed in as ${user.email || user.displayName || 'Google account'}. Press to sign out.` : 'Sign in with Google to save and load question decks';
     if (!user) status('Sign in with your Google account to save question decks and load them next lesson. Decks are private to you.');
     else status(decks.length ? 'Your decks:' : 'No saved decks yet. Paste or load questions above, name the deck, and save it.');
     const cur = decks.find(d => d.id === currentId);
@@ -1427,11 +1431,16 @@ async function remove(d) {
     } catch (e) { dmsg('Could not delete (' + (e.code || e.message) + ').'); }
 }
 
-$('deck-signin').addEventListener('click', async () => {
-    try { await A.signInWithPopup(auth, provider); }
+async function signIn() {
+    try { await A.signInWithPopup(auth, provider); dmsg(''); }
     catch (e) { if (e.code !== 'auth/popup-closed-by-user') dmsg('Sign in did not work (' + (e.code || e.message) + ').'); }
-});
-$('deck-signout').addEventListener('click', () => { A.signOut(auth); decks = []; currentId = null; dmsg(''); });
+}
+async function signOut() {
+    await A.signOut(auth); decks = []; currentId = null;
+    dmsg('Signed out. Griz still works; only saved decks need an account.', true);
+}
+$('deck-signin').addEventListener('click', signIn);
+$('auth-btn').addEventListener('click', () => user ? signOut() : signIn());
 $('deck-save').addEventListener('click', () => saveDeck(false));
 $('deck-saveas').addEventListener('click', () => saveDeck(true));
 $('deck-title').addEventListener('keydown', e => { if (e.key === 'Enter') saveDeck(false); });
