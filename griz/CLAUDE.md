@@ -4,14 +4,20 @@ Jeopardy-style quiz board for running competitive class quizzes from your own co
 
 ## Files
 
-One self-contained `index.html` (inline CSS and JS, about 600 lines). Only dependency is PapaParse from cdnjs. No backend, no storage: a game lives only in the open tab, and reloading wipes it.
+One self-contained `index.html` (inline CSS and JS, about 1,200 lines). Dependencies: PapaParse from cdnjs, and Firebase 10.12 from gstatic for saved decks only (loaded as a module after the game, so the board still works if it fails).
+
+**Storage.** localStorage keys: `griz:game` (the whole game `G` plus the last 25 undo steps, written after every change), `griz:setup` (CSV, brief, mode, decay, team names), `griz:prefs` (text size, sound, theme). While a question is open the game is saved as it was when the question opened, so a reload never half-applies one. No student data is stored anywhere: only team names, scores and questions.
+
+**Saved decks.** Google sign-in (same project and sign-in as Checkin and Lineup: coldwar-d8109), collection `grizDecks` with `ownerUid, title, csv, brief, count, createdAt, updatedAt`, private to the owner. Rules are the `grizDecks` block near the end of `../checkin/firestore.rules`; **Sam must re-paste that whole file into the coldwar-d8109 console** whenever it changes (added 2026-12-07). Until he does, saving gives `permission-denied`.
 
 ## How a game runs
 
-1. **Setup view.** Paste CSV, pick game mode, number of teams (1 to 6, names editable) and point decay rate, then **Build Grid**. **Load Example** fills a sample CSV.
+1. **Setup view.** Paste CSV (or Open CSV file, or drop a file on the box), pick game mode, number of teams (1 to 6, names editable, each with a fixed shape: circle, square, triangle, diamond, star, cross) and point decay rate, then **Build grid**. A live preview under the box counts categories and questions and flags problems (skipped rows, no answer, uneven columns, repeated points, answers over six words, duplicate questions). **Load example** fills a sample CSV; **Download example** saves it. An **Unfinished game** card at the top resumes or discards the autosaved game.
 2. **Board.** One column per category, tiles sorted by points. Column colours are spread evenly round the hue wheel.
-3. **Question modal.** The live reward starts at the tile's points and drops by the decay rate every second (floor 0). Teacher reveals the answer and marks Correct or Wrong.
-4. Turn passes to the team after the one who **picked** the tile, whoever ended up answering. Game ends when every tile is used; the winner modal shows the top score.
+3. **Question modal.** The live reward starts at the tile's points and drops by the decay rate every second (floor 0), shown as a number and a draining bar. **Pause** (or Space) stops it; switching tab or window pauses it automatically and it waits for Resume. Teacher reveals the answer and marks Correct or Wrong. On the top two rungs of a column (400 and 500 on a normal board) the revealed answer comes with a short discussion prompt (`DISCUSS` list). **Back to board** puts everything done inside the question back (including Pass/Steal deductions) and leaves the tile unplayed.
+4. Turn passes to the team after the one who **picked** the tile, whoever ended up answering. A tile won by a team shows that team's shape; a tile nobody won shows a faint dot. Game ends when every tile is used, or by **End game** (two presses). The results screen shows the winner (ties named), standings with tiles won, and **Missed questions** (wrong, nobody got it, or skipped) with a CSV download in Griz format for a review round.
+
+**Undo.** Every scoring action (correct, wrong, pass, steal, skip, manual points, end game) saves a snapshot. Undo (top-bar button with the action's name, `U` or Ctrl/Cmd+Z, and in the question and results screens) restores it. Undoing an action taken inside a question reopens that question as it was, with the timer paused.
 
 Teacher overrides on the scoreboard: click a team card to make it the active team; its **+** button opens a small dialog to add any number of points (negative works too). **Setup** in the masthead returns to setup without losing the game (**Resume game** appears); building a new grid over a game in progress needs a second click.
 
@@ -37,10 +43,14 @@ The modal builds a board with one column per chosen table (1 to 12). Each column
 
 ## Style
 
-Option B "sophisticated" from `AESTHETIC.md` (navy masthead with amber rule, paper page, Fraunces headings, Atkinson Hyperlegible body, `/geocornsmall.png` logo). Each category column gets its own muted hue (header, tile tint and numerals are all derived from `--h`). It follows the system light/dark setting and the masthead **Dark/Light** button overrides it for the visit, because it is projected in classrooms and some rooms want dark. Team names, categories and questions are inserted with `textContent` only, never `innerHTML`.
+Option B "sophisticated" from `AESTHETIC.md` (navy masthead with amber rule, paper page, Fraunces headings, Atkinson Hyperlegible body, `/geocornsmall.png` logo). Each category column gets its own muted hue (header, tile tint and numerals are all derived from `--h`). It follows the system light/dark setting and the masthead **Dark/Light** button overrides it for the visit, because it is projected in classrooms and some rooms want dark. Team names, categories and questions are inserted with `textContent` only, never `innerHTML` (the only `innerHTML` is static SVG shapes and the `DISCUSS` and key-hint strings). Masthead also has A- / A+ (text size 70% to 180%, scales questions, answers, tiles and scores) and Sound on/off (two short Web Audio tones for correct and wrong, off by default). Team colours `--t0` to `--t5` are a second cue; the shape carries the meaning.
 
 ## Keyboard (question modal)
 
-`R` reveal, `C` correct, `W` wrong, `P` pass (Pass/Steal), `Esc` back to the board without using the tile. The times-table box takes Enter.
+`R` reveal, `C` correct, `W` wrong, `P` pass (Pass/Steal), Space pause, `U` or Ctrl/Cmd+Z undo, `Esc` back to the board without using the tile. The times-table box takes Enter.
+
+## Testing
+
+No test folder. What worked (2026-12-07): Playwright with system Chrome against `python3 -m http.server` at the repo root, PapaParse served locally, and the three gstatic Firebase modules swapped for small localStorage fakes (served with `Access-Control-Allow-Origin: *`). Careful: `text=Load example` also matches "Download example".
 
 Static, no build step; deploys on push to `main`.

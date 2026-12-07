@@ -11,29 +11,25 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
 /* Option B: Sophisticated (paper and ink). Light by default, follows the system,
-   and the Dark button in the masthead overrides it for the current visit. */
+   and the Dark/Light button in the masthead overrides it (remembered). */
 :root {
-    --masthead: #1e2a4a;
-    --masthead-ink: #ffffff;
-    --masthead-sub: #c9d2ea;
-    --amber: #f4a629;
-    --amber-ink: #8a5a00;
-    --bg: #f7f6f2;
-    --surface: #fffdf8;
-    --surface-2: #efede6;
-    --line: #e3e0d8;
-    --line-strong: #c9c5b8;
-    --ink: #1e2a4a;
-    --muted: #5b6680;
-    --btn: #1e2a4a;       --btn-ink: #ffffff;
-    --ok: #18634f;        --ok-soft: #d9eee6;   --on-ok: #ffffff;
-    --bad: #8a1c1c;       --bad-soft: #f8e1e1;  --on-bad: #ffffff;
+    --masthead: #1e2a4a; --masthead-ink: #ffffff; --masthead-sub: #c9d2ea;
+    --amber: #f4a629; --amber-ink: #8a5a00;
+    --bg: #f7f6f2; --surface: #fffdf8; --surface-2: #efede6;
+    --line: #e3e0d8; --line-strong: #c9c5b8;
+    --ink: #1e2a4a; --muted: #5b6680;
+    --btn: #1e2a4a; --btn-ink: #ffffff;
+    --ok: #18634f; --ok-soft: #d9eee6; --on-ok: #ffffff;
+    --bad: #8a1c1c; --bad-soft: #f8e1e1; --on-bad: #ffffff;
     --scrim: rgba(30, 42, 74, 0.82);
-    /* category colour recipe, hue is set per column */
-    --head-s: 36%;  --head-l: 30%;
-    --tile-s: 38%;  --tile-l: 93%;  --tile-hover-l: 88%;
+    /* team colours (shape carries the meaning, colour is a second cue) */
+    --t0: #1a3a7a; --t1: #7a2d0a; --t2: #145c34; --t3: #4a1a7a; --t4: #7a1a4a; --t5: #8a5a00;
+    /* category colour recipe, hue is set per column as --h */
+    --head-s: 36%; --head-l: 30%;
+    --tile-s: 38%; --tile-l: 93%; --tile-hover-l: 88%;
     --tile-line-s: 26%; --tile-line-l: 78%;
-    --tile-ink-s: 48%;  --tile-ink-l: 22%;
+    --tile-ink-s: 48%; --tile-ink-l: 22%;
+    --scale: 1;
     --font-head: 'Fraunces', Georgia, serif;
     --font-body: 'Atkinson Hyperlegible', -apple-system, 'Segoe UI', sans-serif;
     color-scheme: light;
@@ -46,7 +42,8 @@
         --ok: #5fd1a8; --ok-soft: #12332b; --on-ok: #0d2a22;
         --bad: #ff9b9b; --bad-soft: #3a1a1a; --on-bad: #3a0d0d;
         --scrim: rgba(8, 12, 22, 0.88);
-        --head-l: 30%; --tile-s: 24%; --tile-l: 19%; --tile-hover-l: 25%;
+        --t0: #8fb0ff; --t1: #ffab80; --t2: #6fdc9c; --t3: #c9a2ff; --t4: #ff9ccb; --t5: #f4c56a;
+        --tile-s: 24%; --tile-l: 19%; --tile-hover-l: 25%;
         --tile-line-s: 20%; --tile-line-l: 30%; --tile-ink-s: 62%; --tile-ink-l: 82%;
         color-scheme: dark;
     }
@@ -58,7 +55,8 @@
     --ok: #5fd1a8; --ok-soft: #12332b; --on-ok: #0d2a22;
     --bad: #ff9b9b; --bad-soft: #3a1a1a; --on-bad: #3a0d0d;
     --scrim: rgba(8, 12, 22, 0.88);
-    --head-l: 30%; --tile-s: 24%; --tile-l: 19%; --tile-hover-l: 25%;
+    --t0: #8fb0ff; --t1: #ffab80; --t2: #6fdc9c; --t3: #c9a2ff; --t4: #ff9ccb; --t5: #f4c56a;
+    --tile-s: 24%; --tile-l: 19%; --tile-hover-l: 25%;
     --tile-line-s: 20%; --tile-line-l: 30%; --tile-ink-s: 62%; --tile-ink-l: 82%;
     color-scheme: dark;
 }
@@ -74,6 +72,8 @@ body {
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--font-head); font-weight: 700; font-variant-numeric: lining-nums; }
 .label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.muted { color: var(--muted); }
+.shape { width: 1em; height: 1em; fill: currentColor; flex: none; vertical-align: -0.12em; }
 
 /* ---------- masthead ---------- */
 .masthead {
@@ -84,20 +84,23 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; font-variant-numer
 .brand { display: flex; flex-direction: column; line-height: 1.15; margin-right: auto; }
 .brand b { font-family: var(--font-head); font-size: 1.7rem; font-weight: 700; }
 .brand span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--masthead-sub); }
-.masthead a, .mast-btn { color: var(--masthead-ink); font: inherit; font-size: 0.95rem; text-decoration: none; background: none; border: none; border-bottom: 3px solid transparent; padding: 6px 2px; cursor: pointer; }
+.masthead a, .mast-btn { color: var(--masthead-ink); font: inherit; font-size: 0.95rem; text-decoration: none; background: none; border: none; border-radius: 0; border-bottom: 3px solid transparent; padding: 6px 2px; cursor: pointer; white-space: nowrap; }
 .masthead a:hover, .mast-btn:hover { border-bottom-color: var(--amber); }
+.size-group { display: flex; gap: 8px; align-items: center; }
+.size-group .mast-btn { font-family: var(--font-head); font-weight: 700; }
 
 /* ---------- buttons ---------- */
 button { font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 10px; font-weight: 700; padding: 11px 22px; border: 1px solid transparent; }
-button:disabled { cursor: default; }
+button:disabled { cursor: default; opacity: 0.55; }
 .btn-primary { background: var(--btn); color: var(--btn-ink); }
 .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
 .btn-ok { background: var(--ok); color: var(--on-ok); }
 .btn-bad { background: var(--bad); color: var(--on-bad); }
-.btn-primary:hover, .btn-ok:hover, .btn-bad:hover { filter: brightness(1.12); }
-.btn-secondary:hover { background: var(--surface-2); }
+.btn-primary:hover:not(:disabled), .btn-ok:hover, .btn-bad:hover { filter: brightness(1.12); }
+.btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
 .btn-quiet { background: none; color: var(--muted); border-color: transparent; padding: 8px 12px; font-size: 0.92rem; }
-.btn-quiet:hover { color: var(--ink); background: var(--surface-2); }
+.btn-quiet:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
+.btn-small { padding: 7px 14px; font-size: 0.92rem; }
 
 /* ---------- setup ---------- */
 #setup-view { flex: 1; overflow-y: auto; }
@@ -105,8 +108,11 @@ button:disabled { cursor: default; }
 .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
 .intro p { color: var(--muted); max-width: 52ch; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
-.setup-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .card h2 { font-size: 1.15rem; margin-bottom: 14px; }
+.resume-card { border: 2px solid var(--amber); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.resume-card h2 { margin: 0 0 2px; }
+.resume-card .grow { flex: 1 1 260px; }
+.setup-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .field { margin-bottom: 14px; }
 .field label { display: block; margin-bottom: 5px; }
 select, input[type="text"], input[type="number"] {
@@ -114,29 +120,48 @@ select, input[type="text"], input[type="number"] {
     background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px;
 }
 .team-setup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.csv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.team-row { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; }
+.team-row input { font-size: 1rem; }
+.csv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
 .csv-head h2 { margin: 0; }
-.csv-head a { color: var(--amber-ink); font-weight: 700; }
 textarea {
     width: 100%; min-height: 190px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem;
     background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; padding: 14px; line-height: 1.5;
 }
+#csv-card.dragging { border: 2px dashed var(--amber); background: var(--surface-2); }
+.preview { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: var(--bg); border-radius: 0 8px 8px 0; }
+.preview.good { border-left-color: var(--ok); }
+.preview.warn { border-left-color: var(--amber); }
+.preview.bad { border-left-color: var(--bad); }
+.preview ul { margin: 6px 0 0 1.2em; }
+.preview li { margin: 2px 0; }
 .btn-group { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .btn-group .spacer { flex: 1; }
 .msg { min-height: 1.5em; font-weight: 700; color: var(--bad); }
 .msg.note { color: var(--amber-ink); }
+.deck-save { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 16px; }
+.deck-save input { flex: 1 1 220px; width: auto; }
+.deck-list { list-style: none; border-top: 1px solid var(--line); }
+.deck-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.deck-list .grow { flex: 1 1 220px; }
+.deck-list .grow b { display: block; }
+.deck-list li.current { background: var(--surface-2); padding-left: 10px; border-radius: 8px; }
 
 /* ---------- game ---------- */
 #game-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.top-bar { flex: none; padding: 12px 24px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
-#scoreboard { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.top-bar { flex: none; padding: 12px 24px; background: var(--surface-2); border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: center; }
+#scoreboard { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; flex: 1; }
+.game-tools { display: flex; flex-direction: column; gap: 6px; align-items: stretch; flex: none; }
+.game-tools button { white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .team-card { position: relative; min-width: 150px; flex: 1 1 150px; max-width: 280px; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
 .team-card.active { border-color: var(--amber); }
 .team-card.active::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--amber); }
-.team-pick { display: block; width: 100%; background: none; border: none; border-radius: 0; color: var(--ink); text-align: center; padding: 14px 40px 12px 16px; }
-.team-name { display: block; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.1rem, 2.4vh, 1.7rem); line-height: 1.15; overflow-wrap: anywhere; }
-.team-points { display: block; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.8rem, 5vh, 3.2rem); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
-.team-status { display: block; height: 1.1em; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber-ink); font-weight: 700; }
+.team-card.tried { opacity: 0.6; }
+.team-pick { display: block; width: 100%; background: none; border: none; border-radius: 0; color: var(--ink); text-align: center; padding: 12px 40px 10px 16px; }
+.team-name { display: flex; align-items: center; justify-content: center; gap: 0.35em; font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(1.1rem, 2.4vh, 1.7rem) * var(--scale)); line-height: 1.15; overflow-wrap: anywhere; }
+.team-points { display: block; font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(1.8rem, 5vh, 3.2rem) * var(--scale)); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.team-status { display: block; height: 1.2em; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber-ink); font-weight: 700; }
+.team-card.tried .team-status { color: var(--muted); }
 .team-add { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; padding: 0; line-height: 1; font-size: 1.2rem; border-radius: 8px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
 .team-add:hover { background: var(--line); }
 
@@ -145,16 +170,18 @@ textarea {
 .cat-header {
     background: hsl(var(--h) var(--head-s) var(--head-l)); color: #fff; padding: 10px 8px; border-radius: 10px 10px 0 0;
     display: flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere;
-    font-family: var(--font-head); font-weight: 700; font-size: clamp(1rem, 2.4vh, 1.7rem); line-height: 1.2;
+    font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(1rem, 2.4vh, 1.7rem) * var(--scale)); line-height: 1.2;
 }
 .tile {
     background: hsl(var(--h) var(--tile-s) var(--tile-l)); color: hsl(var(--h) var(--tile-ink-s) var(--tile-ink-l));
-    border: 1px solid hsl(var(--h) var(--tile-line-s) var(--tile-line-l)); border-radius: 10px; padding: 0; min-height: 52px;
-    font-family: var(--font-head); font-weight: 700; font-variant-numeric: lining-nums; font-size: clamp(1.6rem, 5vh, 3.6rem);
+    border: 1px solid hsl(var(--h) var(--tile-line-s) var(--tile-line-l)); border-radius: 10px; padding: 0; min-height: 52px; overflow: hidden;
+    font-family: var(--font-head); font-weight: 700; font-variant-numeric: lining-nums; font-size: calc(clamp(1.6rem, 5vh, 3.6rem) * var(--scale));
     display: flex; align-items: center; justify-content: center;
 }
 .tile:hover:not(:disabled) { background: hsl(var(--h) var(--tile-s) var(--tile-hover-l)); border-color: var(--amber); }
-.tile.used { background: transparent; border: 1px dashed var(--line); color: transparent; }
+.tile.used { background: transparent; border: 1px dashed var(--line-strong); color: var(--line-strong); opacity: 1; font-size: calc(clamp(1.2rem, 3.4vh, 2.4rem) * var(--scale)); }
+.tile.won { border-style: solid; border-color: var(--line); background: var(--surface); }
+.tile.won .shape { width: 1.4em; height: 1.4em; }
 
 /* ---------- modals ---------- */
 .modal { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
@@ -165,32 +192,43 @@ textarea {
     text-align: center; display: flex; flex-direction: column; align-items: center; border-radius: 12px; position: relative;
 }
 .modal-content:focus { outline: none; }
-.modal-header-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; margin-bottom: 18px; }
-.active-team-indicator { font-family: var(--font-head); font-weight: 700; font-size: 1.25rem; padding: 6px 16px; border: 2px solid var(--amber); border-radius: 10px; background: var(--surface-2); }
-.live-reward-container { font-weight: 700; padding: 6px 16px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-strong); min-width: 150px; }
-.live-reward-container span { font-family: var(--font-head); font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; }
+.modal-header-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: 100%; margin-bottom: 10px; }
+.modal-header-nav > :first-child { justify-self: start; }
+.modal-header-nav > :last-child { justify-self: end; }
+.active-team-indicator { display: inline-flex; align-items: center; gap: 0.4em; font-family: var(--font-head); font-weight: 700; font-size: calc(1.25rem * var(--scale)); padding: 6px 16px; border: 2px solid var(--amber); border-radius: 10px; background: var(--surface-2); }
+.value-box { display: flex; align-items: center; gap: 10px; }
+.live-reward-container { font-weight: 700; padding: 6px 14px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-strong); min-width: 150px; text-align: left; }
+.live-reward-container .num { font-family: var(--font-head); font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; margin-left: 6px; }
+.decay-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.decay-bar { height: 100%; width: 100%; background: var(--amber); transition: width 0.25s linear; }
+.live-reward-container.paused { border-color: var(--amber); }
+.live-reward-container.paused .decay-bar { background: var(--muted); }
+.paused-tag { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber-ink); margin-left: 6px; }
+.tried-line { min-height: 1.5em; color: var(--muted); font-size: 0.95rem; margin-bottom: 6px; }
 #modal-category-label {
     display: inline-block; padding: 4px 14px; border-radius: 8px; color: #fff; margin-bottom: 8px;
     background: hsl(var(--h, 220) var(--head-s) var(--head-l));
     font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
 }
-.q-text { font-family: var(--font-head); font-weight: 500; font-size: clamp(1.7rem, 4.2vw, 3.1rem); line-height: 1.2; margin: 14px 0 18px; overflow-wrap: anywhere; }
+.q-text { font-family: var(--font-head); font-weight: 500; font-size: calc(clamp(1.7rem, 4.2vw, 3.1rem) * var(--scale)); line-height: 1.2; margin: 14px 0 18px; overflow-wrap: anywhere; }
 .answer-box {
-    margin: 6px 0 18px; padding: 16px 22px; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center;
+    margin: 6px 0 12px; padding: 16px 22px; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center;
     background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 10px; color: var(--ok);
-    font-family: var(--font-head); font-weight: 700; font-size: clamp(1.5rem, 3.4vw, 2.3rem); overflow-wrap: anywhere;
+    font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(1.5rem, 3.4vw, 2.3rem) * var(--scale)); overflow-wrap: anywhere;
 }
+.discuss { margin: 0 0 14px; padding: 10px 16px; border-left: 4px solid var(--amber); background: var(--surface-2); border-radius: 0 8px 8px 0; text-align: left; font-size: calc(1.05rem * var(--scale)); width: 100%; }
+.discuss b { color: var(--amber-ink); }
 .modal-controls { margin-top: 4px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .control-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .control-row button { font-size: 1.1rem; padding: 13px 28px; }
-.kbd-hint { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+.quiet-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.kbd-hint { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
 .kbd-hint kbd { font-family: inherit; font-weight: 700; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; background: var(--surface-2); }
 
-#math-answer-input { background: var(--bg); border: 3px solid var(--line-strong); color: var(--ink); font-family: var(--font-head); font-size: 3.4rem; width: min(300px, 80%); text-align: center; padding: 6px 10px; border-radius: 12px; margin: 10px 0; }
+#math-answer-input { background: var(--bg); border: 3px solid var(--line-strong); color: var(--ink); font-family: var(--font-head); font-size: calc(3.4rem * var(--scale)); width: min(300px, 80%); text-align: center; padding: 6px 10px; border-radius: 12px; margin: 10px 0; }
 #math-answer-input:focus { outline: none; border-color: var(--amber); }
 #math-answer-input.correct-flash { border-color: var(--ok); background: var(--ok-soft); }
 #math-answer-input.wrong-flash { border-color: var(--bad); background: var(--bad-soft); }
-.math-hint { color: var(--muted); }
 
 .tt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; width: 100%; max-width: 520px; }
 .tt-btn { background: var(--bg); color: var(--ink); padding: 14px 0; font-family: var(--font-head); font-size: 1.5rem; border: 1px solid var(--line-strong); }
@@ -202,28 +240,42 @@ textarea {
 .modal-close:hover { color: var(--ink); background: var(--surface-2); }
 
 .winner-text { font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber-ink); font-weight: 700; }
-#winner-name { font-family: var(--font-head); font-weight: 700; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.1; margin: 8px 0 20px; overflow-wrap: anywhere; }
-.standings { width: 100%; max-width: 440px; list-style: none; margin-bottom: 24px; text-align: left; }
-.standings li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 1.15rem; }
-.standings li b { font-family: var(--font-head); font-variant-numeric: lining-nums tabular-nums; }
+#winner-name { font-family: var(--font-head); font-weight: 700; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.1; margin: 8px 0 18px; overflow-wrap: anywhere; }
+.standings { width: 100%; max-width: 520px; list-style: none; margin-bottom: 18px; text-align: left; }
+.standings li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 1.15rem; }
+.standings li .n { flex: 1; }
+.standings li .won { color: var(--muted); font-size: 0.9rem; }
+.standings li b { font-family: var(--font-head); font-variant-numeric: lining-nums tabular-nums; min-width: 3ch; text-align: right; }
+.missed { width: 100%; max-width: 720px; text-align: left; margin-bottom: 18px; }
+.missed summary { cursor: pointer; font-weight: 700; color: var(--amber-ink); }
+.missed ol { margin: 10px 0 10px 1.4em; }
+.missed li { margin: 6px 0; }
+.missed .ans { color: var(--ok); font-weight: 700; }
 
 dialog { margin: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--amber); border-radius: 12px; padding: 24px; width: min(380px, 92vw); }
 dialog::backdrop { background: var(--scrim); }
 dialog h2 { font-size: 1.2rem; margin-bottom: 14px; }
 dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
 
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--masthead); color: #fff; border-bottom: 3px solid var(--amber); padding: 10px 18px; border-radius: 10px; font-weight: 700; z-index: 2000; max-width: 90vw; }
+
 @media (max-width: 720px) {
     .setup-controls { grid-template-columns: 1fr; }
     .masthead { padding: 8px 14px; gap: 10px; }
     .masthead img { width: 38px; height: 38px; }
-    .brand span, #fs-btn { display: none; }
+    .brand span, #fs-btn, #sound-btn, .size-group { display: none; }
     .brand b { font-size: 1.4rem; }
     .masthead a, .mast-btn { font-size: 0.88rem; }
     .setup-inner, #board-container, .top-bar { padding-left: 12px; padding-right: 12px; }
+    .top-bar { flex-direction: column; align-items: stretch; }
+    .game-tools { flex-direction: row; }
+    .game-tools button { flex: 1; }
     .modal-content { padding: 22px 16px; }
+    .modal-header-nav { grid-template-columns: 1fr 1fr; }
+    .modal-header-nav > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
     .control-row button { flex: 1 1 140px; }
 }
-@media (prefers-reduced-motion: reduce) { .modal, .modal.active { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .modal, .modal.active, .decay-bar { transition: none; } }
 </style>
 </head>
 <body>
@@ -232,6 +284,11 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
     <img src="/geocornsmall.png" alt="">
     <div class="brand"><b>Griz</b><span>Class quiz board</span></div>
     <button class="mast-btn" id="setup-btn" type="button" onclick="showSetup()" hidden>Setup</button>
+    <span class="size-group">
+        <button class="mast-btn" type="button" onclick="changeScale(-1)" aria-label="Smaller text" title="Smaller text">A&minus;</button>
+        <button class="mast-btn" type="button" onclick="changeScale(1)" aria-label="Larger text" title="Larger text">A+</button>
+    </span>
+    <button class="mast-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-pressed="false">Sound off</button>
     <button class="mast-btn" id="fs-btn" type="button" onclick="toggleFullscreen()" aria-pressed="false">Full screen</button>
     <button class="mast-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-pressed="false">Dark</button>
     <a href="/">unisam.nz</a>
@@ -239,6 +296,15 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
 
 <main id="setup-view">
   <div class="setup-inner">
+    <section class="card resume-card hidden" id="resume-card">
+        <div class="grow">
+            <h2>Unfinished game</h2>
+            <p class="muted" id="resume-info"></p>
+        </div>
+        <button type="button" class="btn-primary" onclick="resumeGame()">Resume game</button>
+        <button type="button" class="btn-quiet" id="discard-btn" onclick="discardGame()">Discard</button>
+    </section>
+
     <div class="intro">
         <h1 style="font-size:1.9rem;">Set up a game</h1>
         <p>Paste your questions as CSV, choose how many teams are playing, then build the grid.</p>
@@ -270,12 +336,13 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <section class="card">
             <h2>Team names</h2>
             <div id="team-inputs" class="team-setup-grid"></div>
+            <p class="muted" style="font-size:0.9rem; margin-top:12px;">Each team has a shape. It marks the tiles they win on the board.</p>
         </section>
     </div>
 
     <section class="card">
         <h2>Need questions? Ask any AI chatbot</h2>
-        <p style="color:var(--muted); margin-bottom:12px;">Describe the quiz, copy the prompt, paste it into ChatGPT, Claude or similar, then paste the reply into the box below.</p>
+        <p class="muted" style="margin-bottom:12px;">Describe the quiz, copy the prompt, paste it into ChatGPT, Claude or similar, then paste the reply into the box below.</p>
         <label class="label" for="brief-input">What should the quiz cover?</label>
         <textarea id="brief-input" rows="4" style="min-height:0; margin-top:6px; font-family:inherit; font-size:1rem;" placeholder="Example: IB Economics HL, Unit 2 Microeconomics. Five categories: Demand and Supply, Elasticities, Government Intervention, Market Failure, Theory of the Firm. 100 points is definition recall, 500 is evaluation-level HL content."></textarea>
         <div class="btn-group" style="margin-top:12px;">
@@ -288,27 +355,58 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         </details>
     </section>
 
-    <section class="card">
+    <section class="card" id="csv-card">
         <div class="csv-head">
             <h2><label for="csv-input">Questions (CSV)</label></h2>
-            <span class="label">Columns: category, points, question, answer</span>
+            <div class="btn-group">
+                <button type="button" class="btn-secondary btn-small" onclick="$('csv-file').click()">Open CSV file</button>
+                <button type="button" class="btn-secondary btn-small" onclick="downloadExample()">Download example</button>
+                <button type="button" class="btn-secondary btn-small" onclick="fillExample()">Load example</button>
+                <input type="file" id="csv-file" accept=".csv,.txt,text/csv,text/plain" hidden>
+            </div>
         </div>
-        <textarea id="csv-input" placeholder="category,points,question,answer&#10;Space,100,What planet do we live on?,Earth" spellcheck="false"></textarea>
+        <textarea id="csv-input" placeholder="Paste here, or drop a .csv file on this box.&#10;&#10;category,points,question,answer&#10;Space,100,&quot;What planet do we live on?&quot;,&quot;Earth&quot;" spellcheck="false"></textarea>
+        <div id="csv-preview" class="preview hidden" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="decks-card">
+        <div class="csv-head">
+            <h2>Saved decks</h2>
+            <span class="label" id="deck-user"></span>
+        </div>
+        <p class="muted" id="deck-status">Loading...</p>
+        <div class="btn-group" style="margin-top:10px;">
+            <button type="button" class="btn-secondary hidden" id="deck-signin">Sign in with Google</button>
+        </div>
+        <div id="deck-signed" class="hidden">
+            <label class="label" for="deck-title">Deck name</label>
+            <div class="deck-save">
+                <input type="text" id="deck-title" maxlength="80" placeholder="e.g. Unit 2 Micro, HL review">
+                <button type="button" class="btn-primary" id="deck-save">Save deck</button>
+                <button type="button" class="btn-secondary hidden" id="deck-saveas">Save as new</button>
+            </div>
+            <ul class="deck-list" id="deck-list"></ul>
+            <button type="button" class="btn-quiet" id="deck-signout" style="margin-top:10px;">Sign out</button>
+        </div>
+        <div id="deck-msg" class="msg" role="status" aria-live="polite" style="margin-top:8px;"></div>
     </section>
 
     <div id="setup-msg" class="msg" role="status" aria-live="polite"></div>
     <div class="btn-group">
-        <button type="button" class="btn-primary" onclick="processCSV()">Build grid</button>
+        <button type="button" class="btn-primary" onclick="buildFromCSV()">Build grid</button>
         <button type="button" class="btn-secondary" onclick="openMathModal()">Times tables board</button>
-        <button type="button" class="btn-secondary" onclick="fillExample()">Load example</button>
-        <span class="spacer"></span>
-        <button type="button" class="btn-secondary hidden" id="resume-btn" onclick="resumeGame()">Resume game</button>
     </div>
   </div>
 </main>
 
 <main id="game-view" class="hidden">
-    <div class="top-bar"><div id="scoreboard"></div></div>
+    <div class="top-bar">
+        <div id="scoreboard"></div>
+        <div class="game-tools">
+            <button type="button" class="btn-secondary btn-small" id="undo-btn" onclick="undo()" disabled>Undo</button>
+            <button type="button" class="btn-quiet btn-small" id="end-btn" onclick="endGame()">End game</button>
+        </div>
+    </div>
     <div id="board-container"><div id="board"></div></div>
 </main>
 
@@ -317,11 +415,11 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="tt-title" tabindex="-1">
         <button type="button" class="modal-close" onclick="closeMathModal()" aria-label="Close">&times;</button>
         <h2 id="tt-title" style="font-size:1.6rem;">Times tables board</h2>
-        <p class="math-hint" style="margin-top:6px;">Choose the tables to include. Each becomes a column.</p>
+        <p class="muted" style="margin-top:6px;">Choose the tables to include. Each becomes a column.</p>
         <div class="tt-grid" id="tt-grid"></div>
         <div class="tt-rows">
             <label class="label" for="row-count-slider">Questions per column: <span id="row-val-display">5</span></label>
-            <input type="range" id="row-count-slider" min="3" max="10" value="5" oninput="document.getElementById('row-val-display').textContent=this.value">
+            <input type="range" id="row-count-slider" min="3" max="10" value="5" oninput="$('row-val-display').textContent=this.value">
         </div>
         <div id="tt-msg" class="msg" role="status" aria-live="polite"></div>
         <button type="button" class="btn-primary" onclick="generateTimesTables()">Generate and play</button>
@@ -334,14 +432,22 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <div class="modal-header-nav">
             <button type="button" class="btn-quiet" onclick="backToBoard()">Back to board</button>
             <div class="active-team-indicator" id="modal-team-indicator">Team 1</div>
-            <div class="live-reward-container"><span class="label">Value</span> <span id="live-reward-text">0</span></div>
+            <div class="value-box">
+                <button type="button" class="btn-secondary btn-small" id="pause-btn" onclick="togglePause()">Pause</button>
+                <div class="live-reward-container" id="value-box">
+                    <span class="label">Value</span><span class="num" id="live-reward-text">0</span><span class="paused-tag hidden" id="paused-tag">Paused</span>
+                    <div class="decay-track" aria-hidden="true"><div class="decay-bar" id="decay-bar"></div></div>
+                </div>
+            </div>
         </div>
+        <div class="tried-line" id="tried-line" aria-live="polite"></div>
 
         <div id="modal-category-label">Category</div>
         <div id="modal-question" class="q-text"></div>
 
         <div id="standard-logic-ui" style="width:100%;">
             <div id="modal-answer" class="answer-box hidden"></div>
+            <div id="discuss" class="discuss hidden"></div>
             <div class="modal-controls">
                 <div id="pre-reveal-controls" class="control-row">
                     <button type="button" id="btn-reveal" class="btn-primary" onclick="revealAnswer()">Reveal answer</button>
@@ -352,26 +458,37 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
                     <button type="button" id="btn-award" class="btn-ok" onclick="awardPoints()">Correct</button>
                     <button type="button" id="btn-final-wrong" class="btn-bad" onclick="handleFinalWrong()">Wrong</button>
                 </div>
-                <button type="button" class="btn-quiet" onclick="skipQuestion()">Skip tile (no points)</button>
             </div>
             <p class="kbd-hint" id="kbd-hint"></p>
         </div>
 
         <div id="math-logic-ui" class="hidden" style="width:100%;">
             <input type="text" inputmode="numeric" autocomplete="off" id="math-answer-input" placeholder="?" aria-label="Your answer">
-            <p class="math-hint">Type the answer and press Enter</p>
-            <button type="button" class="btn-quiet" style="margin-top:10px;" onclick="skipQuestion()">Skip tile (no points)</button>
+            <p class="muted">Type the answer and press Enter</p>
+        </div>
+
+        <div class="quiet-row" style="margin-top:10px;">
+            <button type="button" class="btn-quiet hidden" id="modal-undo" onclick="undo()">Undo</button>
+            <button type="button" class="btn-quiet" onclick="skipQuestion()">Skip tile (no points)</button>
         </div>
     </div>
 </div>
 
-<!-- Winner -->
+<!-- Results -->
 <div id="winner-modal" class="modal">
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="winner-name" tabindex="-1">
         <div class="winner-text" id="winner-label">Winner</div>
         <div id="winner-name"></div>
         <ol class="standings" id="standings"></ol>
-        <div class="btn-group">
+        <p class="muted" id="unplayed-note" style="margin-bottom:14px;"></p>
+        <details class="missed" id="missed-box" open>
+            <summary id="missed-summary">Missed questions</summary>
+            <ol id="missed-list"></ol>
+            <button type="button" class="btn-secondary btn-small" onclick="downloadMissed()">Download missed questions (CSV)</button>
+            <p class="muted" style="font-size:0.9rem; margin-top:6px;">The file is in Griz format, so you can load it as a review round next lesson.</p>
+        </details>
+        <div class="btn-group" style="justify-content:center;">
+            <button type="button" class="btn-quiet" id="winner-undo" onclick="undo()">Undo last</button>
             <button type="button" class="btn-secondary" onclick="closeWinner()">View board</button>
             <button type="button" class="btn-primary" onclick="newGame()">New game</button>
         </div>
@@ -385,54 +502,86 @@ dialog .btn-group { margin-top: 16px; justify-content: flex-end; }
         <label class="label" for="points-input">Points (negative to subtract)</label>
         <input type="number" id="points-input" step="any" inputmode="numeric" required style="margin-top:6px;">
         <div class="btn-group">
-            <button type="button" class="btn-secondary" onclick="document.getElementById('points-dialog').close()">Cancel</button>
+            <button type="button" class="btn-secondary" onclick="$('points-dialog').close()">Cancel</button>
             <button type="submit" class="btn-primary">Apply</button>
         </div>
     </form>
 </dialog>
 
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
 <script>
 const $ = id => document.getElementById(id);
-let categories = [], teams = [], activeTeamIndex = 0, currentTile = null, currentQ = null;
-let usedTilesCount = 0, totalTiles = 0, selectedTables = [], gameLive = false;
-let decayRate = 1, gameMode = 'standard', questionStartTeam = 0, passesCount = 0;
-let basePoints = 0, elapsedMs = 0, tickStart = 0, running = false, timerInterval = null;
-let questionOpen = false, replaceArmed = false, pointsTeam = -1;
+const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* ---------- state ----------
+   G: the whole game, plain JSON, autosaved after every change.
+   Q: the question that is open, or null.
+   history: snapshots for Undo. An entry made while a question was open carries
+   that question's state, so undoing it reopens the question where it was. */
+let G = null, Q = null, history = [];
+let replaceArmed = false, endArmed = false, discardArmed = false, pointsTeam = -1;
+let prefs = Object.assign({ scale: 1, sound: false, theme: '' }, store.get('griz:prefs') || {});
+let selectedTables = [];
 
 const qModal = $('question-modal'), mathInput = $('math-answer-input');
+
+const SHAPES = [
+    { n: 'circle',   d: '<circle cx="12" cy="12" r="10"/>' },
+    { n: 'square',   d: '<rect x="2.5" y="2.5" width="19" height="19" rx="2"/>' },
+    { n: 'triangle', d: '<path d="M12 1.5 23 21.5H1z"/>' },
+    { n: 'diamond',  d: '<path d="M12 .5 23.5 12 12 23.5.5 12z"/>' },
+    { n: 'star',     d: '<path d="m12 1 3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18l-6.7 3.6 1.4-7.5L1.2 8.9l7.5-1z"/>' },
+    { n: 'cross',    d: '<path d="M8.5 1.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z"/>' }
+];
+function shapeEl(t) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'shape'); s.setAttribute('aria-hidden', 'true');
+    s.style.color = `var(--t${t})`;
+    s.innerHTML = SHAPES[t].d;           // static markup from the list above, never user text
+    return s;
+}
 
 /* ---------- helpers ---------- */
 function hueFor(i, n) { return Math.round(i * (360 / Math.max(n, 1)) + 215) % 360; }
 function setMsg(id, text, note) { const el = $(id); el.textContent = text || ''; el.classList.toggle('note', !!note); }
+let toastTimer = null;
+function toast(text) {
+    const t = $('toast'); t.textContent = text; t.classList.remove('hidden');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function isTyping(el) { return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable); }
+function curQ() { return Q ? G.cats[Q.c].qs[Q.i] : null; }
+function teamName(i) { return G.teams[i] ? G.teams[i].name : ''; }
+function csvField(s) { s = String(s ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
 
-/* Points fall in whole-second steps, measured against the clock so a throttled tab cannot slow them. */
-function livePoints() {
-    const el = elapsedMs + (running ? Date.now() - tickStart : 0);
-    return Math.max(0, Math.round(basePoints - decayRate * Math.floor(el / 1000)));
-}
-function startTimer() { stopTimer(); tickStart = Date.now(); running = true; timerInterval = setInterval(renderLive, 200); renderLive(); }
-function stopTimer() {
-    if (running) { elapsedMs += Date.now() - tickStart; running = false; }
-    clearInterval(timerInterval); renderLive();
-}
-function renderLive() {
-    const p = livePoints();
-    $('live-reward-text').textContent = p;
-    if (gameMode === 'pass') $('btn-steal-wrong').textContent = `Wrong (-${p})`;
-}
-
-/* ---------- theme, full screen ---------- */
-function applyThemeButton() {
-    const dark = document.documentElement.dataset.theme === 'dark' ||
-        (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+/* ---------- prefs: theme, size, sound, full screen ---------- */
+function savePrefs() { store.set('griz:prefs', prefs); }
+function applyPrefs() {
+    if (prefs.theme) document.documentElement.dataset.theme = prefs.theme; else delete document.documentElement.dataset.theme;
+    const dark = prefs.theme === 'dark' || (!prefs.theme && matchMedia('(prefers-color-scheme: dark)').matches);
     $('theme-btn').textContent = dark ? 'Light' : 'Dark';
     $('theme-btn').setAttribute('aria-pressed', dark);
+    document.documentElement.style.setProperty('--scale', prefs.scale);
+    $('sound-btn').textContent = prefs.sound ? 'Sound on' : 'Sound off';
+    $('sound-btn').setAttribute('aria-pressed', prefs.sound);
 }
-function toggleTheme() {
-    const dark = $('theme-btn').getAttribute('aria-pressed') === 'true';
-    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
-    applyThemeButton();
+function toggleTheme() { prefs.theme = $('theme-btn').getAttribute('aria-pressed') === 'true' ? 'light' : 'dark'; savePrefs(); applyPrefs(); }
+function changeScale(d) {
+    prefs.scale = Math.round(Math.min(1.8, Math.max(0.7, prefs.scale + d * 0.1)) * 10) / 10;
+    savePrefs(); applyPrefs(); toast(`Text size ${Math.round(prefs.scale * 100)}%`);
 }
+function toggleSound() { prefs.sound = !prefs.sound; savePrefs(); applyPrefs(); if (prefs.sound) beep('ok'); }
 function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
 }
@@ -443,21 +592,229 @@ document.addEventListener('fullscreenchange', () => {
 });
 if (!document.documentElement.requestFullscreen) $('fs-btn').hidden = true;
 
-/* ---------- setup ---------- */
-function updateTeamInputs() {
-    const count = parseInt($('team-count').value, 10);
-    const container = $('team-inputs');
-    const old = Array.from(container.querySelectorAll('input')).map(i => i.value);
-    container.replaceChildren();
-    for (let i = 1; i <= count; i++) {
-        const inp = document.createElement('input');
-        inp.type = 'text'; inp.id = `team-name-${i}`; inp.maxLength = 30;
-        inp.value = old[i - 1] !== undefined ? old[i - 1] : `Team ${i}`;
-        inp.setAttribute('aria-label', `Name of team ${i}`);
-        container.appendChild(inp);
-    }
+let actx = null;
+function beep(kind) {
+    if (!prefs.sound) return;
+    try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = kind === 'ok' ? [523, 784] : [262, 196];
+        notes.forEach((f, k) => {
+            const o = actx.createOscillator(), g = actx.createGain();
+            o.type = kind === 'ok' ? 'sine' : 'triangle'; o.frequency.value = f;
+            const t0 = actx.currentTime + k * 0.14;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+            o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.3);
+        });
+    } catch (e) {}
 }
 
+/* ---------- setup form, remembered between visits ---------- */
+function saveSetup() {
+    store.set('griz:setup', {
+        csv: $('csv-input').value, brief: $('brief-input').value,
+        mode: $('game-mode-select').value, decay: $('decay-rate-input').value,
+        count: $('team-count').value, names: Array.from(document.querySelectorAll('#team-inputs input')).map(i => i.value)
+    });
+}
+function restoreSetup() {
+    const s = store.get('griz:setup'); if (!s) return [];
+    if (typeof s.csv === 'string') $('csv-input').value = s.csv;
+    if (typeof s.brief === 'string') $('brief-input').value = s.brief;
+    if (s.mode) $('game-mode-select').value = s.mode;
+    if (s.decay !== undefined) $('decay-rate-input').value = s.decay;
+    if (s.count) $('team-count').value = s.count;
+    return Array.isArray(s.names) ? s.names : [];
+}
+function updateTeamInputs(initial) {
+    const count = parseInt($('team-count').value, 10);
+    const container = $('team-inputs');
+    const old = initial || Array.from(container.querySelectorAll('input')).map(i => i.value);
+    container.replaceChildren();
+    for (let i = 0; i < count; i++) {
+        const row = document.createElement('div'); row.className = 'team-row';
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.id = `team-name-${i + 1}`; inp.maxLength = 30;
+        inp.value = old[i] !== undefined && old[i] !== '' ? old[i] : `Team ${i + 1}`;
+        inp.setAttribute('aria-label', `Name of team ${i + 1} (${SHAPES[i].n})`);
+        inp.addEventListener('input', saveSetup);
+        row.append(shapeEl(i), inp);
+        container.appendChild(row);
+    }
+    saveSetup();
+}
+['brief-input', 'game-mode-select', 'decay-rate-input'].forEach(id => $(id).addEventListener('input', saveSetup));
+
+/* ---------- CSV: read, check, preview ---------- */
+function analyse(raw) {
+    // Chatbots wrap CSV in a code block; drop the fence lines so a straight paste still works.
+    const text = (raw || '').replace(/^\s*```[a-z]*\s*$/gim, '').trim();
+    const out = { cats: [], total: 0, skipped: 0, warnings: [], error: '' };
+    if (!text) return out;
+    const r = Papa.parse(text, { header: true, skipEmptyLines: 'greedy', transformHeader: h => h.replace(/^﻿/, '').trim().toLowerCase() });
+    const fields = r.meta.fields || [];
+    const missing = ['category', 'points', 'question'].filter(f => !fields.includes(f));
+    if (missing.length) { out.error = `The first line must read: category,points,question,answer (missing: ${missing.join(', ')}).`; return out; }
+    if (!fields.includes('answer')) out.warnings.push('There is no answer column, so Reveal will show nothing.');
+
+    const temp = {}, order = [], seenQ = new Set();
+    let noAnswer = 0, dupQ = 0; const longAns = [];
+    r.data.forEach(row => {
+        const category = (row.category || '').trim(), question = (row.question || '').trim();
+        const points = parseFloat(String(row.points || '').replace(/[^\d.\-]/g, ''));
+        if (!category || !question || !isFinite(points)) { out.skipped++; return; }
+        const answer = (row.answer || '').trim();
+        if (!answer) noAnswer++;
+        if (answer.split(/\s+/).length > 6) longAns.push(answer);
+        const key = question.toLowerCase();
+        if (seenQ.has(key)) dupQ++; else seenQ.add(key);
+        if (!temp[category]) { temp[category] = []; order.push(category); }
+        temp[category].push({ points, question, answer });
+    });
+    out.cats = order.map(k => ({ name: k, qs: temp[k].sort((a, b) => a.points - b.points) }));
+    out.total = out.cats.reduce((a, c) => a + c.qs.length, 0);
+
+    if (out.skipped) out.warnings.push(`${out.skipped} row${out.skipped > 1 ? 's' : ''} will be skipped (missing category, points or question).`);
+    if (noAnswer) out.warnings.push(`${noAnswer} question${noAnswer > 1 ? 's have' : ' has'} no answer.`);
+    const sizes = new Set(out.cats.map(c => c.qs.length));
+    if (sizes.size > 1) out.warnings.push('Columns are uneven: ' + out.cats.map(c => `${c.name} ${c.qs.length}`).join(', ') + '.');
+    out.cats.forEach(c => {
+        const pts = c.qs.map(q => q.points);
+        if (new Set(pts).size < pts.length) out.warnings.push(`${c.name} has two questions worth the same points.`);
+    });
+    if (out.cats.length > 8) out.warnings.push(`${out.cats.length} categories is a lot of columns for a projector. Check category names are spelled the same on every row.`);
+    if (longAns.length) out.warnings.push(`${longAns.length} answer${longAns.length > 1 ? 's are' : ' is'} longer than six words, e.g. "${longAns[0].slice(0, 80)}".`);
+    if (dupQ) out.warnings.push(`${dupQ} question${dupQ > 1 ? 's appear' : ' appears'} twice.`);
+    return out;
+}
+
+let previewTimer = null;
+function renderPreview() {
+    const box = $('csv-preview'), a = analyse($('csv-input').value);
+    box.replaceChildren(); box.className = 'preview';
+    if (!$('csv-input').value.trim()) { box.classList.add('hidden'); return a; }
+    const head = document.createElement('div');
+    if (a.error) { box.classList.add('bad'); head.textContent = a.error; box.appendChild(head); return a; }
+    const strong = document.createElement('b');
+    strong.textContent = `${a.cats.length} categor${a.cats.length === 1 ? 'y' : 'ies'}, ${a.total} question${a.total === 1 ? '' : 's'}`;
+    head.append(strong, document.createTextNode(': ' + a.cats.map(c => `${c.name} (${c.qs.length})`).join(', ')));
+    box.appendChild(head);
+    if (a.warnings.length) {
+        box.classList.add('warn');
+        const ul = document.createElement('ul');
+        a.warnings.forEach(w => { const li = document.createElement('li'); li.textContent = w; ul.appendChild(li); });
+        const lab = document.createElement('div'); lab.className = 'label'; lab.style.marginTop = '8px'; lab.textContent = 'Check';
+        box.append(lab, ul);
+    } else box.classList.add('good');
+    return a;
+}
+$('csv-input').addEventListener('input', () => {
+    saveSetup(); clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 250);
+    window.dispatchEvent(new Event('griz:csvchange'));
+});
+
+function loadCSVText(text) {
+    $('csv-input').value = text; saveSetup(); renderPreview(); setMsg('setup-msg', '');
+    window.dispatchEvent(new Event('griz:csvchange'));
+}
+function readFile(file) {
+    if (!file) return;
+    if (file.size > 1_000_000) return setMsg('setup-msg', 'That file is too big for a quiz (over 1 MB).');
+    const r = new FileReader();
+    r.onload = () => { loadCSVText(String(r.result)); toast(`Loaded ${file.name}`); };
+    r.onerror = () => setMsg('setup-msg', 'Could not read that file.');
+    r.readAsText(file);
+}
+$('csv-file').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
+const csvCard = $('csv-card');
+['dragenter', 'dragover'].forEach(ev => csvCard.addEventListener(ev, e => { e.preventDefault(); csvCard.classList.add('dragging'); }));
+['dragleave', 'drop'].forEach(ev => csvCard.addEventListener(ev, e => { if (ev === 'dragleave' && csvCard.contains(e.relatedTarget)) return; csvCard.classList.remove('dragging'); }));
+csvCard.addEventListener('drop', e => { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
+
+/* ---------- starting, resuming, saving ---------- */
+function save() {
+    if (!G) return;
+    // Mid-question, save the game as it was when the question opened, so a reload never half-applies a question.
+    const g = Q ? Q.openSnap : JSON.stringify(G);
+    const h = Q ? history.slice(0, Q.histLen) : history;
+    try { localStorage.setItem('griz:game', JSON.stringify({ g: JSON.parse(g), h: h.slice(-25), at: Date.now() })); } catch (e) {}
+}
+function gameInfo(g, at) {
+    const all = g.cats.flatMap(c => c.qs), played = all.filter(q => q.res).length;
+    const when = at ? new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    const scores = g.teams.map(t => `${t.name} ${t.score}`).join(', ');
+    return `${played} of ${all.length} tiles played. ${scores}.${when ? ' Saved ' + when + '.' : ''}`;
+}
+function refreshResume() {
+    let g = G, at = null;
+    if (!g) { const s = store.get('griz:game'); if (s && s.g) { g = s.g; at = s.at; } }
+    const show = !!(g && !g.over && g.cats && g.cats.some(c => c.qs.some(q => !q.res)));
+    $('resume-card').classList.toggle('hidden', !show);
+    if (show) $('resume-info').textContent = gameInfo(g, at);
+    discardArmed = false; $('discard-btn').textContent = 'Discard';
+}
+function resumeGame() {
+    if (!G) {
+        const s = store.get('griz:game'); if (!s || !s.g) return refreshResume();
+        G = s.g; history = Array.isArray(s.h) ? s.h : []; Q = null;
+    }
+    renderAll(); showGame(); focusFirstTile();
+}
+function discardGame() {
+    if (!discardArmed) { discardArmed = true; $('discard-btn').textContent = 'Press again to discard'; return; }
+    store.del('griz:game'); G = null; Q = null; history = []; refreshResume();
+}
+
+/* Building over a game that has started needs a second click, so a stray press cannot wipe the scores. */
+function confirmReplace(msgId) {
+    const g = G || (store.get('griz:game') || {}).g;
+    const started = g && !g.over && g.cats && g.cats.some(c => c.qs.some(q => q.res));
+    if (started && !replaceArmed) {
+        replaceArmed = true;
+        setMsg(msgId, 'A game is in progress. Press the button again to replace it, or use Resume game at the top.', true);
+        return false;
+    }
+    return true;
+}
+
+function buildFromCSV() {
+    const a = renderPreview();
+    if (!$('csv-input').value.trim()) return setMsg('setup-msg', 'Paste your questions first, open a CSV file, or press Load example.');
+    if (a.error || !a.cats.length) return setMsg('setup-msg', a.error || 'No usable rows found. The first line must read: category,points,question,answer');
+    if (!confirmReplace('setup-msg')) return;
+    startGame(a.cats);
+}
+
+function startGame(cats) {
+    const teams = Array.from(document.querySelectorAll('#team-inputs input')).map((inp, i) => ({ name: inp.value.trim() || `Team ${i + 1}`, score: 0 }));
+    G = {
+        v: 1, mode: $('game-mode-select').value, decay: Math.max(0, parseFloat($('decay-rate-input').value) || 0),
+        active: 0, over: false, teams,
+        cats: cats.map((c, k) => ({
+            name: c.name, hue: hueFor(k, cats.length),
+            qs: c.qs.map(q => ({ points: q.points, question: q.question, answer: q.answer, isMath: !!q.isMath, res: null }))
+        }))
+    };
+    history = []; Q = null; replaceArmed = false; endArmed = false;
+    setMsg('setup-msg', '');
+    renderAll(); showGame(); focusFirstTile();
+}
+
+function showGame() { $('setup-view').classList.add('hidden'); $('game-view').classList.remove('hidden'); $('setup-btn').hidden = false; }
+function showSetup() {
+    if (Q) backToBoard();
+    closeWinner();
+    $('game-view').classList.add('hidden'); $('setup-view').classList.remove('hidden'); $('setup-btn').hidden = true;
+    replaceArmed = false; setMsg('setup-msg', ''); refreshResume();
+}
+function newGame() {
+    closeWinner();
+    if (G && G.over) { store.del('griz:game'); G = null; history = []; }
+    showSetup();
+}
+
+/* ---------- times tables ---------- */
 function initMathGrid() {
     const grid = $('tt-grid');
     for (let i = 1; i <= 12; i++) {
@@ -473,105 +830,56 @@ function initMathGrid() {
         grid.appendChild(b);
     }
 }
-
 function generateTimesTables() {
     if (!selectedTables.length) return setMsg('tt-msg', 'Choose at least one table.');
     if (!confirmReplace('tt-msg')) return;
     const rows = parseInt($('row-count-slider').value, 10);
-    categories = [...selectedTables].sort((a, b) => a - b).map(num => {
+    const cats = [...selectedTables].sort((a, b) => a - b).map(num => {
         const chosen = [1,2,3,4,5,6,7,8,9,10,11,12].sort(() => Math.random() - 0.5).slice(0, rows).sort((a, b) => a - b);
-        return {
-            name: `× ${num}`,
-            questions: chosen.map((m, i) => ({ points: (i + 1) * 100, question: `${num} × ${m} = ?`, answer: String(num * m), isMath: true }))
-        };
+        return { name: `× ${num}`, qs: chosen.map((m, i) => ({ points: (i + 1) * 100, question: `${num} × ${m} = ?`, answer: String(num * m), isMath: true })) };
     });
     closeMathModal();
-    initGame();
+    startGame(cats);
 }
+function openMathModal() { setMsg('tt-msg', ''); $('tt-modal').classList.add('active'); $('tt-modal').querySelector('.tt-btn').focus(); }
+function closeMathModal() { $('tt-modal').classList.remove('active'); }
 
-/* Building over a game that has started needs a second click, so a stray press cannot wipe the scores. */
-function confirmReplace(msgId) {
-    if (gameLive && usedTilesCount > 0 && !replaceArmed) {
-        replaceArmed = true;
-        setMsg(msgId, 'A game is in progress. Press the button again to replace it, or use Resume game.', true);
-        return false;
-    }
-    return true;
-}
+/* ---------- rendering ---------- */
+function renderAll() { renderScoreboard(); renderBoard(); renderTools(); save(); }
 
-function processCSV() {
-    // Chatbots wrap CSV in a code block; drop the fence lines so a straight paste still works.
-    const text = $('csv-input').value.replace(/^\s*```[a-z]*\s*$/gim, '').trim();
-    if (!text) return setMsg('setup-msg', 'Paste your questions first, or press Load example.');
-    if (!confirmReplace('setup-msg')) return;
-    Papa.parse(text, {
-        header: true, skipEmptyLines: true,
-        transformHeader: h => h.replace(/^﻿/, '').trim().toLowerCase(),
-        complete: r => {
-            const temp = {}, order = [];
-            let skipped = 0;
-            r.data.forEach(row => {
-                const category = (row.category || '').trim();
-                const question = (row.question || '').trim();
-                const points = parseFloat(row.points);
-                if (!category || !question || !isFinite(points)) { skipped++; return; }
-                if (!temp[category]) { temp[category] = []; order.push(category); }
-                temp[category].push({ ...row, category, question, answer: (row.answer || '').trim(), points });
-            });
-            if (!order.length) return setMsg('setup-msg', 'No usable rows found. The first line must read: category,points,question,answer');
-            categories = order.map(k => ({ name: k, questions: temp[k].sort((a, b) => a.points - b.points) }));
-            initGame();
-            if (skipped) setMsg('setup-msg', `${skipped} row${skipped > 1 ? 's' : ''} skipped (missing category, points or question).`, true);
-        }
-    });
-}
-
-function initGame() {
-    teams = Array.from(document.querySelectorAll('#team-inputs input')).map((inp, i) => ({ name: inp.value.trim() || `Team ${i + 1}`, score: 0 }));
-    decayRate = Math.max(0, parseFloat($('decay-rate-input').value) || 0);
-    gameMode = $('game-mode-select').value;
-    activeTeamIndex = 0; usedTilesCount = 0; replaceArmed = false; gameLive = true;
-    totalTiles = categories.reduce((a, c) => a + c.questions.length, 0);
-    setMsg('setup-msg', '');
-    renderScoreboard(); renderBoard();
-    showGame();
-}
-
-function showGame() {
-    $('setup-view').classList.add('hidden'); $('game-view').classList.remove('hidden'); $('setup-btn').hidden = false;
-}
-function showSetup() {
-    $('game-view').classList.add('hidden'); $('setup-view').classList.remove('hidden'); $('setup-btn').hidden = true;
-    replaceArmed = false; setMsg('setup-msg', '');
-    $('resume-btn').classList.toggle('hidden', !(gameLive && usedTilesCount < totalTiles));
-}
-function resumeGame() { showGame(); }
-function newGame() { closeWinner(); gameLive = false; showSetup(); }
-
-/* ---------- board ---------- */
 function renderBoard() {
-    const b = $('board');
-    const maxRows = Math.max(...categories.map(c => c.questions.length));
-    b.style.gridTemplateColumns = `repeat(${categories.length}, minmax(0, 1fr))`;
+    const b = $('board'), cats = G.cats;
+    const maxRows = Math.max(...cats.map(c => c.qs.length));
+    b.style.gridTemplateColumns = `repeat(${cats.length}, minmax(0, 1fr))`;
     b.style.gridTemplateRows = `auto repeat(${maxRows}, minmax(0, 1fr))`;
     b.replaceChildren();
-
-    categories.forEach((c, index) => {
+    cats.forEach(c => {
         const h = document.createElement('div');
-        h.className = 'cat-header'; h.style.setProperty('--h', hueFor(index, categories.length));
-        h.textContent = c.name;
+        h.className = 'cat-header'; h.style.setProperty('--h', c.hue); h.textContent = c.name;
         b.appendChild(h);
     });
     for (let i = 0; i < maxRows; i++) {
-        categories.forEach((c, index) => {
-            const q = c.questions[i];
+        cats.forEach((c, ci) => {
+            const q = c.qs[i];
             if (!q) { b.appendChild(document.createElement('div')); return; }
-            const hue = hueFor(index, categories.length);
             const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'tile'; btn.textContent = q.points;
-            btn.style.setProperty('--h', hue);
-            btn.setAttribute('aria-label', `${c.name} for ${q.points}`);
-            btn.onclick = () => openQuestion(btn, q, c.name, hue);
+            btn.type = 'button'; btn.className = 'tile'; btn.dataset.c = ci; btn.dataset.i = i;
+            btn.style.setProperty('--h', c.hue);
+            if (!q.res) {
+                btn.textContent = q.points;
+                btn.setAttribute('aria-label', `${c.name} for ${q.points}`);
+                btn.onclick = () => openQuestion(ci, i);
+            } else {
+                btn.classList.add('used'); btn.disabled = true;
+                if (q.res.r === 'right' && G.teams[q.res.t]) {
+                    btn.classList.add('won'); btn.appendChild(shapeEl(q.res.t));
+                    btn.setAttribute('aria-label', `${c.name} ${q.points}: won by ${teamName(q.res.t)}`);
+                    btn.title = `Won by ${teamName(q.res.t)}`;
+                } else {
+                    btn.textContent = '·';
+                    btn.setAttribute('aria-label', `${c.name} ${q.points}: nobody scored`);
+                }
+            }
             b.appendChild(btn);
         });
     }
@@ -580,195 +888,338 @@ function renderBoard() {
 function renderScoreboard() {
     const s = $('scoreboard');
     s.replaceChildren();
-    teams.forEach((t, i) => {
+    G.teams.forEach((t, i) => {
         const card = document.createElement('div');
-        card.className = 'team-card' + (i === activeTeamIndex ? ' active' : '');
-
+        const tried = Q && Q.tried[i];
+        card.className = 'team-card' + (i === G.active ? ' active' : '') + (tried ? ' tried' : '');
         const pick = document.createElement('button');
         pick.type = 'button'; pick.className = 'team-pick';
-        pick.setAttribute('aria-pressed', i === activeTeamIndex);
-        const status = document.createElement('span'); status.className = 'team-status'; status.textContent = i === activeTeamIndex ? 'Active' : '';
-        const name = document.createElement('span'); name.className = 'team-name'; name.textContent = t.name;
+        pick.setAttribute('aria-pressed', i === G.active);
+        const status = document.createElement('span'); status.className = 'team-status';
+        status.textContent = i === G.active ? 'Active' : tried === 'passed' ? 'Passed' : tried === 'wrong' ? 'Wrong' : '';
+        const name = document.createElement('span'); name.className = 'team-name';
+        const nm = document.createElement('span'); nm.textContent = t.name;
+        name.append(shapeEl(i), nm);
         const pts = document.createElement('span'); pts.className = 'team-points'; pts.textContent = t.score;
         pick.append(status, name, pts);
-        pick.onclick = () => { activeTeamIndex = i; renderScoreboard(); };
-
+        pick.onclick = () => { G.active = i; renderScoreboard(); save(); };
         const add = document.createElement('button');
         add.type = 'button'; add.className = 'team-add'; add.textContent = '+';
         add.setAttribute('aria-label', `Adjust points for ${t.name}`);
         add.onclick = () => manualScore(i);
-
         card.append(pick, add);
         s.appendChild(card);
     });
 }
 
+function renderTools() {
+    const last = history[history.length - 1];
+    const u = $('undo-btn');
+    u.disabled = !last; u.textContent = last ? `Undo: ${last.label}` : 'Undo';
+    u.title = last ? `Undo: ${last.label}` : 'Nothing to undo';
+    $('end-btn').textContent = G && G.over ? 'Results' : endArmed ? 'Press again to end' : 'End game';
+    $('winner-undo').classList.toggle('hidden', !last);
+    $('modal-undo').classList.toggle('hidden', !(Q && history.length > Q.histLen));
+    if (Q && last) $('modal-undo').textContent = `Undo: ${last.label}`;
+}
+
+function focusTile(c, i) { const t = $('board').querySelector(`.tile[data-c="${c}"][data-i="${i}"]`); if (t && !t.disabled) { t.focus(); return true; } return false; }
+function focusFirstTile() { $('board').querySelector('.tile:not(:disabled)')?.focus(); }
+
+/* ---------- undo ---------- */
+function liveElapsed() { return Q ? Q.elapsed + (Q.running ? Date.now() - Q.tick : 0) : 0; }
+function snap(label) {
+    history.push({ label, g: JSON.stringify(G), q: Q ? JSON.stringify({ ...Q, elapsed: liveElapsed(), running: false }) : null });
+    if (history.length > 60) history.shift();
+}
+function undo() {
+    const e = history.pop(); if (!e) return;
+    endArmed = false;
+    G = JSON.parse(e.g);
+    closeWinner();
+    if (e.q) { Q = JSON.parse(e.q); Q.running = false; showQuestion(); }
+    else if (Q) { Q = null; qModal.classList.remove('active'); }
+    renderAll();
+    toast(`Undone: ${e.label}${e.q ? ' (timer paused)' : ''}`);
+}
+
+/* ---------- timer ----------
+   Points fall in whole-second steps, measured against the clock so a throttled tab cannot slow them. */
+function livePoints() {
+    if (!Q) return 0;
+    return Math.max(0, Math.round(Q.base - G.decay * Math.floor(liveElapsed() / 1000)));
+}
+function startClock() { if (!Q || Q.running || Q.revealed) return; Q.tick = Date.now(); Q.running = true; renderLive(); }
+function stopClock() { if (Q && Q.running) { Q.elapsed += Date.now() - Q.tick; Q.running = false; } renderLive(); }
+function togglePause() { if (!Q || Q.revealed) return; Q.running ? stopClock() : startClock(); }
+function renderLive() {
+    if (!Q) return;
+    const p = livePoints();
+    $('live-reward-text').textContent = p;
+    $('decay-bar').style.width = (Q.base > 0 ? Math.max(0, Math.min(1, p / Q.base)) * 100 : 0) + '%';
+    if (G.mode === 'pass') $('btn-steal-wrong').textContent = `Wrong (-${p})`;
+    const paused = !Q.running && !Q.revealed;
+    $('value-box').classList.toggle('paused', paused);
+    $('paused-tag').classList.toggle('hidden', !paused);
+    $('pause-btn').classList.toggle('hidden', Q.revealed || G.decay === 0);
+    $('pause-btn').textContent = Q.running ? 'Pause' : 'Resume';
+}
+setInterval(renderLive, 200);
+// Switching away (to slides, another tab) pauses the clock; it waits for Resume.
+document.addEventListener('visibilitychange', () => { if (document.hidden && Q && Q.running) stopClock(); });
+
+/* ---------- question flow ---------- */
+const DISCUSS = [
+    'Ask the team <b>why</b> that is the answer before you mark it.',
+    'Ask: <b>what would change the answer?</b>',
+    'Ask another team: <b>how would you use this in an exam answer?</b>',
+    'Ask: <b>what is a common mistake here?</b>',
+    'Ask the team to <b>give an example</b> from the real world.'
+];
+
+function openQuestion(c, i) {
+    if (Q || !G || G.over) return;
+    const q = G.cats[c].qs[i]; if (q.res) return;
+    endArmed = false;
+    Q = { c, i, start: G.active, passes: 0, tried: {}, revealed: false, base: q.points, elapsed: 0, running: false, tick: 0,
+          openSnap: JSON.stringify(G), histLen: history.length, discuss: Math.floor(Math.random() * DISCUSS.length) };
+    showQuestion();
+    startClock();
+    save();
+}
+
+function showQuestion() {
+    const q = curQ(), cat = G.cats[Q.c];
+    $('modal-question').textContent = q.question;
+    $('modal-answer').textContent = q.answer;
+    $('modal-category-label').textContent = `${cat.name || 'General'} · ${q.points}`;
+    $('modal-category-label').style.setProperty('--h', cat.hue);
+    updateTurnIndicator();
+
+    const isMath = q.isMath;
+    $('standard-logic-ui').classList.toggle('hidden', isMath);
+    $('math-logic-ui').classList.toggle('hidden', !isMath);
+    const pass = G.mode === 'pass';
+
+    if (isMath) {
+        mathInput.value = ''; mathInput.disabled = false;
+        mathInput.classList.remove('correct-flash', 'wrong-flash');
+    } else {
+        $('modal-answer').classList.toggle('hidden', !Q.revealed);
+        $('pre-reveal-controls').classList.toggle('hidden', Q.revealed);
+        $('post-reveal-controls').classList.toggle('hidden', !Q.revealed);
+        $('btn-pass').classList.toggle('hidden', !pass);
+        $('btn-steal-wrong').classList.toggle('hidden', !pass);
+        // Harder rungs (the top two of a column, e.g. 400 and 500) get a prompt to talk about the reasoning.
+        const high = cat.qs.length >= 3 && Q.i >= cat.qs.length - 2;
+        $('discuss').classList.toggle('hidden', !(Q.revealed && high));
+        $('discuss').innerHTML = DISCUSS[Q.discuss];     // static strings only
+        if (Q.revealed) {
+            const p = livePoints();
+            $('btn-award').textContent = `Correct (+${p})`;
+            $('btn-final-wrong').textContent = pass ? `Wrong (-${p})` : 'Wrong (0)';
+        }
+        $('kbd-hint').innerHTML = (pass
+            ? 'Keys: <kbd>R</kbd> reveal, <kbd>P</kbd> pass, <kbd>W</kbd> wrong'
+            : 'Keys: <kbd>R</kbd> reveal, then <kbd>C</kbd> correct or <kbd>W</kbd> wrong')
+            + ', <kbd>Space</kbd> pause, <kbd>U</kbd> undo, <kbd>Esc</kbd> back to board';
+    }
+    renderLive(); renderTools();
+    if (!qModal.classList.contains('active')) qModal.classList.add('active');
+    if (isMath) mathInput.focus();
+    else (Q.revealed ? $('btn-award') : $('btn-reveal')).focus();
+}
+
+function updateTurnIndicator() {
+    const ind = $('modal-team-indicator');
+    const nm = document.createElement('span'); nm.textContent = teamName(G.active);
+    ind.replaceChildren(shapeEl(G.active), nm);
+    const tried = Object.keys(Q.tried).map(Number);
+    $('tried-line').textContent = tried.length
+        ? 'Already tried: ' + tried.map(t => `${teamName(t)} (${Q.tried[t]})`).join(', ')
+        : '';
+    renderScoreboard();
+}
+
+function closeQuestionUI() { Q = null; qModal.classList.remove('active'); }
+
+/* Close the question without using the tile: everything done inside it is put back. */
+function backToBoard() {
+    if (!Q) return;
+    const { c, i } = Q;
+    G = JSON.parse(Q.openSnap); history.length = Q.histLen;
+    closeQuestionUI(); renderAll(); focusTile(c, i);
+}
+
+function nextTeamOrClose() {
+    Q.passes++;
+    if (Q.passes >= G.teams.length) return finish('none');
+    G.active = (G.active + 1) % G.teams.length;
+    updateTurnIndicator(); renderTools(); save();
+}
+function passToNextTeam() {
+    if (!Q || Q.revealed || G.mode !== 'pass') return;
+    snap(`${teamName(G.active)} passed`);
+    Q.tried[G.active] = 'passed';
+    nextTeamOrClose();
+}
+function handleStealWrong() {
+    if (!Q || Q.revealed || G.mode !== 'pass') return;
+    const p = livePoints();
+    snap(`${teamName(G.active)} wrong (-${p})`);
+    G.teams[G.active].score -= p;
+    Q.tried[G.active] = 'wrong';
+    beep('bad');
+    nextTeamOrClose();
+}
+function revealAnswer() {
+    if (!Q || Q.revealed || curQ().isMath) return;
+    stopClock(); Q.revealed = true; showQuestion();
+}
+function awardPoints() {
+    if (!Q) return;
+    const p = livePoints();
+    snap(`${teamName(G.active)} +${p}`);
+    G.teams[G.active].score += p;
+    finish('right', G.active);
+}
+function handleFinalWrong() {
+    if (!Q) return;
+    const p = G.mode === 'pass' ? livePoints() : 0;
+    snap(`${teamName(G.active)} wrong${p ? ` (-${p})` : ''}`);
+    G.teams[G.active].score -= p;
+    finish('wrong', G.active);
+}
+function skipQuestion() { if (!Q) return; snap('Skipped tile'); finish('skip'); }
+
+/* Times tables: typed answer, checked as a number so "07" and "7" both count. */
+mathInput.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !Q || mathInput.disabled) return;
+    const typed = mathInput.value.trim();
+    if (typed === '' || isNaN(Number(typed))) return;
+    mathInput.disabled = true;               // one answer per question, however fast Enter is pressed
+    stopClock();
+    const right = Number(typed) === Number(curQ().answer);
+    mathInput.classList.add(right ? 'correct-flash' : 'wrong-flash');
+    setTimeout(() => {
+        mathInput.classList.remove('correct-flash', 'wrong-flash');
+        if (!Q) return;
+        right ? awardPoints() : handleFinalWrong();
+    }, 450);
+});
+
+function finish(r, t) {
+    const { c, i } = Q;
+    G.cats[c].qs[i].res = t === undefined ? { r } : { r, t };
+    G.active = (Q.start + 1) % G.teams.length;
+    stopClock(); closeQuestionUI();
+    if (r === 'right') beep('ok'); else if (r === 'wrong' || r === 'none') beep('bad');
+    const done = G.cats.every(cc => cc.qs.every(q => q.res));
+    if (done) G.over = true;
+    renderAll();
+    if (done) showWinner(); else focusFirstTile();
+}
+
 function manualScore(i) {
     pointsTeam = i;
-    $('points-title').textContent = `Adjust points: ${teams[i].name}`;
+    $('points-title').textContent = `Adjust points: ${teamName(i)}`;
     $('points-input').value = '';
     $('points-dialog').showModal();
     $('points-input').focus();
 }
 $('points-form').addEventListener('submit', () => {
     const a = parseFloat($('points-input').value);
-    if (isFinite(a) && teams[pointsTeam]) { teams[pointsTeam].score += a; renderScoreboard(); }
+    if (!isFinite(a) || !G.teams[pointsTeam]) return;
+    snap(`${teamName(pointsTeam)} ${a >= 0 ? '+' : ''}${a}`);
+    G.teams[pointsTeam].score += a;
+    renderAll();
 });
 
-/* ---------- question flow ---------- */
-function openQuestion(tile, q, catName, hue) {
-    currentTile = tile; currentQ = q; questionOpen = true;
-    questionStartTeam = activeTeamIndex; passesCount = 0;
-    basePoints = q.points; elapsedMs = 0;
-
-    $('modal-question').textContent = q.question;
-    $('modal-answer').textContent = q.answer;
-    $('modal-category-label').textContent = catName || 'General';
-    $('modal-category-label').style.setProperty('--h', hue);
-    updateTurnIndicator();
-
-    const isMath = !!q.isMath;
-    $('standard-logic-ui').classList.toggle('hidden', isMath);
-    $('math-logic-ui').classList.toggle('hidden', !isMath);
-
-    if (isMath) {
-        mathInput.value = ''; mathInput.disabled = false;
-        mathInput.classList.remove('correct-flash', 'wrong-flash');
-    } else {
-        $('modal-answer').classList.add('hidden');
-        $('pre-reveal-controls').classList.remove('hidden');
-        $('post-reveal-controls').classList.add('hidden');
-        const pass = gameMode === 'pass';
-        $('btn-pass').classList.toggle('hidden', !pass);
-        $('btn-steal-wrong').classList.toggle('hidden', !pass);
-        $('kbd-hint').innerHTML = pass
-            ? 'Keys: <kbd>R</kbd> reveal &nbsp; <kbd>P</kbd> pass &nbsp; <kbd>W</kbd> wrong &nbsp; <kbd>Esc</kbd> back to board'
-            : 'Keys: <kbd>R</kbd> reveal, then <kbd>C</kbd> correct or <kbd>W</kbd> wrong &nbsp; <kbd>Esc</kbd> back to board';
-    }
-
-    startTimer();
-    qModal.classList.add('active');
-    (isMath ? mathInput : $('btn-reveal')).focus();
+/* ---------- ending ---------- */
+function endGame() {
+    if (!G || Q) return;
+    if (G.over) return showWinner();
+    if (!endArmed) { endArmed = true; renderTools(); setTimeout(() => { endArmed = false; if (G) renderTools(); }, 4000); return; }
+    endArmed = false;
+    snap('Ended game');
+    G.over = true;
+    renderAll(); showWinner();
 }
 
-function updateTurnIndicator() {
-    $('modal-team-indicator').textContent = teams[activeTeamIndex].name;
-    renderScoreboard();
-}
-
-function closeQuestion() {
-    stopTimer(); questionOpen = false;
-    qModal.classList.remove('active');
-    if (currentTile && !currentTile.disabled) currentTile.focus();
-}
-
-/* Close the question without using the tile, and hand the turn back. */
-function backToBoard() {
-    if (!questionOpen) return;
-    activeTeamIndex = questionStartTeam;
-    closeQuestion(); renderScoreboard();
-}
-
-function passToNextTeam() {
-    if (!questionOpen) return;
-    passesCount++;
-    if (passesCount >= teams.length) finalizeTurn();
-    else { activeTeamIndex = (activeTeamIndex + 1) % teams.length; updateTurnIndicator(); }
-}
-
-function handleStealWrong() {
-    if (!questionOpen) return;
-    teams[activeTeamIndex].score -= livePoints();
-    passesCount++;
-    if (passesCount >= teams.length) finalizeTurn();
-    else { activeTeamIndex = (activeTeamIndex + 1) % teams.length; updateTurnIndicator(); }
-}
-
-function revealAnswer() {
-    if (!questionOpen) return;
-    stopTimer();
-    $('modal-answer').classList.remove('hidden');
-    $('pre-reveal-controls').classList.add('hidden');
-    $('post-reveal-controls').classList.remove('hidden');
-    const p = livePoints();
-    $('btn-award').textContent = `Correct (+${p})`;
-    $('btn-final-wrong').textContent = gameMode === 'pass' ? `Wrong (-${p})` : 'Wrong (0)';
-    $('btn-award').focus();
-}
-
-function awardPoints() { if (!questionOpen) return; teams[activeTeamIndex].score += livePoints(); finalizeTurn(); }
-function handleFinalWrong() { if (!questionOpen) return; if (gameMode === 'pass') teams[activeTeamIndex].score -= livePoints(); finalizeTurn(); }
-function skipQuestion() { if (questionOpen) finalizeTurn(); }
-
-/* Times tables: typed answer, checked as a number so "07" and "7" both count. */
-mathInput.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || !questionOpen || mathInput.disabled) return;
-    const typed = mathInput.value.trim();
-    if (typed === '' || isNaN(Number(typed))) return;
-    mathInput.disabled = true;               // one answer per question, however fast Enter is pressed
-    stopTimer();
-    const right = Number(typed) === Number(currentQ.answer);
-    mathInput.classList.add(right ? 'correct-flash' : 'wrong-flash');
-    setTimeout(() => {
-        mathInput.classList.remove('correct-flash', 'wrong-flash');
-        if (right) awardPoints(); else handleFinalWrong();
-    }, 450);
-});
-
-function finalizeTurn() {
-    if (!questionOpen) return;
-    if (currentTile && !currentTile.classList.contains('used')) {
-        currentTile.classList.add('used'); currentTile.disabled = true;
-        currentTile.setAttribute('aria-label', 'Used');
-        usedTilesCount++;
-    }
-    activeTeamIndex = (questionStartTeam + 1) % teams.length;
-    questionOpen = false; stopTimer();
-    qModal.classList.remove('active');
-    renderScoreboard();
-    if (usedTilesCount >= totalTiles) showWinner(); else $('board').querySelector('.tile:not(:disabled)')?.focus();
+function missedQuestions() {
+    const out = [];
+    G.cats.forEach(c => c.qs.forEach(q => { if (q.res && q.res.r !== 'right') out.push({ cat: c.name, q }); }));
+    return out;
 }
 
 function showWinner() {
-    const top = Math.max(...teams.map(t => t.score));
-    const winners = teams.filter(t => t.score === top);
-    $('winner-label').textContent = teams.length === 1 ? 'Final score' : (winners.length > 1 ? 'Tied for first' : 'Winner');
-    $('winner-name').textContent = teams.length === 1 ? String(top) : winners.map(t => t.name).join(' & ');
-    const list = $('standings');
-    list.replaceChildren();
-    if (teams.length > 1) {
-        [...teams].sort((a, b) => b.score - a.score).forEach(t => {
-            const li = document.createElement('li');
-            const n = document.createElement('span'); n.textContent = t.name;
-            const s = document.createElement('b'); s.textContent = t.score;
-            li.append(n, s); list.appendChild(li);
-        });
-    }
-    gameLive = false;
+    const top = Math.max(...G.teams.map(t => t.score));
+    const winners = G.teams.filter(t => t.score === top);
+    const solo = G.teams.length === 1;
+    $('winner-label').textContent = solo ? 'Final score' : (winners.length > 1 ? 'Tied for first' : 'Winner');
+    $('winner-name').textContent = solo ? String(top) : winners.map(t => t.name).join(' & ');
+
+    const won = G.teams.map(() => 0);
+    G.cats.forEach(c => c.qs.forEach(q => { if (q.res && q.res.r === 'right' && won[q.res.t] !== undefined) won[q.res.t]++; }));
+    const list = $('standings'); list.replaceChildren();
+    G.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score).forEach(({ t, i }) => {
+        const li = document.createElement('li');
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = t.name;
+        const w = document.createElement('span'); w.className = 'won'; w.textContent = `${won[i]} tile${won[i] === 1 ? '' : 's'}`;
+        const s = document.createElement('b'); s.textContent = t.score;
+        li.append(shapeEl(i), n, w, s); list.appendChild(li);
+    });
+
+    const unplayed = G.cats.reduce((a, c) => a + c.qs.filter(q => !q.res).length, 0);
+    $('unplayed-note').textContent = unplayed ? `${unplayed} tile${unplayed === 1 ? ' was' : 's were'} not played.` : '';
+
+    const missed = missedQuestions();
+    $('missed-box').classList.toggle('hidden', !missed.length);
+    $('missed-summary').textContent = `Missed questions (${missed.length}): worth going over`;
+    const ol = $('missed-list'); ol.replaceChildren();
+    missed.forEach(({ cat, q }) => {
+        const li = document.createElement('li');
+        const meta = document.createElement('span'); meta.className = 'muted'; meta.textContent = `${cat}, ${q.points}. `;
+        const qt = document.createElement('span'); qt.textContent = q.question + ' ';
+        const an = document.createElement('span'); an.className = 'ans'; an.textContent = q.answer;
+        li.append(meta, qt, an); ol.appendChild(li);
+    });
+
+    renderTools();
     $('winner-modal').classList.add('active');
     $('winner-modal').querySelector('.btn-primary').focus();
 }
 function closeWinner() { $('winner-modal').classList.remove('active'); }
 
-function openMathModal() { setMsg('tt-msg', ''); $('tt-modal').classList.add('active'); $('tt-modal').querySelector('.tt-btn').focus(); }
-function closeMathModal() { $('tt-modal').classList.remove('active'); }
+function downloadMissed() {
+    const rows = ['category,points,question,answer'];
+    missedQuestions().forEach(({ cat, q }) => rows.push([cat, q.points, q.question, q.answer].map(csvField).join(',')));
+    download(`griz-missed-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n') + '\n');
+}
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || $('points-dialog').open) return;
+    if ($('points-dialog').open) return;
+    const typing = isTyping(e.target);
+    const k = e.key.toLowerCase();
+    const inGame = G && !$('game-view').classList.contains('hidden');
+    if (inGame && !typing && ((k === 'z' && (e.ctrlKey || e.metaKey) && !e.shiftKey) || (k === 'u' && !e.ctrlKey && !e.metaKey && !e.altKey))) {
+        e.preventDefault(); undo(); return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {
         if ($('winner-modal').classList.contains('active')) closeWinner();
-        else if (questionOpen) backToBoard();
+        else if (Q) backToBoard();
         else if ($('tt-modal').classList.contains('active')) closeMathModal();
         return;
     }
-    if (!questionOpen || (currentQ && currentQ.isMath)) return;
-    const k = e.key.toLowerCase();
-    const preVisible = !$('pre-reveal-controls').classList.contains('hidden');
-    if (k === 'r' && preVisible) revealAnswer();
-    else if (k === 'p' && preVisible && gameMode === 'pass') passToNextTeam();
-    else if (k === 'w') { preVisible ? (gameMode === 'pass' && handleStealWrong()) : handleFinalWrong(); }
-    else if (k === 'c' && !preVisible) awardPoints();
+    if (!Q || typing) return;
+    if (e.key === ' ') { e.preventDefault(); togglePause(); return; }
+    if (curQ().isMath) return;
+    if (k === 'r' && !Q.revealed) revealAnswer();
+    else if (k === 'p' && !Q.revealed && G.mode === 'pass') passToNextTeam();
+    else if (k === 'w') { if (!Q.revealed) { if (G.mode === 'pass') handleStealWrong(); } else handleFinalWrong(); }
+    else if (k === 'c' && Q.revealed) awardPoints();
 });
 
 /* ---------- AI prompt ---------- */
@@ -830,37 +1281,160 @@ function copyPrompt() {
 }
 
 /* ---------- example ---------- */
-function fillExample() {
-    $('csv-input').value = `category,points,question,answer,type,media_url
-Space,100,What planet do we live on?,Earth,text,
-Space,200,What is the name of the star at the center of our solar system?,The Sun,text,
-Space,300,Which planet is known as the Red Planet?,Mars,text,
-Space,400,What do we call a rock that falls from space to Earth?,A meteorite,text,
-Space,500,What do we call a person who travels into space?,Astronaut,text,
-Animals,100,What animal is known as man's best friend?,Dog,text,
-Animals,200,Which animal is the largest land animal?,Elephant,text,
-Animals,300,What do you call a baby cat?,Kitten,text,
-Animals,400,Which reptile is known for changing its color to blend in?,Chameleon,text,
-Animals,500,What group of animals have feathers and lay eggs?,Birds,text,
-Geography,100,What is the name of the country we live in?,United Kingdom,text,
-Geography,200,What is the largest ocean on Earth?,Pacific Ocean,text,
-Geography,300,What do we call land completely surrounded by water?,Island,text,
-Geography,400,What is the capital city of France?,Paris,text,
-Geography,500,What line goes around the middle of the Earth?,Equator,text,
-History,100,Who were the rulers of ancient Egypt?,Pharaohs,text,
-History,200,What did knights wear to protect themselves?,Armor,text,
-History,300,What were castles mainly built for?,Defense,text,
-History,400,Who was the first person to walk on the Moon?,Neil Armstrong,text,
-History,500,What do we call a long time ago before written records?,Prehistory,text,
-Science,100,What do we need to breathe to stay alive?,Oxygen,text,
-Science,200,What state of matter is water when it freezes?,Solid,text,
-Science,300,What force pulls objects down to the ground?,Gravity,text,
-Science,400,What part of a plant makes food using sunlight?,Leaf,text,
-Science,500,What gas do plants need from the air to make their food?,Carbon dioxide,text,`;
-    setMsg('setup-msg', '');
+const EXAMPLE_CSV = `category,points,question,answer
+Space,100,"What planet do we live on?","Earth"
+Space,200,"What is the name of the star at the center of our solar system?","The Sun"
+Space,300,"Which planet is known as the Red Planet?","Mars"
+Space,400,"What do we call a rock that falls from space and lands on Earth?","A meteorite"
+Space,500,"What do we call a person who travels into space?","Astronaut"
+Animals,100,"What animal is known as man's best friend?","Dog"
+Animals,200,"Which animal is the largest land animal?","Elephant"
+Animals,300,"What do you call a baby cat?","Kitten"
+Animals,400,"Which reptile is known for changing its color to blend in?","Chameleon"
+Animals,500,"What group of animals have feathers and lay eggs?","Birds"
+Geography,100,"What is the largest ocean on Earth?","Pacific Ocean"
+Geography,200,"What do we call land completely surrounded by water?","Island"
+Geography,300,"What is the capital city of France?","Paris"
+Geography,400,"What line goes around the middle of the Earth?","Equator"
+Geography,500,"What is the longest river in Africa?","The Nile"
+History,100,"Who were the rulers of ancient Egypt?","Pharaohs"
+History,200,"What did knights wear to protect themselves?","Armour"
+History,300,"What were castles mainly built for?","Defence"
+History,400,"Who was the first person to walk on the Moon?","Neil Armstrong"
+History,500,"What do we call the time before written records?","Prehistory"
+Science,100,"What do we need to breathe to stay alive?","Oxygen"
+Science,200,"What state of matter is water when it freezes?","Solid"
+Science,300,"What force pulls objects down to the ground?","Gravity"
+Science,400,"What part of a plant makes food using sunlight?","Leaf"
+Science,500,"What gas do plants take from the air to make their food?","Carbon dioxide"
+`;
+function fillExample() { loadCSVText(EXAMPLE_CSV); }
+function downloadExample() { download('griz-example.csv', EXAMPLE_CSV); }
+
+/* ---------- start ---------- */
+applyPrefs();
+updateTeamInputs(restoreSetup());
+initMathGrid();
+$('prompt-preview').value = buildPrompt();
+renderPreview();
+refreshResume();
+</script>
+
+<!-- Saved decks: Google sign-in and Firestore (coldwar-d8109, collection grizDecks).
+     Loaded as a module after the game, so the board works even if Firebase cannot load.
+     Rules live at the end of ../checkin/firestore.rules. -->
+<script type="module">
+const cfg = {
+    apiKey: "AIzaSyDMlxhx94WHh-nVOyLPDEfEIY-ohGX7KRY",
+    authDomain: "coldwar-d8109.firebaseapp.com",
+    projectId: "coldwar-d8109",
+    storageBucket: "coldwar-d8109.firebasestorage.app",
+    messagingSenderId: "329049097500",
+    appId: "1:329049097500:web:fd7184fb4c0ba011db66d9"
+};
+const BASE = 'https://www.gstatic.com/firebasejs/10.12.0/';
+const COL = 'grizDecks';
+let A, F, auth, db, provider, user = null, decks = [], currentId = null, deleteArmed = null;
+
+const status = t => { $('deck-status').textContent = t; };
+const dmsg = (t, note) => setMsg('deck-msg', t, note);
+
+try {
+    const [app, a, f] = await Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-auth.js'), import(BASE + 'firebase-firestore.js')]);
+    A = a; F = f;
+    const fbApp = app.initializeApp(cfg);
+    auth = A.getAuth(fbApp); db = F.getFirestore(fbApp);
+    provider = new A.GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+    A.onAuthStateChanged(auth, u => { user = u; render(); if (u) loadList(); });
+} catch (e) {
+    status('Saved decks are not available right now (no connection to the server). The game itself works without them.');
 }
 
-updateTeamInputs(); initMathGrid(); applyThemeButton(); $('prompt-preview').value = buildPrompt();
+function render() {
+    $('deck-signin').classList.toggle('hidden', !!user);
+    $('deck-signed').classList.toggle('hidden', !user);
+    $('deck-user').textContent = user ? (user.email || user.displayName || '') : '';
+    if (!user) status('Sign in with your Google account to save question decks and load them next lesson. Decks are private to you.');
+    else status(decks.length ? 'Your decks:' : 'No saved decks yet. Paste or load questions above, name the deck, and save it.');
+    const cur = decks.find(d => d.id === currentId);
+    $('deck-save').textContent = cur ? 'Save changes' : 'Save deck';
+    $('deck-saveas').classList.toggle('hidden', !cur);
+    const ul = $('deck-list'); ul.replaceChildren();
+    decks.forEach(d => {
+        const li = document.createElement('li'); if (d.id === currentId) li.className = 'current';
+        const info = document.createElement('div'); info.className = 'grow';
+        const t = document.createElement('b'); t.textContent = d.title;
+        const m = document.createElement('span'); m.className = 'muted';
+        const when = d.updatedAt && d.updatedAt.toDate ? d.updatedAt.toDate().toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        m.textContent = `${d.count || 0} questions${when ? ', saved ' + when : ''}${d.id === currentId ? ', loaded' : ''}`;
+        info.append(t, m);
+        const load = document.createElement('button'); load.type = 'button'; load.className = 'btn-secondary btn-small'; load.textContent = 'Load';
+        load.onclick = () => {
+            loadCSVText(d.csv || '');
+            if (typeof d.brief === 'string' && d.brief) { $('brief-input').value = d.brief; $('prompt-preview').value = buildPrompt(); saveSetup(); }
+            currentId = d.id; $('deck-title').value = d.title; dmsg(`Loaded "${d.title}".`, true); render();
+            $('csv-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-quiet btn-small';
+        del.textContent = deleteArmed === d.id ? 'Press again to delete' : 'Delete';
+        del.onclick = () => remove(d);
+        li.append(info, load, del); ul.appendChild(li);
+    });
+}
+
+async function loadList() {
+    if (!user) return;
+    try {
+        const snap = await F.getDocs(F.query(F.collection(db, COL), F.where('ownerUid', '==', user.uid)));
+        decks = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.updatedAt && b.updatedAt.toMillis ? b.updatedAt.toMillis() : 0) - (a.updatedAt && a.updatedAt.toMillis ? a.updatedAt.toMillis() : 0)));
+        render();
+    } catch (e) { dmsg('Could not load your decks (' + (e.code || e.message) + ').'); }
+}
+
+async function saveDeck(asNew) {
+    if (!user) return;
+    const csv = $('csv-input').value.trim(), title = $('deck-title').value.trim();
+    if (!title) { dmsg('Give the deck a name first.'); $('deck-title').focus(); return; }
+    if (!csv) { dmsg('There are no questions to save yet.'); return; }
+    if (csv.length > 100000) { dmsg('That deck is too long to save (over 100,000 characters).'); return; }
+    const a = analyse(csv);
+    if (a.error) { dmsg(a.error); return; }
+    const data = { title, csv, brief: $('brief-input').value.trim().slice(0, 4000), count: a.total, updatedAt: F.serverTimestamp() };
+    $('deck-save').disabled = true; $('deck-saveas').disabled = true;
+    try {
+        if (currentId && !asNew) {
+            await F.updateDoc(F.doc(db, COL, currentId), data);
+            dmsg(`Saved changes to "${title}".`, true);
+        } else {
+            const ref = await F.addDoc(F.collection(db, COL), { ...data, ownerUid: user.uid, createdAt: F.serverTimestamp() });
+            currentId = ref.id;
+            dmsg(`Saved "${title}".`, true);
+        }
+        await loadList();
+    } catch (e) { dmsg('Could not save (' + (e.code || e.message) + ').'); }
+    finally { $('deck-save').disabled = false; $('deck-saveas').disabled = false; }
+}
+
+async function remove(d) {
+    if (deleteArmed !== d.id) { deleteArmed = d.id; render(); setTimeout(() => { if (deleteArmed === d.id) { deleteArmed = null; render(); } }, 4000); return; }
+    deleteArmed = null;
+    try {
+        await F.deleteDoc(F.doc(db, COL, d.id));
+        if (currentId === d.id) currentId = null;
+        dmsg(`Deleted "${d.title}".`, true);
+        await loadList();
+    } catch (e) { dmsg('Could not delete (' + (e.code || e.message) + ').'); }
+}
+
+$('deck-signin').addEventListener('click', async () => {
+    try { await A.signInWithPopup(auth, provider); }
+    catch (e) { if (e.code !== 'auth/popup-closed-by-user') dmsg('Sign in did not work (' + (e.code || e.message) + ').'); }
+});
+$('deck-signout').addEventListener('click', () => { A.signOut(auth); decks = []; currentId = null; dmsg(''); });
+$('deck-save').addEventListener('click', () => saveDeck(false));
+$('deck-saveas').addEventListener('click', () => saveDeck(true));
+$('deck-title').addEventListener('keydown', e => { if (e.key === 'Enter') saveDeck(false); });
 </script>
 </body>
 </html>

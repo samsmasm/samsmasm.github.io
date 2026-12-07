@@ -354,5 +354,21 @@ service cloud.firestore {
         allow delete: if dilemmaOwner();
       }
     }
+    // ---- Griz (/griz): a teacher's saved question decks, private to the owner.
+    match /grizDecks/{id} {
+      function grizDeckOk(d) {
+        return d.keys().hasOnly(['ownerUid', 'title', 'csv', 'brief', 'count', 'createdAt', 'updatedAt'])
+          && d.ownerUid == uid()
+          && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+          && d.csv is string && d.csv.size() >= 1 && d.csv.size() <= 100000
+          && d.get('brief', '') is string && d.get('brief', '').size() <= 4000
+          && d.count is int;
+      }
+      allow read, delete: if realAccount() && resource.data.ownerUid == uid();
+      allow create: if realAccount() && grizDeckOk(request.resource.data);
+      allow update: if realAccount() && resource.data.ownerUid == uid()
+        && grizDeckOk(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
   }
 }
