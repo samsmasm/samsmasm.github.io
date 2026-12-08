@@ -23,7 +23,3 @@ No single difficulty score. Independent dials, lower is easier: maths load, theo
 ## Look
 
 Read `AESTHETIC.md` first. Economics green, Option B (paper and ink) for new pages. Logo is `/geocorn.png`.
-
-## Tracker
-
-Add a `realecon` entry (status `idea`) to `tracker/projects.md` and run `python3 tracker/publish.py`. Not done from the cloud session, because projects.md is private and the admin key is only on Sam's machine.
