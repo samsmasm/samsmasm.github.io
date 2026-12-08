@@ -1,6 +1,6 @@
 # realecon, `/realecon`
 
-Library of real academic economics for IB Economics students, to show them what economists actually do. Not for every topic, rarely updated, so very unlike `econnews/`. Sam's plan note: `~/notes/Projects/Academic article library.md` (keep the two in step). Status: planning. Nothing searched or built yet; do not start until Sam says go.
+Library of real academic economics for IB Economics students, to show them what economists actually do. Not for every topic, rarely updated, so very unlike `econnews/`. Sam's plan note: `~/notes/Projects/Academic article library.md` (keep the two in step). Status: trial prototype (2026-12-08), not yet tested or pushed. `index.html` renders three questions from `data.json`: a hub (Phillips curve), a timeline (is GDP the right target) and a seesaw (Keynesian vs new classical). 12 articles, all from the first batch in `~/notes/Projects/Academic article library candidates.md`. Unlinked and noindex until Sam approves.
 
 ## Decisions
 
@@ -37,3 +37,9 @@ Not a list. Each topic sits under a compelling or guiding question, and the arti
 ## Parked for later
 
 "If you're short on time, read this part" pointers for each paper. Extra work, so not now.
+
+## Files
+
+- `data.json`: all content. `dialDefs`, `landmarkDefs`, `articles` (keyed by id: title, authors, year, venue, free, url, linkNote, search, syllabus, dials 1 to 5, landmark, summary) and `questions` (each with a `layout`: hub, timeline or seesaw, plus its articles and a short `rel` label for each arrow or step).
+- `index.html`: Option B page. Fetches `data.json` and draws each question with the layout it names. Hub arrows are SVG drawn from measured box positions and redrawn when a box opens or the width changes. Below 820px (900px for the timeline) layouts stack. Boxes are buttons that open in place.
+- To add a question: add its articles to `articles` and a `questions` entry. No page code changes unless it needs a new layout.

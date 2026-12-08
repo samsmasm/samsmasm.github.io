@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Real Economics</title>
+<meta name="description" content="Real academic economics behind the IB course, grouped under big questions.">
+<link rel="icon" href="/geocornsmall.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --masthead: #1e2a4a;
+  --masthead-ink: #ffffff;
+  --masthead-sub: #c9d2ea;
+  --amber: #f4a629;
+  --amber-ink: #8a5a00;
+  --bg: #f7f6f2;
+  --surface: #fffdf8;
+  --surface-2: #efede6;
+  --line: #e3e0d8;
+  --ink: #1e2a4a;
+  --muted: #5b6680;
+  --econ: #145c34;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Atkinson Hyperlegible', -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.5; }
+a { color: var(--econ); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.masthead { background: var(--masthead); border-bottom: 4px solid var(--amber); }
+.masthead-in { max-width: 1120px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.masthead img { width: 48px; height: 48px; display: block; }
+.masthead .name { font-family: var(--serif); font-weight: 700; font-size: 26px; color: var(--masthead-ink); line-height: 1.1; font-variant-numeric: lining-nums; }
+.masthead .sub { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--masthead-sub); }
+.masthead .home { margin-left: auto; color: var(--masthead-ink); text-decoration: none; font-size: 15px; }
+.masthead .home:hover { text-decoration: underline; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; font-variant-numeric: lining-nums; line-height: 1.2; margin: 0; }
+.draft { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-ink); margin: 0 0 8px; }
+.intro h1 { font-size: 32px; color: var(--econ); margin-bottom: 10px; }
+.intro p { max-width: 720px; margin: 0 0 10px; }
+
+.key { margin: 20px 0 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+.key h2 { grid-column: 1 / -1; font-size: 13px; font-family: var(--sans); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.key dl { margin: 0; font-size: 15px; }
+.key dt { font-weight: 700; display: inline; }
+.key dd { display: inline; margin: 0; }
+.key div.row { margin-bottom: 4px; }
+
+.question { margin-top: 56px; }
+.question > .qhead { border-top: 4px solid var(--econ); padding-top: 14px; max-width: 760px; }
+.qlabel { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--econ); margin: 0 0 6px; }
+.question h2 { font-size: 28px; color: var(--ink); margin-bottom: 8px; }
+.question .lead { margin: 0 0 24px; color: var(--muted); }
+
+/* nodes */
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; position: relative; z-index: 1; width: 100%; }
+.node.open { border-color: var(--econ); box-shadow: none; }
+.node-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; border-radius: 10px; }
+.node-head:hover .node-title { text-decoration: underline; }
+.node-rel { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--econ); margin-bottom: 4px; }
+.node-title { display: block; font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1.25; }
+.node-meta { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.node-land { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-ink); margin-top: 6px; }
+.dials { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.dial { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.sqs { white-space: nowrap; }
+.sq { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--ink); margin-left: 2px; vertical-align: -1px; }
+.sq.on { background: var(--ink); }
+.more { display: block; font-size: 13px; color: var(--econ); margin-top: 8px; }
+.node.open .more::after { content: "Hide summary"; }
+.node:not(.open) .more::after { content: "Show summary"; }
+.node-body { padding: 0 14px 14px; border-top: 1px solid var(--line); margin: 0 14px; padding: 12px 0 14px; font-size: 15px; }
+.node-body p { margin: 0 0 10px; }
+.node-body .syl { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.find { font-size: 14px; }
+.btn { display: inline-block; background: var(--masthead); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 10px; font-size: 15px; border: 0; font-family: var(--sans); cursor: pointer; }
+.btn:hover { background: #2b3a62; }
+.btn.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 4px 10px; font-size: 13px; margin-left: 6px; }
+.find code { display: block; margin-top: 8px; background: var(--surface-2); padding: 6px 8px; font-size: 13px; word-break: break-word; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* hub */
+.hub { position: relative; }
+.hub svg { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.hub .anchor { max-width: 460px; margin: 0 auto; }
+.hub .spokes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 96px; align-items: start; }
+.hub .anchor .node-rel, .hub .spokes .node-rel { }
+.hub:not(.narrow) .node-rel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.hub.narrow .anchor { margin: 0; }
+.hub.narrow .spokes { grid-template-columns: 1fr; gap: 14px; margin-top: 18px; margin-left: 30px; }
+.hub .arrow-label { font-family: var(--sans); font-size: 12.5px; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+
+/* timeline */
+.timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; padding-top: 76px; align-items: start; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 14px; top: 44px; height: 3px; background: var(--masthead); }
+.timeline::after { content: ""; position: absolute; right: 0; top: 37px; border-left: 14px solid var(--masthead); border-top: 8.5px solid transparent; border-bottom: 8.5px solid transparent; }
+.tl-item { position: relative; }
+.tl-step { position: absolute; top: -74px; left: 0; font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--econ); }
+.tl-item::before { content: ""; position: absolute; top: -37px; left: 2px; width: 13px; height: 13px; background: var(--econ); border-radius: 50%; border: 3px solid var(--bg); box-sizing: content-box; margin-left: -3px; margin-top: -3px; }
+.timeline .node-rel { display: block; }
+.timeline.narrow { grid-template-columns: 1fr; padding-top: 0; padding-left: 30px; gap: 22px; }
+.timeline.narrow::before { left: 8px; right: auto; top: 6px; bottom: 6px; width: 3px; height: auto; }
+.timeline.narrow::after { display: none; }
+.timeline.narrow .tl-step { position: static; display: block; margin-bottom: 4px; }
+.timeline.narrow .tl-item::before { top: 3px; left: -28px; margin: 0; }
+
+/* seesaw */
+.seesaw { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px;
+  grid-template-areas: "ll lr" "sl sr" "pk pk" "fu fu" "pt pt" "pv pv"; }
+.side-label { align-self: end; padding: 0 0 10px; }
+.side-label.l { grid-area: ll; } .side-label.r { grid-area: lr; }
+.side-label h3 { font-size: 20px; color: var(--econ); }
+.side-label p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+.side { display: flex; flex-direction: column; gap: 12px; align-self: end; }
+.side.l { grid-area: sl; } .side.r { grid-area: sr; }
+.plank { grid-area: pk; height: 14px; background: var(--masthead); border-radius: 2px; margin: 0 -10px; }
+.fulcrum { grid-area: fu; justify-self: center; width: 70px; height: 44px; background: var(--masthead); clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+.pivot-label { grid-area: pt; justify-self: center; text-align: center; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+.pivot { grid-area: pv; justify-self: center; width: 100%; max-width: 500px; margin-top: 10px; }
+.seesaw .node-rel { display: block; }
+.seesaw.narrow { grid-template-columns: 1fr;
+  grid-template-areas: "ll" "sl" "lr" "sr" "pt" "pv"; }
+.seesaw.narrow .plank, .seesaw.narrow .fulcrum { display: none; }
+.seesaw.narrow .side-label { border-top: 3px solid var(--masthead); padding-top: 10px; margin-top: 18px; }
+.seesaw.narrow .side-label.l { margin-top: 0; }
+.seesaw.narrow .side { margin-bottom: 4px; }
+
+footer { max-width: 1120px; margin: 0 auto; padding: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.err { padding: 14px 16px; background: #f8e1e1; border: 1px solid #8a1c1c; color: #8a1c1c; border-radius: 10px; }
+
+@media (max-width: 480px) {
+  .masthead .sub { display: none; }
+}
+@media (max-width: 640px) {
+  .key { grid-template-columns: 1fr; }
+  .intro h1 { font-size: 27px; }
+  .question h2 { font-size: 24px; }
+  .masthead .name { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-in">
+    <img src="/geocorn.png" alt="">
+    <div>
+      <div class="name">Real Economics</div>
+      <div class="sub">What economists actually do</div>
+    </div>
+    <a class="home" href="/">unisam.nz</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="draft">Trial draft, three questions</p>
+    <h1>Real economics behind the course</h1>
+    <p>Each box is one real paper, grouped under a big question from the IB Economics syllabus. Click a box to see what it argues and where to read it. Most are free to read. Some use hard maths, and you do not need to follow it all to follow the argument.</p>
+    <p>The marks out of five tell you what to expect before you start. Lower is easier. They are a guide, not a ranking, so you can choose which papers to read.</p>
+    <div class="key" id="key" aria-label="What the marks mean"></div>
+  </section>
+
+  <div id="questions"><p>Loading.</p></div>
+</main>
+
+<footer>Built by Sam G · all vibe coded · found a problem? tell Sam.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = null;
+  var WIDE = 820;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function squares(n) {
+    var s = el('span', 'sqs');
+    for (var i = 1; i <= 5; i++) s.appendChild(el('span', i <= n ? 'sq on' : 'sq'));
+    return s;
+  }
+
+  function renderKey() {
+    var key = document.getElementById('key');
+    key.appendChild(el('h2', null, 'What the marks mean'));
+    var d1 = el('dl'), d2 = el('dl');
+    DATA.dialDefs.forEach(function (d) {
+      var r = el('div', 'row');
+      r.appendChild(el('dt', null, d.label + ': '));
+      r.appendChild(el('dd', null, d.help));
+      d1.appendChild(r);
+    });
+    DATA.landmarkDefs.forEach(function (d) {
+      var r = el('div', 'row');
+      r.appendChild(el('dt', null, d.key + ': '));
+      r.appendChild(el('dd', null, d.help));
+      d2.appendChild(r);
+    });
+    key.appendChild(d1);
+    key.appendChild(d2);
+  }
+
+  function copyText(text, btn) {
+    function done() { var old = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(t);
+    }
+  }
+
+  // One article box. relText is the label for this question's layout.
+  function node(qid, aid, relText) {
+    var a = DATA.articles[aid];
+    var id = 'n-' + qid + '-' + aid;
+    var box = el('article', 'node');
+    box.id = id;
+
+    var head = el('button', 'node-head');
+    head.type = 'button';
+    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-controls', id + '-body');
+    if (relText) head.appendChild(el('span', 'node-rel', relText));
+    head.appendChild(el('span', 'node-title', a.title));
+    head.appendChild(el('span', 'node-meta', a.authors + ' · ' + a.year));
+    head.appendChild(el('span', 'node-land', a.landmark));
+
+    var dials = el('span', 'dials');
+    DATA.dialDefs.forEach(function (d) {
+      var row = el('span', 'dial');
+      row.setAttribute('role', 'img');
+      row.setAttribute('aria-label', d.label + ' ' + a.dials[d.key] + ' out of 5');
+      row.appendChild(el('span', null, d.label));
+      row.appendChild(squares(a.dials[d.key]));
+      dials.appendChild(row);
+    });
+    head.appendChild(dials);
+    head.appendChild(el('span', 'more'));
+    box.appendChild(head);
+
+    var body = el('div', 'node-body');
+    body.id = id + '-body';
+    body.hidden = true;
+    body.appendChild(el('p', null, a.summary));
+    body.appendChild(el('p', 'syl', a.venue + ' · Syllabus ' + a.syllabus.join(', ')));
+    var find = el('div', 'find');
+    if (a.free && a.url) {
+      var link = el('a', 'btn', 'Open the free PDF');
+      link.href = a.url; link.target = '_blank'; link.rel = 'noopener';
+      find.appendChild(link);
+      if (a.linkNote) find.appendChild(el('p', 'note', a.linkNote));
+    } else {
+      find.appendChild(el('p', null, 'Not free to read. Paste this into your library database:'));
+    }
+    var lab = el('p', 'note', 'Search string:');
+    var cp = el('button', 'btn alt', 'Copy');
+    cp.type = 'button';
+    cp.addEventListener('click', function () { copyText(a.search, cp); });
+    lab.appendChild(cp);
+    find.appendChild(lab);
+    find.appendChild(el('code', null, a.search));
+    body.appendChild(find);
+    box.appendChild(body);
+
+    head.addEventListener('click', function () {
+      var open = head.getAttribute('aria-expanded') === 'true';
+      head.setAttribute('aria-expanded', open ? 'false' : 'true');
+      body.hidden = open;
+      box.classList.toggle('open', !open);
+    });
+    return box;
+  }
+
+  function qHeader(q, n) {
+    var h = el('div', 'qhead');
+    h.appendChild(el('p', 'qlabel', 'Question ' + n + ' · Syllabus ' + q.syllabus.join(', ')));
+    h.appendChild(el('h2', null, q.title));
+    h.appendChild(el('p', 'lead', q.lead));
+    return h;
+  }
+
+  function watchWidth(diagram, threshold) {
+    function set() { diagram.classList.toggle('narrow', diagram.getBoundingClientRect().width < threshold); }
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(diagram);
+    else window.addEventListener('resize', set);
+  }
+
+  // ---------- hub ----------
+  function buildHub(q) {
+    var hub = el('div', 'hub');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    hub.appendChild(svg);
+    var anchor = el('div', 'anchor');
+    var anchorNode = node(q.id, q.anchor.article, 'The anchor');
+    anchor.appendChild(anchorNode);
+    hub.appendChild(anchor);
+    var spokes = el('div', 'spokes');
+    var spokeNodes = q.spokes.map(function (s) {
+      var n = node(q.id, s.article, s.rel);
+      spokes.appendChild(n);
+      return n;
+    });
+    hub.appendChild(spokes);
+
+    var NS = 'http://www.w3.org/2000/svg';
+    function draw() {
+      var hr = hub.getBoundingClientRect();
+      svg.setAttribute('width', hr.width);
+      svg.setAttribute('height', hr.height);
+      svg.setAttribute('viewBox', '0 0 ' + hr.width + ' ' + hr.height);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var defs = document.createElementNS(NS, 'defs');
+      var m = document.createElementNS(NS, 'marker');
+      m.setAttribute('id', 'ah-' + q.id); m.setAttribute('viewBox', '0 0 10 10');
+      m.setAttribute('refX', '9'); m.setAttribute('refY', '5');
+      m.setAttribute('markerWidth', '8'); m.setAttribute('markerHeight', '8');
+      m.setAttribute('orient', 'auto-start-reverse');
+      var tri = document.createElementNS(NS, 'path');
+      tri.setAttribute('d', 'M0 0 L10 5 L0 10 z'); tri.setAttribute('fill', '#1e2a4a');
+      m.appendChild(tri); defs.appendChild(m); svg.appendChild(defs);
+
+      var ar = anchorNode.getBoundingClientRect();
+      var narrow = hub.classList.contains('narrow');
+      var n = spokeNodes.length;
+      spokeNodes.forEach(function (sn, i) {
+        var sr = sn.getBoundingClientRect();
+        var path = document.createElementNS(NS, 'path');
+        path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#1e2a4a');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('marker-end', 'url(#ah-' + q.id + ')');
+        if (!narrow) {
+          var sx = ar.left - hr.left + ar.width / 2 + (i - (n - 1) / 2) * 44;
+          var sy = ar.bottom - hr.top;
+          var ex = sr.left - hr.left + sr.width / 2;
+          var ey = sr.top - hr.top - 2;
+          var k = (ey - sy) * 0.5;
+          path.setAttribute('d', 'M' + sx + ' ' + sy + ' C' + sx + ' ' + (sy + k) + ' ' + ex + ' ' + (ey - k) + ' ' + ex + ' ' + ey);
+          svg.appendChild(path);
+          var t = 0.72;
+          var lx = sx + (ex - sx) * t, ly = sy + (ey - sy) * t - 4;
+          var txt = document.createElementNS(NS, 'text');
+          txt.setAttribute('class', 'arrow-label');
+          txt.setAttribute('x', lx); txt.setAttribute('y', ly);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.textContent = q.spokes[i].rel;
+          svg.appendChild(txt);
+        } else {
+          var rx = 12;
+          var top = ar.bottom - hr.top;
+          var my = sr.top - hr.top + 26;
+          var ex2 = sr.left - hr.left - 2;
+          path.setAttribute('d', 'M' + rx + ' ' + (i === 0 ? top : sr.top - hr.top - 8) + ' V' + my + ' H' + ex2);
+          svg.appendChild(path);
+        }
+      });
+    }
+    var q2 = hub;
+    watchWidth(hub, WIDE);
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(hub);
+    window.addEventListener('resize', draw);
+    hub.addEventListener('click', function () { setTimeout(draw, 0); });
+    window.addEventListener('load', draw);
+    setTimeout(draw, 0);
+    return hub;
+  }
+
+  // ---------- timeline ----------
+  function buildTimeline(q) {
+    var tl = el('div', 'timeline');
+    q.steps.forEach(function (s) {
+      var item = el('div', 'tl-item');
+      item.appendChild(el('div', 'tl-step', s.step));
+      item.appendChild(node(q.id, s.article, s.rel));
+      tl.appendChild(item);
+    });
+    watchWidth(tl, 900);
+    return tl;
+  }
+
+  // ---------- seesaw ----------
+  function buildSeesaw(q) {
+    var s = el('div', 'seesaw');
+    function label(side, c) {
+      var d = el('div', 'side-label ' + c);
+      d.appendChild(el('h3', null, side.label));
+      d.appendChild(el('p', null, side.claim));
+      return d;
+    }
+    function items(side, c) {
+      var d = el('div', 'side ' + c);
+      side.items.forEach(function (it) { d.appendChild(node(q.id, it.article, it.rel)); });
+      return d;
+    }
+    s.appendChild(label(q.left, 'l'));
+    s.appendChild(items(q.left, 'l'));
+    s.appendChild(label(q.right, 'r'));
+    s.appendChild(items(q.right, 'r'));
+    s.appendChild(el('div', 'plank'));
+    s.appendChild(el('div', 'fulcrum'));
+    s.appendChild(el('div', 'pivot-label', 'Under the pivot'));
+    var p = el('div', 'pivot');
+    p.appendChild(node(q.id, q.pivot.article, q.pivot.rel));
+    s.appendChild(p);
+    watchWidth(s, WIDE);
+    return s;
+  }
+
+  function render() {
+    renderKey();
+    var host = document.getElementById('questions');
+    host.textContent = '';
+    DATA.questions.forEach(function (q, i) {
+      var sec = el('section', 'question');
+      sec.id = q.id;
+      sec.appendChild(qHeader(q, i + 1));
+      if (q.layout === 'hub') sec.appendChild(buildHub(q));
+      else if (q.layout === 'timeline') sec.appendChild(buildTimeline(q));
+      else if (q.layout === 'seesaw') sec.appendChild(buildSeesaw(q));
+      host.appendChild(sec);
+    });
+  }
+
+  fetch('data.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) { DATA = d; render(); }).catch(function (e) {
+    var host = document.getElementById('questions');
+    host.textContent = '';
+    var m = el('p', 'err', 'The articles could not be loaded. Try refreshing the page.');
+    host.appendChild(m);
+    if (window.console) console.error(e);
+  });
+})();
+</script>
+</body>
+</html>
