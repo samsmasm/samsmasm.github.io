@@ -48,3 +48,5 @@ The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/bui
 - Stage 3 content merging may need real forks; decide per tool and stop generating that one.
 
 The bar is fixed to the top of the window on every page. A tool with its own sticky element needs a 44px offset in `bar.css`. BusiNews case and unit pages show under the bar through `bm/view.html`. Rerun `python3 bm/build.py` after editing any css (it stamps the links against caching).
+
+Home now has a search box, six "What do you need right now?" tiles, then the three questions. Search is plain keyword matching in `index.html` over `bm/search.js` (no AI; typos, plurals and `5.5`-style numbers work). `python3 bm/build_search.py` regenerates `search.js`: topic entries come from the IBBM pages and the definitions data, and the hand-written skill and practice entries plus the "words students type" lists (ALIASES, HAND) are at the top of that script. Add words there when a search misses.
