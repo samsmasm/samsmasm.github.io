@@ -36,6 +36,8 @@ Not a list. Each topic sits under a compelling or guiding question, and the arti
 
 ## Parked for later
 
+Sign-in (later): once unisam.nz has its global Google sign-in, mark which articles each student has read, and nothing more. No comment box or notes field. Keep progress per article id so it carries over when this migrates into the single economics site.
+
 "If you're short on time, read this part" pointers for each paper. Extra work, so not now.
 
 ## Files
