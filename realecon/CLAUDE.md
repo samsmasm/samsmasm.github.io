@@ -23,3 +23,17 @@ No single difficulty score. Independent dials, lower is easier: maths load, theo
 ## Look
 
 Read `AESTHETIC.md` first. Economics green, Option B (paper and ink) for new pages. Logo is `/geocorn.png`.
+
+## Presentation (decided 2026-12-08)
+
+Not a list. Each topic sits under a compelling or guiding question, and the articles answer it through the layout that suits that question best: seesaw, seesaw into a yes/no fork, hub and spokes (arrows labelled), timeline, possibly a reading ladder. One layout per question, never all together.
+
+- Each article is a box showing the title; click to expand the summary (details/summary or small JS, must work on phones and by keyboard).
+- Rating dials and the landmark tag show on each box so students can prepare and choose. No filter or slider by dial.
+- Generate arrows from data: each record carries `relations` (responds to, disagrees with, updates, same method) and each question carries a `layout` type. No hand-drawn arrows.
+- Seesaw tilt reflects what each side claims, not who won.
+- Possible feature: hide summaries so students predict an article's argument from title, authors and year before expanding.
+
+## Parked for later
+
+"If you're short on time, read this part" pointers for each paper. Extra work, so not now.
