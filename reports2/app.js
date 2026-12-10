@@ -831,7 +831,8 @@
       '\nLength: a typical comment has one option ticked in every category and two options ticked in one category. That typical comment must be no longer than ' + target +
       ' characters, including the student\'s name. Aim for about ' + Math.round(target * 0.9) + ', and check the longest options against this before you finish.\n\n' +
       'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Students may be he, she or they, so never write he, she, his or her. ' +
-      'Every sentence starts with [NAME] or a _CAP placeholder (never [THEIR], [THEY] or [THEM]) and ends with a full stop.\n\n' +
+      'Every sentence starts with [NAME] or a _CAP placeholder (never [THEIR], [THEY] or [THEM]) and ends with a full stop. ' +
+      'After [THEY] or [THEY_CAP], use verbs that read correctly for he, she and they alike: "will", "can", "would", or the past tense ("[THEY_CAP] showed"), never "are", "have" or a present-tense verb like "needs".\n\n' +
       'Style: warm and strengths-based; frame weaknesses as next steps, never "is distracted" or "needs to try harder". Across a whole comment the name should appear 2 or 3 times, and consecutive sentences should not both start with the name. Use US spelling (for example "analyze", "organize"). No em dashes: use commas, semicolons or new sentences.\n\n' +
       'Output only the completed JSON in one code block.\n\n' + JSON.stringify(sk, null, 2);
   }

@@ -29,6 +29,17 @@ assert.match(E.generate(st, bank).comment, /^Her understanding is strong and her
 st.gender = 'M'; assert.match(E.generate(st, bank).comment, /^His understanding/);
 st.gender = 'N'; assert.match(E.generate(st, bank).comment, /^Their understanding/);
 
+// verb agreement after [THEY]/[THEY_CAP] for he and she; untouched for they
+const P = E.PRON, AG = (x, g) => E.applyTokens(x, 'Sam', P[g], 'core skills');
+assert.equal(AG('[THEY_CAP] are establishing core foundations.', 'F'), 'She is establishing core foundations.');
+assert.equal(AG('[THEY_CAP] are establishing core foundations.', 'N'), 'They are establishing core foundations.');
+assert.equal(AG('[THEY_CAP] have also grown.', 'M'), 'He has also grown.');
+assert.equal(AG('[THEY_CAP] also need support.', 'F'), 'She also needs support.');
+assert.equal(AG('While it is clear, [THEY] study hard and [THEY] approach tasks well.', 'M'), 'While it is clear, he studies hard and he approaches tasks well.');
+assert.equal(AG("[THEY_CAP] don't give up, and [THEY]'re keen.", 'F'), "She doesn't give up, and she's keen.");
+assert.equal(AG('[THEY_CAP] were careful and [THEY] would benefit from more.', 'M'), 'He was careful and he would benefit from more.');
+assert.equal(AG('[THEY_CAP] showed real growth.', 'F'), 'She showed real growth.');
+
 // list join, serial comma
 const L = { first: 'Al', gender: 'N', picks: { steps: ['read', 'prep', 'questions'] } };
 assert.match(E.generate(L, bank).comment, /benefit from reading more widely around the topics studied, preparing consistently before each class, and asking questions/);

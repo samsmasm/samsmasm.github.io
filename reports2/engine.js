@@ -15,8 +15,39 @@
   var KNOWN_TOKENS = ['NAME', 'THEIR', 'THEIR_CAP', 'THEY', 'THEY_CAP', 'THEM', 'SUBJECT_SKILLS'];
   var MODES = ['sentences', 'list', 'first'];
 
+  // Verb agreement. Banks are often written for "they" ("[THEY_CAP] are building..."), which reads as "She are" for
+  // he and she. For singular pronouns, fix the verb straight after [THEY]/[THEY_CAP] (allowing one adverb between):
+  // be/have/do and their short and negative forms, plus common report verbs, which get the third-person -s.
+  // Verbs spelled the same in past and present (read, set, put) are left alone: unchanged, they still read as past tense.
+  var IRREG = { are: 'is', were: 'was', have: 'has', do: 'does', "aren't": "isn't", "weren't": "wasn't", "haven't": "hasn't", "don't": "doesn't" };
+  var REG = ('need show work bring take make approach engage contribute demonstrate understand find seem appear enjoy ask want try ' +
+    'continue manage tend use produce write think participate struggle respond communicate apply explain analyze analyse evaluate ' +
+    'benefit learn develop build keep give offer remain stay grow handle connect express listen lead help prefer focus prepare ' +
+    'complete deliver present research reflect review revise speak study practice practise plan organize organise argue ' +
+    'revisit check persevere persist collaborate question interpret compare discuss debate extend link judge support aim hope ' +
+    'care love like look move start choose see know feel rely value meet join share draw solve calculate structure').split(' ');
+  var ADV = '(?:also|now|often|always|still|usually|sometimes|already|clearly|generally|consistently|really|regularly|increasingly|readily|genuinely|then)';
+  function thirdPerson(v) {
+    if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
+    if (/(s|sh|ch|x|z|o)$/.test(v)) return v + 'es';
+    return v + 's';
+  }
+  function agree(t, p) {
+    if (p.sub === 'they') return t;
+    var re = new RegExp('\\[(THEY|THEY_CAP)\\](\\s+' + ADV + ')?(\\s+)([A-Za-z\']+)', 'g');
+    t = t.replace(re, function (m, tok, adv, sp, v) {
+      var lv = v.toLowerCase(), out = null;
+      if (IRREG[lv]) out = IRREG[lv];
+      else if (REG.indexOf(lv) >= 0) out = thirdPerson(lv);
+      if (!out) return m;
+      if (v[0] !== v[0].toLowerCase()) out = out[0].toUpperCase() + out.slice(1);
+      return '[' + tok + ']' + (adv || '') + sp + out;
+    });
+    return t.replace(/\[(THEY|THEY_CAP)\]'re\b/g, "[$1]'s").replace(/\[(THEY|THEY_CAP)\]'ve\b/g, "[$1]'s");
+  }
+
   function applyTokens(t, name, p, sk) {
-    return String(t || '')
+    return agree(String(t || ''), p)
       .replace(/\[NAME\]/g, name)
       .replace(/\[THEIR_CAP\]/g, p.capPos)
       .replace(/\[THEY_CAP\]/g, p.capSub)
