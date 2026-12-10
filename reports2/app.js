@@ -29,6 +29,8 @@
   // One place that says what is saved and what is backed up.
   function renderStatus() {
     var el = $('#status'); if (!el) return;
+    if (UI.backupOpen) { el.hidden = false; el.className = 'statusbar panel'; el.innerHTML = backupPanelHTML(); return; }
+    el.className = 'statusbar';
     if (S.step !== 'class') { el.hidden = true; el.innerHTML = ''; return; }
     if (!S.students.length && !S.lastBackup) {
       if (S.step !== 'class') { el.hidden = true; el.innerHTML = ''; return; }
@@ -190,13 +192,13 @@
   }
 
   function renderNav() {
-    var items = [['welcome', '', 'How it works'], ['class', '1', 'Class'], ['students', '2', 'Students'], ['comments', '3', 'Comments']];
+    var items = [['welcome', '', 'How it works'], ['class', '1', 'Class'], ['students', '2', 'Students'], ['comments', '3', 'Comments'], ['banks', '', 'Banks']];
     $('#nav').innerHTML = items.map(function (it) {
       return '<button type="button" data-action="go" data-step="' + it[0] + '"' + (S.step === it[0] ? ' aria-current="step"' : '') + '>' +
         (it[1] ? '<span class="n">' + it[1] + '</span>' : '') + esc(it[2]) + '</button>';
     }).join('') + '<span class="navsep" aria-hidden="true"></span>' +
       '<button type="button" data-action="saveNow" title="' + esc('Everything saves automatically in this browser' + (S.savedAt ? ' (last saved ' + new Date(S.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '')) + '">Save</button>' +
-      '<button type="button" data-action="backup" title="Download a backup file to your computer, as a safety copy">Backup' +
+      '<button type="button" data-action="backupMenu" aria-expanded="' + !!UI.backupOpen + '" title="Back up to this computer or to Google Drive">Backup' +
       (S.students.length && (S.dirty || !S.lastBackup) ? '<span class="due">due</span>' : '') + '</button>';
   }
 
@@ -273,7 +275,7 @@
     var cont = S.students.length ? '<button class="btn ghost" data-action="go" data-step="students">Continue with my class (' + plural(S.students.length, 'student', 'students') + ')</button>' : '';
     return '<section class="hero"><h1>Report comments in minutes, not evenings</h1>' +
       '<p>Tick a few things that are true about each student. Get a finished comment in your own wording, ready to edit and paste.</p>' +
-      '<p class="privacy">Student names never leave this browser.</p>' +
+      '<p class="privacy">Student names stay in this browser, unless you choose to back up to your own Google Drive.</p>' +
       '<div class="cta"><button class="btn step" style="--step:var(--s2)" data-action="startSample">Try it with a sample class</button>' +
       '<button class="btn ghost" data-action="startOwn">Start with my own class</button>' + cont + '</div></section>' +
       compareHTML() +
@@ -291,7 +293,7 @@
     if (UI.editBank && bankById(UI.editBank)) return viewBankEditor();
     UI.editBank = null;
     var codes = classCodes();
-    var html = msgHTML() + stepHead('1', 'Class', 'Add your students, and choose the wording each class will use.');
+    var html = msgHTML() + stepHead('1', 'Class', 'Add your students, then give each class its own comment bank.');
 
     html += '<div class="card"><h3>Who is in your class?</h3>' +
       '<div class="grid2"><div><label for="defcls" class="f">Class</label><input id="defcls" type="text" placeholder="e.g. ECON"></div>' +
@@ -307,15 +309,21 @@
       '<p class="small">Copy the cells and paste them in. Columns, in this order: <code>First, Last, Class, Block, Gender</code>. A header row is fine. Any class or block left blank uses the boxes above.</p></details></div>';
 
     if (S.students.length) {
-      html += '<div class="card"><h3>Your classes</h3><p class="muted">Each class starts with a default set of categories and wording. Edit any of it, write your own choices (here, or while ticking in step 2), or start a bank of your own.</p>';
+      var onDefault = codes.filter(function (c) { var b = bankFor(c); return b && b.bundledKey; });
+      html += '<div class="card"><h3>Your classes</h3><p class="muted">Each class needs its own comment bank: the wording behind its buttons. Every class starts on the default set until you make one.</p>' +
+        (onDefault.length ? '<div class="notice warn">Still on the default set: <b>' + esc(onDefault.join(', ')) + '</b>. Use "Make a bank for this class" on each one.</div>' : '<div class="notice ok">Every class has its own bank.</div>');
       codes.forEach(function (code) {
         var c = ensureClass(code), n = S.students.filter(function (s) { return s.cls === code; }).length;
+        var cb = bankFor(code), isDefault = cb && cb.bundledKey;
         html += '<div class="cat"><div class="row spread"><strong>' + esc(code) + '</strong><span class="muted">' + plural(n, 'student', 'students') + '</span></div>' +
-          '<div class="grid2"><div><label class="f" for="bk-' + esc(code) + '">Wording for this class</label>' +
+          '<div class="row" style="margin:4px 0 2px">' + (isDefault
+            ? '<span class="tagline warn">On the default set</span><button class="btn step small" style="--step:var(--s1)" data-action="makeBankFor" data-cls="' + esc(code) + '">Make a bank for this class</button>'
+            : '<span class="tagline ok">Own bank: ' + esc(cb.meta.subject_label) + '</span>') + '</div>' +
+          '<div class="grid2"><div><label class="f" for="bk-' + esc(code) + '">Comment bank</label>' +
           '<select id="bk-' + esc(code) + '" data-onchange="setBank" data-cls="' + esc(code) + '">' +
           S.banks.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === c.bankId ? ' selected' : '') + '>' + esc(b.meta.subject_label) + '</option>'; }).join('') +
-          '</select><div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="editBank" data-id="' + esc(c.bankId) + '">Edit categories and wording</button>' +
-          '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">Make a separate copy for this class</button></div></div>' +
+          '</select><div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="explore" data-id="' + esc(c.bankId) + '">See and edit the wording</button>' +
+          '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">' + (isDefault ? 'Copy the default set to edit' : 'Make a separate copy') + '</button></div></div>' +
           '<div><label class="f" for="pre-' + esc(code) + '">Preamble for this class</label>' +
           '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="Goes before every comment in this class, for example a sentence or two on what the course covered this term.">' + esc(c.preamble) + '</textarea></div></div>' +
           '<div class="row end"><button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
@@ -323,12 +331,12 @@
       html += '</div>';
     }
 
-    html += '<details class="card"><summary>Comment banks (' + S.banks.length + ')</summary><p class="muted">A bank is a set of categories and sentences. You can build and edit them here, load one from a file, or have an AI chatbot write one for you.</p>';
+    html += '<details class="card"><summary>Comment banks (' + S.banks.length + ')</summary><p class="muted">Banks hold the wording behind the buttons. Each class uses one.</p>';
     S.banks.forEach(function (b) {
       var used = codes.filter(function (c) { return ensureClass(c).bankId === b.id; });
       html += '<div class="cat"><div class="row spread"><div><strong>' + esc(b.meta.subject_label) + '</strong><br><span class="small muted">' +
         plural(b.categories.length, 'category', 'categories') + (used.length ? ', used by ' + esc(used.join(', ')) : ', not used by a class') +
-        '</span></div><div class="row"><button class="btn ghost small" data-action="editBank" data-id="' + esc(b.id) + '">Edit</button>' +
+        '</span></div><div class="row"><button class="btn ghost small" data-action="explore" data-id="' + esc(b.id) + '">See and edit</button>' +
         '<button class="btn ghost small" data-action="downloadBank" data-id="' + esc(b.id) + '">Download</button>' +
         (S.banks.length > 1 ? '<button class="btn danger small" data-action="deleteBank" data-id="' + esc(b.id) + '">Delete</button>' : '') + '</div></div></div>';
     });
@@ -543,7 +551,9 @@
     var codes = classCodes();
     var pill = function (grp, val, label, cur) { return '<button type="button" data-action="setFilter" data-grp="' + grp + '" data-val="' + val + '" aria-pressed="' + (cur === val) + '">' + esc(label) + '</button>'; };
     html += '<div class="row spread"><p style="margin:0"><b>' + done + '</b> of ' + S.students.length + ' students have a comment.</p><div class="row">' +
-      '<button class="btn step" data-action="copyAll">Copy all</button><button class="btn ghost" data-action="downloadCsv">Download CSV</button></div></div>' +
+      '<button class="btn step" data-action="copyAll">Copy all</button><button class="btn ghost" data-action="downloadCsv">Download CSV</button>' +
+      '<button class="btn ghost" data-action="gExportDoc">Export to Google Doc</button></div></div>' +
+      (UI.docLink ? '<div class="notice ok" style="margin-top:10px">Your Google Doc is ready: <a href="' + esc(UI.docLink) + '" target="_blank" rel="noopener">open it in Google Docs</a>.</div>' : '') +
       '<div class="filters" style="margin-top:10px">' + (codes.length > 1 ? pill('classFilter', 'all', 'All classes', UI.classFilter) + codes.map(function (c) { return pill('classFilter', c, c, UI.classFilter); }).join('') + '<span style="width:12px"></span>' : '') +
       pill('commentFilter', 'all', 'All', UI.commentFilter) + pill('commentFilter', 'todo', 'No comment yet', UI.commentFilter) + pill('commentFilter', 'flag', 'Flagged', UI.commentFilter) + pill('commentFilter', 'over', 'Over the limit', UI.commentFilter) + '</div>';
     if (!list.length) html += '<div class="notice">No students match this filter.</div>';
@@ -567,6 +577,81 @@
     return html;
   }
 
+  // ── Banks: see and edit every bank's wording, like the old Templates tab ──
+  function exploreBank() {
+    var b = bankById(UI.exploreBank);
+    if (!b) { var codes = classCodes(); b = (codes.length && bankFor(codes[0])) || defaultBank(); UI.exploreBank = b ? b.id : null; }
+    return b;
+  }
+  function xSample() { return { first: UI.xName || 'Alex', p: E.PRON[UI.xG || 'F'] }; }
+  function xRead(cat, text, whole) {
+    var x = xSample(), b = exploreBank(), sk = b && b.meta.skills_phrase;
+    if (!String(text || '').trim()) return '<span class="muted">(no wording yet)</span>';
+    var t = (!whole && cat && cat.mode === 'list') ? (cat.lead ? cat.lead + ' ' : '') + text + (cat.tail || '') + '.' : text;
+    return esc(E.applyTokens(t, x.first, x.p, sk));
+  }
+  function viewBanks() {
+    var b = exploreBank(), codes = classCodes();
+    var html = msgHTML() + stepHead('', 'Banks', 'See and edit the wording behind every button. Changes save as you type.');
+    if (!b) return html + '<div class="notice">No banks yet.</div>';
+    html += '<div class="filters">' + S.banks.map(function (x) {
+      var used = codes.filter(function (c) { return ensureClass(c).bankId === x.id; });
+      return '<button type="button" data-action="explore" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === b.id) + '">' + esc(x.meta.subject_label) + (used.length ? ' (' + esc(used.join(', ')) + ')' : '') + '</button>';
+    }).join('') + '</div>';
+    var v = E.validateBank(b), typical = E.typicalLength(b), lim = b.meta.max_chars;
+    html += '<div class="card xtop"><div class="row spread"><div><h3 style="margin:0">' + esc(b.meta.subject_label) + '</h3><span class="small muted">' +
+      plural(b.categories.length, 'category', 'categories') + '. Typical comment up to about ' + typical + ' characters, limit ' + lim + '.' +
+      (typical > lim ? ' <b style="color:var(--bad)">Over the limit.</b>' : '') +
+      (v.errors.length ? ' <b style="color:var(--bad)">' + plural(v.errors.length, 'problem', 'problems') + ' to fix.</b>' : '') +
+      (v.warnings.length ? ' ' + plural(v.warnings.length, 'thing', 'things') + ' to check.' : '') + '</span></div>' +
+      '<div class="row"><button class="btn ghost small" data-action="editBank" data-id="' + esc(b.id) + '">Settings and order</button>' +
+      '<button class="btn ghost small" data-action="downloadBank" data-id="' + esc(b.id) + '">Download</button></div></div>' +
+      '<div class="row" style="margin-top:8px"><label class="small" for="x-name">Read it as</label><input id="x-name" type="text" class="inline" style="width:120px" value="' + esc(UI.xName || 'Alex') + '">' +
+      ['M', 'F', 'N'].map(function (g) { return '<button type="button" class="chip" data-action="xG" data-g="' + g + '" aria-pressed="' + ((UI.xG || 'F') === g) + '">' + { M: 'he', F: 'she', N: 'they' }[g] + '</button>'; }).join('') +
+      '<input id="x-q" type="search" class="inline" style="width:220px;margin-left:auto" placeholder="Find wording" aria-label="Find wording"></div></div>';
+    b.categories.forEach(function (c, i) {
+      var how = (c.select === 'one' ? 'tick one' : 'tick up to ' + c.max) + ', ' + (c.mode === 'list' ? 'joined after "' + c.lead + '"' : c.mode === 'first' ? 'first ticked is used' : 'each its own sentence');
+      html += '<section class="xcat"><h3>' + esc(c.label) + ' <span class="small muted">' + esc(how) + '</span></h3><table class="xtable"><thead><tr><th>Button</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
+      c.options.forEach(function (o, j) {
+        var p = 'categories.' + i + '.options.' + j + '.';
+        html += '<tr data-q="' + esc((o.label + ' ' + o.text).toLowerCase()) + '"><td><input type="text" data-xbind="' + p + 'label" data-bank="' + esc(b.id) + '" value="' + esc(o.label) + '" aria-label="Button label"></td>' +
+          '<td><textarea data-xbind="' + p + 'text" data-bank="' + esc(b.id) + '" data-ci="' + i + '" data-prev="xp-' + i + '-' + j + '" aria-label="Wording for ' + esc(o.label) + '">' + esc(o.text) + '</textarea></td>' +
+          '<td class="xprev" id="xp-' + i + '-' + j + '">' + xRead(c, o.text) + '</td>' +
+          '<td><button class="btn danger small" data-action="xDelOpt" data-i="' + i + '" data-j="' + j + '" aria-label="Delete ' + esc(o.label) + '">Delete</button></td></tr>';
+      });
+      Object.keys(c.combos || {}).forEach(function (k) {
+        var names = k.split('+').map(function (id) { var o = c.options.filter(function (x) { return x.id === id; })[0]; return o ? o.label : id; });
+        html += '<tr class="xcombo" data-q="' + esc((names.join(' ') + ' ' + c.combos[k]).toLowerCase()) + '"><td>' + esc(names.join(' + ')) + '<br><span class="small muted">ticked together</span></td>' +
+          '<td><textarea data-xbind="categories.' + i + '.combos.' + esc(k) + '" data-bank="' + esc(b.id) + '" data-whole="1" data-prev="xc-' + i + '-' + esc(k) + '">' + esc(c.combos[k]) + '</textarea></td>' +
+          '<td class="xprev" id="xc-' + i + '-' + esc(k) + '">' + xRead(null, c.combos[k], true) + '</td><td></td></tr>';
+      });
+      html += '</tbody></table><button class="btn ghost small" data-action="xAddOpt" data-i="' + i + '">+ Add a choice</button></section>';
+    });
+    (b.pairs || []).forEach(function (pr, pi) {
+      var A = b.categories.filter(function (c) { return c.id === pr.cats[0]; })[0], B = b.categories.filter(function (c) { return c.id === pr.cats[1]; })[0];
+      if (!A || !B) return;
+      html += '<section class="xcat"><h3>' + esc(A.label) + ' + ' + esc(B.label) + ' <span class="small muted">one sentence used instead of both, when one of each is ticked</span></h3><table class="xtable"><thead><tr><th>Pairing</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
+      A.options.forEach(function (a) {
+        B.options.forEach(function (o) {
+          var k = a.id + '+' + o.id, tx = pr.texts[k] || '';
+          html += '<tr data-q="' + esc((a.label + ' ' + o.label + ' ' + tx).toLowerCase()) + '"><td>' + esc(a.label + ' + ' + o.label) + '</td>' +
+            '<td><textarea data-xbind="pairs.' + pi + '.texts.' + esc(k) + '" data-bank="' + esc(b.id) + '" data-whole="1" data-prev="xq-' + pi + '-' + esc(k) + '">' + esc(tx) + '</textarea></td>' +
+            '<td class="xprev" id="xq-' + pi + '-' + esc(k) + '">' + (tx ? xRead(null, tx, true) : '<span class="muted">(empty: uses the two separate sentences)</span>') + '</td><td></td></tr>';
+        });
+      });
+      html += '</tbody></table></section>';
+    });
+    return html;
+  }
+  function xRefreshAll() {
+    var b = exploreBank(); if (!b) return;
+    [].forEach.call(document.querySelectorAll('[data-prev]'), function (t) {
+      var el = document.getElementById(t.dataset.prev); if (!el) return;
+      var cat = t.dataset.ci != null ? b.categories[+t.dataset.ci] : null;
+      el.innerHTML = xRead(cat, t.value, !!t.dataset.whole);
+    });
+  }
+
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
     if (!S.step) S.step = S.students.length ? 'students' : 'welcome';
@@ -576,8 +661,10 @@
     if (S.step === 'class') html = viewClass();
     else if (S.step === 'students') html = viewStudents();
     else if (S.step === 'comments') html = viewComments();
+    else if (S.step === 'banks') html = viewBanks();
     else html = msgHTML() + viewWelcome();
     app.innerHTML = html;
+    if (S.step === 'comments' && S.students.some(hasComment)) loadGoogle(); // so the sign-in pop-up opens straight from the click
     if (S.step === 'students') {
       if (S.students.length && !studentById(S.selected)) S.selected = (visibleStudents()[0] || sortedStudents(S.students)[0] || {}).id || null;
       renderList(); renderDetail();
@@ -602,27 +689,28 @@
     UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The made-up students were removed.' : '.') };
   }
 
-  function importBanks(text, assign) {
+  function importBanks(text) {
     var parsed, t = String(text || '').replace(/```[a-zA-Z]*/g, '').trim();
     var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
     if (a >= 0 && z > a) t = t.slice(a, z + 1);
     try { parsed = JSON.parse(t); } catch (e) { UI.msg = { t: 'bad', m: 'That does not look like the chatbot\'s reply. Copy its whole reply: the part that matters starts with [ or {.' }; return; }
-    var arr = Array.isArray(parsed) ? parsed : [parsed], names = [], converted = 0, skipped = 0;
+    var arr = Array.isArray(parsed) ? parsed : [parsed], names = [], converted = 0, skipped = 0, used = [];
     arr.forEach(function (entry) {
       var src = entry;
       if (E.isV2(entry)) { src = E.convertV2(entry); converted++; }
       else if (!entry || !Array.isArray(entry.categories)) { skipped++; return; }
       var n = E.normaliseBank(src); n.id = uid('b_');
       S.banks.push(n); names.push(n.meta.subject_label);
-      n.class_codes.map(up).concat(assign || []).forEach(function (code) { if (S.classes[code]) S.classes[code].bankId = n.id; });
+      n.class_codes.map(up).forEach(function (code) { if (S.classes[code]) { S.classes[code].bankId = n.id; used.push(code); } });
     });
     if (!names.length) { UI.msg = { t: 'bad', m: 'I could not find any banks in that file.' }; return; }
-    UI.msg = { t: converted ? 'warn' : 'ok', m: 'Added: ' + names.join(', ') + '.' + (converted ? ' ' + plural(converted, 'bank was', 'banks were') + ' converted from the old format. The old quality-specific opening sentences are not carried over; open Edit to check the result.' : '') + (skipped ? ' ' + skipped + ' entries were skipped.' : '') };
+    UI.msg = { t: converted ? 'warn' : 'ok', m: 'Added: ' + names.join(', ') + '.' + (converted ? ' ' + plural(converted, 'bank was', 'banks were') + ' converted from the old format. The old quality-specific opening sentences are not carried over; open Edit to check the result.' : '') + (skipped ? ' ' + skipped + ' entries were skipped.' : '') +
+      (used.length ? ' Now used by ' + used.join(', ') + '.' : ' Choose which class uses it under "Your classes".') };
   }
 
   // ── Bank builder: choose categories and comment types, then an AI chatbot writes the wording ──
   function builderFrom(bank) {
-    return { subject: '', target: 500, cats: (bank ? bank.categories : []).filter(function (c) { return !c.custom; }).map(function (c) {
+    return { cls: '', target: 500, cats: (bank ? bank.categories : []).filter(function (c) { return !c.custom; }).map(function (c) {
       return { id: c.id, label: c.label, select: c.select, max: c.max, mode: c.mode, drop: c.drop, lead: c.lead || '', tail: c.tail || '', on: true, custom: false,
         types: c.options.map(function (o) { return { id: o.id, label: o.label, on: true, custom: false }; }) };
     }) };
@@ -644,7 +732,8 @@
       o.options = types.map(function (t) { return { id: t.id, label: t.label, text: '' }; });
       return o;
     });
-    var bank = { class_codes: [], meta: { version: '3', subject_label: B.subject || '', skills_phrase: '', max_chars: target }, categories: cats };
+    var cls = up(B.cls || B.subject || '');
+    var bank = { class_codes: cls ? [cls] : [], meta: { version: '3', subject_label: '', skills_phrase: '', max_chars: target }, categories: cats };
     var ids = cats.map(function (c) { return c.id; });
     if (ids.indexOf('understanding') >= 0 && ids.indexOf('effort') >= 0) bank.pairs = [{ cats: ['understanding', 'effort'], texts: {} }];
     return bank;
@@ -653,10 +742,10 @@
     var B = builder(), sk = builderSkeleton(), target = sk.meta.max_chars;
     var firstMany = sk.categories.filter(function (c) { return c.combos; }).map(function (c) { return '"' + c.label + '"'; });
     return 'I am a teacher writing end-of-term report comments. Please write the wording for my comment bank.\n\n' +
-      (B.subject ? 'Subject: ' + B.subject + '.' : 'First ask me which subject this is for.') +
+      (up(B.cls || B.subject) ? 'This bank is for my class "' + up(B.cls || B.subject) + '". If that is a code rather than a subject name, ask me what the subject is.' : 'First ask me which subject this is for.') +
       ' Also ask me for the skills students develop in it (4 to 8 words, used for [SUBJECT_SKILLS]), and offer to match my style if I paste two or three of my own past report comments.\n\n' +
-      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" and "skills_phrase". ' +
-      'Keep every category, option, id, label and setting exactly as given: do not add, remove, rename or reorder anything. You may reword "lead" and "tail" to suit the style.\n\n' +
+      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" (the subject name) and "skills_phrase". ' +
+      'Keep every category, option, id, label, class code and setting exactly as given: do not add, remove, rename or reorder anything. You may reword "lead" and "tail" to suit the style.\n\n' +
       'How the text is used:\n' +
       '- mode "sentences": each ticked option is its own full sentence.\n' +
       '- mode "list": options are short phrases joined into one sentence after "lead" (and before "tail"), for example "[NAME] would benefit from reading widely and preparing before each class." List phrases have no full stop.\n' +
@@ -674,7 +763,9 @@
     var B = builder(), h = '';
     h += '<details class="card" id="builder"' + (UI.builderOpen ? ' open' : '') + '><summary>Make a comment bank with an AI chatbot</summary>' +
       '<p class="muted">Choose the categories, and the types of comment in each. The chatbot writes wording for exactly these, and when you paste its reply back, the buttons in step 2 come from what it wrote.</p><ol class="steps">';
-    h += '<li><div class="grid2"><div><label class="f" for="b-subject">Subject <span class="small muted">(optional)</span></label><input id="b-subject" type="text" data-onchange="bSet" data-k="subject" value="' + esc(B.subject) + '" placeholder="e.g. IB Economics"></div>' +
+    h += '<li><div class="grid2"><div><label class="f" for="b-cls">Class</label><input id="b-cls" type="text" list="b-cls-list" data-onchange="bSet" data-k="cls" value="' + esc(B.cls || B.subject || '') + '" placeholder="e.g. ECON">' +
+      '<datalist id="b-cls-list">' + codes.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+      '<p class="small muted" style="margin:4px 0 0">This class uses the bank when you paste it back.</p></div>' +
       '<div><label class="f" for="b-target">Longest a typical comment should be (characters)</label><input id="b-target" type="number" min="150" step="10" data-onchange="bSet" data-k="target" value="' + esc(B.target) + '"></div></div>' +
       '<p class="small muted" style="margin:4px 0 0">A typical comment has one choice ticked in every category, and two in one category.</p></li>';
     h += '<li><b>Choose the categories and comment types.</b> <span class="small muted">Untick what you do not want; add your own types or categories.</span><div class="bcats">';
@@ -701,9 +792,6 @@
       '<details style="margin-top:6px"><summary class="small">See the prompt</summary><pre id="promptText" class="prompt">' + esc(builderPrompt()) + '</pre></details></li>';
     h += '<li><b>Copy the chatbot\'s whole reply and paste it here.</b> <span class="small muted">It is a block of code (JSON) that starts with { or [. A little extra text around it is fine.</span>' +
       '<textarea id="bankpaste" style="min-height:80px;margin-top:6px" aria-label="The chatbot\'s reply"></textarea>' +
-      (codes.length ? '<div class="row small" style="margin-top:6px"><span>Use it for:</span>' + codes.map(function (c) {
-        return '<label class="check"><input type="checkbox" name="assign" value="' + esc(c) + '" checked> ' + esc(c) + '</label>';
-      }).join('') + '</div>' : '') +
       '<button class="btn step small" style="--step:var(--s1);margin-top:6px" data-action="addBankPaste">Add this bank</button></li></ol></details>';
     return h;
   }
@@ -730,6 +818,141 @@
       options: [{ id: uid('o_'), label: 'First choice', text: '[NAME] ...' }] };
   }
 
+  // ── Google: sign in, back up to Drive, export to a Google Doc ──────────────
+  // Same Firebase project as the tracker and Checkin. Drive access is drive.file only: this app sees only files it made.
+  var FIREBASE = { apiKey: 'AIzaSyDMlxhx94WHh-nVOyLPDEfEIY-ohGX7KRY', authDomain: 'coldwar-d8109.firebaseapp.com', projectId: 'coldwar-d8109', appId: '1:329049097500:web:fd7184fb4c0ba011db66d9' };
+  var G = { mods: null, token: null, tokenAt: 0, email: null, busy: false, files: null };
+  var DRIVE = 'https://www.googleapis.com';
+  function loadGoogle() {
+    if (G.mods) return G.mods;
+    var base = window.RCG_FIREBASE_BASE || 'https://www.gstatic.com/firebasejs/10.12.0/';
+    G.mods = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]).then(function (m) {
+      var app = m[0].initializeApp(FIREBASE, 'rcg2'), auth = m[1].getAuth(app), provider = new m[1].GoogleAuthProvider();
+      provider.addScope('https://www.googleapis.com/auth/drive.file');
+      provider.setCustomParameters({ prompt: 'select_account' });
+      return { A: m[1], auth: auth, provider: provider };
+    });
+    G.mods.catch(function () { G.mods = null; });
+    return G.mods;
+  }
+  function gSignIn() {
+    return loadGoogle().then(function (g) { return g.A.signInWithPopup(g.auth, g.provider).then(function (res) {
+      var cred = g.A.GoogleAuthProvider.credentialFromResult(res);
+      G.token = cred && cred.accessToken; G.tokenAt = Date.now(); G.email = res.user && res.user.email;
+      if (!G.token) throw new Error('no-token');
+    }); });
+  }
+  function gReady() { return (G.token && Date.now() - G.tokenAt < 50 * 60 * 1000) ? Promise.resolve() : gSignIn(); }
+  function gFetch(url, opts) {
+    opts = opts || {}; opts.headers = opts.headers || {}; opts.headers.Authorization = 'Bearer ' + G.token;
+    return fetch(url, opts).then(function (r) {
+      if (r.status === 401) { G.token = null; throw new Error('expired'); }
+      if (!r.ok) return r.text().then(function (t) { var e = new Error('drive ' + r.status); e.body = t; e.status = r.status; throw e; });
+      return r;
+    });
+  }
+  function multipart(meta, body, type) {
+    var bd = 'rcg2' + Math.random().toString(36).slice(2);
+    return { type: 'multipart/related; boundary=' + bd,
+      body: '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: ' + type + '\r\n\r\n' + body + '\r\n--' + bd + '--' };
+  }
+  function gErr(e) {
+    var code = (e && e.code) || '', m = (e && e.message) || '';
+    if (code === 'auth/popup-blocked') return 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in was cancelled.';
+    if (code === 'auth/unauthorized-domain') return 'Google sign-in is not set up for this web address yet.';
+    if (m === 'expired') return 'Your Google sign-in timed out. Try again and sign in when asked.';
+    if (m === 'not-a-backup') return 'That Drive file is not a backup from this tool, so nothing was changed.';
+    if (e && e.status === 403) return 'Google Drive refused the request. Drive may not be switched on for this app yet, or your school account may not allow it.';
+    if (/Failed to fetch|import/i.test(m)) return 'Could not reach Google. Check your connection and try again.';
+    return 'Something went wrong with Google' + (code || (e && e.status) ? ' (' + (code || e.status) + ')' : '') + '.';
+  }
+  function gRun(btn, work, after) {
+    if (G.busy) return; G.busy = true; if (btn) btn.textContent = 'Working...';
+    var p; try { p = gReady().then(work); } catch (e) { p = Promise.reject(e); }
+    p.then(function (m) { if (m) UI.msg = { t: 'ok', m: m }; }, function (e) { UI.msg = { t: 'bad', m: gErr(e) }; })
+      .then(function () { G.busy = false; if (after) after(); save(true); render(); });
+  }
+  function backupJSON() { return JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2); }
+  function driveSave() {
+    var meta = { name: 'Report comments backup.json', mimeType: 'application/json', appProperties: { rcg2: 'backup' } };
+    var create = function () {
+      var mp = multipart(meta, backupJSON(), 'application/json');
+      return gFetch(DRIVE + '/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', { method: 'POST', headers: { 'Content-Type': mp.type }, body: mp.body });
+    };
+    var p;
+    if (S.driveFileId) {
+      var mp = multipart({ name: meta.name }, backupJSON(), 'application/json');
+      p = gFetch(DRIVE + '/upload/drive/v3/files/' + encodeURIComponent(S.driveFileId) + '?uploadType=multipart&fields=id,modifiedTime', { method: 'PATCH', headers: { 'Content-Type': mp.type }, body: mp.body })
+        .catch(function (e) { if (e.status === 404) return create(); throw e; });
+    } else p = create();
+    return p.then(function (r) { return r.json(); }).then(function (f) {
+      S.driveFileId = f.id; S.lastBackup = Date.now(); S.dirty = false; S.lastDriveSave = Date.now();
+      return 'Saved to your Google Drive as "Report comments backup.json".';
+    });
+  }
+  function driveList() {
+    var q = encodeURIComponent("appProperties has { key='rcg2' and value='backup' } and trashed=false");
+    return gFetch(DRIVE + '/drive/v3/files?q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=files(id,name,modifiedTime)')
+      .then(function (r) { return r.json(); }).then(function (j) {
+        G.files = j.files || [];
+        return G.files.length ? '' : 'There are no backups from this tool in your Google Drive yet.';
+      });
+  }
+  function driveRestore(id) {
+    return gFetch(DRIVE + '/drive/v3/files/' + encodeURIComponent(id) + '?alt=media').then(function (r) { return r.json(); }).then(function (o) {
+      if (!restoreState(o)) throw new Error('not-a-backup');
+      S.driveFileId = id;
+      return 'Restored from your Google Drive backup.';
+    });
+  }
+  function restoreState(o) {
+    if (!o || o.app !== 'rcg2' || !o.state || !o.state.students) return false;
+    S = o.state; seedBanks(); Object.keys(S.classes).forEach(function (k) { S.classes[k].hidden = []; });
+    S.dirty = false; S.lastBackup = S.lastBackup || Date.now();
+    return true;
+  }
+  function docHTML() {
+    var out = '<h1>Report comments</h1><p>' + esc(new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>', last = '';
+    sortedStudents(S.students).filter(hasComment).forEach(function (st) {
+      var g = st.cls + (st.block ? ' block ' + st.block : '');
+      if (g !== last) { out += '<h2>' + esc(g) + '</h2>'; last = g; }
+      out += '<p><b>' + esc(st.first + ' ' + st.last) + '</b></p><p>' + esc(fullText(st)) + '</p>';
+    });
+    return '<html><head><meta charset="utf-8"></head><body>' + out + '</body></html>';
+  }
+  function exportDoc() {
+    var meta = { name: 'Report comments ' + new Date().toISOString().slice(0, 10), mimeType: 'application/vnd.google-apps.document' };
+    var mp = multipart(meta, docHTML(), 'text/html; charset=UTF-8');
+    return gFetch(DRIVE + '/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', { method: 'POST', headers: { 'Content-Type': mp.type }, body: mp.body })
+      .then(function (r) { return r.json(); }).then(function (f) {
+        UI.docLink = f.webViewLink || ('https://docs.google.com/document/d/' + f.id + '/edit');
+        return 'Exported ' + plural(S.students.filter(hasComment).length, 'comment', 'comments') + ' to a new Google Doc in your Drive.';
+      });
+  }
+  function backupPanelHTML() {
+    var day = function (t) { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+    var state = !S.lastBackup ? 'No backup yet.' : S.dirty ? 'Changes since your last backup (' + day(S.lastBackup) + ').' : 'Backed up ' + day(S.lastBackup) + '.';
+    var h = '<div class="bpanel"><div class="bphead"><b>Backup</b> <span class="muted">Your work saves itself in this browser. ' + esc(state) + '</span>' +
+      '<button type="button" class="btn ghost small" data-action="backupMenu">Close</button></div><div class="bpcols">' +
+      '<div><h3>This computer</h3><p class="small muted">A backup file in your Downloads folder.</p><div class="row">' +
+      '<button type="button" class="btn step small" style="--step:var(--masthead)" data-action="backup">Download backup file</button>' +
+      '<label class="btn ghost small" style="cursor:pointer">Restore from a file<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></div></div>' +
+      '<div><h3>Google Drive</h3>';
+    if (!G.email) {
+      h += '<p class="small muted">Saves a backup file to your own Google Drive, so you can pick up on another computer. This tool can only see files it made.</p>' +
+        '<button type="button" class="btn ghost small" data-action="gSignIn">Sign in with Google</button>';
+    } else {
+      h += '<p class="small muted">Signed in as ' + esc(G.email) + '. <button type="button" class="linkish" data-action="gSignOut">Sign out</button></p><div class="row">' +
+        '<button type="button" class="btn step small" style="--step:var(--masthead)" data-action="gSave">Save to Google Drive</button>' +
+        '<button type="button" class="btn ghost small" data-action="gList">Restore from Google Drive</button></div>';
+      if (G.files && G.files.length) h += '<ul class="dlist">' + G.files.map(function (f) {
+        return '<li>' + esc(f.name) + ', ' + esc(day(Date.parse(f.modifiedTime))) + ' <button type="button" class="btn ghost small" data-action="gRestore" data-id="' + esc(f.id) + '">Restore this</button></li>';
+      }).join('') + '</ul>';
+    }
+    return h + '</div></div></div>';
+  }
+
   var actions = {
     go: function (t) { go(t.dataset.step); },
     startSample: function () {
@@ -742,6 +965,32 @@
       });
       UI.classFilter = 'all'; UI.listFilter = 'all';
       S.selected = E.studentId('Alex', 'Rivera', 'SAMPLE', 'A'); go('students');
+    },
+    backupMenu: function () { UI.backupOpen = !UI.backupOpen; if (UI.backupOpen) loadGoogle(); renderNav(); renderStatus(); },
+    gSignIn: function (t) { gRun(t, function () { return 'Signed in to Google as ' + G.email + '.'; }); },
+    gSignOut: function () {
+      G.token = null; G.email = null; G.files = null;
+      if (G.mods) G.mods.then(function (g) { return g.A.signOut(g.auth); }).catch(function () {});
+      render();
+    },
+    gSave: function (t) { gRun(t, driveSave); },
+    gList: function (t) { gRun(t, driveList); },
+    gRestore: function (t) { var id = t.dataset.id; gRun(t, function () { return driveRestore(id); }, function () { G.files = null; }); },
+    gExportDoc: function (t) {
+      if (!S.students.some(hasComment)) { UI.msg = { t: 'warn', m: 'There are no comments to export yet.' }; render(); return; }
+      UI.docLink = null; gRun(t, exportDoc);
+    },
+    explore: function (t) { UI.exploreBank = t.dataset.id; UI.editBank = null; S.step = 'banks'; save(true); render(); window.scrollTo(0, 0); },
+    xG: function (t) { UI.xG = t.dataset.g; [].forEach.call(document.querySelectorAll('[data-action=xG]'), function (b) { b.setAttribute('aria-pressed', b.dataset.g === UI.xG); }); xRefreshAll(); },
+    xAddOpt: function (t) { exploreBank().categories[+t.dataset.i].options.push({ id: uid('o_'), label: 'New choice', text: '' }); save(); render(); },
+    xDelOpt: function (t) {
+      if (!confirmClick(t, 'xdel' + t.dataset.i + '_' + t.dataset.j)) return;
+      exploreBank().categories[+t.dataset.i].options.splice(+t.dataset.j, 1); save(); render();
+    },
+    makeBankFor: function (t) {
+      var code = t.dataset.cls, B = builder();
+      B.cls = code; delete B.subject; UI.builderOpen = true; save(); render();
+      var el = $('#builder'); if (el) el.scrollIntoView({ block: 'start' });
     },
     saveNow: function () {
       save(true);
@@ -805,12 +1054,7 @@
       Object.keys(S.classes).forEach(function (k) { if (S.classes[k].bankId === id) S.classes[k].bankId = S.banks[0].id; });
       save(); render();
     },
-    addBankPaste: function () {
-      var assign = [].slice.call(document.querySelectorAll('input[name=assign]:checked')).map(function (x) { return x.value; });
-      importBanks($('#bankpaste').value, assign); UI.builderOpen = true;
-      if (assign.length && UI.msg && UI.msg.t !== 'bad') UI.msg.m += ' Now used by ' + assign.join(', ') + '.';
-      save(); render();
-    },
+    addBankPaste: function () { importBanks($('#bankpaste').value); UI.builderOpen = true; save(); render(); },
     copyPrompt: function (t) {
       if (!builderCats().length) { UI.msg = { t: 'warn', m: 'Tick at least one category and comment type first.' }; UI.builderOpen = true; render(); return; }
       copyText(builderPrompt()).then(function () { flash(t, 'Copied'); }, function () { flash(t, 'Could not copy: open "See the prompt" and copy it from there'); });
@@ -843,7 +1087,7 @@
     },
     backup: function () {
       S.lastBackup = Date.now(); S.dirty = false; save(true);
-      download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2));
+      download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', backupJSON());
     },
     removeClass: function (t) {
       if (!confirmClick(t, 'rmcls' + t.dataset.cls)) return;
@@ -931,7 +1175,7 @@
 
   var changes = {
     setBank: actions.setBank,
-    bSet: function (t) { builder()[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : t.value.trim(); save(); refreshPrompt(); },
+    bSet: function (t) { var B = builder(); B[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : (t.dataset.k === 'cls' ? up(t.value) : t.value.trim()); if (t.dataset.k === 'cls') delete B.subject; save(); refreshPrompt(); },
     bToggleCat: function (t) { builder().cats[+t.dataset.i].on = t.checked; UI.builderOpen = true; save(); render(); },
     bToggleType: function (t) { builder().cats[+t.dataset.i].types[+t.dataset.j].on = t.checked; save(); refreshPrompt(); },
     csvFile: function (t) {
@@ -952,9 +1196,8 @@
       r.onload = function () {
         var restored = false;
         try {
-          var o = JSON.parse(String(r.result));
-          if (!o || o.app !== 'rcg2' || !o.state || !o.state.students) throw new Error('bad');
-          S = o.state; seedBanks(); S.dirty = false; S.lastBackup = S.lastBackup || Date.now(); restored = true; UI.msg = { t: 'ok', m: 'Backup restored.' };
+          if (!restoreState(JSON.parse(String(r.result)))) throw new Error('bad');
+          restored = true; UI.msg = { t: 'ok', m: 'Backup restored.' };
         } catch (e) { UI.msg = { t: 'bad', m: 'That file is not a backup from this tool, so nothing was changed.' }; }
         save(restored); render();
       };
@@ -991,6 +1234,16 @@
       if (!st.useEdited || st.editedFrom == null) st.editedFrom = genFor(st).comment;
       st.edited = t.value; st.useEdited = true; save(); updateCounts(st.id);
       if (S.step === 'students') renderList();
+    } else if (t.dataset.xbind) {
+      var xb = bankById(t.dataset.bank); if (!xb) return;
+      setPath(xb, t.dataset.xbind, t.value); save();
+      var row = t.closest('tr'); if (row) row.dataset.q = (row.cells[0].textContent + ' ' + [].map.call(row.querySelectorAll('input,textarea'), function (x) { return x.value; }).join(' ')).toLowerCase();
+      if (t.dataset.prev) { var pe = document.getElementById(t.dataset.prev); if (pe) pe.innerHTML = xRead(t.dataset.ci != null ? xb.categories[+t.dataset.ci] : null, t.value, !!t.dataset.whole); }
+    } else if (t.id === 'x-name') {
+      UI.xName = t.value.trim() || 'Alex'; xRefreshAll();
+    } else if (t.id === 'x-q') {
+      var q = t.value.trim().toLowerCase();
+      [].forEach.call(document.querySelectorAll('.xtable tbody tr'), function (tr) { tr.hidden = !!q && tr.dataset.q.indexOf(q) < 0; });
     } else if (t.dataset.bindcls) {
       ensureClass(t.dataset.bindcls).preamble = t.value; save();
       S.students.forEach(function (x) { if (x.cls === t.dataset.bindcls) updateCounts(x.id); });

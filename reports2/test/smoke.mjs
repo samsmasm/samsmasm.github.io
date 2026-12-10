@@ -9,6 +9,24 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
 const page = await ctx.newPage();
+await page.addInitScript((b) => { window.RCG_FIREBASE_BASE = b + '/reports2/test/fake/'; }, base);
+// A pretend Google Drive: records what the app sends and answers like the real API.
+const drive = { files: {}, docs: [], auth: [] };
+await page.route('https://www.googleapis.com/**', async (route) => {
+  const req = route.request(), u = new URL(req.url()), body = req.postData() || '';
+  drive.auth.push(req.headers()['authorization']);
+  const meta = body ? JSON.parse(body.split('\r\n\r\n')[1].split('\r\n--')[0]) : null;
+  const media = body ? body.split('\r\n\r\n').slice(2).join('\r\n\r\n').replace(/\r\n--[^\r\n]*--$/, '') : '';
+  const json = (o) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
+  if (req.method() === 'POST' && u.pathname === '/upload/drive/v3/files') {
+    if (meta.mimeType === 'application/vnd.google-apps.document') { drive.docs.push({ meta, media }); return json({ id: 'doc1', webViewLink: 'https://docs.google.com/document/d/doc1/edit' }); }
+    drive.files.f1 = { meta, media, modifiedTime: new Date().toISOString() }; return json({ id: 'f1', modifiedTime: drive.files.f1.modifiedTime });
+  }
+  if (req.method() === 'PATCH' && u.pathname === '/upload/drive/v3/files/f1') { drive.files.f1.media = media; drive.files.f1.modifiedTime = new Date().toISOString(); return json({ id: 'f1' }); }
+  if (req.method() === 'GET' && u.pathname === '/drive/v3/files') return json({ files: Object.entries(drive.files).map(([id, f]) => ({ id, name: f.meta.name, modifiedTime: f.modifiedTime })) });
+  if (req.method() === 'GET' && u.pathname === '/drive/v3/files/f1') return route.fulfill({ status: 200, contentType: 'application/json', body: drive.files.f1.media });
+  return route.fulfill({ status: 404, body: 'not found' });
+});
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
 const openBuilder = async () => { if ((await page.getAttribute('#builder', 'open')) === null) await page.click('#builder > summary'); };
@@ -100,7 +118,7 @@ if (!/up to date/.test(await page.textContent('#status'))) fail('status after ba
 await page.click('.mast nav [data-step=students]');
 await page.click('#list .item >> text=Sarah');
 await page.click('#detail .chip[data-cat=effort]:not([aria-pressed=true])');
-if (!/due/i.test(await page.textContent('#nav [data-action=backup]'))) fail('menu should show backup due after a change');
+if (!/due/i.test(await page.textContent('#nav [data-action=backupMenu]'))) fail('menu should show backup due after a change');
 
 // Add your own choice while ticking
 await page.click('[data-action=openOwn][data-ocat=strengths]');
@@ -121,7 +139,7 @@ await page.waitForSelector('text=Backup restored');
 await page.click('.mast nav [data-step=students]');
 await page.click('#list .item >> text=Sarah');
 if (await page.locator('#detail .chip', { hasText: 'Resilient' }).count()) fail('restore did not roll back');
-if (/due/i.test(await page.textContent('#nav [data-action=backup]'))) fail('backup should not be due right after restore');
+if (/due/i.test(await page.textContent('#nav [data-action=backupMenu]'))) fail('backup should not be due right after restore');
 
 // Old (version 2) bank: loads, and the understanding x effort pairing wording is editable
 await page.click('.mast nav [data-step=class]');
@@ -135,13 +153,14 @@ await openBuilder();
 await page.fill('#bankpaste', JSON.stringify(oldBank));
 await page.click('[data-action=addBankPaste]');
 await page.click('summary:has-text("Comment banks")');
-await page.locator('.cat', { hasText: 'Old Econ' }).filter({ hasText: /\d+ categories/ }).locator('[data-action=editBank]').click();
-await page.waitForSelector('text=Combined wording: Understanding + Effort');
-const pairBox = page.locator('textarea[data-bind="pairs.0.texts.strong+diligent"]');
+await page.locator('.cat', { hasText: 'Old Econ' }).filter({ hasText: /\d+ categories/ }).locator('[data-action=explore]').click();
+await page.waitForSelector('text=Understanding + Effort');
+const pairBox = page.locator('textarea[data-xbind="pairs.0.texts.strong+diligent"]');
 if (!(await pairBox.inputValue()).includes('understanding is strong and diligent')) fail('pair wording not shown');
 await pairBox.fill('[THEIR_CAP] understanding is strong; [NAME] works hard.');
-if (/Fix:/.test(await page.textContent('#bankcheck'))) fail('converted bank should have no errors: ' + await page.textContent('#bankcheck'));
-await page.click('[data-action=closeBank]');
+if (!(await page.textContent('#xq-0-strong\\+diligent')).includes('Her understanding is strong; Alex works hard.')) fail('pair preview should update as you type');
+if (/problem/.test(await page.textContent('.xtop'))) fail('converted bank should have no problems: ' + await page.textContent('.xtop'));
+await page.click('.mast nav [data-step=class]');
 
 // New bank from the default set has the default categories ready to edit
 await page.click('summary:has-text("Comment banks")');
@@ -170,12 +189,14 @@ await page.fill('#bnewcat', 'Homework');
 await page.selectOption('#bnewsel', 'one');
 await page.fill('#bnewtypes', 'Always done, Usually done');
 await page.click('[data-action=bAddCat]');
+await page.fill('#b-cls', 'econ'); await page.press('#b-cls', 'Tab');
 if (!(await page.getAttribute('#builder', 'open') !== null)) fail('builder should stay open');
 const prompt = await page.textContent('#promptText');
 if (!prompt.includes('"label": "Leadership"')) fail('prompt missing added type');
 if (prompt.includes('"Reflective"')) fail('prompt should not include unticked type');
 if (prompt.includes('"id": "progress"')) fail('prompt should not include unticked category');
 if (!prompt.includes('"label": "Homework"') || !prompt.includes('"id": "always_done"')) fail('prompt missing custom category');
+if (!prompt.includes('my class "ECON"') || !/"class_codes": \[\s*"ECON"\s*\]/.test(prompt)) fail('prompt should carry the class');
 // Pretend to be the chatbot: fill in every text and paste the reply back for ECON
 const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
 skel.meta.subject_label = 'Built Bank'; skel.meta.skills_phrase = 'core skills';
@@ -204,6 +225,49 @@ if (!(await page.textContent('#app')).includes('Added 60 made-up students')) fai
 await page.click('.mast nav [data-step=students]');
 if ((await page.locator('#list .item').count()) !== 62) fail('expected 60 made-up + 2 real students, got ' + await page.locator('#list .item').count());
 if ((await page.locator('#list .group').count()) !== 7) fail('expected 6 made-up class groups + ECON B');
+
+// Class page: a class on the default set gets a "Make a bank for this class" button that fills in the builder
+await page.click('.mast nav [data-step=class]');
+const engCard = page.locator('.cat', { hasText: '20 students' }).first();
+await engCard.locator('[data-action=makeBankFor]').click();
+if ((await page.inputValue('#b-cls')) !== (await engCard.locator('strong').first().textContent())) fail('make-a-bank should fill the class into the builder');
+
+// Banks explorer: edit wording, see it read back, and the students page uses it
+await page.click('.mast nav [data-step=banks]');
+if ((await page.evaluate(() => document.body.dataset.step)) !== 'banks') fail('Banks menu item should open the explorer');
+await page.locator('.filters [data-action=explore]', { hasText: /^Default set \(/ }).first().click();
+const firstText = page.locator('textarea[data-xbind="categories.0.options.0.text"]');
+await firstText.fill('[NAME] listens carefully and thinks before speaking.');
+await page.fill('#x-name', 'Jo'); await page.click('[data-action=xG][data-g=M]');
+if (!(await page.textContent('#xp-0-0')).includes('Jo listens carefully')) fail('explorer preview should read the edit with the sample name');
+await page.fill('#x-q', 'listens');
+if ((await page.locator('.xtable tbody tr:not([hidden])').count()) !== 1) fail('find should narrow to one row');
+
+// Google: sign in, save to Drive, restore from Drive, export a Google Doc
+await page.click('#nav [data-action=backupMenu]');
+await page.click('#status [data-action=gSignIn]');
+await page.waitForSelector('text=Signed in as teacher@example.com');
+await page.click('#status [data-action=gSave]');
+await page.waitForSelector('text=Saved to your Google Drive');
+if (!drive.files.f1 || drive.files.f1.meta.appProperties.rcg2 !== 'backup') fail('Drive backup should be tagged as this tool\'s');
+if (!JSON.parse(drive.files.f1.media).state.students.length) fail('Drive backup should hold the students');
+if (drive.auth.some(a => a !== 'Bearer fake-token')) fail('every Drive call should carry the Google token');
+const scopes = await page.evaluate(() => window.__rcgScopes);
+if (JSON.stringify(scopes) !== JSON.stringify(['https://www.googleapis.com/auth/drive.file'])) fail('only the drive.file scope should be asked for: ' + scopes);
+if (/due/i.test(await page.textContent('#nav [data-action=backupMenu]'))) fail('backup not due after saving to Drive');
+await page.click('#nav [data-action=saveNow]');
+await page.click('#status [data-action=gSave]');
+await page.waitForSelector('text=Saved to your Google Drive');
+if (Object.keys(drive.files).length !== 1) fail('second save should update the same Drive file, not make a new one');
+await page.click('#status [data-action=gList]');
+await page.click('#status [data-action=gRestore]');
+await page.waitForSelector('text=Restored from your Google Drive backup');
+await page.click('#status [data-action=backupMenu]');
+await page.click('.mast nav [data-step=comments]');
+await page.click('[data-action=gExportDoc]');
+await page.waitForSelector('text=Your Google Doc is ready');
+if (drive.docs.length !== 1 || !drive.docs[0].media.includes('Sarah Smith')) fail('Google Doc export should contain the comments');
+if (!(await page.getAttribute('a[href*="docs.google.com"]', 'href')).includes('doc1')) fail('Doc link missing');
 
 // Reload keeps state
 await page.reload();
