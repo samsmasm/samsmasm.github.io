@@ -13,14 +13,34 @@
   function hash(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h); }
   function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
 
-  function fresh() { return { v: 1, step: null, students: [], banks: [], classes: {}, selected: null, lastBackup: null }; }
+  function fresh() { return { v: 1, step: null, students: [], banks: [], classes: {}, selected: null, lastBackup: null, savedAt: null, dirty: false }; }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) { /* fall through */ }
     return fresh();
   }
-  function save() {
+  function save(clean) {
+    S.savedAt = Date.now();
+    if (!clean) S.dirty = true;
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { UI.msg = { t: 'bad', m: 'This browser would not let me save (storage full or blocked). Download a backup now so you do not lose work.' }; }
+    renderStatus();
+  }
+
+  // One place that says what is saved and what is backed up.
+  function renderStatus() {
+    var el = $('#status'); if (!el) return;
+    if (!S.students.length && !S.lastBackup) { el.hidden = true; el.innerHTML = ''; return; }
+    var day = function (t) { return new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
+    var time = S.savedAt ? new Date(S.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    var state, cls;
+    if (!S.lastBackup) { state = 'No backup file yet'; cls = 'warn'; }
+    else if (S.dirty) { state = 'Changes since your last backup file (' + day(S.lastBackup) + ')'; cls = 'warn'; }
+    else { state = 'Backup file is up to date (' + day(S.lastBackup) + ')'; cls = 'ok'; }
+    el.hidden = false;
+    el.innerHTML = '<span><b>Saved</b> in this browser' + (time ? ' at ' + time : '') + '</span>' +
+      '<span class="sb ' + cls + '">' + state + '</span>' +
+      '<span class="row"><button type="button" class="btn small ' + (cls === 'ok' ? 'ghost' : 'step') + '" style="--step:var(--masthead)" data-action="backup" title="Saves a file to your computer, as a safety copy">Download backup</button>' +
+      '<label class="btn ghost small" style="cursor:pointer" title="Load a backup file you downloaded earlier">Restore from backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></span>';
   }
 
   function seedBanks() {
@@ -201,7 +221,7 @@
       '<p class="small">Add columns separated by commas or tabs: <code>First, Last, Class, Block, Gender</code>. Gender is M, F or N (they/them). A header row is fine. If you only paste names, everyone gets they/them until you change it in step 2.</p></details></div>';
 
     if (S.students.length) {
-      html += '<div class="card"><h3>Your classes</h3>';
+      html += '<div class="card"><h3>Your classes</h3><p class="muted">Each class starts with a default set of categories and wording. Edit any of it, write your own choices (here, or while ticking in step 2), or start a bank of your own.</p>';
       codes.forEach(function (code) {
         var c = ensureClass(code), n = S.students.filter(function (s) { return s.cls === code; }).length;
         html += '<div class="cat"><div class="row spread"><strong>' + esc(code) + '</strong><span class="muted">' + plural(n, 'student', 'students') + '</span></div>' +
@@ -227,16 +247,11 @@
         (S.banks.length > 1 ? '<button class="btn danger small" data-action="deleteBank" data-id="' + esc(b.id) + '">Delete</button>' : '') + '</div></div></div>';
     });
     html += '<div class="row"><label class="btn ghost" style="cursor:pointer">Load a bank file<input type="file" accept=".json,.txt" data-onchange="bankFile" hidden></label>' +
-      '<button class="btn ghost" data-action="newBank">Start a new bank</button>' +
+      '<button class="btn ghost" data-action="newBank" data-kind="default">New bank from the default set</button>' +
+      '<button class="btn ghost" data-action="newBank" data-kind="blank">New blank bank</button>' +
       '<button class="btn ghost" data-action="copyPrompt">Copy a prompt for an AI chatbot</button></div>' +
       '<label class="f" for="bankpaste">Or paste bank text here</label><textarea id="bankpaste" style="min-height:70px"></textarea>' +
       '<div class="row" style="margin-top:6px"><button class="btn ghost small" data-action="addBankPaste">Add pasted bank</button></div></details>';
-
-    html += '<details class="card"><summary>Save and restore</summary>' +
-      '<p class="muted">Your work is saved in this browser automatically. Clearing browser data would erase it, so download a backup now and then.' +
-      (S.lastBackup ? ' Last backup: ' + esc(new Date(S.lastBackup).toLocaleString()) + '.' : ' You have not made a backup yet.') + '</p>' +
-      '<div class="row"><button class="btn ghost" data-action="backup">Download a backup</button>' +
-      '<label class="btn ghost" style="cursor:pointer">Restore from a backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></div></details>';
 
     html += '<div class="row end"><button class="btn step" data-action="go" data-step="students"' + (S.students.length ? '' : ' disabled') + '>Next: tick traits for each student</button></div>';
     return html;
@@ -255,9 +270,38 @@
       '<div><label class="f" for="b-codes">Class names that use this bank automatically</label><input id="b-codes" type="text" data-bind="class_codes" data-type="codes" value="' + esc(b.class_codes.join(', ')) + '" placeholder="e.g. ECON, BUS"></div></div></div>';
     html += '<div class="card" id="bankcheck"></div>';
     b.categories.forEach(function (c, i) { html += catEditorHTML(b, c, i); });
-    html += '<div class="row"><button class="btn step" style="--step:var(--s1)" data-action="addCat">Add a category</button></div>' +
+    html += '<div class="row" style="margin-bottom:14px"><button class="btn step" style="--step:var(--s1)" data-action="addCat">Add a category</button></div>' + pairsEditorHTML(b) +
       '<p class="small muted">Placeholders you can use in wording: <code>[NAME]</code> <code>[THEY]</code> <code>[THEY_CAP]</code> <code>[THEIR]</code> <code>[THEIR_CAP]</code> <code>[THEM]</code> <code>[SUBJECT_SKILLS]</code>. Use the <code>_CAP</code> forms at the start of a sentence.</p>';
     return html;
+  }
+
+  // Wording for two categories at once, e.g. one sentence for each Understanding + Effort pairing.
+  function pairsEditorHTML(b) {
+    var h = '';
+    (b.pairs || []).forEach(function (pr, pi) {
+      var A = b.categories.filter(function (c) { return c.id === pr.cats[0]; })[0];
+      var B = b.categories.filter(function (c) { return c.id === pr.cats[1]; })[0];
+      if (!A || !B) return;
+      h += '<div class="cat"><div class="row spread"><strong>Combined wording: ' + esc(A.label) + ' + ' + esc(B.label) + '</strong>' +
+        '<button class="btn danger small" data-action="delPair" data-i="' + pi + '">Remove combined wording</button></div>' +
+        '<p class="small muted">When one choice is ticked in each of these two categories, the sentence below is used instead of their separate wording. Leave a box empty to use the separate wording for that pairing.</p>';
+      A.options.forEach(function (a) {
+        B.options.forEach(function (o) {
+          var key = a.id + '+' + o.id;
+          h += '<div class="optrow"><div>' + esc(a.label) + ' + ' + esc(o.label) + '</div>' +
+            '<textarea aria-label="Wording for ' + esc(a.label + ' and ' + o.label) + '" data-bind="pairs.' + pi + '.texts.' + esc(key) + '">' + esc(pr.texts[key] || '') + '</textarea><span></span></div>';
+        });
+      });
+      h += '</div>';
+    });
+    var ones = b.categories.filter(function (c) { return c.select === 'one'; });
+    if (ones.length >= 2) {
+      var opts = function (sel) { return ones.map(function (c, i) { return '<option value="' + esc(c.id) + '"' + (i === sel ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join(''); };
+      h += '<div class="cat"><strong>Write wording for a pairing</strong><p class="small muted">Useful when two things read better as one sentence, for example a different sentence for each pairing of understanding and effort. Only categories where you tick one choice can be paired.</p>' +
+        '<div class="row"><select id="pairA" class="inline" aria-label="First category">' + opts(0) + '</select><span>with</span><select id="pairB" class="inline" aria-label="Second category">' + opts(1) + '</select>' +
+        '<button class="btn ghost small" data-action="addPair">Add</button></div></div>';
+    }
+    return h;
   }
 
   function dropBucket(d) { return d === null || d === undefined ? '' : (d >= 7 ? '9' : d >= 4 ? '6' : '3'); }
@@ -349,6 +393,20 @@
     el.innerHTML = h; el.scrollTop = keep;
   }
 
+  function ownFormHTML(c, bank) {
+    var d = UI.ownDraft || { label: '', text: '' };
+    var hint = c.mode === 'list' ? 'A phrase that carries on from "' + (c.lead || '...') + '", for example: reading more widely. No full stop.'
+      : 'A full sentence that starts with [NAME] or [THEIR_CAP] and ends with a full stop. Placeholders: [NAME] [THEY] [THEIR] [THEM] (and the _CAP forms at the start of a sentence).';
+    var users = Object.keys(S.classes).filter(function (k) { return S.classes[k].bankId === bank.id && S.students.some(function (s) { return s.cls === k; }); });
+    return '<div class="ownform"><label class="f" for="own-label" style="margin-top:0">Button label (a few words)</label>' +
+      '<input id="own-label" type="text" maxlength="40" value="' + esc(d.label) + '">' +
+      '<label class="f" for="own-text">Wording</label><textarea id="own-text">' + esc(d.text) + '</textarea>' +
+      '<p class="small muted" style="margin:4px 0">' + esc(hint) + '</p>' +
+      '<p class="small muted" style="margin:4px 0">It is added to "' + esc(bank.meta.subject_label) + '", so it is there for every student in ' + esc(users.join(', ') || 'this class') + '.</p>' +
+      (UI.ownErr ? '<div class="notice bad" style="margin:6px 0">' + esc(UI.ownErr) + '</div>' : '') +
+      '<div class="row"><button type="button" class="btn step small" data-action="saveOwn">Add and tick it</button><button type="button" class="btn ghost small" data-action="cancelOwn">Cancel</button></div></div>';
+  }
+
   function renderDetail() {
     var el = $('#detail'); if (!el) return;
     var st = studentById(S.selected);
@@ -366,6 +424,7 @@
         c.options.map(function (o) {
           return '<button type="button" class="chip" data-action="pick" data-cat="' + esc(c.id) + '" data-opt="' + esc(o.id) + '" aria-pressed="' + (picks.indexOf(o.id) >= 0) + '">' + esc(o.label) + '</button>';
         }).join('') + '</div>';
+      h += (UI.addOwn === c.id) ? ownFormHTML(c, bank) : '<div class="chips" style="margin-top:-6px"><button type="button" class="chip add" data-action="openOwn" data-ocat="' + esc(c.id) + '">+ Add your own choice</button></div>';
     });
     h += '</div></div>';
     var stale = st.useEdited && st.editedFrom != null && st.editedFrom !== gen.comment;
@@ -420,7 +479,7 @@
   function render() {
     if (!S.step) S.step = S.students.length ? 'students' : 'welcome';
     document.body.dataset.step = S.step;
-    renderNav();
+    renderNav(); renderStatus();
     var app = $('#app'), html;
     if (S.step === 'class') html = viewClass();
     else if (S.step === 'students') html = viewStudents();
@@ -433,7 +492,7 @@
     }
     if (S.step === 'class' && UI.editBank) renderBankCheck();
   }
-  function go(step) { S.step = step; UI.editBank = null; save(); render(); window.scrollTo(0, 0); }
+  function go(step) { S.step = step; UI.editBank = null; save(true); render(); window.scrollTo(0, 0); }
 
   // ── Actions ────────────────────────────────────────────────────────────────
   function addStudentsFrom(text, defcls) {
@@ -523,9 +582,14 @@
       S.banks.push(n); ensureClass(code).bankId = n.id; UI.editBank = n.id;
       UI.msg = { t: 'ok', m: 'Made a separate copy for ' + code + '. Changes here only affect that class.' }; save(); render();
     },
-    newBank: function () {
-      var n = E.normaliseBank({ meta: { subject_label: 'My new bank' }, categories: [newCategory()] }); n.id = uid('b_');
-      S.banks.push(n); UI.editBank = n.id; save(); render();
+    newBank: function (t) {
+      var base = null;
+      if (t && t.dataset.kind === 'default') {
+        var src = S.banks.filter(function (b) { return b.bundledKey; })[0] || S.banks[0];
+        if (src) { base = JSON.parse(JSON.stringify(src)); delete base.bundledKey; base.meta.subject_label = 'My bank'; base.class_codes = []; }
+      }
+      var n = E.normaliseBank(base || { meta: { subject_label: 'My new bank' }, categories: [newCategory()] }); n.id = uid('b_');
+      S.banks.push(n); UI.editBank = n.id; save(); render(); window.scrollTo(0, 0);
     },
     downloadBank: function (t) {
       var b = bankById(t.dataset.id), out = JSON.parse(JSON.stringify(b)); delete out.id; delete out.bundledKey;
@@ -540,16 +604,34 @@
     addBankPaste: function () { importBanks($('#bankpaste').value); save(); render(); },
     copyPrompt: function (t) { copyText(AI_PROMPT).then(function () { flash(t, 'Copied'); }); },
     backup: function () {
-      S.lastBackup = Date.now(); save();
+      S.lastBackup = Date.now(); S.dirty = false; save(true);
       download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2));
-      render();
     },
     removeClass: function (t) {
       if (!confirmClick(t, 'rmcls' + t.dataset.cls)) return;
       S.students = S.students.filter(function (s) { return s.cls !== t.dataset.cls; }); save(); render();
     },
     setFilter: function (t) { UI[t.dataset.grp] = t.dataset.val; render(); },
-    selectStudent: function (t) { S.selected = t.dataset.id; save(); renderList(); renderDetail(); },
+    openOwn: function (t) {
+      UI.addOwn = t.dataset.ocat; UI.ownErr = null; UI.ownDraft = null; renderDetail();
+      var l = $('#own-label'); if (l) l.focus();
+    },
+    cancelOwn: function () { UI.addOwn = null; UI.ownErr = null; UI.ownDraft = null; renderDetail(); },
+    saveOwn: function () {
+      var st = studentById(S.selected); if (!st) return;
+      var bank = bankFor(st.cls), cat = bank.categories.filter(function (c) { return c.id === UI.addOwn; })[0]; if (!cat) return;
+      var label = $('#own-label').value.trim(), text = $('#own-text').value.trim();
+      UI.ownDraft = { label: label, text: text };
+      var bad = null, m, re = /\[([A-Za-z_]+)\]/g;
+      if (!label || !text) bad = 'Give the choice a short button label and its wording.';
+      while (!bad && (m = re.exec(text))) { if (E.KNOWN_TOKENS.indexOf(m[1]) < 0) bad = '[' + m[1] + '] is not a placeholder I know. Use [NAME], [THEY], [THEIR], [THEM] or the _CAP forms.'; }
+      if (bad) { UI.ownErr = bad; renderDetail(); return; }
+      text = cat.mode === 'list' ? text.replace(/[.!?]+$/, '') : (/[.!?]$/.test(text) ? text : text + '.');
+      var id = uid('o_'); cat.options.push({ id: id, label: label, text: text });
+      togglePick(st, cat.id, id);
+      UI.addOwn = null; UI.ownErr = null; UI.ownDraft = null; save(); renderList(); renderDetail();
+    },
+    selectStudent: function (t) { S.selected = t.dataset.id; UI.addOwn = null; UI.ownErr = null; UI.ownDraft = null; save(true); renderList(); renderDetail(); },
     editTraits: function (t) { S.selected = t.dataset.id; UI.classFilter = 'all'; UI.listFilter = 'all'; go('students'); },
     pick: function (t) {
       var st = studentById(S.selected); if (!st) return;
@@ -582,6 +664,16 @@
       download('report-comments.csv', rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n'), 'text/csv');
     },
     // bank editor
+    addPair: function () {
+      var b = bankById(UI.editBank), a = $('#pairA').value, c = $('#pairB').value;
+      if (a === c) { UI.msg = { t: 'warn', m: 'Pick two different categories.' }; render(); return; }
+      if ((b.pairs || []).some(function (p) { return p.cats[0] === a && p.cats[1] === c; })) { UI.msg = { t: 'warn', m: 'That pairing already has a section above.' }; render(); return; }
+      b.pairs = b.pairs || []; b.pairs.push({ cats: [a, c], texts: {} }); save(); render();
+    },
+    delPair: function (t) {
+      if (!confirmClick(t, 'delpair' + t.dataset.i)) return;
+      bankById(UI.editBank).pairs.splice(+t.dataset.i, 1); save(); render();
+    },
     addCat: function () { bankById(UI.editBank).categories.push(newCategory()); save(); render(); window.scrollTo(0, document.body.scrollHeight); },
     delCat: function (t) {
       if (!confirmClick(t, 'delcat' + t.dataset.i)) return;
@@ -617,12 +709,13 @@
       var f = t.files[0]; if (!f) return;
       var r = new FileReader();
       r.onload = function () {
+        var restored = false;
         try {
           var o = JSON.parse(String(r.result));
           if (!o || o.app !== 'rcg2' || !o.state || !o.state.students) throw new Error('bad');
-          S = o.state; seedBanks(); UI.msg = { t: 'ok', m: 'Backup restored.' };
+          S = o.state; seedBanks(); S.dirty = false; S.lastBackup = S.lastBackup || Date.now(); restored = true; UI.msg = { t: 'ok', m: 'Backup restored.' };
         } catch (e) { UI.msg = { t: 'bad', m: 'That file is not a backup from this tool, so nothing was changed.' }; }
-        save(); render();
+        save(restored); render();
       };
       r.readAsText(f);
     }

@@ -74,6 +74,64 @@ if ((await page.$$('.cat')).length !== nCats + 1) fail('category not added');
 await snap('6-editor');
 await page.click('[data-action=closeBank]');
 
+// Saving: one status bar. No backup yet -> download -> up to date -> change -> warns -> restore works
+let status = await page.textContent('#status');
+if (!/Saved in this browser/.test(status) || !/No backup file yet/.test(status)) fail('status bar before backup: ' + status);
+const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#status [data-action=backup]')]);
+const backupPath = (process.env.TMPDIR || '/tmp') + '/rcg2-smoke-backup.json';
+await dl.saveAs(backupPath);
+if (!/up to date/.test(await page.textContent('#status'))) fail('status after backup');
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Sarah');
+await page.click('#detail .chip[data-cat=effort]:not([aria-pressed=true])');
+if (!/Changes since your last backup/.test(await page.textContent('#status'))) fail('status should warn after a change');
+
+// Add your own choice while ticking
+await page.click('[data-action=openOwn][data-ocat=strengths]');
+await page.click('[data-action=saveOwn]');
+if (!(await page.textContent('#detail')).includes('Give the choice a short button label')) fail('empty own choice should be refused');
+await page.fill('#own-label', 'Resilient');
+await page.fill('#own-text', 'resilience under pressure.');
+await page.click('[data-action=saveOwn]');
+const own = page.locator('#detail .chip[data-cat=strengths]', { hasText: 'Resilient' });
+if ((await own.getAttribute('aria-pressed')) !== 'true') fail('own choice should be ticked');
+if (!(await page.inputValue('#detail textarea')).includes('resilience under pressure,')) fail('own wording missing from comment: ' + await page.inputValue('#detail textarea'));
+
+// Restore from the backup file puts the earlier state back (no Resilient choice)
+await page.setInputFiles('#status input[type=file]', backupPath);
+await page.waitForSelector('text=Backup restored');
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Sarah');
+if (await page.locator('#detail .chip', { hasText: 'Resilient' }).count()) fail('restore did not roll back');
+if (!/up to date/.test(await page.textContent('#status'))) fail('status after restore');
+
+// Old (version 2) bank: loads, and the understanding x effort pairing wording is editable
+await page.click('.mast nav [data-step=class]');
+const oldBank = { class_codes: ['OLD'], meta: { subject_label: 'Old Econ', skills_phrase: 'x' },
+  opening: { quiet: { default: '[NAME] is quiet.' }, group: { default: '[NAME] works in groups.' }, social: { default: '[NAME] is social.' } },
+  opening_double: { 'group+quiet': '[NAME] is quiet and works in groups.' },
+  performance: { strong: { diligent: '[THEIR_CAP] understanding is strong and diligent.' } },
+  qual_phrases: { analytical: 'analytical depth' }, progress_note: '[THEIR_CAP] progress is strong.',
+  next_steps: { read: 'reading widely' }, predicted_grade: { high: '[NAME] is predicted high.' } };
+await page.click('summary:has-text("Comment banks")');
+await page.fill('#bankpaste', JSON.stringify(oldBank));
+await page.click('[data-action=addBankPaste]');
+await page.click('summary:has-text("Comment banks")');
+await page.locator('.cat', { hasText: 'Old Econ' }).filter({ hasText: /\d+ categories/ }).locator('[data-action=editBank]').click();
+await page.waitForSelector('text=Combined wording: Understanding + Effort');
+const pairBox = page.locator('textarea[data-bind="pairs.0.texts.strong+diligent"]');
+if (!(await pairBox.inputValue()).includes('understanding is strong and diligent')) fail('pair wording not shown');
+await pairBox.fill('[THEIR_CAP] understanding is strong; [NAME] works hard.');
+if (/Fix:/.test(await page.textContent('#bankcheck'))) fail('converted bank should have no errors: ' + await page.textContent('#bankcheck'));
+await page.click('[data-action=closeBank]');
+
+// New bank from the default set has the default categories ready to edit
+await page.click('summary:has-text("Comment banks")');
+await page.click('[data-action=newBank][data-kind=default]');
+await page.waitForSelector('#bankcheck');
+if ((await page.locator('.cat strong', { hasText: /^\d+\. / }).count()) < 6) fail('default set should bring its categories');
+await page.click('[data-action=closeBank]');
+
 // Reload keeps state
 await page.reload();
 await page.click('.mast nav [data-step=students]');

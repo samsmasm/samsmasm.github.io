@@ -19,13 +19,21 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 ## How it differs from `/reports`
 
 - Banks are lists of categories (format version 3), not a fixed grid. Teachers add, rename, reorder and delete categories per class in the app (step 1, Edit categories). A class can have its own copy of a bank.
+- A new bank can start from the default set (a copy of the bundled bank) or blank, and while ticking in step 2 the teacher can write their own choice into any category ("+ Add your own choice"). It is added to the class's bank and ticked.
+- Combined wording for two categories (the old tool's 16 understanding x effort sentences) is editable in the bank editor, and new pairings can be added.
 - Old (version 2) banks load and are converted by `convertV2`. Tested in `engine.test.mjs`.
 - No fixed trait list in the code: the chips on screen come from the bank assigned to the student's class.
 - The engine is its own file so it can be tested without a browser (the old tool's single file broke silently once; `smoke.mjs` fails on any console error).
 
 ## Storage
 
-`localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Backup and restore is a JSON download or upload (step 1, Save and restore). Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.
+`localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.
+
+Saving is two layers, shown in one status bar under the masthead on every page once there are students:
+1. Autosave in the browser on every change ("Saved in this browser at 04:59 PM").
+2. A backup file the teacher downloads, as protection against cleared browser data. The bar says "No backup file yet", "Changes since your last backup file (date)" (warning, with the Download backup button as the main button) or "Backup file is up to date (date)". "Restore from backup" loads a file and counts as backed up.
+
+`S.dirty` is set by any data change and cleared by a backup or restore. Navigation-only saves (changing step, selecting a student) call `save(true)` so they do not mark the backup as out of date.
 
 ## Student ID
 
@@ -42,7 +50,6 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 
 - Repeat detector across a class, worst-case length per class, and the grade-scale presets from the monetisation plan.
 - Importing a student's saved data from the old tool.
-- Pairs wording (understanding x effort) is not editable in the app, only via JSON; the editor shows the pieces but not the combined text.
 - A licence or free-tier cap (only matters if it is sold).
 
 ## Testing

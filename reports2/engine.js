@@ -48,7 +48,8 @@
     out.meta.version = '3';
     out.class_codes = Array.isArray(out.class_codes) ? out.class_codes : [];
     out.categories = Array.isArray(out.categories) ? out.categories : [];
-    out.pairs = Array.isArray(out.pairs) ? out.pairs : [];
+    out.pairs = (Array.isArray(out.pairs) ? out.pairs : []).filter(function (pr) { return pr && Array.isArray(pr.cats) && pr.cats.length === 2; });
+    out.pairs.forEach(function (pr) { pr.texts = pr.texts || {}; });
     var seenCat = {};
     out.categories.forEach(function (c, i) {
       c.label = c.label || ('Category ' + (i + 1));

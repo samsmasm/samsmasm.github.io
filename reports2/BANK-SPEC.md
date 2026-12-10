@@ -46,7 +46,7 @@ Banks are per subject. One file can hold several banks (a JSON array), one per s
 | `mode` | `sentences`: each ticked choice is its own sentence. `list`: choices are phrases joined into one sentence after `lead`, with optional `tail`. `first`: only the first ticked choice (in list order) is used, so put the most important first. |
 | `drop` | `null` means never removed when shortening. Otherwise a number; the bigger the number, the sooner it goes. Lists lose extra items first, then whole categories go. |
 | `combos` (optional, on a category) | Special wording when particular choices are ticked together, keyed by sorted ids joined with `+`, for example `"group+quiet": "..."`. |
-| `pairs` (optional, on the bank) | Combined wording for two categories at once, for example understanding x effort. `{ "cats": ["performance","workEthic"], "texts": { "strong+diligent": "..." } }`. Only used when exactly one choice is ticked in each. |
+| `pairs` (optional, on the bank) | Combined wording for two categories at once, for example understanding x effort. Editable in the app under the categories. `{ "cats": ["performance","workEthic"], "texts": { "strong+diligent": "..." } }`. Only used when exactly one choice is ticked in each. |
 
 Placeholders: `[NAME]` `[THEY]` `[THEY_CAP]` `[THEIR]` `[THEIR_CAP]` `[THEM]` `[SUBJECT_SKILLS]`. Students can be he, she or they, so never write "he" or "she" directly, and never start a sentence with `[THEIR]` or `[THEY]` (use the `_CAP` forms there).
 
