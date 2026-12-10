@@ -48,6 +48,7 @@ Saving is two layers, shown in one status bar under the masthead on every page o
 
 ## Not built yet
 
+- **Blending, reordering and splitting.** The welcome page picture (`compareHTML` in `app.js`) shows choices flowing into each other, and one idea appearing in two places in the paragraph. The engine does not do that yet. Today it joins each category's sentence in the bank's fixed order; the only blending is `combos` (wording for two choices ticked together in one category) and `pairs` (one sentence covering a choice from each of two categories). Reordering a paragraph and splitting one choice across two places would need a new bank format (wording in pieces with places they can go) and a smarter composer. The picture is ahead of the product until that exists.
 - Repeat detector across a class, worst-case length per class, and the grade-scale presets from the monetisation plan.
 - Importing a student's saved data from the old tool.
 - A licence or free-tier cap (only matters if it is sold).

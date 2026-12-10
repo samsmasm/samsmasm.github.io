@@ -174,6 +174,45 @@
   function iconTicks() { return '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="14" rx="3"/><rect x="28" y="6" width="22" height="14" rx="3"/><rect x="4" y="34" width="24" height="14" rx="3"/><path d="M9 13l4 4 7-8M33 13l4 4 8-8"/></g></svg>'; }
   function iconDoc() { return '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4h22l10 10v36H12z"/><path d="M34 4v10h10M19 26h18M19 34h18M19 42h11"/></g></svg>'; }
 
+  // The pitch picture: a comment bank stacks fixed blocks; here the choices blend into each other.
+  var HUES = { R: '#b3402f', B: '#2f5fa8', G: '#2b7a4b', A: '#d99a1e', P: '#7a4aa0' };
+  function lineBlend(parts, width) {
+    // parts: [[hueKey, from%, to%], ...] solid until `to`, then a soft blend into the next hue
+    var stops = [];
+    parts.forEach(function (p, i) {
+      stops.push(HUES[p[0]] + ' ' + (i === 0 ? 0 : p[1]) + '%');
+      stops.push(HUES[p[0]] + ' ' + p[2] + '%');
+    });
+    return '<i class="pline" style="width:' + (width || 100) + '%;background:linear-gradient(90deg,' + stops.join(',') + ')"></i>';
+  }
+  function compareHTML() {
+    var block = function (key, label, lines) {
+      var h = '<div class="blk"><b class="blabel" style="background:' + HUES[key] + '">' + label + '</b><div class="blines">';
+      for (var i = 0; i < lines.length; i++) h += '<i class="pline" style="width:' + lines[i] + '%;background:' + HUES[key] + '"></i>';
+      return h + '</div></div>';
+    };
+    var old = block('R', 'A', [100, 78]) + block('B', 'B', [100, 92]) + block('G', 'C', [100, 100, 52]);
+    var blended =
+      lineBlend([['R', 0, 46], ['B', 66, 100]]) +
+      lineBlend([['B', 0, 30], ['A', 52, 100]]) +
+      lineBlend([['A', 0, 38], ['G', 62, 100]]) +
+      lineBlend([['G', 0, 58], ['P', 82, 100]]) +
+      lineBlend([['P', 0, 30], ['B', 54, 100]], 88) +
+      lineBlend([['R', 0, 44], ['G', 68, 100]]) +
+      lineBlend([['G', 0, 100]], 46);
+    var key = function (k, t) { return '<span class="k"><b style="background:' + HUES[k] + '"></b>' + t + '</span>'; };
+    return '<div class="card"><h3>Not a comment bank</h3>' +
+      '<p class="muted">A comment bank gives you blocks in a fixed order, and the joins show. Here your choices blend into each other, so the paragraph reads as one piece.</p>' +
+      '<div class="compare">' +
+      '<figure role="img" aria-label="A comment bank: three separate solid blocks, A, B and C, stacked in a fixed order with hard edges.">' +
+      '<figcaption><strong>A comment bank</strong><span class="small muted">Block A, then B, then C. Same order every time.</span></figcaption>' +
+      '<div class="page">' + old + '</div></figure>' +
+      '<figure role="img" aria-label="This tool: the same five ideas blended into each other across the paragraph, with the first idea appearing at the start and again near the end.">' +
+      '<figcaption><strong>This tool</strong><span class="small muted">Choices flow into each other, so it reads like you wrote it.</span></figcaption>' +
+      '<div class="page">' + blended + '</div></figure></div>' +
+      '<div class="keys">' + key('R', 'Approach in class') + key('B', 'Understanding') + key('G', 'Effort') + key('A', 'Strengths') + key('P', 'Next steps') + '</div></div>';
+  }
+
   function viewWelcome() {
     var bank = S.banks[0];
     var ex = { first: 'Alex', gender: 'N', picks: bank ? samplePicks(bank, 0) : {} };
@@ -193,6 +232,7 @@
       '<p class="privacy">Student names never leave this browser.</p>' +
       '<div class="cta"><button class="btn step" style="--step:var(--s2)" data-action="startSample">Try it with a sample class</button>' +
       '<button class="btn ghost" data-action="startOwn">Start with my own class</button>' + cont + '</div></section>' +
+      compareHTML() +
       '<div class="three">' +
       '<div class="card"><div class="num">1</div>' + iconList() + '<h3>Add your class</h3><p>Paste a list of names from a spreadsheet or a document. That is all you need to begin.</p></div>' +
       '<div class="card"><div class="num">2</div>' + iconTicks() + '<h3>Tick what is true</h3><p>A few taps per student. The comment builds itself as you go, so you can see what each tick does.</p></div>' +

@@ -17,6 +17,8 @@ const url = base + '/reports2/';
 await page.goto(url); await page.evaluate(() => localStorage.clear()); await page.goto(url);
 if (!(await page.textContent('h1')).includes('Report comments')) fail('welcome heading');
 if (!(await page.textContent('.quote')).includes('Alex')) fail('example comment missing');
+if ((await page.$$('.compare figure')).length !== 2) fail('comment bank vs blended picture missing');
+if ((await page.$$('.compare .page')).length !== 2) fail('picture pages missing');
 await snap('1-welcome');
 
 await page.click('[data-action=startSample]');
