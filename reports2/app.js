@@ -192,23 +192,25 @@
       return h + '</div></div>';
     };
     var old = block('R', 'A', [100, 78]) + block('B', 'B', [100, 92]) + block('G', 'C', [100, 100, 52]);
+    // Green is the last block (C) in the comment bank, but here it opens the paragraph as a short clause
+    // and returns later; red is split across two places; the order is shuffled.
     var blended =
-      lineBlend([['R', 0, 46], ['B', 66, 100]]) +
+      lineBlend([['G', 0, 15], ['R', 30, 54], ['B', 74, 100]]) +
       lineBlend([['B', 0, 30], ['A', 52, 100]]) +
-      lineBlend([['A', 0, 38], ['G', 62, 100]]) +
-      lineBlend([['G', 0, 58], ['P', 82, 100]]) +
-      lineBlend([['P', 0, 30], ['B', 54, 100]], 88) +
-      lineBlend([['R', 0, 44], ['G', 68, 100]]) +
-      lineBlend([['G', 0, 100]], 46);
+      lineBlend([['A', 0, 38], ['P', 60, 100]]) +
+      lineBlend([['P', 0, 30], ['G', 52, 100]]) +
+      lineBlend([['G', 0, 38], ['R', 62, 100]]) +
+      lineBlend([['R', 0, 28], ['A', 50, 100]], 90) +
+      lineBlend([['A', 0, 100]], 46);
     var key = function (k, t) { return '<span class="k"><b style="background:' + HUES[k] + '"></b>' + t + '</span>'; };
     return '<div class="card"><h3>Not a comment bank</h3>' +
-      '<p class="muted">A comment bank gives you blocks in a fixed order, and the joins show. Here your choices blend into each other, so the paragraph reads as one piece.</p>' +
+      '<p class="muted">A comment bank gives you blocks in a fixed order, and the joins show. Here your choices blend into each other and can move: an idea might open the paragraph as a short clause, then return later as a full sentence.</p>' +
       '<div class="compare">' +
       '<figure role="img" aria-label="A comment bank: three separate solid blocks, A, B and C, stacked in a fixed order with hard edges.">' +
       '<figcaption><strong>A comment bank</strong><span class="small muted">Block A, then B, then C. Same order every time.</span></figcaption>' +
       '<div class="page">' + old + '</div></figure>' +
-      '<figure role="img" aria-label="This tool: the same five ideas blended into each other across the paragraph, with the first idea appearing at the start and again near the end.">' +
-      '<figcaption><strong>This tool</strong><span class="small muted">Choices flow into each other, so it reads like you wrote it.</span></figcaption>' +
+      '<figure role="img" aria-label="This tool: the same five ideas blended into each other across the paragraph and in a different order. The last block of the comment bank opens the paragraph as a short clause, and the first idea is split across two places.">' +
+      '<figcaption><strong>This tool</strong><span class="small muted">Choices flow into each other and move around, so it reads like you wrote it.</span></figcaption>' +
       '<div class="page">' + blended + '</div></figure></div>' +
       '<div class="keys">' + key('R', 'Approach in class') + key('B', 'Understanding') + key('G', 'Effort') + key('A', 'Strengths') + key('P', 'Next steps') + '</div></div>';
   }
