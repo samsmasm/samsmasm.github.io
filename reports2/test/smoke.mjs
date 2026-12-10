@@ -178,6 +178,20 @@ await page.click('#list .item >> text=Sarah');
 if ((await page.getAttribute('#detail [data-action=setGender][data-g=F]', 'aria-pressed')) !== 'true') fail('Sarah should be she/her from the F');
 if (!(await page.textContent('#detail')).includes('block B')) fail('block B from the block box');
 
+// Unsubmitted typing survives switching tabs; each tab has an address; Back moves between tabs
+await page.click('.mast nav [data-step=class]');
+await page.fill('#paste', 'Draft Person F');
+await page.click('.mast nav [data-step=students]');
+if ((await page.evaluate(() => location.hash)) !== '#students') fail('students tab should be at #students');
+await page.goBack();
+await page.waitForFunction(() => document.body.dataset.step === 'class');
+if ((await page.evaluate(() => location.hash)) !== '#class') fail('Back should return to #class');
+if ((await page.inputValue('#paste')) !== 'Draft Person F') fail('typed student list should survive switching tabs');
+await page.goForward();
+await page.waitForFunction(() => document.body.dataset.step === 'students');
+await page.click('.mast nav [data-step=class]');
+await page.fill('#paste', '');
+
 // Bank builder: choose categories and types, the prompt lists exactly those, the reply decides the buttons
 await page.click('.mast nav [data-step=class]');
 await openBuilder();
@@ -287,6 +301,10 @@ if (!(await page.getAttribute('a[href*="docs.google.com"]', 'href')).includes('d
 await page.reload();
 await page.click('.mast nav [data-step=students]');
 if (!(await page.textContent('#list')).includes('Sarah')) fail('state lost on reload');
+
+// Opening an address goes straight to that tab
+await page.goto(url + '#comments');
+if ((await page.evaluate(() => document.body.dataset.step)) !== 'comments') fail('#comments should open the comments tab');
 
 // Phone width
 await page.setViewportSize({ width: 390, height: 800 });

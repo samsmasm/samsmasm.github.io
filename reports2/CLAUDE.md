@@ -65,6 +65,11 @@ The class page says so: each class card shows "On the default set" with a "Make 
 - **One-off console setup by Sam (not yet done or tested against real Google):** enable the Google Drive API; set up the OAuth consent screen (External, In production) with the drive.file scope; create an OAuth client ID of type "Web application" with authorised JavaScript origin `https://unisam.nz`, and put its client ID into `CLIENT_ID`. School Google Workspace accounts may block outside apps until the school admin allows them.
 - Privacy wording on the welcome page and footer says names stay in the browser unless the teacher backs up or exports to their own Drive.
 
+## Drafts and addresses
+
+- Typing that has not been submitted yet (the student list, the chatbot reply, a new comment type or category) is kept in `S.drafts` by element id and put back after every redraw, so switching tabs never clears it. It is dropped once used. Boxes that already save themselves are excluded (`isDraftable`). Give any new free-text box an `id` and it is covered automatically.
+- Each tab has an address: `#welcome`, `#class`, `#students`, `#comments`, `#banks`. `go()` pushes history, so the browser's Back and Forward move between tabs, and opening an address goes straight to that tab.
+
 ## Storage
 
 `localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.

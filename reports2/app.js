@@ -652,6 +652,32 @@
     });
   }
 
+  // ── Drafts and addresses ──────────────────────────────────────────────────
+  // Unsubmitted typing is kept as a draft (S.drafts, by element id), so switching tabs or a redraw never wipes it.
+  // Boxes that already save themselves (bank wording, comments, preambles, builder settings) are left alone.
+  function isDraftable(el) {
+    return !!(el && el.id && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(file|checkbox|radio|search)$/.test(el.type) &&
+      !el.dataset.bind && !el.dataset.xbind && !el.dataset.ta && !el.dataset.bindcls && !el.dataset.onchange &&
+      el.id !== 'x-name' && el.id.indexOf('own-') !== 0);
+  }
+  function keepDraft(el) { S.drafts = S.drafts || {}; if (el.value) S.drafts[el.id] = el.value; else delete S.drafts[el.id]; save(true); }
+  function dropDraft() { if (!S.drafts) return; for (var i = 0; i < arguments.length; i++) delete S.drafts[arguments[i]]; }
+  function restoreDrafts() {
+    var d = S.drafts || {};
+    Object.keys(d).forEach(function (id) { var el = document.getElementById(id); if (el && isDraftable(el) && !el.value) el.value = d[id]; });
+  }
+  // Each tab has its own address (#class, #students, #comments, #banks, #welcome), so Back and Forward move between tabs.
+  var STEPS = ['welcome', 'class', 'students', 'comments', 'banks'];
+  function syncHash(push) {
+    var h = '#' + S.step; if (location.hash === h) return;
+    try { if (push) history.pushState(null, '', h); else history.replaceState(null, '', h); } catch (e) { /* file:// and sandboxed previews */ }
+  }
+  function fromHash() {
+    var h = location.hash.slice(1);
+    if (STEPS.indexOf(h) < 0 || (h === S.step && !UI.editBank)) return;
+    S.step = h; UI.editBank = null; save(true); render(); window.scrollTo(0, 0);
+  }
+
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
     if (!S.step) S.step = S.students.length ? 'students' : 'welcome';
@@ -670,8 +696,9 @@
       renderList(); renderDetail();
     }
     if (S.step === 'class' && UI.editBank) renderBankCheck();
+    restoreDrafts();
   }
-  function go(step) { S.step = step; UI.editBank = null; save(true); render(); window.scrollTo(0, 0); }
+  function go(step) { S.step = step; UI.editBank = null; save(true); syncHash(true); render(); window.scrollTo(0, 0); }
 
   // ── Actions ────────────────────────────────────────────────────────────────
   function addStudentsFrom(text, defcls, defblock) {
@@ -1048,7 +1075,7 @@
       if (!S.students.some(hasComment)) { UI.msg = { t: 'warn', m: 'There are no comments to export yet.' }; render(); return; }
       UI.docLink = null; gRun(t, exportDoc);
     },
-    explore: function (t) { UI.exploreBank = t.dataset.id; UI.editBank = null; S.step = 'banks'; save(true); render(); window.scrollTo(0, 0); },
+    explore: function (t) { UI.exploreBank = t.dataset.id; go('banks'); },
     xG: function (t) { UI.xG = t.dataset.g; [].forEach.call(document.querySelectorAll('[data-action=xG]'), function (b) { b.setAttribute('aria-pressed', b.dataset.g === UI.xG); }); xRefreshAll(); },
     xAddOpt: function (t) { exploreBank().categories[+t.dataset.i].options.push({ id: uid('o_'), label: 'New choice', text: '' }); save(); render(); },
     xDelOpt: function (t) {
@@ -1094,6 +1121,7 @@
     },
     addStudents: function () {
       addStudentsFrom($('#paste').value, $('#defcls').value, $('#defblock').value);
+      if (UI.msg && UI.msg.t === 'ok') dropDraft('paste');
       save(); render();
     },
     setBank: function (t) { var c = ensureClass(t.dataset.cls); c.bankId = t.value; c.hidden = othersCustom(bankById(t.value), t.dataset.cls); save(); render(); },
@@ -1122,7 +1150,7 @@
       Object.keys(S.classes).forEach(function (k) { if (S.classes[k].bankId === id) S.classes[k].bankId = S.banks[0].id; });
       save(); render();
     },
-    addBankPaste: function () { importBanks($('#bankpaste').value); UI.builderOpen = true; save(); render(); },
+    addBankPaste: function () { importBanks($('#bankpaste').value); if (UI.msg && UI.msg.t !== 'bad') dropDraft('bankpaste'); UI.builderOpen = true; save(); render(); },
     copyPrompt: function (t) {
       if (!builderCats().length) { UI.msg = { t: 'warn', m: 'Tick at least one category and comment type first.' }; UI.builderOpen = true; render(); return; }
       copyText(builderPrompt()).then(function () { flash(t, 'Copied'); }, function () { flash(t, 'Could not copy: open "See the prompt" and copy it from there'); });
@@ -1132,7 +1160,7 @@
       UI.builderOpen = true;
       if (!names.length) { UI.msg = { t: 'warn', m: 'Type the name of the comment type first, for example Leadership.' }; render(); return; }
       names.forEach(function (nm) { c.types.push({ id: freshId(nm, c.types.map(function (x) { return x.id; })), label: nm, on: true, custom: true }); });
-      save(); render(); var nx = $('#bnew-' + t.dataset.i); if (nx) nx.focus();
+      dropDraft('bnew-' + t.dataset.i); save(); render(); var nx = $('#bnew-' + t.dataset.i); if (nx) nx.focus();
     },
     bDelType: function (t) { builder().cats[+t.dataset.i].types.splice(+t.dataset.j, 1); UI.builderOpen = true; save(); render(); },
     bAddCat: function () {
@@ -1143,7 +1171,7 @@
       var ids = [];
       var c = { id: freshId(name, B.cats.map(function (x) { return x.id; })), label: name, select: sel, max: 2, mode: 'sentences', drop: 6, lead: '', tail: '', on: true, custom: true,
         types: types.map(function (nm) { var id = freshId(nm, ids); ids.push(id); return { id: id, label: nm, on: true, custom: true }; }) };
-      B.cats.push(c); save(); render();
+      B.cats.push(c); dropDraft('bnewcat', 'bnewtypes', 'bnewsel'); save(); render();
     },
     bDelCat: function (t) {
       if (!confirmClick(t, 'bdelcat' + t.dataset.i)) return;
@@ -1292,12 +1320,17 @@
 
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.tagName === 'SELECT' && isDraftable(t)) { keepDraft(t); return; }
     if (t.dataset && t.dataset.onchange) { changes[t.dataset.onchange](t, e); return; }
     if (t.dataset && t.dataset.bind) { applyBind(t, true); }
   });
 
+  window.addEventListener('popstate', fromHash);
+  window.addEventListener('hashchange', fromHash);
+
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (isDraftable(t)) { keepDraft(t); return; }
     if (t.dataset.ta) {
       var st = studentById(t.dataset.ta); if (!st) return;
       if (!st.useEdited || st.editedFrom == null) st.editedFrom = genFor(st).comment;
@@ -1339,5 +1372,7 @@
   // Choosing categories moved from each class into the bank builder, so no class hides categories any more.
   Object.keys(S.classes).forEach(function (k) { S.classes[k].hidden = []; });
   S.students.forEach(function (s) { ensureClass(s.cls); });
+  if (STEPS.indexOf(location.hash.slice(1)) >= 0) S.step = location.hash.slice(1);
   render();
+  syncHash(false);
 })();
