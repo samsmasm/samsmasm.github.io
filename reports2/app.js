@@ -29,6 +29,7 @@
   // One place that says what is saved and what is backed up.
   function renderStatus() {
     var el = $('#status'); if (!el) return;
+    if (S.step !== 'class') { el.hidden = true; el.innerHTML = ''; return; }
     if (!S.students.length && !S.lastBackup) {
       if (S.step !== 'class') { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
@@ -169,7 +170,7 @@
     var max = bank.meta.max_chars, soft = Math.round(max * 0.8), len = text.length;
     var cls = len > max ? 'over' : len > soft ? 'near' : 'fine';
     var word = len > max ? 'over by ' + (len - max) : len > soft ? 'close to the limit' : 'within the limit';
-    var extra = pre ? ' (' + (len + pre.length + 1) + ' with the opening paragraph)' : '';
+    var extra = pre ? ' (' + (len + pre.length + 1) + ' with the preamble)' : '';
     return '<span class="count"><b class="' + cls + '">' + len + '</b> of ' + max + ' characters, ' + word + extra + '</span>' +
       '<div class="bar ' + (cls === 'fine' ? '' : cls) + '"><i style="width:' + Math.min(100, len / max * 100) + '%"></i></div>';
   }
@@ -194,7 +195,7 @@
       return '<button type="button" data-action="go" data-step="' + it[0] + '"' + (S.step === it[0] ? ' aria-current="step"' : '') + '>' +
         (it[1] ? '<span class="n">' + it[1] + '</span>' : '') + esc(it[2]) + '</button>';
     }).join('') + '<span class="navsep" aria-hidden="true"></span>' +
-      '<button type="button" data-action="saveNow" title="Everything is also saved automatically in this browser">Save</button>' +
+      '<button type="button" data-action="saveNow" title="' + esc('Everything saves automatically in this browser' + (S.savedAt ? ' (last saved ' + new Date(S.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '')) + '">Save</button>' +
       '<button type="button" data-action="backup" title="Download a backup file to your computer, as a safety copy">Backup' +
       (S.students.length && (S.dirty || !S.lastBackup) ? '<span class="due">due</span>' : '') + '</button>';
   }
@@ -315,8 +316,8 @@
           S.banks.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === c.bankId ? ' selected' : '') + '>' + esc(b.meta.subject_label) + '</option>'; }).join('') +
           '</select><div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="editBank" data-id="' + esc(c.bankId) + '">Edit categories and wording</button>' +
           '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">Make a separate copy for this class</button></div></div>' +
-          '<div><label class="f" for="pre-' + esc(code) + '">Opening paragraph for this class (optional)</label>' +
-          '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="A sentence or two about the course, placed before every comment.">' + esc(c.preamble) + '</textarea></div></div>' +
+          '<div><label class="f" for="pre-' + esc(code) + '">Preamble for this class</label>' +
+          '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="Goes before every comment in this class, for example a sentence or two on what the course covered this term.">' + esc(c.preamble) + '</textarea></div></div>' +
           advancedHTML(code) +
           '<div class="row end"><button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
       });
@@ -478,7 +479,7 @@
   }
 
   function viewStudents() {
-    var html = msgHTML() + stepHead('2', 'Students', 'Pick a student, then tick what is true. The comment appears below as you go.');
+    var html = msgHTML() + stepHead('2', 'Students', 'Pick a student, then tick what is true. The comment builds as you go.');
     if (!S.students.length) {
       return html + '<div class="notice warn">No students yet. <button class="btn small step" data-action="go" data-step="class">Add your class first</button></div>';
     }
@@ -528,19 +529,19 @@
     var bank = classBank(st.cls), gen = genFor(st);
     var vis = visibleStudents(), idx = vis.indexOf(st), nxt = vis[idx + 1];
     var gb = function (g, l) { return '<button type="button" class="chip" data-action="setGender" data-g="' + g + '" aria-pressed="' + (st.gender === g) + '">' + l + '</button>'; };
-    var h = '<div class="card"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '') + ' · ' + bank.meta.subject_label) + '</span></div>' +
+    var h = '<div class="card dhead"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '') + ' · ' + bank.meta.subject_label) + '</span></div>' +
       '<div class="row"><span class="small muted">Pronouns</span>' + gb('M', 'he/him') + gb('F', 'she/her') + gb('N', 'they/them') +
       '<button type="button" class="chip" data-action="flag" data-id="' + esc(st.id) + '" aria-pressed="' + !!st.review + '">Flag to review</button></div></div></div>';
-    h += '<div class="dcols"><div><div class="card">';
+    h += '<div class="dcols"><div><div class="card chipcard"><div class="chipgrid">';
     bank.categories.forEach(function (c) {
       var picks = st.picks[c.id] || [];
-      h += '<div class="cat-head"><strong>' + esc(c.label) + '</strong><span class="small muted">' + (c.select === 'one' ? 'choose one' : 'choose up to ' + c.max) + '</span></div><div class="chips">' +
+      h += '<div class="catblock' + (UI.addOwn === c.id ? ' wide' : '') + '"><div class="cat-head"><strong>' + esc(c.label) + '</strong><span class="small muted">' + (c.select === 'one' ? 'choose one' : 'up to ' + c.max) + '</span></div><div class="chips">' +
         c.options.map(function (o) {
           return '<button type="button" class="chip" data-action="pick" data-cat="' + esc(c.id) + '" data-opt="' + esc(o.id) + '" aria-pressed="' + (picks.indexOf(o.id) >= 0) + '">' + esc(o.label) + '</button>';
-        }).join('') + '</div>';
-      h += (UI.addOwn === c.id) ? ownFormHTML(c, bank) : '<div class="chips" style="margin-top:-6px"><button type="button" class="chip add" data-action="openOwn" data-ocat="' + esc(c.id) + '">+ Add your own choice</button></div>';
+        }).join('') + (UI.addOwn === c.id ? '' : '<button type="button" class="chip add" data-action="openOwn" data-ocat="' + esc(c.id) + '" title="Write your own choice for ' + esc(c.label) + '">+ Your own</button>') + '</div>' +
+        (UI.addOwn === c.id ? ownFormHTML(c, bank) : '') + '</div>';
     });
-    h += '</div></div>';
+    h += '</div></div></div>';
     var stale = st.useEdited && st.editedFrom != null && st.editedFrom !== gen.comment;
     h += '<div class="preview"><div class="row spread"><strong>Comment for ' + esc(st.first) + '</strong><div class="row">' +
       (gen.comment.length > bank.meta.max_chars ? '<button class="btn small step" data-action="shorten" data-id="' + esc(st.id) + '">Shorten to fit</button>' : '') +
@@ -548,7 +549,7 @@
       '<button class="btn ghost small" data-action="copyOne" data-id="' + esc(st.id) + '">Copy</button></div></div>';
     if (stale) h += '<div class="notice warn" style="margin-top:8px">You edited this comment, and the ticks have changed since. <button class="btn small step" data-action="regen" data-id="' + esc(st.id) + '">Use the new generated comment</button> <button class="btn ghost small" data-action="keepEdit" data-id="' + esc(st.id) + '">Keep my edit</button></div>';
     var pre = preambleFor(st);
-    if (pre) h += '<div class="small muted" style="margin-top:6px">Opening paragraph, added when you copy: ' + esc(pre) + '</div>';
+    if (pre) h += '<div class="small muted" style="margin-top:6px"><b>Preamble</b> (goes before this comment when you copy): ' + esc(pre) + '</div>';
     h += '<textarea data-ta="' + esc(st.id) + '" aria-label="Comment for ' + esc(st.first) + '" placeholder="Tick something above and the comment appears here. You can also type your own.">' + esc(textFor(st)) + '</textarea>' +
       '<div id="cnt-' + esc(st.id) + '">' + countHTML(textFor(st), pre, bank) + '</div>' +
       '<div class="row spread" style="margin-top:8px"><span class="small muted">Typing here keeps your edit. Changing ticks afterwards asks before replacing it.</span>' +
@@ -575,7 +576,13 @@
       '<div class="filters" style="margin-top:10px">' + (codes.length > 1 ? pill('classFilter', 'all', 'All classes', UI.classFilter) + codes.map(function (c) { return pill('classFilter', c, c, UI.classFilter); }).join('') + '<span style="width:12px"></span>' : '') +
       pill('commentFilter', 'all', 'All', UI.commentFilter) + pill('commentFilter', 'todo', 'No comment yet', UI.commentFilter) + pill('commentFilter', 'flag', 'Flagged', UI.commentFilter) + pill('commentFilter', 'over', 'Over the limit', UI.commentFilter) + '</div>';
     if (!list.length) html += '<div class="notice">No students match this filter.</div>';
+    var lastCls = null;
     list.forEach(function (st) {
+      if (st.cls !== lastCls) {
+        lastCls = st.cls;
+        html += '<div class="card prebox"><label class="f" for="cpre-' + esc(st.cls) + '" style="margin-top:0">Preamble for ' + esc(st.cls) + '</label>' +
+          '<textarea id="cpre-' + esc(st.cls) + '" data-bindcls="' + esc(st.cls) + '" style="min-height:60px" placeholder="Goes before every comment in this class when you copy or download.">' + esc(ensureClass(st.cls).preamble) + '</textarea></div>';
+      }
       var bank = bankFor(st.cls), pre = preambleFor(st), has = hasComment(st);
       html += '<div class="ccard' + (st.review ? ' flag' : '') + (has ? '' : ' empty') + '"><div class="row spread"><strong>' + esc(st.first + ' ' + st.last) + '</strong>' +
         '<span class="muted small">' + esc(st.cls + (st.block ? ' · ' + st.block : '')) + '</span></div>' +
@@ -832,7 +839,7 @@
       copyText(rows.join('\n')).then(function () { flash(t, 'Copied ' + rows.length); });
     },
     downloadCsv: function () {
-      var rows = [['First name', 'Last name', 'Class', 'Block', 'Comment', 'Characters', 'Comment with opening paragraph']];
+      var rows = [['First name', 'Last name', 'Class', 'Block', 'Comment', 'Characters', 'Comment with preamble']];
       sortedStudents(S.students).forEach(function (s) { var c = textFor(s); rows.push([s.first, s.last, s.cls, s.block, c, c.length, fullText(s)]); });
       download('report-comments.csv', rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n'), 'text/csv');
     },
@@ -924,6 +931,7 @@
       if (S.step === 'students') renderList();
     } else if (t.dataset.bindcls) {
       ensureClass(t.dataset.bindcls).preamble = t.value; save();
+      S.students.forEach(function (x) { if (x.cls === t.dataset.bindcls) updateCounts(x.id); });
     } else if (t.dataset.bind && t.tagName !== 'SELECT') {
       applyBind(t, false);
     }

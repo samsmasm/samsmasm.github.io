@@ -30,6 +30,12 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 - No fixed trait list in the code: the chips on screen come from the bank assigned to the student's class.
 - The engine is its own file so it can be tested without a browser (the old tool's single file broke silently once; `smoke.mjs` fails on any console error).
 
+## Layout
+
+The students page is fitted to Sam's 13-inch MacBook Air (screen 1470 x 956, so about 1470 x 830 in a browser window): full width, a slim one-line step header, no status bar (Save and Backup are in the menu), ticks in auto-fit columns, the comment in a 360px column on the right. `smoke.mjs` fails if any tick button or the comment box needs scrolling at 1470 x 830.
+
+The preamble (per class, goes before every comment when copying or downloading) is edited on the class page and at the top of each class on the comments page.
+
 ## Storage
 
 `localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.

@@ -27,6 +27,12 @@ await snap('1-welcome');
 
 await page.click('[data-action=startSample]');
 await page.waitForSelector('#detail .preview textarea');
+// On a 13-inch MacBook Air browser window (about 1470 x 830) every tick button and the comment fit without scrolling
+await page.setViewportSize({ width: 1470, height: 830 });
+const lowest = await page.evaluate(() => Math.max(...[...document.querySelectorAll('#detail .chip, #detail .preview textarea')].map(e => e.getBoundingClientRect().bottom)));
+if (lowest > 830) fail('students page needs scrolling at 1470x830: lowest element at ' + Math.round(lowest));
+await snap('2b-students-macbook');
+await page.setViewportSize({ width: 1200, height: 900 });
 let ta = await page.inputValue('#detail textarea');
 if (!ta.includes('Alex')) fail('sample comment should mention Alex, got: ' + ta);
 await snap('2-students');
@@ -61,6 +67,8 @@ await snap('3-shortened');
 await page.click('[data-action=go][data-step=comments]');
 await page.waitForSelector('.ccard');
 if ((await page.$$('.ccard')).length !== 6) fail('expected 6 comment cards');
+await page.fill('#cpre-SAMPLE', 'This term we studied markets.');
+if (!(await page.textContent('#cnt-alex_rivera_sample_a')).includes('with the preamble')) fail('preamble count missing');
 await snap('4-comments');
 
 // Class step, add students by pasting plain names
@@ -91,7 +99,7 @@ if (!/up to date/.test(await page.textContent('#status'))) fail('status after ba
 await page.click('.mast nav [data-step=students]');
 await page.click('#list .item >> text=Sarah');
 await page.click('#detail .chip[data-cat=effort]:not([aria-pressed=true])');
-if (!/Changes since your last backup/.test(await page.textContent('#status'))) fail('status should warn after a change');
+if (!/due/i.test(await page.textContent('#nav [data-action=backup]'))) fail('menu should show backup due after a change');
 
 // Add your own choice while ticking
 await page.click('[data-action=openOwn][data-ocat=strengths]');
@@ -105,12 +113,14 @@ if ((await own.getAttribute('aria-pressed')) !== 'true') fail('own choice should
 if (!(await page.inputValue('#detail textarea')).includes('resilience under pressure')) fail('own wording missing from comment: ' + await page.inputValue('#detail textarea'));
 
 // Restore from the backup file puts the earlier state back (no Resilient choice)
+await page.click('.mast nav [data-step=class]');
+if (!/Changes since your last backup/.test(await page.textContent('#status'))) fail('class page status should warn after a change');
 await page.setInputFiles('#status input[type=file]', backupPath);
 await page.waitForSelector('text=Backup restored');
 await page.click('.mast nav [data-step=students]');
 await page.click('#list .item >> text=Sarah');
 if (await page.locator('#detail .chip', { hasText: 'Resilient' }).count()) fail('restore did not roll back');
-if (!/up to date/.test(await page.textContent('#status'))) fail('status after restore');
+if (/due/i.test(await page.textContent('#nav [data-action=backup]'))) fail('backup should not be due right after restore');
 
 // Old (version 2) bank: loads, and the understanding x effort pairing wording is editable
 await page.click('.mast nav [data-step=class]');
