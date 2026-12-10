@@ -1,0 +1,50 @@
+# Report comments v2 (`/reports2`)
+
+A rebuild of the report comment generator (`/reports`, which stays untouched and in use). Started 2026-12-10 from Sam's list: a get-started pitch page, a three-step flow with a colour per step, a live editable comment beside the ticks, and flexible categories per class. Neutral branding (any teacher), IB wording lives only in the banks.
+
+**Do not edit `/reports`.** It works and Sam uses it. reports2 shares nothing with it, uses its own storage key, and can be deleted without affecting it.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | Shell only: masthead, `#app`, footer. Noindex until Sam says otherwise. |
+| `styles.css` | Option B (paper and ink) from `AESTHETIC.md`. Step colours: 1 blue, 2 green, 3 brown, set by `body[data-step]`. |
+| `engine.js` | Pure functions, no DOM: `generate`, `validateBank`, `normaliseBank`, `longestPossible`, `parseStudents`, `convertV2`. Test in Node. |
+| `bank.js` | THE BANK SLOT. `window.RCG_BUNDLED_BANKS`. Currently a placeholder bank. Sam will replace it with a real one; see `BANK-SPEC.md`. |
+| `app.js` | The interface: welcome, class, students, comments, bank editor. |
+| `BANK-SPEC.md` | The bank format and what the real bank needs. |
+| `test/` | `run.sh` runs `engine.test.mjs` then `smoke.mjs` (headless Chromium, needs Playwright). |
+
+## How it differs from `/reports`
+
+- Banks are lists of categories (format version 3), not a fixed grid. Teachers add, rename, reorder and delete categories per class in the app (step 1, Edit categories). A class can have its own copy of a bank.
+- Old (version 2) banks load and are converted by `convertV2`. Tested in `engine.test.mjs`.
+- No fixed trait list in the code: the chips on screen come from the bank assigned to the student's class.
+- The engine is its own file so it can be tested without a browser (the old tool's single file broke silently once; `smoke.mjs` fails on any console error).
+
+## Storage
+
+`localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Backup and restore is a JSON download or upload (step 1, Save and restore). Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.
+
+## Student ID
+
+`first_last_class_block`, lowercased, spaces to underscores. Re-adding the same student keeps their ticks.
+
+## Rules
+
+- Writing: no em dashes anywhere (UI text, banks, docs).
+- Buttons that delete use two clicks ("Click again to confirm"), never pop-up dialogs.
+- Selected states always show a tick or a word, never colour alone. No pill shapes.
+- When the bundled bank in `bank.js` changes, the app adds it as a new bank on next load (matched by a hash); existing students keep their old bank until reassigned in step 1.
+
+## Not built yet
+
+- Repeat detector across a class, worst-case length per class, and the grade-scale presets from the monetisation plan.
+- Importing a student's saved data from the old tool.
+- Pairs wording (understanding x effort) is not editable in the app, only via JSON; the editor shows the pieces but not the combined text.
+- A licence or free-tier cap (only matters if it is sold).
+
+## Testing
+
+`reports2/test/run.sh` (add a screenshot folder as an argument to keep PNGs). Needs `playwright` resolvable, for example `NODE_PATH=$(npm root -g)`.
