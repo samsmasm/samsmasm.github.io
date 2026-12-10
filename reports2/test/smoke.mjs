@@ -201,6 +201,8 @@ if (!prompt.includes('my class "ECON"') || !/"class_codes": \[\s*"ECON"\s*\]/.te
 if (!prompt.includes('"label": "Skill strengths"') || !prompt.includes('"label": "Skills to develop"')) fail('prompt missing the skill categories');
 if (!prompt.includes('"label": "Drawing and explaining diagrams"')) fail('ECON class should get the IB skill list');
 if ((await page.inputValue('#b-skills')) !== 'ib') fail('skill set should follow the ECON class');
+if (/ask me for the skills/i.test(prompt)) fail('prompt should not ask for skills now that they are in the JSON');
+if (!prompt.includes('the options are skills I have already chosen') || !prompt.includes('"[NAME] is now developing"')) fail('prompt should explain the skill categories');
 // Pretend to be the chatbot: fill in every text and paste the reply back for ECON
 const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
 skel.meta.subject_label = 'Built Bank'; skel.meta.skills_phrase = 'core skills';

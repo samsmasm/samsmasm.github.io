@@ -778,22 +778,32 @@
   function builderPrompt() {
     var B = builder(), sk = builderSkeleton(), target = sk.meta.max_chars;
     var firstMany = sk.categories.filter(function (c) { return c.combos; }).map(function (c) { return '"' + c.label + '"'; });
+    var skillCats = sk.categories.filter(function (c) { return c.id === 'skill_strengths' || c.id === 'skill_develop'; });
+    var skillNote = '';
+    if (skillCats.length) {
+      var ex = skillCats[0].options.slice(0, 2).map(function (o) { return '"' + o.label + '"'; }).join(' and ');
+      skillNote = '- ' + skillCats.map(function (c) { return '"' + c.label + '"'; }).join(' and ') + ': the options are skills I have already chosen (for example ' + ex + '). ' +
+        'For each, write a short phrase that names the skill in this subject\'s terms, so it reads naturally after the lead' +
+        (skillCats.length > 1 ? ' ("' + skillCats.map(function (c) { return c.lead; }).join('" and "') + '")' : ' ("' + skillCats[0].lead + '")') +
+        '. Strengths are things done well; skills to develop are framed as growth, not weakness. Keep each phrase to 3 to 8 words.\n';
+    }
     return 'I am a teacher writing end-of-term report comments. Please write the wording for my comment bank.\n\n' +
-      (up(B.cls || B.subject) ? 'This bank is for my class "' + up(B.cls || B.subject) + '". If that is a code rather than a subject name, ask me what the subject is.' : 'First ask me which subject this is for.') +
-      ' Also ask me for the skills students develop in it (4 to 8 words, used for [SUBJECT_SKILLS]), and offer to match my style if I paste two or three of my own past report comments.\n\n' +
-      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" (the subject name) and "skills_phrase". ' +
+      (up(B.cls || B.subject) ? 'This bank is for my class "' + up(B.cls || B.subject) + '". If that is a code rather than a subject name, ask me what the subject is first.' : 'First ask me which subject this is for.') +
+      ' Then offer to match my style if I paste two or three of my own past report comments. Ask me nothing else: everything else you need is below.\n\n' +
+      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" (the subject name) and "skills_phrase" (4 to 8 words on the skills this subject builds, for example "economic analysis and evaluation"; it fills [SUBJECT_SKILLS]). ' +
       'Keep every category, option, id, label, class code and setting exactly as given: do not add, remove, rename or reorder anything. You may reword "lead" and "tail" to suit the style.\n\n' +
       'How the text is used:\n' +
       '- mode "sentences": each ticked option is its own full sentence.\n' +
       '- mode "list": options are short phrases joined into one sentence after "lead" (and before "tail"), for example "[NAME] would benefit from reading widely and preparing before each class." List phrases have no full stop.\n' +
       '- mode "first": only one option is used, so each is a full sentence.\n' +
+      skillNote +
       (firstMany.length ? '- For ' + firstMany.join(', ') + ', also fill "combos": one sentence for each pair of options ticked together, keyed by the two ids in alphabetical order joined with + (for example "group+quiet").\n' : '') +
       (sk.pairs ? '- Fill "pairs": one sentence for every combination of an Understanding option and an Effort option, keyed "understandingId+effortId" (for example "strong+consistent"). It is used instead of the two separate sentences.\n' : '') +
       '\nLength: a typical comment has one option ticked in every category and two options ticked in one category. That typical comment must be no longer than ' + target +
       ' characters, including the student\'s name. Aim for about ' + Math.round(target * 0.9) + ', and check the longest options against this before you finish.\n\n' +
       'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Students may be he, she or they, so never write he, she, his or her. ' +
       'Every sentence starts with [NAME] or a _CAP placeholder (never [THEIR], [THEY] or [THEM]) and ends with a full stop.\n\n' +
-      'Style: warm and strengths-based; frame weaknesses as next steps, never "is distracted" or "needs to try harder". Across a whole comment the name should appear 2 or 3 times, and consecutive sentences should not both start with the name. No em dashes: use commas, semicolons or new sentences.\n\n' +
+      'Style: warm and strengths-based; frame weaknesses as next steps, never "is distracted" or "needs to try harder". Across a whole comment the name should appear 2 or 3 times, and consecutive sentences should not both start with the name. Use US spelling (for example "analyze", "organize"). No em dashes: use commas, semicolons or new sentences.\n\n' +
       'Output only the completed JSON in one code block.\n\n' + JSON.stringify(sk, null, 2);
   }
   function builderHTML(codes) {
