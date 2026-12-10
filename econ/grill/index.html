@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grill · graph drill</title>
+<meta name="description" content="Drill IB Economics government intervention diagrams: price ceilings, price floors, indirect taxes, subsidies and the four kinds of externality.">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --char: #1f0e0a;      /* charcoal */
+    --deep: #7a1409;      /* deep ember red */
+    --red: #c0281b;
+    --orange: #e8590c;
+    --amber: #f59f00;
+    --tint: #fff1e6;      /* glow behind blocks */
+    --muted: #7a5a50; --good: #2b8a3e; --bad: #c0281b;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --block: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--char); font-family: var(--sans); }
+  .mast {
+    display: flex; align-items: center; gap: 16px; padding: 14px 16px;
+    background:
+      radial-gradient(ellipse at 18% 120%, #f59f00 0%, transparent 45%),
+      radial-gradient(ellipse at 70% 130%, #e8590c 0%, transparent 55%),
+      linear-gradient(160deg, #3a0d07 0%, #7a1409 45%, #c0281b 100%);
+    border-bottom: 6px solid var(--amber);
+  }
+  .mast a { flex: none; }
+  .mast img { width: 72px; height: 72px; border-radius: 12px; border: 3px solid var(--char); background: #fff; display: block; }
+  .brand { flex: 1; min-width: 0; }
+  .brand .title { font-family: var(--block); font-size: 44px; color: #fff; line-height: .95; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
+  .brand .sub { font-size: 13px; font-weight: 600; color: #ffd8a8; margin-top: 4px; letter-spacing: .04em; text-transform: uppercase; }
+  .level { display: flex; border: 3px solid var(--char); border-radius: 6px; overflow: hidden; }
+  .level button {
+    font: 400 18px var(--block); letter-spacing: .05em; color: #ffd8a8; background: rgba(0,0,0,.25); border: none;
+    padding: 6px 14px; cursor: pointer;
+  }
+  .level button.on { color: var(--char); background: var(--amber); }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+  h2 { font-family: var(--block); font-weight: 400; color: var(--deep); font-size: 30px; letter-spacing: .03em; text-transform: uppercase; margin: 6px 0 4px; }
+  .lede { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+  table.grid { width: 100%; border-collapse: separate; border-spacing: 4px; margin: 8px -4px 18px; }
+  .grid th { font: 400 14px var(--block); color: var(--deep); text-align: center; padding: 4px 2px; letter-spacing: .06em; text-transform: uppercase; }
+  .grid th:first-child { text-align: left; }
+  .grid td { padding: 0; text-align: center; }
+  .grid td.row { padding: 0; }
+  .grid .topicbtn {
+    width: 100%; text-align: left; font: 400 18px var(--block); color: #fff; background: var(--deep); padding: 11px 10px;
+    border: 2.5px solid var(--deep); border-radius: 4px; letter-spacing: .03em; text-transform: uppercase;
+  }
+  .grid .topicbtn:hover { background: var(--red); }
+  .grid .skillbtn {
+    font: 400 14px var(--block); color: var(--deep); background: none; border: none; border-bottom: 3px solid var(--amber);
+    padding: 4px 2px; letter-spacing: .06em; text-transform: uppercase; width: auto;
+  }
+  .grid .skillbtn:hover { color: var(--orange); background: none; }
+  .grid .sectbtn { font-size: 15px; color: var(--orange); }
+  .grid .sectbtn:hover { color: var(--deep); }
+  .grid button {
+    width: 100%; padding: 11px 2px; background: var(--tint); border: 2.5px solid var(--char); border-radius: 4px; cursor: pointer;
+    font: 800 16px var(--sans); color: #b8a49c;
+  }
+  .grid button:hover { background: #ffd8a8; }
+  .grid th.sect { text-align: left; font-size: 15px; color: var(--orange); padding: 12px 2px 0; }
+  .grid .topicbtn.mix { background: var(--amber); color: var(--char); border-color: var(--char); }
+  .grid .topicbtn.mix:hover { background: #ffc94d; }
+  .grid button.mix { background: #ffe3a3; }
+  .s-good { color: var(--good) !important; } .s-mid { color: var(--orange) !important; } .s-bad { color: var(--bad) !important; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    font: 400 19px var(--block); letter-spacing: .05em; text-transform: uppercase; padding: 9px 18px; border-radius: 4px; cursor: pointer;
+    border: 3px solid var(--char); background: #fff; color: var(--char);
+  }
+  .btn:hover { background: #ffd8a8; }
+  .btn.primary { background: var(--red); color: #fff; }
+  .btn.primary:hover { background: var(--orange); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .reset { background: none; border: none; color: #c4b0a8; font-size: 12px; cursor: pointer; margin-top: 22px; padding: 0; }
+
+  .crumb { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .crumb a { color: var(--red); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
+  .streak { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .streak b { color: var(--orange); font: 400 24px var(--block); }
+  .context { font-size: 12px; font-weight: 700; color: var(--orange); letter-spacing: .08em; text-transform: uppercase; margin: 12px 0 2px; }
+  .prompt { font-size: 20px; font-weight: 800; margin: 4px 0 6px; line-height: 1.3; }
+  .eqs { font-family: Georgia, serif; font-size: 16px; color: var(--deep); margin: 2px 0 4px; }
+  .stepcount { font-size: 12px; color: var(--muted); }
+  .chart { width: 100%; max-width: 640px; display: block; margin: 4px auto 0; user-select: none; -webkit-user-select: none; }
+  .chart text { font-family: var(--sans); }
+  .controls { margin: 10px 0; min-height: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: 700 15px var(--sans); padding: 7px 12px; border-radius: 4px; cursor: pointer;
+    border: 2.5px solid var(--char); background: #fff; color: var(--char);
+  }
+  .chip.sel { background: var(--orange); color: #fff; }
+  .chip.used { opacity: .25; }
+  .chip, .slot { touch-action: none; }
+  .dragghost { position: fixed; z-index: 10; pointer-events: none; transform: translate(-50%, -60%); background: var(--orange); color: #fff; }
+  .slot.over rect { fill: #ffd8a8; stroke-width: 3; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    text-align: left; font: 600 16px var(--sans); padding: 11px 14px; border-radius: 4px; cursor: pointer;
+    border: 2.5px solid var(--char); background: #fff; color: var(--char);
+  }
+  .opt:hover:not(:disabled) { background: var(--tint); }
+  .opt.right { border-color: var(--good); background: #e3f4e6; }
+  .opt.wrong { border-color: var(--bad); background: #fde3df; }
+  .num { display: flex; gap: 8px; align-items: center; font-size: 20px; font-weight: 700; }
+  .num input { font: 700 20px var(--sans); width: 150px; padding: 8px 10px; border: 3px solid var(--char); border-radius: 4px; }
+  .num input:focus { outline: 3px solid var(--amber); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .feedback { margin: 10px 0; }
+  .verdict { font: 400 28px var(--block); letter-spacing: .04em; text-transform: uppercase; }
+  .verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); }
+  #report-link { margin-top: 26px; }
+  .report { margin-top: 22px; padding: 14px; border: 2.5px solid var(--char); border-radius: 4px; background: var(--tint); }
+  .report-title { font: 400 18px var(--block); color: var(--deep); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+  .report textarea { width: 100%; margin: 10px 0; font: 15px var(--sans); padding: 8px; border: 2px solid var(--char); border-radius: 4px; }
+  .report .chip { font-size: 14px; }
+  .tip { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .giveup { background: none; border: none; padding: 0; margin-top: 10px; font: 600 13px var(--sans); color: var(--muted); text-decoration: underline; cursor: pointer; }
+  details { margin-top: 6px; font-size: 15px; color: #3a2a24; line-height: 1.5; }
+  summary { cursor: pointer; color: var(--red); font-weight: 700; font-size: 14px; }
+  footer { text-align: center; font-size: 11px; color: #c4b0a8; border-top: 6px solid var(--deep); padding: 14px 16px; }
+  footer a { color: #b09a92; }
+
+  /* chart pieces */
+  .cand { cursor: pointer; }
+  .cand .vis { stroke: #d6cbc6; stroke-width: 3.5; }
+  .cand:hover .vis { stroke: #9a857c; }
+  .cand.sel .vis { stroke: #111; }
+  .cand.right .vis { stroke: var(--good); }
+  .cand.wrong .vis { stroke: var(--bad); }
+  .cand .hit { stroke: transparent; stroke-width: 22; }
+  .cell { fill: transparent; cursor: pointer; }
+  .cell:hover { fill: rgba(232,89,12,.12); }
+  .cell.sel { fill: rgba(245,159,0,.55); }
+  .cell.right { fill: rgba(43,138,62,.45); }
+  .cell.missed { fill: rgba(43,138,62,.22); stroke: var(--good); stroke-width: 2; stroke-dasharray: 5 3; }
+  .cell.wrong { fill: rgba(192,40,27,.40); }
+  .slot { cursor: pointer; }
+  .slot rect { fill: #fff; stroke: var(--char); stroke-width: 2; }
+  .slot:hover rect { fill: var(--tint); }
+  .slot.right rect { stroke: var(--good); fill: #e3f4e6; }
+  .slot.wrong rect { stroke: var(--bad); fill: #fde3df; }
+  .noclick { pointer-events: none; }
+  @media (max-width: 520px) {
+    .mast { gap: 10px; }
+    .mast img { width: 56px; height: 56px; }
+    .brand .title { font-size: 34px; }
+    .brand .sub { font-size: 11px; }
+    .prompt { font-size: 18px; }
+    .grid button { font-size: 14px; }
+    .grid th { font-size: 11px; }
+    /* keep the whole grid inside a phone screen (it used to run off the right edge) */
+    .grid .skillbtn { font-size: 11px; letter-spacing: 0; }
+    .grid .sectbtn { font-size: 14px; }
+    .grid .topicbtn { font-size: 15px; padding: 9px 7px; }
+    .chart { width: calc(100% + 24px); max-width: none; margin: 4px -12px 0; }
+  }
+</style>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap"><link rel="stylesheet" href="/econ/bar.css?v=6d34f321"></head>
+<body><div id="econ-bar" class="econ-grill"><a class="econ-brand" href="/econ/"><img src="/geocornsmall.png" alt="">Economics</a><a href="/econ/#home">Home</a><a href="/econ/#learn">Learn</a><a href="/econ/#remember">Remember</a><a href="/econ/#practise" aria-current="true">Practise and write</a><a href="/econ/#ia">IA</a><a href="/econ/#explore">Explore</a><a class="econ-site" href="/">unisam.nz</a></div><script>(function(){var b=document.getElementById("econ-bar"),a=b.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>b.clientWidth)b.scrollLeft=a.offsetLeft-60})()</script>
+<header class="mast">
+  <a href="./" onclick="showHome(); return false;"><img src="logo.jpg" alt="Grill"></a>
+  <div class="brand">
+    <div class="title" onclick="showHome()">Grill</div>
+    <div class="sub">Graph drill: IB Economics diagrams</div>
+  </div>
+  <nav class="level" aria-label="Level">
+    <button data-level="SL" onclick="setLevel('SL')">SL</button>
+    <button data-level="HL" onclick="setLevel('HL')">HL</button>
+  </nav>
+</header>
+
+<main id="home">
+  <h2>Pick a drill</h2>
+  <div class="actions">
+    <button class="btn primary" onclick="startDrill('mix')">Totally random</button>
+    <button class="btn" onclick="startDrill('weak')">Practise my weakest</button>
+  </div>
+  <p class="lede" style="margin-top:16px">Or tap a section, a topic, a skill, or one box. Scores are your last 10 tries.</p>
+  <table class="grid" id="grid"></table>
+  <button class="reset" id="reset-btn" onclick="resetProgress()">Reset my progress</button>
+</main>
+
+<main id="drill" hidden>
+  <div class="crumb">
+    <a onclick="showHome()">&larr; All drills</a>
+    <span class="streak" id="streak"></span>
+  </div>
+  <div class="context" id="context"></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="eqs" id="eqs"></div>
+  <div class="stepcount" id="stepcount"></div>
+  <svg class="chart" id="chart" viewBox="0 0 610 462"></svg>
+  <div class="controls" id="controls"></div>
+  <div class="actions">
+    <button class="btn primary" id="check-btn" onclick="check()">Check</button>
+    <button class="btn" id="skip-btn" onclick="newQuestion()">Skip question</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions"><button class="btn primary" id="next-btn" onclick="nextStep()" hidden>Next</button></div>
+  <button class="giveup" id="report-link" onclick="toggleReport()">Report a problem with this question</button>
+  <div class="report" id="report" hidden>
+    <div class="report-title">What’s wrong?</div>
+    <div class="chips" id="report-reasons">
+      <button class="chip" data-reason="The answer is wrong">The answer is wrong</button>
+      <button class="chip" data-reason="The graph looks wrong">The graph looks wrong</button>
+      <button class="chip" data-reason="The question is confusing">It’s confusing</button>
+      <button class="chip" data-reason="Something else">Something else</button>
+    </div>
+    <textarea id="report-text" rows="2" maxlength="1000" placeholder="Anything else? (optional)"></textarea>
+    <input id="report-website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <div class="actions">
+      <button class="btn primary" id="report-send" onclick="sendReport()">Send</button>
+      <button class="btn" onclick="toggleReport(false)">Cancel</button>
+    </div>
+    <div class="hint">Sends this question and your answer so far. Nothing else.</div>
+    <div class="hint" id="report-msg"></div>
+  </div>
+</main>
+
+<script data-goatcounter="https://samsmasm.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<footer>Built by Sam G · all vibe coded · progress is saved in this browser only · <a href="/econ/">unisam.nz</a></footer>
+
+<script>
+// ---------- basics ----------
+const GX = 12, GY = 14;                 // grid: x = quantity / 10, y = price in $
+const OX = 72, OY = 398, SX = 36, SY = 25;
+const X = x => OX + x * SX, Y = y => OY - y * SY;
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const isInt = v => Math.abs(v - Math.round(v)) < 1e-9;
+const money = v => '$' + fmt(v);
+const fmt = v => (Math.round(v * 100) / 100).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const KINDS = { tax: 'Indirect tax', subsidy: 'Subsidy', ceiling: 'Price ceiling', floor: 'Price floor',
+  negprod: 'Negative production externality', posprod: 'Positive production externality', negcons: 'Negative consumption externality', poscons: 'Positive consumption externality',
+  minwage: 'Minimum wage', rev: 'PED and total revenue', dshift: 'Change in demand', sshift: 'Change in supply', lshift: 'Fall in labour demand', imports: 'Imports', exports: 'Exports' };
+const PRICE_KINDS = ['tax', 'subsidy', 'ceiling', 'floor', 'minwage'];
+const SKILLS = { draw: 'Draw', label: 'Label', shade: 'Shade', effects: 'Effects', calc: 'Calculate' };
+const LS_KEY = 'grill_v1';
+
+let store = loadStore();
+function loadStore() {
+  try { const s = JSON.parse(localStorage.getItem(LS_KEY)); if (s && s.scores) return s; } catch (e) {}
+  return { level: 'SL', scores: {} };
+}
+function saveStore() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+function record(key, ok) {
+  const a = store.scores[key] || [];
+  a.push(ok ? 1 : 0); while (a.length > 10) a.shift();
+  store.scores[key] = a; saveStore();
+}
+function skillList() { return Object.keys(SKILLS); }
+// SL reads values off the graph instead of calculating (same column, same scores)
+function skillName(s) { return s === 'calc' && store.level === 'SL' ? 'Read graph' : SKILLS[s]; }
+
+// ---------- lines ----------
+const fLine = (k, m) => ({ t: 'f', k, m });   // y = k + m x
+const hLine = y => ({ t: 'h', y });
+const vLine = x => ({ t: 'v', x });
+function seg(L) {
+  if (L.t === 'h') return [[0, L.y], [GX, L.y]];
+  if (L.t === 'v') return [[L.x, 0], [L.x, GY]];
+  let lo = 0, hi = GX;
+  if (L.m !== 0) {
+    const xa = (0 - L.k) / L.m, xb = (GY - L.k) / L.m;
+    lo = Math.max(lo, Math.min(xa, xb)); hi = Math.min(hi, Math.max(xa, xb));
+  } else if (L.k < 0 || L.k > GY) return null;
+  if (hi - lo < 1e-9) return null;
+  return [[lo, L.k + L.m * lo], [hi, L.k + L.m * hi]];
+}
+function abc(L) {
+  if (L.t === 'h') return [0, 1, -L.y];
+  if (L.t === 'v') return [1, 0, -L.x];
+  return [L.m, -1, L.k];
+}
+
+// ---------- markets ----------
+function baseMarket() {
+  for (;;) {
+    const b = pick([0.5, 1, 1, 2]), d = pick([0.5, 1, 1, 2]);
+    const xe = 4 + rnd(4), ye = 4 + rnd(5);
+    const a = ye + b * xe, c = ye - d * xe;
+    if (!isInt(a) || !isInt(c) || a > GY || c < 0) continue;
+    return { a, b, c, d, xe, ye };
+  }
+}
+const Dy = (s, x) => s.a - s.b * x, Sy = (s, x) => s.c + s.d * x;
+const Dx = (s, y) => (s.a - y) / s.b, Sx = (s, y) => (y - s.c) / s.d;
+
+function genTax() {
+  for (;;) {
+    const m = baseMarket(), k = pick([1, 2, 3]);
+    const xt = m.xe - k, Pc = m.ye + m.b * k, Pp = m.ye - m.d * k, t = k * (m.b + m.d);
+    if (xt < 2 || !isInt(Pc) || !isInt(Pp) || !isInt(t) || t > 6) continue;
+    return { ...m, kind: 'tax', xt, Pc, Pp, t };
+  }
+}
+function genSubsidy() {
+  for (;;) {
+    const m = baseMarket(), k = pick([1, 2, 3]);
+    const xs = m.xe + k, Pc = m.ye - m.b * k, Pp = m.ye + m.d * k, s = k * (m.b + m.d);
+    if (xs > 11 || Pc < 1 || Pp > GY - 1 || !isInt(Pc) || !isInt(Pp) || !isInt(s) || s > 6) continue;
+    return { ...m, kind: 'subsidy', xs, Pc, Pp, s };
+  }
+}
+function controlOK(m, P) {
+  const qs = Sx(m, P), qd = Dx(m, P);
+  return isInt(qs) && isInt(qd) && qs >= 1 && qd >= 1 && qs <= GX && qd <= GX && P >= 1 && P <= GY - 1;
+}
+function genControl(kind) {
+  for (;;) {
+    const m = baseMarket(), dir = kind === 'ceiling' ? -1 : 1;   // 'floor' and 'minwage' sit above equilibrium
+    // the DWL corner (demand above Qs, or supply below Qd) must sit on a gridline so HL can read it
+    const corner = P => kind === 'ceiling' ? Dy(m, Sx(m, P)) : Sy(m, Dx(m, P));
+    const ok = [1, 2, 3, 4, 5].filter(g => controlOK(m, m.ye + dir * g) && Math.abs(Sx(m, m.ye + dir * g) - Dx(m, m.ye + dir * g)) >= 1 && isInt(corner(m.ye + dir * g)));
+    if (!ok.length) continue;
+    const g = pick(ok);
+    const sc = { ...m, kind, gap: g };
+    setControl(sc, m.ye + dir * g);
+    const further = ok.filter(h => h > g);
+    sc.next = further.length ? m.ye + dir * pick(further) : null;
+    return sc;
+  }
+}
+function setControl(sc, P) { sc.P = P; sc.qs = Sx(sc, P); sc.qd = Dx(sc, P); }
+function gen(kind, iv) {
+  if (EXT_KINDS.includes(kind)) return genExt(kind, iv);
+  if (TOPICS[kind]) return TOPICS[kind].gen();
+  return kind === 'tax' ? genTax() : kind === 'subsidy' ? genSubsidy() : genControl(kind);
+}
+
+// ---------- externalities ----------
+// Production: MSB = D, MPC = S, MSC = MPC ± e. Consumption: MPB = D, MSC = S, MSB = MPB ∓ e (labels as IBecon).
+// e is the external cost/benefit per unit, a constant vertical gap. sg = +1 negative externality, −1 positive.
+// Each question picks one intervention (iv) for its type. 'none' is the plain market failure diagram.
+const EXT_KINDS = ['negprod', 'posprod', 'negcons', 'poscons'];
+const isExt = sc => EXT_KINDS.includes(sc.kind);
+// home grid sections in syllabus order; tapping a heading drills only that section's topics (startDrill('sect', index))
+const SECTIONS = [
+  { name: '2.3 Markets', kinds: ['dshift', 'sshift', 'lshift'] },
+  { name: '2.5 Elasticity', kinds: ['rev'] },
+  { name: '2.7 Government intervention', kinds: PRICE_KINDS },
+  { name: '2.8 Externalities', kinds: EXT_KINDS },
+  { name: '4.1 Free trade', kinds: ['imports', 'exports'] },
+];
+const EXT_IVS = {
+  negprod: ['none', 'none', 'tax', 'ptax', 'quota', 'reg'],
+  posprod: ['none', 'none', 'sub', 'psub'],
+  negcons: ['none', 'none', 'tax', 'ptax', 'quota', 'reg', 'edu'],
+  poscons: ['none', 'none', 'sub', 'psub', 'prov', 'adv'],
+};
+const IV_THE = { tax: 'the tax', ptax: 'the tax', sub: 'the subsidy', psub: 'the subsidy', quota: 'the quota', reg: 'the regulation', prov: 'direct provision', edu: 'the education campaign', adv: 'the advertising campaign' };
+const PARTIAL = ['ptax', 'psub', 'reg', 'edu', 'adv'];   // these move the market only part of the way to Q*
+const sgOf = sc => sc.neg ? 1 : -1;
+const mscE = (sc, x, e) => sc.prod ? Sy(sc, x) + sgOf(sc) * e : Sy(sc, x);
+const msbE = (sc, x, e) => sc.prod ? Dy(sc, x) : Dy(sc, x) - sgOf(sc) * e;
+const extNames = sc => sc.prod ? { D: 'MSB = D', S: 'MPC = S', soc: 'MSC', other: 'MSB', priv: 'MPC' } : { D: 'MPB = D', S: 'MSC = S', soc: 'MSB', other: 'MSC', priv: 'MPB' };
+const costWord = sc => sc.neg ? 'external cost' : 'external benefit';
+
+function genExt(kind, iv) {
+  for (let n = 0; ; n++) {
+    if (n > 50000) throw new Error('no market for ' + kind + ' ' + iv);
+    const m = baseMarket(), neg = kind.startsWith('neg'), prod = kind.endsWith('prod'), sg = neg ? 1 : -1;
+    const v = iv || pick(EXT_IVS[kind]);
+    const k = pick([1, 2, 3]), e = k * (m.b + m.d);
+    if (!isInt(e) || e > 6) continue;
+    const part = PARTIAL.includes(v);
+    if (part && k < 2) continue;
+    const j = part ? 1 + rnd(k - 1) : 0, e2 = j * (m.b + m.d);
+    if (!isInt(e2)) continue;
+    const sc = { ...m, kind, iv: v, neg, prod, e, e2, xm: m.xe, Pm: m.ye, xo: m.xe - sg * k, x2: m.xe - sg * j };
+    sc.Po = prod ? Dy(sc, sc.xo) : Sy(sc, sc.xo);
+    if (extOK(sc)) return sc;
+  }
+}
+// Every labelled value and every corner of every shading area must sit on a gridline inside the chart,
+// so SL can read them and HL can calculate from them; labels must not collide.
+function extOK(sc) {
+  const dg = diagramExt(sc), inBox = (x, y) => x >= 0 && x <= GX && y >= 0 && y <= GY;
+  if (dg.lines.some(l => !seg(l.line))) return false;
+  for (const p of dg.points) if (!isInt(p.x) || !isInt(p.y) || p.x <= 0 || p.x >= GX || p.y <= 0 || p.y >= GY) return false;
+  const pys = dg.points.filter(p => p.pn).map(p => p.y), qxs = dg.points.filter(p => p.qn).map(p => p.x);
+  if (new Set(pys).size < pys.length || new Set(qxs).size < qxs.length) return false;
+  for (const c of Object.values(conceptsExt(sc))) for (const [x, y] of c.poly) if (!isInt(x) || !isInt(y) || !inBox(x, y)) return false;
+  return labelsFit(sc);
+}
+
+function diagramExt(sc) {
+  const { a, b, c, d, e, e2, xm, xo, x2, Po } = sc, sg = sgOf(sc), N = extNames(sc);
+  const D = { line: fLine(a, -b), name: N.D }, S = { line: fLine(c, d), name: N.S };
+  const soc = (ee, name) => ({ line: sc.prod ? fLine(c + sg * ee, d) : fLine(a - sg * ee, -b), name: name || N.soc });
+  const m = { x: xm, y: sc.Pm, pn: 'Pm', qn: 'Qm' }, out = { annos: [] };
+  const withName = sc.iv === 'tax' || sc.iv === 'ptax' ? 'S + tax' : 'S + subsidy';
+  switch (sc.iv) {
+    case 'none':
+      out.lines = [D, S, soc(e)]; out.points = [m, { x: xo, y: Po, pn: 'P*', qn: 'Q*' }]; break;
+    case 'tax': case 'sub':
+      // production: the tax/subsidy equals e, so MPC + tax lies exactly on MSC (one line)
+      out.lines = sc.prod ? [D, S, soc(e)] : [D, S, soc(e), { line: fLine(c + sg * e, d), name: withName }];
+      out.points = [m, { x: xo, y: Dy(sc, xo), pn: 'Pc', qn: 'Q*' }, { x: xo, y: Sy(sc, xo), pn: 'Pp' }]; break;
+    case 'ptax': case 'psub':
+      out.lines = [D, S, soc(e), { line: fLine(c + sg * e2, d), name: withName }];
+      out.points = [m, { x: xo, y: Po, qn: 'Q*' }, { x: x2, y: Dy(sc, x2), pn: 'Pc', qn: sc.iv === 'ptax' ? 'Qt' : 'Q2' }, { x: x2, y: Sy(sc, x2), pn: 'Pp' }]; break;
+    case 'quota':
+      // consumers pay what MPB (= D) shows at the quota: Pc. On a production externality that is P* too.
+      out.lines = [D, S, soc(e), { line: vLine(xo), name: 'Quota' }];
+      out.points = sc.prod ? [m, { x: xo, y: Po, pn: 'Pc', qn: 'Q*' }] : [m, { x: xo, y: Dy(sc, xo), pn: 'Pc', qn: 'Q*' }, { x: xo, y: Po }]; break;
+    case 'reg':
+      // the rule cuts the harm per unit: the social curve moves toward the private one
+      out.lines = [D, S, soc(e, N.soc + '₁'), soc(e2, N.soc + '₂')];
+      out.points = [m, { x: xo, y: Po, qn: 'Q*₁' }, { x: x2, y: sc.prod ? Dy(sc, x2) : Sy(sc, x2), qn: 'Q*₂' }]; break;
+    case 'prov':
+      out.lines = [D, S, soc(e), { line: fLine(Dy(sc, xo) - d * xo, d), name: 'S₂' }];
+      out.points = [m, { x: xo, y: Dy(sc, xo), pn: 'P₂', qn: 'Q*' }, { x: xo, y: Po }]; break;
+    case 'edu': case 'adv':
+      out.lines = [{ ...D, name: 'MPB₁' }, S, soc(e), { line: fLine(a - sg * e2, -b), name: 'MPB₂' }];
+      out.points = [m, { x: x2, y: Sy(sc, x2), pn: 'P₂', qn: 'Q₂' }, { x: xo, y: Po, qn: 'Q*' }]; break;
+  }
+  // what the Draw step starts from. A full tax/subsidy on production lands exactly on MSC, so showing
+  // MSC would give the answer away (Sam spotted it): leave it off.
+  const giveaway = sc.prod && (sc.iv === 'tax' || sc.iv === 'sub');
+  out.base = out.lines.slice(0, sc.iv === 'none' || giveaway ? 2 : 3);
+  return out;
+}
+
+function conceptsExt(sc) {
+  const { e, e2, xm, xo, x2, Po } = sc, C = {}, cw = costWord(sc), the = IV_THE[sc.iv], N = extNames(sc), iv = sc.iv;
+  const priv = x => sc.prod ? Sy(sc, x) : Dy(sc, x);
+  const socAt = (x, ee) => sc.prod ? mscE(sc, x, ee) : msbE(sc, x, ee);
+  const band = (q, ee) => [[0, priv(0)], [q, priv(q)], [q, socAt(q, ee)], [0, socAt(0, ee)]];
+  const tri = (q, ox, oy, ee) => [[ox, oy], [q, mscE(sc, q, ee)], [q, msbE(sc, q, ee)]];
+  const quad = (q1, q2, ee) => [[q1, mscE(sc, q1, ee)], [q1, msbE(sc, q1, ee)], [q2, msbE(sc, q2, ee)], [q2, mscE(sc, q2, ee)]];
+  const bandWhy = q => `The ${cw} per unit is the gap between ${N.priv} and ${N.soc}. Over ${q} units it is the band between them from 0 to ${q}.`;
+  const dwlWhy = sc.neg ? 'Units between Q* and Qm cost society more (MSC) than they are worth to it (MSB): the triangle between MSC and MSB.'
+    : 'Units between Qm and Q* are worth more to society (MSB) than they cost (MSC), but the market doesn’t make them: the triangle between MSB and MSC.';
+  const gov = q => {
+    const lo = Math.min(Dy(sc, q), Sy(sc, q)), hi = Math.max(Dy(sc, q), Sy(sc, q)), tax = iv === 'tax' || iv === 'ptax';
+    return { name: tax ? 'government tax revenue' : 'government spending on the subsidy', poly: [[0, lo], [q, lo], [q, hi], [0, hi]],
+      why: `${tax ? 'Tax' : 'Subsidy'} per unit (the gap between Pc and Pp) × the quantity: the rectangle between Pc and Pp.` };
+  };
+  const qNew = iv === 'ptax' ? 'Qt' : iv === 'psub' ? 'Q2' : 'Q₂';
+  if (iv === 'none') {
+    C.dwl = { name: 'the welfare (deadweight) loss', poly: tri(xm, xo, Po, e), why: dwlWhy };
+    C.ext = { name: `the total ${cw} at Qm`, poly: band(xm, e), why: bandWhy('Qm') };
+    C.ext_opt = { name: `the total ${cw} at Q*`, poly: band(xo, e), why: bandWhy('Q*') + (sc.neg ? ' Even the optimum has some: cutting it to zero would cost society more than it saves.' : '') };
+  } else if (['tax', 'sub', 'quota', 'prov'].includes(iv)) {
+    C.dwl = { name: `the welfare loss that ${the} removes`, poly: tri(xm, xo, Po, e), why: dwlWhy + ` With ${the} the market is at Q*, so this loss is gone.` };
+    if (iv === 'tax' || iv === 'sub') C.gov = gov(xo);
+    C.ext_before = { name: `the total ${cw} before ${the}`, poly: band(xm, e), why: bandWhy('Qm') };
+    C.ext_after = { name: `the total ${cw} after ${the}`, poly: band(xo, e), why: bandWhy('Q*') };
+  } else if (iv === 'ptax' || iv === 'psub') {
+    C.dwl = { name: `the welfare loss that remains after ${the}`, poly: tri(x2, xo, Po, e), why: `${'T' + the.slice(1)} is smaller than the ${cw}, so the market only gets to ${qNew}, not Q*. The triangle between MSC and MSB from ${qNew} to Q* is still lost.` };
+    C.dwl_before = { name: `the welfare loss before ${the}`, poly: tri(xm, xo, Po, e), why: dwlWhy };
+    C.gain = { name: `the welfare gained from ${the}`, poly: quad(xm, x2, e), why: `The part of the old welfare loss between Qm and ${qNew}: those units are now ${sc.neg ? 'not made' : 'made'}.` };
+    C.gov = gov(x2);
+    C.ext_before = { name: `the total ${cw} before ${the}`, poly: band(xm, e), why: bandWhy('Qm') };
+    C.ext_after = { name: `the total ${cw} after ${the}`, poly: band(x2, e), why: bandWhy(qNew) };
+  } else if (iv === 'reg') {
+    const P2o = sc.prod ? Dy(sc, x2) : Sy(sc, x2);
+    C.dwl = { name: 'the welfare loss after the regulation', poly: tri(xm, x2, P2o, e2), why: `The ${cw} per unit is smaller now (${N.soc}₂), so the triangle between ${N.soc}₂ and ${N.other} from Q*₂ to Qm is smaller.` };
+    C.dwl_before = { name: 'the welfare loss before the regulation', poly: tri(xm, xo, Po, e), why: dwlWhy.replace(/MSC|MSB/, m => m + '₁') };
+    C.gain = { name: 'the welfare gained from the regulation', poly: [[xo, Po], [xm, socAt(xm, e)], [xm, socAt(xm, e2)], [x2, P2o]], why: `The old welfare loss (with ${N.soc}₁) minus the new one (with ${N.soc}₂).` };
+    C.ext_before = { name: `the total ${cw} before the regulation`, poly: band(xm, e), why: bandWhy('Qm') };
+    C.ext_after = { name: `the total ${cw} after the regulation`, poly: band(xm, e2), why: `The market still makes Qm, but each unit does less harm: the band between ${N.priv} and ${N.soc}₂ from 0 to Qm.` };
+  } else {   // edu, adv: MPB moves part of the way toward MSB
+    C.dwl = { name: `the welfare loss that remains after ${the}`, poly: tri(x2, xo, Po, e), why: `The market moves from Qm to Q₂, but MPB₂ still isn’t MSB. The triangle between MSB and MSC from Q₂ to Q* is still lost.` };
+    C.dwl_before = { name: `the welfare loss before ${the}`, poly: tri(xm, xo, Po, e), why: dwlWhy };
+    C.gain = { name: `the welfare gained from ${the}`, poly: quad(xm, x2, e), why: 'The part of the old welfare loss between Qm and Q₂.' };
+  }
+  return C;
+}
+
+// ---------- the finished diagram ----------
+function diagram(sc) {
+  if (isExt(sc)) return diagramExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].diagram(sc);
+  const D ={ line: fLine(sc.a, -sc.b), name: 'D' }, S = { line: fLine(sc.c, sc.d), name: 'S' };
+  const e = { x: sc.xe, y: sc.ye, pn: 'Pe', qn: 'Qe' };
+  if (sc.kind === 'tax') return {
+    lines: [D, S, { line: fLine(sc.c + sc.t, sc.d), name: 'S + tax' }],
+    points: [e, { x: sc.xt, y: sc.Pc, pn: 'Pc', qn: 'Qt' }, { x: sc.xt, y: sc.Pp, pn: 'Pp' }], annos: []
+  };
+  if (sc.kind === 'subsidy') return {
+    lines: [D, S, { line: fLine(sc.c - sc.s, sc.d), name: 'S + subsidy' }],
+    points: [e, { x: sc.xs, y: sc.Pp, pn: 'Pp', qn: 'Q2' }, { x: sc.xs, y: sc.Pc, pn: 'Pc' }], annos: []
+  };
+  if (sc.kind === 'ceiling') return {
+    lines: [D, S, { line: hLine(sc.P), name: 'Price ceiling' }],
+    points: [e, { x: sc.qs, y: sc.P, pn: 'Pmax', qn: 'Qs' }, { x: sc.qd, y: sc.P, qn: 'Qd' }],
+    annos: [{ x1: sc.qs, x2: sc.qd, y: sc.P, name: 'Shortage', below: true }]
+  };
+  return {
+    lines: [D, S, { line: hLine(sc.P), name: 'Price floor' }],
+    points: [e, { x: sc.qd, y: sc.P, pn: 'Pmin', qn: 'Qd' }, { x: sc.qs, y: sc.P, qn: 'Qs' }],
+    annos: [{ x1: sc.qd, x2: sc.qs, y: sc.P, name: 'Surplus', below: false }]
+  };
+}
+// the lines and point shown before a Draw step
+function drawBase(sc) {
+  if (isExt(sc)) return { lines: diagramExt(sc).base, pt: { x: sc.xm, y: sc.Pm, pn: 'Pm', qn: 'Qm' } };
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].base(sc);
+  return { lines: diagram(sc).lines.slice(0, 2), pt: { x: sc.xe, y: sc.ye, pn: 'Pe', qn: 'Qe' } };
+}
+
+const slotWidth = name => name.length > 6 ? 92 : name.length > 4 ? 52 : 40;
+// a label box in svg px: [left, top, right, bottom]
+function slotBox(sl) {
+  const rx = sl.anchor === 'start' ? sl.x - 2 : sl.anchor === 'end' ? sl.x - sl.w + 2 : sl.x - sl.w / 2;
+  return [rx, sl.y - 15, rx + sl.w, sl.y + 7];
+}
+const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const VIEW_W = 610, VIEW_H = 462;
+const EXT_AXIS_BOX = [2, 18, 150, 34];   // "Price, cost, benefit ($)" above the price axis
+// where a line's label goes (svg px). Labels that would touch slide along their line (up for
+// rising lines and the top edge, down for falling ones) until clear; horizontal lines stay put.
+function labelSpots(lines) {
+  const spots = lines.map(l => {
+    const s = seg(l.line); const [x, y] = s[1], w = slotWidth(l.name);
+    if (l.line.t === 'h') return { x: X(GX) + 6, y: Y(y) + 4, anchor: 'start', w, fixed: true };
+    if (Math.abs(y - GY) < 1e-6 && x < GX - 1e-6) return { x: X(x), y: Y(GY) - 8, anchor: 'middle', w, dir: -1 };
+    if (Math.abs(x - GX) < 1e-6) return { x: X(GX) + 6, y: Y(y) + 4, anchor: 'start', w, dir: l.line.m < 0 ? 1 : -1 };
+    return { x: X(x) + 6, y: Y(y) - 6, anchor: 'start', w, dir: -1 };
+  });
+  const placed = spots.filter(p => p.fixed).map(slotBox);
+  for (const p of spots.filter(p => !p.fixed)) {
+    for (let n = 0; n < 6 && placed.some(b => overlaps(b, slotBox(p))); n++) p.y += 24 * p.dir;
+    placed.push(slotBox(p));
+  }
+  return spots.map(({ x, y, anchor }) => ({ x, y, anchor }));
+}
+// generated markets are rejected if any two label boxes touch or one leaves the chart
+function labelsFit(sc) {
+  const boxes = labelSlots(sc).map(slotBox);
+  if (isExt(sc)) boxes.push(EXT_AXIS_BOX);
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    if (b[0] < 0 || b[1] < 0 || b[2] > VIEW_W || b[3] > VIEW_H) return false;
+    for (let j = i + 1; j < boxes.length; j++) if (overlaps(b, boxes[j])) return false;
+  }
+  return true;
+}
+
+// ---------- svg drawing ----------
+function svgAxes(ticks, sc) {
+  const ext = isExt(sc), ax = (TOPICS[sc.kind] || {}).axes;
+  let s = '';
+  for (let i = 1; i <= GX; i++) s += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(GY)}" stroke="#f7ece7"/>`;
+  for (let j = 1; j <= GY; j++) s += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(GX)}" y2="${Y(j)}" stroke="#f7ece7"/>`;
+  if (ticks) {
+    for (let i = 0; i <= GX; i++) s += `<text x="${X(i)}" y="${OY + 15}" font-size="12" fill="#a8968f" text-anchor="middle">${i * 10}</text>`;
+    for (let j = 1; j <= GY; j++) s += `<text x="${OX - 6}" y="${Y(j) + 4}" font-size="12" fill="#a8968f" text-anchor="end">${j}</text>`;
+  }
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(GX) + 4}" y2="${Y(0)}" stroke="#222" stroke-width="1.6"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(GY) - 4}" stroke="#222" stroke-width="1.6"/>`;
+  s += ext ? `<text x="${EXT_AXIS_BOX[0] + 2}" y="${EXT_AXIS_BOX[3] - 4}" font-size="12" fill="#555">Price, cost, benefit ($)</text>`
+    : ax ? `<text x="4" y="${Y(GY) - 12}" font-size="12" fill="#555">${ax.y}</text>`
+    : `<text x="${X(0) - 4}" y="${Y(GY) - 12}" font-size="12" fill="#555" text-anchor="end">Price ($)</text>`;
+  s += `<text x="${X(GX)}" y="${OY + 58}" font-size="12" fill="#555" text-anchor="end">${ax ? ax.x : 'Quantity (units)'}</text>`;
+  return s;
+}
+function svgLine(L, attrs) {
+  const s = seg(L); if (!s) return '';
+  return `<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" ${attrs}/>`;
+}
+// demand-side private curves blue, supply-side orange, social curves red (as IBecon), interventions black
+const LINE_COL = { 'D domestic': '#1d4e89', 'S domestic': '#e8590c', 'D': '#1d4e89', 'D₁': '#1d4e89', 'D₂': '#1d4e89', 'S₁': '#e8590c', 'S₂': '#e8590c','DL': '#1d4e89', 'DL₁': '#1d4e89', 'DL₂': '#1d4e89', 'SL': '#e8590c','MSB = D': '#1d4e89', 'MPB = D': '#1d4e89', 'MPB₁': '#1d4e89', 'S': '#e8590c', 'MPC = S': '#e8590c', 'MSC = S': '#e8590c' };
+function lineColour(name) { return LINE_COL[name] || (/^MS[BC][₁₂]?$/.test(name) ? '#c0281b' : '#111'); }
+
+// Draws the finished diagram. opts: labels (true | 'slots'), ticks, slotState
+function svgDiagram(sc, opts) {
+  const dg = diagram(sc); let s = '';
+  // drop lines
+  for (const p of dg.points) {
+    if (p.pn) s += `<line x1="${X(0)}" y1="${Y(p.y)}" x2="${X(p.x)}" y2="${Y(p.y)}" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+    if (p.qn) s += `<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x)}" y2="${Y(0)}" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  }
+  dg.lines.forEach(l => s += svgLine(l.line, `stroke="${lineColour(l.name)}" stroke-width="2.6" stroke-linecap="round"`));
+  for (const a of opts.noAnno ? [] : dg.annos) {
+    const yy = Y(a.y) + (a.below ? 14 : -10);
+    s += `<line x1="${X(a.x1)}" y1="${yy}" x2="${X(a.x2)}" y2="${yy}" stroke="#555" stroke-width="1.2"/>`;
+    s += `<line x1="${X(a.x1)}" y1="${yy - 4}" x2="${X(a.x1)}" y2="${yy + 4}" stroke="#555"/><line x1="${X(a.x2)}" y1="${yy - 4}" x2="${X(a.x2)}" y2="${yy + 4}" stroke="#555"/>`;
+  }
+  for (const p of dg.points) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.2" fill="#222"/>`;
+  if (!opts.labels) return s;
+  const slots = labelSlots(sc).filter(sl => !(opts.noAnno && sl.kind === 'anno'));
+  for (const sl of slots) {
+    if (opts.labels === 'slots') {
+      const st = opts.slotState || {}; const val = st.filled ? st.filled[sl.id] : null;
+      const cls = st.marks && sl.id in st.marks ? (st.marks[sl.id] ? 'right' : 'wrong') : '';
+      const w = sl.w, rx = sl.anchor === 'start' ? sl.x - 2 : sl.anchor === 'end' ? sl.x - w + 2 : sl.x - w / 2;
+      const shown = st.revealed && st.marks && !st.marks[sl.id] ? sl.answer : val;
+      s += `<g class="slot ${cls}" data-slot="${sl.id}"><rect x="${rx}" y="${sl.y - 15}" width="${w}" height="22" rx="4"/>` +
+           `<text x="${rx + w / 2}" y="${sl.y + 1.5}" font-size="15" font-weight="600" text-anchor="middle" fill="${shown ? '#7a1409' : '#bbb'}">${esc(shown || '?')}</text></g>`;
+    } else {
+      s += `<text x="${sl.x}" y="${sl.y}" font-size="15" font-weight="600" fill="${sl.kind === 'line' ? lineColour(sl.answer) : '#7a1409'}" text-anchor="${sl.anchor}">${esc(sl.answer)}</text>`;
+    }
+  }
+  return s;
+}
+function labelSlots(sc) {
+  const dg = diagram(sc), out = [];
+  const spots = labelSpots(dg.lines);
+  dg.lines.forEach((l, i) => out.push({ id: 'l' + i, kind: 'line', answer: l.name, ...spots[i], w: slotWidth(l.name) }));
+  dg.points.forEach((p, i) => {
+    if (p.pn) out.push({ id: 'p' + i, kind: 'axis', answer: p.pn, x: OX - 24, y: Y(p.y) + 4, anchor: 'end', w: 42 });
+    if (p.qn) out.push({ id: 'q' + i, kind: 'axis', answer: p.qn, x: X(p.x), y: OY + 32, anchor: 'middle', w: 33 });
+  });
+  dg.annos.forEach((a, i) => out.push({ id: 'a' + i, kind: 'anno', answer: a.name, x: X((a.x1 + a.x2) / 2), y: Y(a.y) + (a.below ? 32 : -18), anchor: 'middle', w: a.name.length > 9 ? 112 : 72 }));
+  return out;
+}
+
+// ---------- shading: cut the chart into cells along every line ----------
+function clipHalf(poly, A, B, C, sg) {
+  const out = [], f = p => sg * (A * p[0] + B * p[1] + C);
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
+    if (fp >= -1e-9) out.push(p);
+    if ((fp > 1e-9 && fq < -1e-9) || (fp < -1e-9 && fq > 1e-9)) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+  }
+  return out;
+}
+function polyArea(p) { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(s) / 2; }
+function inPoly(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function keyValues(sc) {
+  const dg = diagram(sc), xs = new Set(), ys = new Set();
+  dg.points.forEach(p => { xs.add(p.x); ys.add(p.y); });
+  return { xs: [...xs], ys: [...ys] };
+}
+function buildCells(sc) {
+  const dg = diagram(sc), kv = keyValues(sc);
+  const lines = dg.lines.map(l => abc(l.line)).concat(kv.xs.map(x => abc(vLine(x))), kv.ys.map(y => abc(hLine(y))));
+  let cells = [[[0, 0], [GX, 0], [GX, GY], [0, GY]]];
+  for (const [A, B, C] of lines) {
+    const n = [];
+    for (const c of cells) for (const sg of [1, -1]) { const p = clipHalf(c, A, B, C, sg); if (p.length >= 3 && polyArea(p) > 1e-6) n.push(p); }
+    cells = n;
+  }
+  const concepts = conceptsFor(sc), groups = new Map(), maxX = Math.max(...kv.xs);
+  let solo = 0;
+  for (const c of cells) {
+    const cx = c.reduce((s, p) => s + p[0], 0) / c.length, cy = c.reduce((s, p) => s + p[1], 0) / c.length;
+    const sig = Object.keys(concepts).filter(k => inPoly([cx, cy], concepts[k].poly)).join(',');
+    let key;
+    if (sig) key = sig;
+    // externalities: every area is tappable, so areas above demand don't give the answer away (Sam)
+    else if (isExt(sc) || (TOPICS[sc.kind] || {}).allTap || (cy < Dy(sc, cx) && cx < maxX)) key = 'none' + (solo++);
+    else continue;
+    if (!groups.has(key)) groups.set(key, { key, sig: sig ? sig.split(',') : [], polys: [] });
+    groups.get(key).polys.push(c);
+  }
+  return [...groups.values()];
+}
+
+// Each concept: name, polygon in grid units, explanation
+function conceptsFor(sc) {
+  if (isExt(sc)) return conceptsExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].concepts(sc);
+  const { a, c, xe, ye } = sc, C = {};
+  const csB = [[0, a], [0, ye], [xe, ye]], psB = [[0, c], [0, ye], [xe, ye]];
+  if (sc.kind === 'tax') {
+    const { xt, Pc, Pp } = sc;
+    C.cs_after = { name: 'consumer surplus after the tax', poly: [[0, a], [0, Pc], [xt, Pc]], why: 'Consumer surplus is below demand and above the price consumers pay (Pc), up to the new quantity Qt.' };
+    C.ps_after = { name: 'producer surplus after the tax', poly: [[0, c], [0, Pp], [xt, Pp]], why: 'Producer surplus is above the original supply curve and below the price producers keep (Pp), up to Qt. Use S, not S + tax: S shows producers’ real costs.' };
+    C.gov = { name: 'government tax revenue', poly: [[0, Pp], [xt, Pp], [xt, Pc], [0, Pc]], why: 'Tax revenue = tax per unit (Pc − Pp) × quantity sold (Qt): the rectangle between Pc and Pp.' };
+    C.dwl = { name: 'the deadweight (welfare) loss', poly: [[xt, Pc], [xe, ye], [xt, Pp]], why: 'The units between Qt and Qe are no longer traded. The surplus they made is lost to everyone: the triangle pointing at the old equilibrium.' };
+    C.cs_before = { name: 'consumer surplus before the tax', poly: csB, why: 'Before the tax: below demand, above Pe, up to Qe.' };
+    C.ps_before = { name: 'producer surplus before the tax', poly: psB, why: 'Before the tax: above supply, below Pe, up to Qe.' };
+    C.exp_after = { name: 'consumer expenditure after the tax', poly: [[0, 0], [xt, 0], [xt, Pc], [0, Pc]], why: 'Consumers spend Pc × Qt: the whole rectangle from the origin up to Pc.' };
+    C.rev_after = { name: 'producer revenue after the tax (what producers keep)', poly: [[0, 0], [xt, 0], [xt, Pp], [0, Pp]], why: 'Producers keep Pp × Qt. The part between Pp and Pc goes to the government.' };
+    C.burden_c = { name: 'the part of the tax paid by consumers', poly: [[0, ye], [xt, ye], [xt, Pc], [0, Pc]], why: 'Consumers now pay Pc instead of Pe, so their share is (Pc − Pe) × Qt: the part of the tax box above Pe.' };
+    C.burden_p = { name: 'the part of the tax paid by producers', poly: [[0, Pp], [xt, Pp], [xt, ye], [0, ye]], why: 'Producers now keep Pp instead of Pe, so their share is (Pe − Pp) × Qt: the part of the tax box below Pe.' };
+  } else if (sc.kind === 'subsidy') {
+    const { xs, Pc, Pp } = sc;
+    C.cs_after = { name: 'consumer surplus after the subsidy', poly: [[0, a], [0, Pc], [xs, Pc]], why: 'Below demand, above the lower price consumers pay (Pc), up to Q2.' };
+    C.ps_after = { name: 'producer surplus after the subsidy', poly: [[0, c], [0, Pp], [xs, Pp]], why: 'Above the original supply curve, below the price producers receive (Pp), up to Q2.' };
+    C.gov = { name: 'government spending on the subsidy', poly: [[0, Pc], [xs, Pc], [xs, Pp], [0, Pp]], why: 'Subsidy cost = subsidy per unit (Pp − Pc) × Q2: the rectangle between Pp and Pc.' };
+    C.dwl = { name: 'the deadweight (welfare) loss', poly: [[xe, ye], [xs, Pp], [xs, Pc]], why: 'Units between Qe and Q2 cost more to make (supply) than consumers value them (demand). The triangle points back at the old equilibrium.' };
+    C.cs_before = { name: 'consumer surplus before the subsidy', poly: csB, why: 'Before the subsidy: below demand, above Pe, up to Qe.' };
+    C.ps_before = { name: 'producer surplus before the subsidy', poly: psB, why: 'Before the subsidy: above supply, below Pe, up to Qe.' };
+    C.exp_after = { name: 'consumer expenditure after the subsidy', poly: [[0, 0], [xs, 0], [xs, Pc], [0, Pc]], why: 'Consumers spend Pc × Q2.' };
+    C.rev_after = { name: 'producer revenue after the subsidy (including the subsidy)', poly: [[0, 0], [xs, 0], [xs, Pp], [0, Pp]], why: 'Producers receive Pp per unit (Pc from consumers plus the subsidy): Pp × Q2.' };
+  } else if (sc.kind === 'ceiling') {
+    const { P, qs } = sc, Dq = Dy(sc, qs);
+    C.cs_after = { name: 'consumer surplus after the ceiling', poly: [[0, a], [qs, Dq], [qs, P], [0, P]], why: 'Only Qs units are sold now. Consumer surplus is below demand and above Pmax, up to Qs.' };
+    C.ps_after = { name: 'producer surplus after the ceiling', poly: [[0, c], [0, P], [qs, P]], why: 'Above supply, below Pmax, up to Qs.' };
+    C.dwl = { name: 'the deadweight (welfare) loss', poly: [[qs, Dq], [xe, ye], [qs, P]], why: 'Units between Qs and Qe are no longer sold. The triangle between demand and supply from Qs to Qe is lost.' };
+    C.cs_before = { name: 'consumer surplus before the ceiling', poly: csB, why: 'Before the ceiling: below demand, above Pe, up to Qe.' };
+    C.ps_before = { name: 'producer surplus before the ceiling', poly: psB, why: 'Before the ceiling: above supply, below Pe, up to Qe.' };
+    C.exp_after = { name: 'consumer expenditure after the ceiling (= producer revenue)', poly: [[0, 0], [qs, 0], [qs, P], [0, P]], why: 'Only Qs is sold, at Pmax: Pmax × Qs. Quantity demanded is higher, but you can’t buy what isn’t supplied.' };
+    C.transfer = { name: 'the surplus transferred from producers to consumers', poly: [[0, P], [qs, P], [qs, ye], [0, ye]], why: 'On the Qs units still sold, consumers pay Pmax instead of Pe. That rectangle moves from producers to consumers.' };
+  } else {
+    const { P, qd, qs } = sc, Sq = Sy(sc, qd);
+    C.cs_after = { name: 'consumer surplus after the floor', poly: [[0, a], [0, P], [qd, P]], why: 'Consumers buy only Qd at Pmin. Below demand, above Pmin, up to Qd.' };
+    C.ps_after = { name: 'producer surplus after the floor (government does not buy the surplus)', poly: [[0, c], [0, P], [qd, P], [qd, Sq]], why: 'If only Qd is sold, producers get Pmin on Qd units: above supply, below Pmin, up to Qd.' };
+    C.dwl = { name: 'the deadweight (welfare) loss (government does not buy the surplus)', poly: [[qd, P], [xe, ye], [qd, Sq]], why: 'Units between Qd and Qe are no longer sold: the triangle between demand and supply from Qd to Qe.' };
+    C.cs_before = { name: 'consumer surplus before the floor', poly: csB, why: 'Before the floor: below demand, above Pe, up to Qe.' };
+    C.ps_before = { name: 'producer surplus before the floor', poly: psB, why: 'Before the floor: above supply, below Pe, up to Qe.' };
+    C.exp_after = { name: 'consumer expenditure after the floor', poly: [[0, 0], [qd, 0], [qd, P], [0, P]], why: 'Consumers buy Qd at Pmin: Pmin × Qd.' };
+    C.gov_buy = { name: 'government spending if it buys the surplus', poly: [[qd, 0], [qs, 0], [qs, P], [qd, P]], why: 'The surplus is Qs − Qd. Buying it at Pmin costs Pmin × (Qs − Qd): the rectangle under Pmin between Qd and Qs.' };
+    C.transfer = { name: 'the surplus transferred from consumers to producers', poly: [[0, ye], [qd, ye], [qd, P], [0, P]], why: 'On the Qd units still sold, consumers pay Pmin instead of Pe. That rectangle moves from consumers to producers.' };
+  }
+  return C;
+}
+
+// ---------- effects (multiple choice) ----------
+const UDN = ['Rises', 'Falls', 'No change'];
+function effectsFor(sc) {
+  if (isExt(sc)) return effectsExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].effects(sc).map(([q, opts, ans, why, noGraph]) => ({ q, opts, ans, why, noGraph: !!noGraph }));
+  const L = [];
+  if (sc.kind === 'tax') {
+    const cs = sc.Pc - sc.ye, ps = sc.ye - sc.Pp;
+    L.push(['What happens to the price consumers pay?', UDN, 'Rises', 'Supply shifts up, so the market price rises from Pe to Pc.']);
+    L.push(['What happens to the price producers keep?', UDN, 'Falls', 'Producers receive Pc but pass the tax to the government, keeping Pp, which is below Pe.']);
+    L.push(['What happens to the quantity traded?', UDN, 'Falls', 'Higher price for consumers, lower price for producers: quantity falls from Qe to Qt.']);
+    L.push(['What happens to consumer surplus?', UDN, 'Falls', 'Consumers pay more and buy less.']);
+    L.push(['What happens to producer surplus?', UDN, 'Falls', 'Producers keep less per unit and sell less.']);
+    L.push(['Who pays more of the tax in this market?', ['Consumers', 'Producers', 'Shared equally'], cs > ps ? 'Consumers' : cs < ps ? 'Producers' : 'Shared equally',
+      `Consumers pay ${money(cs)} more per unit (Pc − Pe); producers keep ${money(ps)} less (Pe − Pp). The steeper (more inelastic) side pays more.`]);
+    const dExp = sc.Pc * sc.xt - sc.ye * sc.xe;
+    L.push(['What happens to consumer expenditure in this market?', UDN, dExp > 0 ? 'Rises' : dExp < 0 ? 'Falls' : 'No change',
+      `Before: Pe × Qe = ${money(sc.ye)} × ${sc.xe * 10} = ${money(sc.ye * sc.xe * 10)}. After: Pc × Qt = ${money(sc.Pc)} × ${sc.xt * 10} = ${money(sc.Pc * sc.xt * 10)}. It depends on how elastic demand is.`]);
+    L.push(['What happens to producer revenue?', UDN, 'Falls', 'Producers keep a lower price (Pp) on fewer units (Qt).']);
+    L.push(['What happens to government revenue?', UDN, 'Rises', 'The government collects the tax on every unit sold: (Pc − Pp) × Qt.']);
+    L.push(['On the graph, the tax per unit is...', ['Pc − Pp', 'Pc − Pe', 'Pe − Pp'], 'Pc − Pp', 'The vertical gap between S + tax and S. Pc − Pe is only the consumers’ share.']);
+    L.push(['The triangle between Qt and Qe, between D and S, is...', ['Deadweight (welfare) loss', 'Tax revenue', 'Consumer surplus'], 'Deadweight (welfare) loss', 'Those units are no longer traded, so the surplus they made is lost to everyone.']);
+    L.push(['Supply is perfectly price inelastic. Who pays the tax?', ['Producers', 'Consumers', 'Shared equally'], 'Producers', 'Producers can’t cut output, so the price can’t rise: they absorb all of it.', true]);
+    L.push(['Why might a government put an indirect tax on a good?', ['To raise revenue and cut consumption', 'To raise output of the good', 'To lower prices for consumers'], 'To raise revenue and cut consumption', 'Taxes raise government revenue and, by raising the price, reduce consumption (e.g. of cigarettes).', true]);
+    L.push(['Demand is much more price inelastic than supply. Who pays most of a tax?', ['Consumers', 'Producers', 'Shared equally'], 'Consumers', 'Inelastic demand means consumers keep buying, so producers can pass most of the tax on in a higher price.', true]);
+  } else if (sc.kind === 'subsidy') {
+    const cs = sc.ye - sc.Pc, ps = sc.Pp - sc.ye;
+    L.push(['What happens to the price consumers pay?', UDN, 'Falls', 'Supply shifts down, so the market price falls from Pe to Pc.']);
+    L.push(['What happens to the price producers receive?', UDN, 'Rises', 'Producers get Pc from consumers plus the subsidy: Pp, above Pe.']);
+    L.push(['What happens to the quantity traded?', UDN, 'Rises', 'Lower costs: supply shifts right, quantity rises from Qe to Q2.']);
+    L.push(['What happens to consumer surplus?', UDN, 'Rises', 'Consumers pay less and buy more.']);
+    L.push(['What happens to producer surplus?', UDN, 'Rises', 'Producers receive more per unit and sell more.']);
+    L.push(['Who gains more per unit from this subsidy?', ['Consumers', 'Producers', 'Shared equally'], cs > ps ? 'Consumers' : cs < ps ? 'Producers' : 'Shared equally',
+      `Consumers pay ${money(cs)} less per unit (Pe − Pc); producers receive ${money(ps)} more (Pp − Pe).`]);
+    const dExp = sc.Pc * sc.xs - sc.ye * sc.xe;
+    L.push(['What happens to consumer expenditure in this market?', UDN, dExp > 0 ? 'Rises' : dExp < 0 ? 'Falls' : 'No change',
+      `Before: Pe × Qe = ${money(sc.ye * sc.xe * 10)}. After: Pc × Q2 = ${money(sc.Pc)} × ${sc.xs * 10} = ${money(sc.Pc * sc.xs * 10)}. It depends on how elastic demand is.`]);
+    L.push(['What happens to producer revenue?', UDN, 'Rises', 'Producers receive a higher price (Pp) on more units (Q2).']);
+    L.push(['On the graph, the subsidy per unit is...', ['Pp − Pc', 'Pp − Pe', 'Pe − Pc'], 'Pp − Pc', 'The vertical gap between S and S + subsidy.']);
+    L.push(['Who pays for the subsidy?', ['Taxpayers', 'Consumers of the good', 'Producers of the good'], 'Taxpayers', 'Government spending comes from taxes (or borrowing).']);
+    L.push(['The triangle between Qe and Q2, between S and D, is...', ['Deadweight (welfare) loss', 'Producer surplus', 'Subsidy cost'], 'Deadweight (welfare) loss', 'Those extra units cost more to make than consumers value them: overallocation.']);
+    L.push(['Why might a government subsidise a good?', ['To raise output and lower the price', 'To raise tax revenue', 'To reduce consumption'], 'To raise output and lower the price', 'E.g. to support farmers, make essentials cheaper, or encourage green technology.', true]);
+    L.push(['Which is an opportunity cost of a subsidy?', ['The government can’t spend that money elsewhere', 'Consumers pay a higher price', 'Producers sell less'], 'The government can’t spend that money elsewhere', 'Subsidy spending, (Pp − Pc) × Q2, could have gone on schools, health or lower taxes.']);
+  } else if (sc.kind === 'ceiling') {
+    L.push(['What happens to quantity supplied?', UDN, 'Falls', 'At the lower price Pmax, firms supply less: Qs.']);
+    L.push(['What happens to quantity demanded?', UDN, 'Rises', 'At the lower price Pmax, consumers want more: Qd.']);
+    L.push(['What does the ceiling create?', ['A shortage', 'A surplus', 'Neither'], 'A shortage', 'Qd > Qs at Pmax: excess demand.']);
+    L.push(['What happens to producer surplus?', UDN, 'Falls', 'Lower price and fewer units sold.']);
+    L.push(['What happens to consumer expenditure?', UDN, 'Falls', 'Both price (Pmax) and quantity sold (Qs) fall, so Pmax × Qs is smaller than Pe × Qe.']);
+    L.push(['The ceiling is set above Pe. What happens?', ['Nothing: it doesn’t bind', 'A shortage', 'A surplus'], 'Nothing: it doesn’t bind', 'A maximum price above equilibrium is never reached, so the market stays at Pe and Qe.', true]);
+    L.push(['How much is actually bought and sold?', ['Qs', 'Qd', 'Qe'], 'Qs', 'Consumers want Qd, but they can only buy what firms supply: Qs.']);
+    L.push(['On the graph, the shortage is...', ['Qd − Qs', 'Qe − Qs', 'Qd − Qe'], 'Qd − Qs', 'Quantity demanded minus quantity supplied at Pmax.']);
+    L.push(['What happens to producer revenue?', UDN, 'Falls', 'Lower price (Pmax) and fewer units sold (Qs).']);
+    L.push(['Who gains from the ceiling?', ['Consumers who can still buy', 'Producers', 'Every consumer'], 'Consumers who can still buy', 'They pay less. Consumers who miss out because of the shortage lose.']);
+    L.push(['Which is a common example of a price ceiling?', ['Rent control', 'A minimum wage', 'A tax on fuel'], 'Rent control', 'A legal maximum on rents, meant to keep housing affordable.', true]);
+    L.push(['Why might a government set a maximum price?', ['To make essentials affordable', 'To raise farmers’ incomes', 'To raise tax revenue'], 'To make essentials affordable', 'E.g. rent, bread or fuel, to help low-income households.', true]);
+    L.push(['Which is a likely consequence of a long-lasting shortage?', ['Black markets and queues', 'Stockpiles of unsold goods', 'Lower demand'], 'Black markets and queues', 'People who can’t buy at Pmax may pay more illegally, or wait.']);
+  } else {
+    L.push(['What happens to quantity supplied?', UDN, 'Rises', 'At the higher price Pmin, firms supply more: Qs.']);
+    L.push(['What happens to quantity demanded?', UDN, 'Falls', 'At the higher price Pmin, consumers want less: Qd.']);
+    L.push(['What does the floor create?', ['A surplus', 'A shortage', 'Neither'], 'A surplus', 'Qs > Qd at Pmin: excess supply.']);
+    L.push(['What happens to consumer surplus?', UDN, 'Falls', 'Consumers pay more and buy less.']);
+    L.push(['The government buys the surplus. What does it cost?', ['Pmin × (Qs − Qd)', 'Pe × (Qs − Qd)', 'Pmin × Qd'], 'Pmin × (Qs − Qd)', 'It buys every unsold unit (Qs − Qd) at the floor price.']);
+    L.push(['The floor is set below Pe. What happens?', ['Nothing: it doesn’t bind', 'A surplus', 'A shortage'], 'Nothing: it doesn’t bind', 'A minimum price below equilibrium is never reached, so the market stays at Pe and Qe.', true]);
+    const dExp = sc.P * sc.qd - sc.ye * sc.xe;
+    L.push(['What happens to consumer expenditure in this market?', UDN, dExp > 0 ? 'Rises' : dExp < 0 ? 'Falls' : 'No change',
+      `Before: Pe × Qe = ${money(sc.ye * sc.xe * 10)}. After: Pmin × Qd = ${money(sc.P)} × ${sc.qd * 10} = ${money(sc.P * sc.qd * 10)}. It depends on how elastic demand is.`]);
+    L.push(['How much do consumers actually buy?', ['Qd', 'Qs', 'Qe'], 'Qd', 'At Pmin consumers only want Qd. The rest (Qs − Qd) is unsold.']);
+    L.push(['On the graph, the surplus is...', ['Qs − Qd', 'Qs − Qe', 'Qe − Qd'], 'Qs − Qd', 'Quantity supplied minus quantity demanded at Pmin.']);
+    L.push(['Which is a common example of a price floor?', ['A minimum wage', 'Rent control', 'A subsidy'], 'A minimum wage', 'A legal minimum price for labour.', true]);
+    L.push(['Why might a government set a minimum price for a crop?', ['To support farmers’ incomes', 'To make food cheaper', 'To reduce a surplus'], 'To support farmers’ incomes', 'A guaranteed higher price protects farmers from low or unstable prices.', true]);
+    L.push(['If the government buys the surplus, what happens to producer revenue?', UDN, 'Rises', 'Producers now sell all of Qs at Pmin, so revenue Pmin × Qs is above Pe × Qe.']);
+  }
+  // noGraph: "what if" questions about a different situation from the one drawn
+  return L.map(([q, opts, ans, why, noGraph]) => ({ q, opts, ans, why, noGraph: !!noGraph }));
+}
+
+// ---------- calculations (HL) ----------
+// Read off the graph only: the 2027 guide doesn't use demand/supply functions, so none are shown.
+function calcsFor(sc) {
+  if (isExt(sc)) return calcsExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].calcs(sc).map(([q, ans, unit, why, abs]) => ({ q, ans, unit, why, abs: !!abs }));
+  const Qe = sc.xe * 10, L = [];
+  if (sc.kind === 'tax') {
+    const Qt = sc.xt * 10, t = sc.t;
+    L.push(['What price do producers keep after the tax (Pp)?', sc.Pp, '$', `Pp = Pc − tax = ${money(sc.Pc)} − ${money(t)} = ${money(sc.Pp)}. It sits on the original S, straight below Pc.`]);
+    L.push(['Calculate producer surplus after the tax.', 0.5 * (sc.Pp - sc.c) * Qt, '$', `½ × (Pp − ${money(sc.c)}) × Qt = ½ × ${money(sc.Pp - sc.c)} × ${Qt} = ${money(0.5 * (sc.Pp - sc.c) * Qt)}. (${money(sc.c)} is where S meets the price axis.)`]);
+    L.push(['By how much does producer revenue fall?', sc.ye * Qe - sc.Pp * Qt, '$', `Before: Pe × Qe = ${money(sc.ye)} × ${Qe} = ${money(sc.ye * Qe)}. After: Pp × Qt = ${money(sc.Pp * Qt)}. Fall: ${money(sc.ye * Qe - sc.Pp * Qt)}.`]);
+    L.push(['How much of the tax revenue is paid by producers?', (sc.ye - sc.Pp) * Qt, '$', `(Pe − Pp) × Qt = ${money(sc.ye - sc.Pp)} × ${Qt} = ${money((sc.ye - sc.Pp) * Qt)}.`]);
+    L.push(['Calculate government tax revenue.', t * Qt, '$', `Tax per unit × quantity = ${money(t)} × ${Qt} = ${money(t * Qt)}.`]);
+    L.push(['Calculate consumer expenditure after the tax.', sc.Pc * Qt, '$', `Pc × Qt = ${money(sc.Pc)} × ${Qt} = ${money(sc.Pc * Qt)}.`]);
+    L.push(['Calculate producer revenue after the tax (what producers keep).', sc.Pp * Qt, '$', `Pp × Qt = ${money(sc.Pp)} × ${Qt} = ${money(sc.Pp * Qt)}.`]);
+    L.push(['How much of the tax revenue is paid by consumers?', (sc.Pc - sc.ye) * Qt, '$', `(Pc − Pe) × Qt = ${money(sc.Pc - sc.ye)} × ${Qt} = ${money((sc.Pc - sc.ye) * Qt)}.`]);
+    L.push(['Calculate the deadweight (welfare) loss.', 0.5 * t * (Qe - Qt), '$', `½ × tax × (Qe − Qt) = ½ × ${money(t)} × ${Qe - Qt} = ${money(0.5 * t * (Qe - Qt))}.`]);
+    L.push(['Calculate consumer surplus after the tax.', 0.5 * (sc.a - sc.Pc) * Qt, '$', `½ × (${money(sc.a)} − Pc) × Qt = ½ × ${money(sc.a - sc.Pc)} × ${Qt} = ${money(0.5 * (sc.a - sc.Pc) * Qt)}. (${money(sc.a)} is where demand meets the price axis.)`]);
+  } else if (sc.kind === 'subsidy') {
+    const Q2 = sc.xs * 10, s = sc.s;
+    L.push(['What price do producers receive after the subsidy (Pp)?', sc.Pp, '$', `Pp = Pc + subsidy = ${money(sc.Pc)} + ${money(s)} = ${money(sc.Pp)}. It sits on the original S, straight above Pc.`]);
+    L.push(['Calculate consumer surplus after the subsidy.', 0.5 * (sc.a - sc.Pc) * Q2, '$', `½ × (${money(sc.a)} − Pc) × Q2 = ½ × ${money(sc.a - sc.Pc)} × ${Q2} = ${money(0.5 * (sc.a - sc.Pc) * Q2)}. (${money(sc.a)} is where D meets the price axis.)`]);
+    L.push(['How much of the subsidy goes to producers?', (sc.Pp - sc.ye) * Q2, '$', `(Pp − Pe) × Q2 = ${money(sc.Pp - sc.ye)} × ${Q2} = ${money((sc.Pp - sc.ye) * Q2)}.`]);
+    L.push(['How much of the subsidy goes to consumers?', (sc.ye - sc.Pc) * Q2, '$', `(Pe − Pc) × Q2 = ${money(sc.ye - sc.Pc)} × ${Q2} = ${money((sc.ye - sc.Pc) * Q2)}.`]);
+    L.push(['By how much does producer revenue rise?', sc.Pp * Q2 - sc.ye * Qe, '$', `After: Pp × Q2 = ${money(sc.Pp * Q2)}. Before: Pe × Qe = ${money(sc.ye * Qe)}. Rise: ${money(sc.Pp * Q2 - sc.ye * Qe)}.`]);
+    L.push(['Calculate government spending on the subsidy.', s * Q2, '$', `Subsidy per unit × quantity = ${money(s)} × ${Q2} = ${money(s * Q2)}.`]);
+    L.push(['Calculate consumer expenditure after the subsidy.', sc.Pc * Q2, '$', `Pc × Q2 = ${money(sc.Pc)} × ${Q2} = ${money(sc.Pc * Q2)}.`]);
+    L.push(['Calculate producer revenue after the subsidy (including the subsidy).', sc.Pp * Q2, '$', `Pp × Q2 = ${money(sc.Pp)} × ${Q2} = ${money(sc.Pp * Q2)}.`]);
+    L.push(['Calculate the deadweight (welfare) loss.', 0.5 * s * (Q2 - Qe), '$', `½ × subsidy × (Q2 − Qe) = ½ × ${money(s)} × ${Q2 - Qe} = ${money(0.5 * s * (Q2 - Qe))}.`]);
+  } else if (sc.kind === 'ceiling') {
+    const Qs = sc.qs * 10, Qd = sc.qd * 10, P = sc.P, h = Dy(sc, sc.qs) - P;
+    L.push([`The ceiling is ${money(P)}. Calculate producer revenue.`, P * Qs, '$', `Firms sell Qs at Pmax: ${money(P)} × ${Qs} = ${money(P * Qs)}.`]);
+    L.push([`The ceiling is ${money(P)}. Calculate the size of the shortage.`, Qd - Qs, 'units', `Qd − Qs = ${Qd} − ${Qs} = ${Qd - Qs} units.`]);
+    L.push([`The ceiling is ${money(P)}. Calculate consumer expenditure after the ceiling.`, P * Qs, '$', `Only Qs is sold: Pmax × Qs = ${money(P)} × ${Qs} = ${money(P * Qs)}.`]);
+    L.push([`The ceiling is ${money(P)}. By how much does consumer expenditure fall?`, sc.ye * Qe - P * Qs, '$', `Before: Pe × Qe = ${money(sc.ye)} × ${Qe} = ${money(sc.ye * Qe)}. After: ${money(P * Qs)}. Fall: ${money(sc.ye * Qe - P * Qs)}.`]);
+    L.push([`The ceiling is ${money(P)}. Calculate producer surplus after the ceiling.`, 0.5 * (P - sc.c) * Qs, '$', `½ × (Pmax − ${money(sc.c)}) × Qs = ½ × ${money(P - sc.c)} × ${Qs} = ${money(0.5 * (P - sc.c) * Qs)}. (${money(sc.c)} is where S meets the price axis.)`]);
+    L.push([`The ceiling is ${money(P)}. Calculate consumer surplus after the ceiling.`, ((sc.a - P) + h) / 2 * Qs, '$', `A trapezium from Pmax up to D, 0 to Qs: ½ × (${money(sc.a - P)} + ${money(h)}) × ${Qs} = ${money(((sc.a - P) + h) / 2 * Qs)}. (Or a rectangle plus a triangle.)`]);
+    L.push([`The ceiling is ${money(P)}. How much surplus moves from producers to consumers?`, (sc.ye - P) * Qs, '$', `On the Qs units still sold, consumers pay Pe − Pmax less: ${money(sc.ye - P)} × ${Qs} = ${money((sc.ye - P) * Qs)}.`]);
+    L.push([`The ceiling is ${money(P)}. Calculate the deadweight (welfare) loss.`, 0.5 * h * (Qe - Qs), '$', `At Qs = ${Qs}, demand is at ${money(P + h)}. ½ × ${money(h)} × (Qe − Qs = ${Qe - Qs}) = ${money(0.5 * h * (Qe - Qs))}.`]);
+  } else {
+    const Qs = sc.qs * 10, Qd = sc.qd * 10, P = sc.P, h = P - Sy(sc, sc.qd);
+    L.push([`The floor is ${money(P)}. Calculate the size of the surplus.`, Qs - Qd, 'units', `Qs − Qd = ${Qs} − ${Qd} = ${Qs - Qd} units.`]);
+    L.push([`The floor is ${money(P)}. The government buys the surplus. What does it spend?`, P * (Qs - Qd), '$', `Pmin × (Qs − Qd) = ${money(P)} × ${Qs - Qd} = ${money(P * (Qs - Qd))}.`]);
+    L.push([`The floor is ${money(P)}. The government buys the surplus. Calculate producer revenue.`, P * Qs, '$', `All of Qs is sold at Pmin: ${money(P)} × ${Qs} = ${money(P * Qs)}.`]);
+    L.push([`The floor is ${money(P)}. Calculate consumer expenditure.`, P * Qd, '$', `Pmin × Qd = ${money(P)} × ${Qd} = ${money(P * Qd)}.`]);
+    L.push([`The floor is ${money(P)}. Calculate consumer surplus after the floor.`, 0.5 * (sc.a - P) * Qd, '$', `½ × (${money(sc.a)} − Pmin) × Qd = ½ × ${money(sc.a - P)} × ${Qd} = ${money(0.5 * (sc.a - P) * Qd)}. (${money(sc.a)} is where D meets the price axis.)`]);
+    L.push([`The floor is ${money(P)}. How much surplus moves from consumers to producers?`, (P - sc.ye) * Qd, '$', `On the Qd units still bought, consumers pay Pmin − Pe more: ${money(P - sc.ye)} × ${Qd} = ${money((P - sc.ye) * Qd)}.`]);
+    L.push([`The floor is ${money(P)}. By how much does consumer expenditure change? (Use − for a fall.)`, P * Qd - sc.ye * Qe, '$', `After: Pmin × Qd = ${money(P * Qd)}. Before: Pe × Qe = ${money(sc.ye * Qe)}. Change: ${P * Qd - sc.ye * Qe < 0 ? '−' : ''}${money(Math.abs(P * Qd - sc.ye * Qe))}.`]);
+    L.push([`The floor is ${money(P)}. The government does not buy the surplus. Calculate the deadweight loss.`, 0.5 * h * (Qe - Qd), '$', `At Qd = ${Qd}, supply is at ${money(P - h)}. ½ × ${money(h)} × (Qe − Qd = ${Qe - Qd}) = ${money(0.5 * h * (Qe - Qd))}.`]);
+  }
+  return L.map(([q, ans, unit, why]) => ({ q, ans, unit, why }));
+}
+
+// ---------- externalities: effects, calculations, drawing, explanations ----------
+function effectsExt(sc) {
+  const L = [], cw = costWord(sc), N = extNames(sc), iv = sc.iv, neg = sc.neg;
+  const amt = sc.prod ? ['Overproduces', 'Underproduces', 'Produces the socially optimal amount'] : ['Overconsumes', 'Underconsumes', 'Consumes the socially optimal amount'];
+  const taxy = iv === 'tax' || iv === 'ptax', thing = taxy ? 'tax' : 'subsidy';
+  if (iv === 'none') {
+    L.push(['Compared with the social optimum, the market...', amt, amt[neg ? 0 : 1], neg ? 'Qm > Q*: buyers and sellers ignore the external cost, so too much is traded.' : 'Qm < Q*: buyers and sellers ignore the external benefit, so too little is traded.']);
+    L.push(['At Qm, how does MSB compare with MSC?', ['MSC > MSB', 'MSB > MSC', 'They are equal'], neg ? 'MSC > MSB' : 'MSB > MSC', neg ? 'The last units traded cost society more than they are worth to it.' : 'One more unit would be worth more to society than it costs.']);
+    L.push(['Where does the market settle?', ['Where MPC = MPB', 'Where MSC = MSB', 'Where MSC = MPB'], 'Where MPC = MPB', 'Buyers and sellers only weigh their own (private) costs and benefits, so the market stops at Qm.']);
+    L.push(['Is the market allocatively efficient at Qm?', ['No', 'Yes'], 'No', 'Allocative efficiency needs MSB = MSC, which only happens at Q*.']);
+    if (sc.prod && neg) L.push(['Why is MSC above MPC?', ['Production imposes costs on third parties', 'Firms pay taxes on their output', 'Consumers value the good more than it costs'], 'Production imposes costs on third parties', 'E.g. people downstream of a polluting factory bear costs the firm doesn’t pay.']);
+    if (sc.prod && !neg) L.push(['Why is MSC below MPC?', ['Production creates benefits for third parties', 'Firms get a subsidy', 'Costs fall as firms grow'], 'Production creates benefits for third parties', 'E.g. a firm trains workers who later work elsewhere: society’s cost is lower than the firm’s.']);
+    if (!sc.prod && neg) L.push(['Why is MSB below MPB?', ['Consumption harms third parties', 'Consumers enjoy it less than they expected', 'The price is too high'], 'Consumption harms third parties', 'E.g. second-hand smoke: the smoker gains more than society does.']);
+    if (!sc.prod && !neg) L.push(['Why is MSB above MPB?', ['Consumption benefits third parties', 'Consumers enjoy it more than they expected', 'The price is too low'], 'Consumption benefits third parties', 'E.g. a vaccinated person also protects the people around them.']);
+    const ex = { negprod: 'A factory polluting a river', posprod: 'A firm’s research that other firms can use', negcons: 'Playing loud music late at night', poscons: 'Getting vaccinated' };
+    L.push([`Which is ${neg ? 'a negative' : 'a positive'} ${sc.prod ? 'production' : 'consumption'} externality?`, shuffle(Object.values(ex)).filter(x => x !== ex[sc.kind]).slice(0, 2).concat(ex[sc.kind]), ex[sc.kind], `${ex[sc.kind]}: the ${cw} falls on third parties when the good is ${sc.prod ? 'produced' : 'consumed'}.`, true]);
+    L.push(['Which policy would move this market toward Q*?', neg ? ['A tax on the good', 'A subsidy for the good', 'A maximum price'] : ['A subsidy for the good', 'A tax on the good', 'A minimum price'], neg ? 'A tax on the good' : 'A subsidy for the good', neg ? 'A tax raises the price and cuts the quantity toward Q*.' : 'A subsidy lowers the price and raises the quantity toward Q*.']);
+  } else if (iv === 'tax' || iv === 'sub') {
+    L.push(['What happens to the quantity?', UDN, neg ? 'Falls' : 'Rises', `It ${neg ? 'falls' : 'rises'} from Qm to Q*, the social optimum.`]);
+    L.push([`The ${thing} per unit is set equal to...`, [`The ${cw} per unit`, 'The market price', 'The price consumers pay'], `The ${cw} per unit`, 'Then the market pays (or gets) the full social cost (or benefit): the externality is internalised.']);
+    L.push([`After the ${thing}, is there still a welfare loss?`, ['No: the externality is fully internalised', 'Yes, but a smaller one', 'Yes, a bigger one'], 'No: the externality is fully internalised', 'The market is now at Q*, where MSC = MSB.']);
+    L.push(['What happens to the price consumers pay?', UDN, neg ? 'Rises' : 'Falls', neg ? 'Supply shifts up, so consumers pay Pc, above Pm.' : 'Supply shifts down, so consumers pay Pc, below Pm.']);
+    if (neg) L.push(['What is the hardest part of setting this tax?', ['Putting a money value on the external cost', 'Collecting the revenue', 'Finding the market price'], 'Putting a money value on the external cost', 'If the tax is too small or too big, the market misses Q*.']);
+    else L.push(['Which is a drawback of the subsidy?', ['Opportunity cost: the money can’t be spent elsewhere', 'It raises the price', 'It cuts output'], 'Opportunity cost: the money can’t be spent elsewhere', 'Government spending = subsidy × Q*, which could have gone on something else.']);
+    L.push([neg ? 'What happens to government revenue?' : 'What happens to government spending?', UDN, 'Rises', neg ? 'It collects the tax on every unit: tax × Q*.' : 'It pays the subsidy on every unit: subsidy × Q*.']);
+  } else if (taxy || iv === 'psub') {
+    L.push([`Does this ${thing} fully internalise the externality?`, [`No: it is smaller than the ${cw}`, 'Yes', `No: it is bigger than the ${cw}`], `No: it is smaller than the ${cw}`, `A ${thing} equal to the ${cw} per unit would take the market all the way to Q*.`]);
+    L.push(['What happens to the welfare loss?', ['It gets smaller', 'It disappears', 'It gets bigger'], 'It gets smaller', `The quantity moves from Qm toward Q*, but stops at ${taxy ? 'Qt' : 'Q2'}.`]);
+    L.push([`Where is the new quantity ${taxy ? 'Qt' : 'Q2'}?`, ['Between Q* and Qm', 'Exactly at Q*', neg ? 'Above Qm' : 'Below Qm'], 'Between Q* and Qm', `The ${thing} only covers part of the ${cw}.`]);
+    L.push([`What ${thing} would fully internalise the externality?`, [`One equal to the ${cw} per unit`, 'One equal to the market price', `Any ${thing} at all`], `One equal to the ${cw} per unit`, `Then the curve with the ${thing} meets ${sc.prod ? 'MSB' : 'MPB'} exactly at Q*.`]);
+    L.push(['What happens to the quantity?', UDN, neg ? 'Falls' : 'Rises', `From Qm to ${taxy ? 'Qt' : 'Q2'}.`]);
+  } else if (iv === 'quota') {
+    L.push(['Where should the quota be set?', ['At Q*', 'At Qm', 'Above Qm'], 'At Q*', 'Q* is where MSC = MSB.']);
+    L.push(['What happens to the price consumers pay?', UDN, 'Rises', `Less is available, so the price rises from Pm to Pc: what ${sc.prod ? 'demand' : 'MPB'} shows at Q*.`]);
+    L.push(['If the quota is set at Q*, what happens to the welfare loss?', ['It disappears', 'It gets bigger', 'No change'], 'It disappears', 'The market can’t go past Q*, where MSC = MSB.']);
+    L.push(['Which is a drawback of a quota?', ['It must be enforced, and can lead to black markets', 'It raises tax revenue', 'It raises output'], 'It must be enforced, and can lead to black markets', 'Firms or buyers who want more than the quota may break the rules.']);
+    if (sc.prod) L.push(['Tradable permits (cap and trade): what does the government fix?', ['The total amount of pollution allowed', 'The price of the good', 'The number of firms'], 'The total amount of pollution allowed', 'The cap is a quota on pollution. Firms that can cut pollution cheaply sell their spare permits to firms that can’t.', true]);
+    else L.push(['A complete ban on the good sets the quantity to...', ['Zero', 'Q*', 'Qm'], 'Zero', 'A ban goes further than Q*: it also removes the private benefit, so it only makes sense when the harm is very large.', true]);
+  } else if (iv === 'reg') {
+    L.push(['What does the regulation change on the graph?', sc.prod ? ['MSC moves closer to MPC', 'MPC moves up', 'MSB moves down'] : ['MSB moves closer to MPB', 'MPB moves down', 'MSC moves up'], sc.prod ? 'MSC moves closer to MPC' : 'MSB moves closer to MPB', `It cuts the ${cw} per unit, so the gap shrinks.`]);
+    L.push(['What happens to the welfare loss?', ['It gets smaller', 'It disappears', 'It gets bigger'], 'It gets smaller', 'The gap between MSC and MSB at Qm is smaller, and Q* moves closer to Qm.']);
+    L.push(['What happens to the socially optimal quantity?', UDN, 'Rises', 'With less harm per unit, more of the good is worth having: Q*₁ moves to Q*₂.']);
+    L.push(['Which is an example of this kind of regulation?', sc.prod ? ['Requiring factories to fit pollution filters', 'A tax on petrol', 'A subsidy for buses'] : ['Banning smoking in indoor public places', 'A tax on cigarettes', 'Free vaccinations'], sc.prod ? 'Requiring factories to fit pollution filters' : 'Banning smoking in indoor public places', 'It cuts the harm each unit does, rather than putting a price on it.']);
+    L.push(['Which is a drawback of regulation?', ['Checking and enforcing it costs money', 'It raises tax revenue', 'It always cuts output to zero'], 'Checking and enforcing it costs money', 'Inspectors, fines and courts all cost the government money.']);
+  } else if (iv === 'prov') {
+    L.push(['What happens to the quantity?', UDN, 'Rises', 'The government adds its own supply: S shifts right to S₂ and the quantity rises to Q*.']);
+    L.push(['What happens on the graph?', ['Supply shifts right', 'Demand shifts right', 'MSB shifts down'], 'Supply shifts right', 'More is supplied at every price.']);
+    L.push(['What happens to the price consumers pay?', UDN, 'Falls', 'More supply: the price falls from Pm to P₂ (some things, like state schools, are free).']);
+    L.push(['Who pays for direct provision?', ['Taxpayers', 'Only the people who use it', 'Private producers'], 'Taxpayers', 'It is paid for out of government spending, which has an opportunity cost.']);
+    L.push(['Which is an example of direct provision?', ['State schools and public hospitals', 'Rent control', 'A carbon tax'], 'State schools and public hospitals', 'The government supplies the good itself, often free.', true]);
+    L.push(['A law makes vaccination compulsory. What happens to consumption?', ['It rises toward Q*', 'It falls', 'No change'], 'It rises toward Q*', 'Legislation can force consumption up to the social optimum, but it costs money to enforce and limits personal freedom.', true]);
+  } else {   // edu, adv
+    const up = iv === 'adv';
+    L.push([`What does the ${up ? 'advertising' : 'education'} campaign shift?`, [`MPB, ${up ? 'up' : 'down'} toward MSB`, `MSC, ${up ? 'down' : 'up'}`, `MSB, ${up ? 'up' : 'down'}`], `MPB, ${up ? 'up' : 'down'} toward MSB`, up ? 'People learn about the benefits, so they value the good more.' : 'People learn about the harm, so they value the good less.']);
+    L.push(['What happens to the quantity?', UDN, up ? 'Rises' : 'Falls', 'From Qm to Q₂.']);
+    L.push(['What happens to the price?', UDN, up ? 'Rises' : 'Falls', `Demand ${up ? 'rises' : 'falls'}, so the price moves from Pm to P₂.`]);
+    L.push(['Is the welfare loss removed?', [`Not fully: MPB₂ is still ${up ? 'below' : 'above'} MSB`, 'Yes, completely', 'No: it gets bigger'], `Not fully: MPB₂ is still ${up ? 'below' : 'above'} MSB`, 'The market moves to Q₂, part of the way to Q*.']);
+    L.push(['Which is a drawback of a campaign like this?', ['It is slow and its effect is uncertain', 'It raises the price for everyone', 'It creates a shortage'], 'It is slow and its effect is uncertain', 'Changing what people value takes time, and some people ignore it.']);
+  }
+  return L.map(([q, opts, ans, why, noGraph]) => ({ q, opts, ans, why, noGraph: !!noGraph }));
+}
+
+function calcsExt(sc) {
+  const { e, e2, xm, xo, x2, iv } = sc, cw = costWord(sc), L = [];
+  const Qm = xm * 10, Qo = xo * 10, Q2 = x2 * 10, gap = Math.abs(Qm - Qo), dwl0 = 0.5 * e * gap;
+  const dwlLine = `½ × ${money(e)} (the gap between MSC and MSB at Qm) × ${gap} (between Q* and Qm) = ${money(dwl0)}.`;
+  const tn = iv === 'ptax' ? 'Qt' : iv === 'psub' ? 'Q2' : 'Q₂';
+  if (iv === 'none') {
+    L.push(['Calculate the welfare (deadweight) loss.', dwl0, '$', dwlLine, 'dwl']);
+    L.push([`Calculate the total ${cw} at Qm.`, e * Qm, '$', `${money(e)} per unit × Qm (${Qm}) = ${money(e * Qm)}.`, 'ext']);
+    L.push([`By how many units does the market ${sc.neg ? 'over' : 'under'}${sc.prod ? 'produce' : 'consume'}?`, gap, 'units', `The gap between Qm (${Qm}) and Q* (${Qo}): ${gap} units.`]);
+    L.push([`Calculate the total ${cw} at Q*.`, e * Qo, '$', `${money(e)} per unit × Q* (${Qo}) = ${money(e * Qo)}.`, 'ext_opt']);
+  } else if (iv === 'tax' || iv === 'sub') {
+    const tax = iv === 'tax';
+    L.push([tax ? 'Calculate government tax revenue.' : 'Calculate government spending on the subsidy.', e * Qo, '$', `${money(e)} per unit × Q* (${Qo}) = ${money(e * Qo)}.`, 'gov']);
+    L.push([`Calculate the welfare loss that the ${tax ? 'tax' : 'subsidy'} removes.`, dwl0, '$', dwlLine, 'dwl']);
+    L.push([`By how much does the price consumers pay ${tax ? 'rise' : 'fall'}?`, Math.abs(Dy(sc, xo) - sc.Pm), '$', `Pc − Pm: ${money(Dy(sc, xo))} and ${money(sc.Pm)}, a difference of ${money(Math.abs(Dy(sc, xo) - sc.Pm))}.`]);
+    L.push([`By how many units does the quantity ${tax ? 'fall' : 'rise'}?`, gap, 'units', `From Qm (${Qm}) to Q* (${Qo}): ${gap} units.`]);
+  } else if (iv === 'ptax' || iv === 'psub') {
+    const tax = iv === 'ptax', left = 0.5 * (e - e2) * Math.abs(Q2 - Qo);
+    L.push([tax ? 'Calculate government tax revenue.' : 'Calculate government spending on the subsidy.', e2 * Q2, '$', `${money(e2)} per unit × ${tn} (${Q2}) = ${money(e2 * Q2)}.`, 'gov']);
+    L.push(['Calculate the welfare loss that remains.', left, '$', `At ${tn} the gap between MSC and MSB is ${money(e)} − ${money(e2)} = ${money(e - e2)}. ½ × ${money(e - e2)} × ${Math.abs(Q2 - Qo)} (between ${tn} and Q*) = ${money(left)}.`, 'dwl']);
+    L.push([`Calculate the welfare gained from the ${tax ? 'tax' : 'subsidy'}.`, dwl0 - left, '$', `Loss before: ${dwlLine.replace(/\.$/, '')}. Loss now: ${money(left)}. Gain: ${money(dwl0 - left)}.`, 'gain']);
+    L.push([`How much more ${tax ? 'tax' : 'subsidy'} per unit would fully internalise the externality?`, e - e2, '$', `The ${cw} is ${money(e)} per unit; the ${tax ? 'tax' : 'subsidy'} is ${money(e2)}. ${money(e - e2)} more.`]);
+  } else if (iv === 'quota') {
+    L.push(['Calculate the welfare loss that the quota removes.', dwl0, '$', dwlLine, 'dwl']);
+    L.push(['By how many units does the quota cut the quantity?', gap, 'units', `From Qm (${Qm}) to Q* (${Qo}): ${gap} units.`]);
+    L.push(['By how much does the price consumers pay rise?', Dy(sc, xo) - sc.Pm, '$', `From Pm (${money(sc.Pm)}) to Pc (${money(Dy(sc, xo))}): ${money(Dy(sc, xo) - sc.Pm)}.`]);
+    L.push([`By how much does the total ${cw} fall?`, e * gap, '$', `${money(e)} per unit × ${gap} fewer units = ${money(e * gap)}.`]);
+  } else if (iv === 'reg') {
+    const left = 0.5 * e2 * (Qm - Q2);
+    L.push(['Calculate the welfare loss before the regulation.', dwl0, '$', dwlLine, 'dwl_before']);
+    L.push(['Calculate the welfare loss after the regulation.', left, '$', `½ × ${money(e2)} (the new gap at Qm) × ${Qm - Q2} (between Q*₂ and Qm) = ${money(left)}.`, 'dwl']);
+    L.push(['Calculate the welfare gained from the regulation.', dwl0 - left, '$', `${money(dwl0)} before − ${money(left)} after = ${money(dwl0 - left)}.`, 'gain']);
+    L.push([`By how much does the total ${cw} fall?`, (e - e2) * Qm, '$', `The ${cw} per unit falls from ${money(e)} to ${money(e2)} on all ${Qm} units: ${money(e - e2)} × ${Qm} = ${money((e - e2) * Qm)}.`]);
+  } else if (iv === 'prov') {
+    L.push(['Calculate the welfare loss that direct provision removes.', dwl0, '$', dwlLine, 'dwl']);
+    L.push(['By how many units does the quantity rise?', gap, 'units', `From Qm (${Qm}) to Q* (${Qo}): ${gap} units.`]);
+    L.push(['By how much does the price fall?', sc.Pm - Dy(sc, xo), '$', `From Pm (${money(sc.Pm)}) to P₂ (${money(Dy(sc, xo))}): ${money(sc.Pm - Dy(sc, xo))}.`]);
+  } else {
+    const left = 0.5 * (e - e2) * Math.abs(Q2 - Qo);
+    L.push([`Calculate the welfare loss before the campaign.`, dwl0, '$', dwlLine, 'dwl_before']);
+    L.push(['Calculate the welfare loss that remains.', left, '$', `At Q₂ the gap between MSB and MSC is ${money(e - e2)}. ½ × ${money(e - e2)} × ${Math.abs(Q2 - Qo)} (between Q₂ and Q*) = ${money(left)}.`, 'dwl']);
+    L.push(['Calculate the welfare gained from the campaign.', dwl0 - left, '$', `${money(dwl0)} before − ${money(left)} after = ${money(dwl0 - left)}.`, 'gain']);
+    L.push([`By how many units does the quantity ${iv === 'adv' ? 'rise' : 'fall'}?`, Math.abs(Qm - Q2), 'units', `From Qm (${Qm}) to Q₂ (${Q2}): ${Math.abs(Qm - Q2)} units.`]);
+  }
+  return L.map(([q, ans, unit, why, concept]) => ({ q, ans, unit, why, concept }));
+}
+
+function contextExt(sc) {
+  let s = `${sc.neg ? 'External cost' : 'External benefit'} ${money(sc.e)} per unit`;
+  const add = { tax: `, tax ${money(sc.e)} per unit`, ptax: `, tax ${money(sc.e2)} per unit`, sub: `, subsidy ${money(sc.e)} per unit`, psub: `, subsidy ${money(sc.e2)} per unit`,
+    quota: ', quota at Q*', reg: `, regulation cuts it to ${money(sc.e2)}`, prov: ', government provides it', edu: `, education cuts MPB by ${money(sc.e2)}`, adv: `, advertising raises MPB by ${money(sc.e2)}` };
+  return s + (add[sc.iv] || '');
+}
+
+function lineCandsExt(sc) {
+  const { a, b, c, d, e, e2, xm, xo, iv } = sc, sg = sgOf(sc), N = extNames(sc);
+  const Sf = k => fLine(k, d), Df = k => fLine(k, -b);
+  let ok, decoys, prompt, why;
+  if (iv === 'none') {
+    ok = sc.prod ? Sf(c + sg * e) : Df(a - sg * e);
+    decoys = sc.prod ? [Sf(c - sg * e), Df(a + e), Df(a - e)] : [Df(a + sg * e), Sf(c + e), Sf(c - e)];
+    prompt = `${sc.prod ? 'Production' : 'Consumption'} creates an ${costWord(sc)} of ${money(e)} per unit. Tap the ${N.soc} curve.`;
+    why = `${N.soc} = ${N.priv} ${sc.prod === sc.neg ? '+' : '−'} ${money(e)} at every quantity, so it sits ${money(e)} ${sc.prod === sc.neg ? 'above' : 'below'} ${N.priv}, parallel to it.`;
+  } else if (['tax', 'ptax', 'sub', 'psub'].includes(iv)) {
+    const tax = iv === 'tax' || iv === 'ptax', t = iv === 'tax' || iv === 'sub' ? e : e2, dir = tax ? 1 : -1;
+    ok = Sf(c + dir * t); decoys = [Sf(c - dir * t), Df(a + dir * t), Df(a - dir * t)];
+    if (t < e) decoys.push(Sf(c + dir * e));
+    prompt = t === e ? `The government puts a ${tax ? 'tax on producers' : 'subsidy for producers'} equal to the ${costWord(sc)}: ${money(t)} per unit. Tap the new supply curve.`
+      : `The government puts a ${money(t)} per unit ${tax ? 'tax on producers' : 'subsidy for producers'}. Tap the new supply curve.`;
+    why = `The ${tax ? 'tax adds' : 'subsidy takes'} ${money(t)} ${tax ? 'to' : 'off'} the cost of every unit, so supply shifts ${tax ? 'up' : 'down'} by ${money(t)}, parallel to ${N.S.split(' ')[0]}.` + (t === e && sc.prod ? ' It lands exactly on MSC.' : '');
+  } else if (iv === 'quota') {
+    ok = vLine(xo); decoys = [vLine(xm), vLine(xm + (xm - xo)), hLine(sc.Po)];
+    prompt = `The government limits ${sc.prod ? 'output' : 'consumption'} to the socially optimal quantity. Tap the quota.`;
+    why = 'A quota is a vertical line: no more than Q* can be sold. Q* is where MSC = MSB.';
+  } else if (iv === 'reg') {
+    ok = sc.prod ? Sf(c + e2) : Df(a - e2);
+    decoys = sc.prod ? [Sf(c + 2 * e - e2), Sf(c - e2), Df(a - e2)] : [Df(a - 2 * e + e2), Df(a + e2), Sf(c + e2)];
+    prompt = `New rules cut the ${costWord(sc)} to ${money(e2)} per unit. Tap the new ${N.soc} curve.`;
+    why = `${N.soc} is now ${money(e2)} ${sc.prod ? 'above MPC' : 'below MPB'}: closer to it than before.`;
+  } else if (iv === 'prov') {
+    const c2 = Dy(sc, xo) - d * xo;
+    ok = Sf(c2); decoys = [Sf(c + (c - c2)), Df(a + (c - c2)), Df(a - (c - c2))];
+    prompt = 'The government provides extra units itself, free or cheap. Tap the new supply curve.';
+    why = 'Government supply adds to private supply, so S shifts right (down), parallel. It meets demand at Q*.';
+  } else {
+    const up = iv === 'adv';
+    ok = Df(a - sg * e2); decoys = [Df(a + sg * e2), Sf(c - sg * e2), Sf(c + sg * e2)];
+    prompt = `${up ? 'An advertising campaign raises' : 'An education campaign cuts'} the private benefit by ${money(e2)} per unit. Tap the new MPB curve.`;
+    why = `MPB shifts ${up ? 'up' : 'down'} by ${money(e2)}, parallel: part of the way toward MSB.`;
+  }
+  // drop decoys that are off the chart, repeat another line, or sit on a line already drawn
+  const key = L => JSON.stringify(L), seen = new Set(drawBase(sc).lines.map(l => key(l.line)).concat(key(ok)));
+  const cands = [{ line: ok, ok: true }];
+  for (const L of decoys) if (seg(L) && !seen.has(key(L)) && !(L.t === 'v' && (L.x < 1 || L.x > GX - 1))) { seen.add(key(L)); cands.push({ line: L }); }
+  return { prompt, cands, why };
+}
+
+function labelWhyExt(sc) {
+  const N = extNames(sc), cw = costWord(sc), iv = sc.iv;
+  if (iv === 'none') return `${N.D} and ${N.S} are the private curves the market sees. ${N.soc} is ${N.priv} ${sc.prod === sc.neg ? 'plus' : 'minus'} the ${cw} per unit. The market settles at Qm; the social optimum Q* is where MSC = MSB.`;
+  if (iv === 'tax' || iv === 'sub') return (sc.prod ? `The ${iv === 'tax' ? 'tax' : 'subsidy'} equals the ${cw}, so supply with the ${iv === 'tax' ? 'tax' : 'subsidy'} lies exactly on MSC.` : `${iv === 'tax' ? 'S + tax' : 'S + subsidy'} meets MPB = D exactly at Q*, because the ${iv === 'tax' ? 'tax' : 'subsidy'} equals the ${cw}.`) + ` Consumers pay Pc (on D); producers ${iv === 'tax' ? 'keep' : 'receive'} Pp (on ${N.S.split(' ')[0]}), straight ${iv === 'tax' ? 'below' : 'above'}.`;
+  if (iv === 'ptax' || iv === 'psub') { const t = iv === 'ptax'; return `The ${t ? 'tax' : 'subsidy'} is smaller than the ${cw}, so the market moves only part of the way from Qm toward Q*: to ${t ? 'Qt' : 'Q2'}. Pc is on D; Pp is on ${N.S.split(' ')[0]}, straight ${t ? 'below' : 'above'}.`; }
+  if (iv === 'quota') return `The quota is a vertical line at Q*, where MSC = MSB: no more than that can be sold. Consumers pay Pc, where the quota meets ${sc.prod ? 'demand' : 'MPB = D'}.`;
+  if (iv === 'reg') return `${N.soc}₁ is the old social curve; ${N.soc}₂ is the new one, closer to ${N.priv}. Q*₁ and Q*₂ are where each meets ${N.other}. The market itself stays at Qm.`;
+  if (iv === 'prov') return 'S₂ is supply after the government adds its own units. It meets D at Q*, at the lower price P₂.';
+  return 'MPB₁ is demand before the campaign; MPB₂ is after. The market moves from Qm to Q₂, where MPB₂ meets S. Q* is still where MSB = MSC.';
+}
+
+// SL does no calculations (Sam, 2026-10-29): it reads the labelled values off the graph instead.
+const READ_WHAT = {
+  Pe: 'the equilibrium price before the intervention', Qe: 'the equilibrium quantity before the intervention',
+  Pc: 'the price consumers pay', Pp: 'the price producers receive', Qt: 'the quantity traded after the tax', Q2: 'the quantity traded after the subsidy',
+  Pmax: 'the maximum price', Pmin: 'the minimum price', Qs: 'the quantity supplied', Qd: 'the quantity demanded',
+  Pm: 'the market price', Qm: 'the market quantity', 'P*': 'the price at the social optimum', 'Q*': 'the socially optimal quantity',
+  'Q*₁': 'the socially optimal quantity before the regulation', 'Q*₂': 'the socially optimal quantity after the regulation',
+  'P₂': 'the new market price', 'Q₂': 'the new market quantity',
+};
+function readsFor(sc) {
+  const L = [], T = TOPICS[sc.kind] || {}, what = T.reads || READ_WHAT, unit = T.unit || 'units', yAxis = T.yWord || 'price';
+  for (const p of diagram(sc).points) {
+    if (p.pn) L.push({ q: `What is ${p.pn}?`, ans: p.y, unit: '$', why: `${p.pn} is ${what[p.pn]}. Read across to the ${yAxis} axis: ${money(p.y)}.` });
+    if (p.qn) L.push({ q: `What is ${p.qn}?`, ans: p.x * 10, unit, why: `${p.qn} is ${what[p.qn]}. Read down to the quantity axis: ${p.x * 10} ${unit}.` });
+  }
+  return L;
+}
+
+// ---------- more topics: minimum wage (3.3, 3.7) and PED and total revenue (2.5) ----------
+// Each topic brings its own generator, diagram and questions; the shared functions check TOPICS first.
+// effects rows: [question, options, answer, why, noGraph]. calcs rows: [question, answer, unit, why, ignoreSign].
+const TOPICS = {};
+
+// A price floor in the labour market. Labels (Sam, 2026-11-16): We, Wmin, Qe, Qd, Qs, DL, SL.
+TOPICS.minwage = {
+  axes: { y: 'Wage rate ($)', x: 'Quantity of labour (workers)' }, unit: 'workers', yWord: 'wage',
+  reads: { We: 'the equilibrium wage', Wmin: 'the minimum wage', Qe: 'the number of workers employed at equilibrium',
+    Qd: 'the quantity of labour demanded (workers firms want to hire)', Qs: 'the quantity of labour supplied (people who want to work)' },
+  gen() {
+    let sc;
+    for (let i = 0; i < 300; i++) { sc = genControl('minwage'); if (labelsFit(sc)) break; }
+    return sc;
+  },
+  diagram(sc) {
+    return {
+      lines: [{ line: fLine(sc.a, -sc.b), name: 'DL' }, { line: fLine(sc.c, sc.d), name: 'SL' }, { line: hLine(sc.P), name: 'Min. wage' }],   // "Minimum wage" is too wide for the label box
+      points: [{ x: sc.xe, y: sc.ye, pn: 'We', qn: 'Qe' }, { x: sc.qd, y: sc.P, pn: 'Wmin', qn: 'Qd' }, { x: sc.qs, y: sc.P, qn: 'Qs' }],
+      annos: [{ x1: sc.qd, x2: sc.qs, y: sc.P, name: 'Unemployment', below: false }]
+    };
+  },
+  base(sc) { return { lines: this.diagram(sc).lines.slice(0, 2), pt: { x: sc.xe, y: sc.ye, pn: 'We', qn: 'Qe' } }; },
+  concepts(sc) {
+    const { P, qd, xe, ye } = sc, Sq = Sy(sc, qd);
+    return {
+      wages_after: { name: 'the total wages paid to workers after the minimum wage', poly: [[0, 0], [qd, 0], [qd, P], [0, P]], why: 'Firms hire Qd workers at Wmin: the rectangle Wmin × Qd.' },
+      wages_before: { name: 'the total wages paid to workers before the minimum wage', poly: [[0, 0], [xe, 0], [xe, ye], [0, ye]], why: 'Before the minimum wage, Qe workers earn We: the rectangle We × Qe.' },
+      gain: { name: 'the extra wages paid to workers who keep their jobs', poly: [[0, ye], [qd, ye], [qd, P], [0, P]], why: 'The Qd workers still employed earn Wmin instead of We: the band between We and Wmin, up to Qd.' },
+      dwl: { name: 'the deadweight (welfare) loss', poly: [[qd, P], [xe, ye], [qd, Sq]], why: 'The workers between Qd and Qe no longer have jobs: the triangle between DL and SL from Qd to Qe.' },
+    };
+  },
+  effects(sc) {
+    const d = sc.P * sc.qd - sc.ye * sc.xe, L = [];
+    L.push(['What happens to the quantity of labour supplied?', UDN, 'Rises', 'At the higher wage Wmin, more people want to work: Qs.']);
+    L.push(['What happens to the quantity of labour demanded?', UDN, 'Falls', 'At the higher wage Wmin, firms want fewer workers: Qd.']);
+    L.push(['What does the minimum wage create?', ['Unemployment (a surplus of labour)', 'A shortage of labour', 'Neither'], 'Unemployment (a surplus of labour)', 'Qs > Qd at Wmin: more people want to work than firms want to hire.']);
+    L.push(['On the graph, unemployment is...', ['Qs − Qd', 'Qs − Qe', 'Qe − Qd'], 'Qs − Qd', 'Quantity of labour supplied minus quantity of labour demanded at Wmin.']);
+    L.push(['How many workers have jobs after the minimum wage?', ['Qd', 'Qs', 'Qe'], 'Qd', 'Firms only hire Qd at Wmin. The rest (Qs − Qd) want work but can’t get it.']);
+    L.push(['On the graph, the fall in employment is...', ['Qe − Qd', 'Qs − Qd', 'Qs − Qe'], 'Qe − Qd', 'Employment was Qe and is now Qd. Qs − Qd is bigger because more people also start looking for work.']);
+    L.push(['What happens to the wage of workers who keep their jobs?', UDN, 'Rises', 'They earn Wmin instead of We.']);
+    L.push(['What happens to firms’ costs of production?', UDN, 'Rises', 'Each worker costs more, so firms’ costs rise.']);
+    L.push(['What happens to the total wages paid to workers?', UDN, d > 0 ? 'Rises' : d < 0 ? 'Falls' : 'No change',
+      `Before: We × Qe = ${money(sc.ye)} × ${sc.xe * 10} = ${money(sc.ye * sc.xe * 10)}. After: Wmin × Qd = ${money(sc.P)} × ${sc.qd * 10} = ${money(sc.P * sc.qd * 10)}. It depends on how elastic the demand for labour is.`]);
+    L.push(['The minimum wage is set below We. What happens?', ['Nothing: it doesn’t bind', 'Unemployment', 'A shortage of labour'], 'Nothing: it doesn’t bind', 'A minimum wage below equilibrium is never reached, so the market stays at We and Qe.', true]);
+    L.push(['Why might a government set a minimum wage?', ['To raise the incomes of low-paid workers', 'To lower firms’ costs', 'To reduce unemployment'], 'To raise the incomes of low-paid workers', 'It guarantees low-paid workers a higher wage, to reduce poverty and inequality.', true]);
+    L.push(['Abolishing the minimum wage is an example of...', ['A market-based supply-side policy', 'An interventionist supply-side policy', 'Expansionary fiscal policy'], 'A market-based supply-side policy', 'It makes the labour market more flexible and lowers firms’ labour costs.', true]);
+    L.push(['The demand for labour is very wage inelastic. The unemployment a minimum wage creates is...', ['Smaller', 'Bigger', 'The same'], 'Smaller', 'Firms cut few jobs when the wage rises, so Qd falls only a little.', true]);
+    return L;
+  },
+  calcs(sc) {
+    const Qe = sc.xe * 10, Qs = sc.qs * 10, Qd = sc.qd * 10, P = sc.P, ch = P * Qd - sc.ye * Qe, L = [];
+    L.push([`The minimum wage is ${money(P)}. Calculate unemployment.`, Qs - Qd, 'workers', `Qs − Qd = ${Qs} − ${Qd} = ${Qs - Qd} workers.`]);
+    L.push([`The minimum wage is ${money(P)}. By how much does employment fall?`, Qe - Qd, 'workers', `Qe − Qd = ${Qe} − ${Qd} = ${Qe - Qd} workers.`]);
+    L.push([`The minimum wage is ${money(P)}. How many more people want to work than at We?`, Qs - Qe, 'workers', `Qs − Qe = ${Qs} − ${Qe} = ${Qs - Qe} workers.`]);
+    L.push([`The minimum wage is ${money(P)}. Calculate the total wages paid to workers.`, P * Qd, '$', `Wmin × Qd = ${money(P)} × ${Qd} = ${money(P * Qd)}.`]);
+    L.push([`The minimum wage is ${money(P)}. By how much do total wages change? (Use − for a fall.)`, ch, '$', `After: Wmin × Qd = ${money(P * Qd)}. Before: We × Qe = ${money(sc.ye * Qe)}. Change: ${ch < 0 ? '−' : ''}${money(Math.abs(ch))}.`]);
+    return L;
+  },
+  context(sc) { return `A minimum wage of ${money(sc.P)}`; },
+  lineCands(sc) {
+    const other = sc.ye - sc.gap, c = [{ line: hLine(sc.P), ok: true }, { line: vLine(sc.qd) }];
+    if (other >= 1) c.push({ line: hLine(other) });
+    return { prompt: 'The government sets a minimum wage that actually affects the market. Tap a line that could be it.', cands: c,
+      why: 'A binding minimum wage is a horizontal line ABOVE We. Below We it changes nothing.' };
+  },
+  labelWhy() { return 'At Wmin, read Qd off DL and Qs off SL. Qs > Qd: the gap is unemployment.'; },
+};
+
+// One demand curve and a price change P₁ → P₂ (labels: Sam, 2026-11-16). Both prices sit on the same side of
+// the midpoint of D, so demand is elastic (upper half, flatter lines) or inelastic (lower half, steeper lines)
+// over the whole change and total revenue moves one clear way.
+TOPICS.rev = {
+  reads: { 'P₁': 'the price before the change', 'Q₁': 'the quantity demanded before the change', 'P₂': 'the price after the change', 'Q₂': 'the quantity demanded after the change' },
+  gen() {
+    for (;;) {
+      const el = Math.random() < 0.5, b = pick(el ? [0.5, 0.5, 1] : [2, 2, 1]);
+      const a = b === 0.5 ? 8 + rnd(4) : b === 1 ? 10 + rnd(4) : 10 + rnd(5), mid = a / 2;
+      const P1 = 1 + rnd(a - 1), P2 = 1 + rnd(a - 1), Pm = 2 * P1 - P2;   // Pm: the same change the other way (Draw decoy)
+      const x1 = (a - P1) / b, x2 = (a - P2) / b;
+      if (P1 === P2 || !isInt(x1) || !isInt(x2) || x1 < 1 || x2 < 1 || x1 > GX - 1 || x2 > GX - 1) continue;
+      if (![P1, P2, Pm].every(p => p >= 1 && p <= a - 1 && (el ? p > mid : p < mid))) continue;
+      return { kind: 'rev', a, b, el, P1, P2, Pm, x1, x2 };
+    }
+  },
+  diagram(sc) {
+    return { lines: [{ line: fLine(sc.a, -sc.b), name: 'D' }],
+      points: [{ x: sc.x1, y: sc.P1, pn: 'P₁', qn: 'Q₁' }, { x: sc.x2, y: sc.P2, pn: 'P₂', qn: 'Q₂' }], annos: [] };
+  },
+  base(sc) { return { lines: this.diagram(sc).lines, pt: { x: sc.x1, y: sc.P1, pn: 'P₁', qn: 'Q₁' } }; },
+  concepts(sc) {
+    const { P1, P2, x1, x2 } = sc, fall = P2 < P1, dir = fall ? 'falls' : 'rises';
+    const r = (xa, ya, xb, yb) => [[xa, ya], [xb, ya], [xb, yb], [xa, yb]];
+    return {
+      tr1: { name: 'total revenue at P₁', poly: r(0, 0, x1, P1), why: 'Total revenue = price × quantity: the rectangle P₁ × Q₁.' },
+      tr2: { name: 'total revenue at P₂', poly: r(0, 0, x2, P2), why: 'Total revenue = price × quantity: the rectangle P₂ × Q₂.' },
+      gain: { name: `the revenue gained when the price ${dir} to P₂`, poly: fall ? r(x1, 0, x2, P2) : r(0, P1, x2, P2),
+        why: fall ? 'The lower price sells more: the extra units (Q₁ to Q₂) each bring in P₂.' : 'Every unit still sold (up to Q₂) brings in more: the band between P₁ and P₂.' },
+      loss: { name: `the revenue lost when the price ${dir} to P₂`, poly: fall ? r(0, P2, x1, P1) : r(x2, 0, x1, P1),
+        why: fall ? 'The units that sold anyway (up to Q₁) each bring in less: the band between P₂ and P₁.' : 'Fewer units sell: the units from Q₂ to Q₁ no longer bring in P₁.' },
+    };
+  },
+  nums(sc) {
+    const tr1 = sc.P1 * sc.x1 * 10, tr2 = sc.P2 * sc.x2 * 10;
+    return { tr1, tr2, up: tr2 > tr1, fall: sc.P2 < sc.P1,
+      text: `Total revenue at P₁ = ${money(sc.P1)} × ${sc.x1 * 10} = ${money(tr1)}. At P₂ = ${money(sc.P2)} × ${sc.x2 * 10} = ${money(tr2)}.` };
+  },
+  effects(sc) {
+    const n = this.nums(sc), el = sc.el, L = [], PX = ['Raise its price', 'Lower its price', 'Keep its price the same'];
+    L.push([`The price ${n.fall ? 'falls' : 'rises'} from P₁ to P₂. What happens to total revenue?`, UDN, n.up ? 'Rises' : 'Falls', n.text]);
+    L.push(['Between P₁ and P₂, demand is...', ['Price elastic', 'Price inelastic', 'Unit elastic'], el ? 'Price elastic' : 'Price inelastic',
+      `${n.text} The price ${n.fall ? 'fell' : 'rose'} and total revenue ${n.up ? 'rose' : 'fell'}: ${el ? 'they move in opposite directions, so demand is price elastic' : 'they move the same way, so demand is price inelastic'}.`]);
+    L.push(['Which is bigger?', ['The revenue gained', 'The revenue lost', 'They are equal'], n.up ? 'The revenue gained' : 'The revenue lost', `${n.text} Total revenue ${n.up ? 'rises' : 'falls'}, so the ${n.up ? 'gain' : 'loss'} is bigger.`]);
+    L.push(['Which changes by the bigger percentage?', ['Quantity demanded', 'Price', 'They change equally'], el ? 'Quantity demanded' : 'Price',
+      el ? 'Price elastic: quantity demanded changes by a bigger percentage than price (PED > 1).' : 'Price inelastic: quantity demanded changes by a smaller percentage than price (PED < 1).']);
+    L.push(['Demand is price inelastic. To raise total revenue, a firm should...', PX, 'Raise its price', 'Quantity falls by a smaller percentage than the price rises, so total revenue rises.', true]);
+    L.push(['Demand is price elastic. To raise total revenue, a firm should...', PX, 'Lower its price', 'Quantity rises by a bigger percentage than the price falls, so total revenue rises.', true]);
+    L.push(['PED = 1 (unit elastic). The price rises. What happens to total revenue?', UDN, 'No change', 'Quantity falls by the same percentage as the price rises, so total revenue stays the same.', true]);
+    L.push(['A government wants an indirect tax to raise a lot of revenue. It should tax goods with...', ['Price inelastic demand', 'Price elastic demand', 'Unit elastic demand'], 'Price inelastic demand', 'Quantity falls only a little when the tax raises the price, so the tax is collected on almost as many units (e.g. fuel, cigarettes).', true]);
+    if (store.level === 'HL') L.push(['Moving down a straight-line demand curve, PED...', ['Falls', 'Rises', 'Stays the same'], 'Falls', 'At high prices demand is price elastic; at low prices it is price inelastic. PED = 1 at the midpoint.', true]);
+    return L;
+  },
+  calcs(sc) {
+    const n = this.nums(sc), C = this.concepts(sc), L = [], Q1 = sc.x1 * 10, Q2 = sc.x2 * 10, ch = n.tr2 - n.tr1;
+    const pq = (Q2 - Q1) / Q1 * 100, pp = (sc.P2 - sc.P1) / sc.P1 * 100, ped = Math.abs(pq / pp), g = polyArea(C.gain.poly) * 10, l = polyArea(C.loss.poly) * 10;
+    L.push(['Calculate total revenue at P₁.', n.tr1, '$', `P₁ × Q₁ = ${money(sc.P1)} × ${Q1} = ${money(n.tr1)}.`]);
+    L.push(['Calculate total revenue at P₂.', n.tr2, '$', `P₂ × Q₂ = ${money(sc.P2)} × ${Q2} = ${money(n.tr2)}.`]);
+    L.push(['By how much does total revenue change from P₁ to P₂? (Use − for a fall.)', ch, '$', `${n.text} Change: ${ch < 0 ? '−' : ''}${money(Math.abs(ch))}.`]);
+    L.push([`Calculate the revenue gained when the price ${n.fall ? 'falls' : 'rises'} to P₂.`, g, '$', n.fall ? `The extra units at the new price: (Q₂ − Q₁) × P₂ = ${Q2 - Q1} × ${money(sc.P2)} = ${money(g)}.` : `The higher price on the units still sold: (P₂ − P₁) × Q₂ = ${money(sc.P2 - sc.P1)} × ${Q2} = ${money(g)}.`]);
+    L.push([`Calculate the revenue lost when the price ${n.fall ? 'falls' : 'rises'} to P₂.`, l, '$', n.fall ? `The lower price on the units that sold anyway: (P₁ − P₂) × Q₁ = ${money(sc.P1 - sc.P2)} × ${Q1} = ${money(l)}.` : `The units no longer sold: (Q₁ − Q₂) × P₁ = ${Q1 - Q2} × ${money(sc.P1)} = ${money(l)}.`]);
+    L.push(['Calculate PED for the change from P₁ to P₂. (2 decimal places, ignore the minus sign.)', ped, '',
+      `% change in quantity = (${Q2} − ${Q1}) ÷ ${Q1} × 100 = ${fmt(pq)}%. % change in price = (${money(sc.P2)} − ${money(sc.P1)}) ÷ ${money(sc.P1)} × 100 = ${fmt(pp)}%. PED = ${fmt(Math.abs(pq))} ÷ ${fmt(Math.abs(pp))} = ${fmt(ped)}.`, true]);
+    return L;
+  },
+  context(sc) { return `The price ${sc.P2 < sc.P1 ? 'falls' : 'rises'} from P₁ to P₂`; },
+  lineCands(sc) {
+    const n = this.nums(sc), el = sc.el;
+    return { prompt: `Demand is price ${el ? 'elastic' : 'inelastic'} here. The firm changes its price from P₁ and total revenue ${n.up ? 'RISES' : 'FALLS'}. Tap the new price.`,
+      cands: [{ line: hLine(sc.P2), ok: true }, { line: hLine(sc.Pm) }, { line: vLine(sc.x2) }],
+      why: el ? 'Price elastic: price and total revenue move in opposite directions. A lower price raises total revenue; a higher price lowers it.'
+        : 'Price inelastic: price and total revenue move the same way. A higher price raises total revenue; a lower price lowers it.' };
+  },
+  labelWhy(sc) {
+    const fall = sc.P2 < sc.P1;
+    return `P₁ and Q₁ are before the change, P₂ and Q₂ after. The price ${fall ? 'falls' : 'rises'}, so P₂ is ${fall ? 'below' : 'above'} P₁ and Q₂ is to the ${fall ? 'right' : 'left'} of Q₁.`;
+  },
+};
+
+// 2.3 A change in demand or supply moves the market to a new equilibrium. Labels (Sam, 2026-11-16):
+// D₁ → D₂ or S₁ → S₂, with P₁, Q₁ then P₂, Q₂; the curve that stays put is plain D or S.
+// Draw gives a cause in words, so the student must pick the right curve AND the right direction.
+const SHIFT_CAUSES = {
+  dup: ['Consumers’ incomes rise (this is a normal good)', 'The good becomes more fashionable', 'The price of a substitute rises', 'The price of a complement falls', 'The number of consumers rises', 'Consumers expect the price to rise soon'],
+  ddown: ['Consumers’ incomes fall (this is a normal good)', 'The good goes out of fashion', 'The price of a substitute falls', 'The price of a complement rises', 'The number of consumers falls', 'Consumers’ incomes rise (this is an inferior good)'],
+  sup: ['Wages paid by firms fall', 'New technology makes production cheaper', 'More firms enter the market', 'The government gives producers a subsidy', 'Raw materials become cheaper'],
+  sdown: ['Wages paid by firms rise', 'Raw materials become more expensive', 'Firms leave the market', 'The government puts an indirect tax on the good'],
+};
+function shiftTopic(dem) {
+  const w = dem ? 'demand' : 'supply', n1 = dem ? 'D₁' : 'S₁', n2 = dem ? 'D₂' : 'S₂';
+  const ud = v => v > 1e-9 ? 'Rises' : v < -1e-9 ? 'Falls' : 'No change';
+  const T = {
+    allTap: true,
+    reads: { 'P₁': 'the equilibrium price before the change', 'Q₁': 'the equilibrium quantity before the change', 'P₂': 'the new equilibrium price', 'Q₂': 'the new equilibrium quantity' },
+    gen() {
+      for (let n = 0; ; n++) {
+        const m = baseMarket(), kq = pick([-3, -2, -1, 1, 2, 3]), x2 = m.xe + kq, sh = kq * (m.b + m.d);
+        const y2 = dem ? m.ye + m.d * kq : m.ye - m.b * kq, a2 = dem ? m.a + sh : m.a, c2 = dem ? m.c : m.c - sh;
+        const far = m.xe + sh / (dem ? m.b : m.d);   // quantity on the new curve at the old price (for the shortage/surplus)
+        if (x2 < 1 || x2 > GX - 1 || y2 < 1 || y2 > GY - 1 || Math.abs(y2 - m.ye) < 1 || a2 < 1 || a2 > GY || c2 < 0 || far < 1 || far > GX) continue;
+        if (![y2, a2, c2, far].every(isInt)) continue;
+        const up = kq > 0;
+        const sc = { ...m, kind: dem ? 'dshift' : 'sshift', up, x2, y2, a2, c2, far, cause: pick(SHIFT_CAUSES[(dem ? 'd' : 's') + (up ? 'up' : 'down')]) };
+        if (labelsFit(sc) || n > 500) return sc;
+      }
+    },
+    diagram(sc) {
+      const D = k => fLine(k, -sc.b), S = k => fLine(k, sc.d);
+      return {
+        lines: dem ? [{ line: D(sc.a), name: 'D₁' }, { line: S(sc.c), name: 'S' }, { line: D(sc.a2), name: 'D₂' }]
+                   : [{ line: D(sc.a), name: 'D' }, { line: S(sc.c), name: 'S₁' }, { line: S(sc.c2), name: 'S₂' }],
+        points: [{ x: sc.xe, y: sc.ye, pn: 'P₁', qn: 'Q₁' }, { x: sc.x2, y: sc.y2, pn: 'P₂', qn: 'Q₂' }], annos: []
+      };
+    },
+    base(sc) { return { lines: T.diagram(sc).lines.slice(0, 2), pt: { x: sc.xe, y: sc.ye, pn: 'P₁', qn: 'Q₁' } }; },
+    concepts(sc) {
+      const { a, c, a2, c2, xe, ye, x2, y2 } = sc;
+      return {
+        cs1: { name: 'consumer surplus before the change', poly: [[0, a], [0, ye], [xe, ye]], why: `Below ${dem ? 'D₁' : 'D'}, above P₁, up to Q₁.` },
+        cs2: { name: 'consumer surplus after the change', poly: [[0, a2], [0, y2], [x2, y2]], why: `Below ${dem ? 'D₂' : 'D'}, above P₂, up to Q₂.` },
+        ps1: { name: 'producer surplus before the change', poly: [[0, c], [0, ye], [xe, ye]], why: `Above ${dem ? 'S' : 'S₁'}, below P₁, up to Q₁.` },
+        ps2: { name: 'producer surplus after the change', poly: [[0, c2], [0, y2], [x2, y2]], why: `Above ${dem ? 'S' : 'S₂'}, below P₂, up to Q₂.` },
+        rev1: { name: 'producer revenue (= consumer expenditure) before the change', poly: [[0, 0], [xe, 0], [xe, ye], [0, ye]], why: 'Price × quantity: the rectangle P₁ × Q₁.' },
+        rev2: { name: 'producer revenue (= consumer expenditure) after the change', poly: [[0, 0], [x2, 0], [x2, y2], [0, y2]], why: 'Price × quantity: the rectangle P₂ × Q₂.' },
+        soc2: { name: 'social (community) surplus after the change', poly: [[0, a2], [x2, y2], [0, c2]], why: 'Consumer surplus plus producer surplus: the whole triangle between demand and supply up to Q₂.' },
+      };
+    },
+    effects(sc) {
+      const C = T.concepts(sc), ar = k => polyArea(C[k].poly), L = [], short = dem === sc.up, other = dem ? 'supply' : 'demand';
+      const SH = ['A shortage (excess demand)', 'A surplus (excess supply)', 'Neither'], dr = sc.y2 * sc.x2 - sc.ye * sc.xe;
+      L.push(['What happens to the equilibrium price?', UDN, ud(sc.y2 - sc.ye), `The market moves from P₁ to P₂, where ${n2} meets ${dem ? 'S' : 'D'}.`]);
+      L.push(['What happens to the equilibrium quantity?', UDN, ud(sc.x2 - sc.xe), `The market moves from Q₁ to Q₂, where ${n2} meets ${dem ? 'S' : 'D'}.`]);
+      L.push(['Straight after the change, at the old price P₁ there is...', SH, short ? SH[0] : SH[1],
+        short ? `At P₁, quantity demanded is now more than quantity supplied, so the price is pushed up to P₂.` : `At P₁, quantity supplied is now more than quantity demanded, so the price is pushed down to P₂.`]);
+      L.push([`What happens to ${other}?`, [`No change: only quantity ${dem ? 'supplied' : 'demanded'} changes`, 'It increases', 'It decreases'], `No change: only quantity ${dem ? 'supplied' : 'demanded'} changes`,
+        `The ${other} curve does not move. The new price causes a movement along it, from Q₁ to Q₂.`]);
+      L.push([`The change in ${w} is shown by...`, [`A shift of the ${w} curve`, `A movement along the ${w} curve`, `A shift of the ${other} curve`], `A shift of the ${w} curve`,
+        `A non-price determinant of ${w} changed, so the whole curve shifts (${n1} to ${n2}). Only a change in the good’s own price causes a movement along a curve.`]);
+      L.push(['What happens to producer revenue?', UDN, ud(dr), `Before: P₁ × Q₁ = ${money(sc.ye)} × ${sc.xe * 10} = ${money(sc.ye * sc.xe * 10)}. After: P₂ × Q₂ = ${money(sc.y2)} × ${sc.x2 * 10} = ${money(sc.y2 * sc.x2 * 10)}.`]);
+      L.push(['What happens to consumer surplus?', UDN, ud(ar('cs2') - ar('cs1')), 'Compare the triangle under demand and above the price, before and after.']);
+      L.push(['What happens to producer surplus?', UDN, ud(ar('ps2') - ar('ps1')), 'Compare the triangle above supply and below the price, before and after.']);
+      L.push(['A shortage pushes the market price...', ['Up', 'Down', 'Nowhere'], 'Up', 'Buyers compete for too few goods, so the price rises until quantity demanded equals quantity supplied.', true]);
+      L.push(['The price of a good rises. What does this signal to producers?', ['Produce more', 'Produce less', 'Leave the market'], 'Produce more', 'A higher price signals that consumers want more, and gives firms the incentive (more profit) to supply it.', true]);
+      L.push(['At the competitive market equilibrium, social (community) surplus is...', ['Maximised', 'Minimised', 'Zero'], 'Maximised', 'Consumer surplus plus producer surplus is as big as it can be: allocative efficiency.', true]);
+      L.push(['Allocative efficiency is where...', ['MB = MC', 'MB > MC', 'MB < MC'], 'MB = MC', 'The benefit of the last unit equals its cost: demand (MB) meets supply (MC).', true]);
+      return L;
+    },
+    calcs(sc) {
+      const { a, c, a2, c2, ye, y2 } = sc, Q1 = sc.xe * 10, Q2 = sc.x2 * 10, L = [], short = dem === sc.up, gap = Math.abs(sc.far - sc.xe) * 10, dr = y2 * Q2 - ye * Q1;
+      const dn1 = dem ? 'D₁' : 'D', dn2 = dem ? 'D₂' : 'D', sn1 = dem ? 'S' : 'S₁', sn2 = dem ? 'S' : 'S₂';
+      const tri = (hi, lo, q, nm, P, Qn) => `½ × (${money(hi)} − ${money(lo)}) × ${q} = ${money(0.5 * (hi - lo) * q)}. (${nm} meets the price axis at ${money(P)}; ${Qn} = ${q}.)`;
+      L.push(['Calculate consumer surplus before the change.', 0.5 * (a - ye) * Q1, '$', tri(a, ye, Q1, dn1, a, 'Q₁')]);
+      L.push(['Calculate consumer surplus after the change.', 0.5 * (a2 - y2) * Q2, '$', tri(a2, y2, Q2, dn2, a2, 'Q₂')]);
+      L.push(['Calculate producer surplus before the change.', 0.5 * (ye - c) * Q1, '$', tri(ye, c, Q1, sn1, c, 'Q₁')]);
+      L.push(['Calculate producer surplus after the change.', 0.5 * (y2 - c2) * Q2, '$', tri(y2, c2, Q2, sn2, c2, 'Q₂')]);
+      L.push(['Calculate social (community) surplus after the change.', 0.5 * (a2 - c2) * Q2, '$', `Consumer surplus + producer surplus: ½ × (${money(a2)} − ${money(c2)}) × ${Q2} = ${money(0.5 * (a2 - c2) * Q2)}.`]);
+      L.push(['By how much does producer revenue change? (Use − for a fall.)', dr, '$', `After: P₂ × Q₂ = ${money(y2)} × ${Q2} = ${money(y2 * Q2)}. Before: P₁ × Q₁ = ${money(ye)} × ${Q1} = ${money(ye * Q1)}. Change: ${dr < 0 ? '−' : ''}${money(Math.abs(dr))}.`]);
+      L.push([`Straight after the change, how big is the ${short ? 'shortage' : 'surplus'} at the old price P₁?`, gap, 'units',
+        `At P₁ = ${money(ye)}, quantity ${dem ? 'demanded' : 'supplied'} on ${n2} is ${sc.far * 10}. Quantity ${dem ? 'supplied' : 'demanded'} is still ${Q1}. Gap: ${gap} units.`]);
+      return L;
+    },
+    context(sc) { return sc.cause; },
+    lineCands(sc) {
+      const D = k => fLine(k, -sc.b), S = k => fLine(k, sc.d), sh = dem ? sc.a2 - sc.a : sc.c - sc.c2;   // sh > 0: the curve moves right
+      const c = dem ? [{ line: D(sc.a2), ok: true }, { line: D(sc.a - sh) }, { line: S(sc.c - sh) }, { line: S(sc.c + sh) }]
+                    : [{ line: S(sc.c2), ok: true }, { line: S(sc.c + sh) }, { line: D(sc.a + sh) }, { line: D(sc.a - sh) }];
+      return { prompt: `${sc.cause}. Tap the curve that shows the change.`, cands: c.filter(k => seg(k.line) && (k.line.m > 0 || k.line.k >= 1)),
+        why: `This changes ${w}, not ${dem ? 'supply' : 'demand'}: ${w} ${sc.up ? 'increases, so the curve shifts right' : 'decreases, so the curve shifts left'}.` };
+    },
+    labelWhy(sc) {
+      return `${n1} is ${w} before the change and ${n2} after (${sc.up ? 'an increase: to the right' : 'a decrease: to the left'}). P₁ and Q₁ are where ${n1} meets ${dem ? 'S' : 'D'}; P₂ and Q₂ are where ${n2} meets it.`;
+    },
+  };
+  return T;
+}
+TOPICS.dshift = shiftTopic(true);
+TOPICS.sshift = shiftTopic(false);
+
+// 3.3 A fall in the demand for labour: the demand shift in the labour market, always to the left.
+// Labels: DL₁ → DL₂, SL, W₁/Q₁ → W₂/Q₂ (Sam's shift pattern); axes and units as minimum wage.
+const LABOUR_CAUSES = ['The economy goes into a recession', 'Demand for the goods these workers make falls', 'Firms replace workers with machines', 'Firms move production to another country'];
+TOPICS.lshift = {
+  allTap: true, axes: TOPICS.minwage.axes, unit: 'workers', yWord: 'wage',
+  reads: { 'W₁': 'the equilibrium wage before the change', 'Q₁': 'the number of workers employed before the change', 'W₂': 'the new equilibrium wage', 'Q₂': 'the number of workers employed after the change' },
+  gen() {
+    for (let n = 0; ; n++) {
+      const m = TOPICS.dshift.gen();
+      if (m.up) continue;
+      const sc = { ...m, kind: 'lshift', cause: pick(LABOUR_CAUSES) };
+      if (labelsFit(sc) || n > 500) return sc;
+    }
+  },
+  diagram(sc) {
+    return {
+      lines: [{ line: fLine(sc.a, -sc.b), name: 'DL₁' }, { line: fLine(sc.c, sc.d), name: 'SL' }, { line: fLine(sc.a2, -sc.b), name: 'DL₂' }],
+      points: [{ x: sc.xe, y: sc.ye, pn: 'W₁', qn: 'Q₁' }, { x: sc.x2, y: sc.y2, pn: 'W₂', qn: 'Q₂' }], annos: []
+    };
+  },
+  base(sc) { return { lines: this.diagram(sc).lines.slice(0, 2), pt: { x: sc.xe, y: sc.ye, pn: 'W₁', qn: 'Q₁' } }; },
+  concepts(sc) {
+    const { xe, ye, x2, y2 } = sc;
+    return {
+      wages1: { name: 'the total wages paid to workers before the change', poly: [[0, 0], [xe, 0], [xe, ye], [0, ye]], why: 'Q₁ workers each earn W₁: the rectangle W₁ × Q₁.' },
+      wages2: { name: 'the total wages paid to workers after the change', poly: [[0, 0], [x2, 0], [x2, y2], [0, y2]], why: 'Q₂ workers each earn W₂: the rectangle W₂ × Q₂.' },
+      cut: { name: 'the wages lost by workers who keep their jobs', poly: [[0, y2], [x2, y2], [x2, ye], [0, ye]], why: 'The Q₂ workers still employed earn W₂ instead of W₁: the band between W₂ and W₁, up to Q₂.' },
+      lost: { name: 'the wages that were paid to the workers who lose their jobs', poly: [[x2, 0], [xe, 0], [xe, ye], [x2, ye]], why: 'The workers between Q₂ and Q₁ each earned W₁: the rectangle from Q₂ to Q₁, up to W₁.' },
+    };
+  },
+  effects(sc) {
+    const L = [], UN = ['Unemployment (a surplus of labour)', 'A shortage of labour', 'Neither'], NC = 'No change: only the quantity of labour supplied changes';
+    L.push(['What happens to the equilibrium wage?', UDN, 'Falls', 'The market moves from W₁ to W₂, where DL₂ meets SL.']);
+    L.push(['What happens to the number of workers employed?', UDN, 'Falls', 'The market moves from Q₁ to Q₂, where DL₂ meets SL.']);
+    L.push(['Straight after the change, at the old wage W₁ there is...', UN, UN[0], 'At W₁, firms now want fewer workers than the number who want to work, so the wage is pushed down to W₂.']);
+    L.push(['What happens to the supply of labour?', [NC, 'It increases', 'It decreases'], NC, 'SL does not move. The lower wage causes a movement along it, from Q₁ to Q₂.']);
+    L.push(['The fall in the demand for labour is shown by...', ['A shift of the DL curve', 'A movement along the DL curve', 'A shift of the SL curve'], 'A shift of the DL curve',
+      'Something other than the wage changed, so the whole curve shifts left (DL₁ to DL₂). Only a change in the wage causes a movement along a curve.']);
+    L.push(['What happens to the total wages paid to workers?', UDN, 'Falls', `Before: W₁ × Q₁ = ${money(sc.ye)} × ${sc.xe * 10} = ${money(sc.ye * sc.xe * 10)}. After: W₂ × Q₂ = ${money(sc.y2)} × ${sc.x2 * 10} = ${money(sc.y2 * sc.x2 * 10)}.`]);
+    L.push(['The demand for labour is a derived demand. It depends on...', ['The demand for the goods workers make', 'The supply of labour', 'The minimum wage'], 'The demand for the goods workers make', 'Firms hire workers to make goods and services. Less demand for the goods means less demand for labour.', true]);
+    L.push(['The demand for labour falls but wages do not fall (they are "sticky"). The result is...', ['Unemployment', 'A shortage of labour', 'More people in work'], 'Unemployment', 'At the old wage, firms want fewer workers than the number who want to work.', true]);
+    L.push(['Unemployment caused by a fall in demand across the whole economy is...', ['Cyclical', 'Structural', 'Frictional'], 'Cyclical', 'Cyclical (demand-deficient) unemployment comes from a fall in aggregate demand, as in a recession.', true]);
+    return L;
+  },
+  calcs(sc) {
+    const Q1 = sc.xe * 10, Q2 = sc.x2 * 10, { ye, y2 } = sc, ch = y2 * Q2 - ye * Q1, far = sc.far * 10, L = [];
+    L.push(['By how much does employment fall?', Q1 - Q2, 'workers', `Q₁ − Q₂ = ${Q1} − ${Q2} = ${Q1 - Q2} workers.`]);
+    L.push(['Calculate the total wages paid to workers before the change.', ye * Q1, '$', `W₁ × Q₁ = ${money(ye)} × ${Q1} = ${money(ye * Q1)}.`]);
+    L.push(['Calculate the total wages paid to workers after the change.', y2 * Q2, '$', `W₂ × Q₂ = ${money(y2)} × ${Q2} = ${money(y2 * Q2)}.`]);
+    L.push(['By how much do total wages change? (Use − for a fall.)', ch, '$', `After: W₂ × Q₂ = ${money(y2 * Q2)}. Before: W₁ × Q₁ = ${money(ye * Q1)}. Change: −${money(Math.abs(ch))}.`]);
+    L.push(['Wages do not fall and stay at W₁. How many workers are unemployed?', Q1 - far, 'workers',
+      `At W₁ = ${money(ye)}, firms want ${far} workers on DL₂. ${Q1} still want to work. Gap: ${Q1 - far} workers.`]);
+    return L;
+  },
+  context(sc) { return sc.cause; },
+  lineCands(sc) {
+    const D = k => fLine(k, -sc.b), S = k => fLine(k, sc.d), sh = sc.a - sc.a2;   // sh > 0: how far DL moves down
+    const c = [{ line: D(sc.a2), ok: true }, { line: D(sc.a + sh) }, { line: S(sc.c + sh) }, { line: S(sc.c - sh) }];
+    return { prompt: `${sc.cause}. Tap the curve that shows the change.`, cands: c.filter(k => seg(k.line) && (k.line.m > 0 || k.line.k >= 1)),
+      why: 'This changes the demand for labour, not the supply: firms want fewer workers at every wage, so DL shifts left.' };
+  },
+  labelWhy() { return 'DL₁ is the demand for labour before the change and DL₂ after (a fall: to the left). W₁ and Q₁ are where DL₁ meets SL; W₂ and Q₂ are where DL₂ meets it.'; },
+};
+
+// 4.1 Free trade: a horizontal world price line below Pe (imports) or above it (exports).
+// Labels (Sam, 2026-11-16): Pe, Qe for no trade; Pw; Q1, Q2 left to right at Pw; "S domestic", "D domestic", "S world".
+// For exports the horizontal line is named "World price": a world SUPPLY curve above Pe would be wrong.
+function tradeTopic(imp) {
+  const kind = imp ? 'imports' : 'exports', wl = imp ? 'S world' : 'World price', tr = imp ? 'imports' : 'exports';
+  const T = {
+    allTap: true,
+    reads: { Pe: 'the price with no trade', Qe: 'the quantity with no trade', Pw: 'the world price',
+      Q1: imp ? 'the quantity domestic firms supply at Pw' : 'the quantity domestic consumers buy at Pw',
+      Q2: imp ? 'the quantity domestic consumers buy at Pw' : 'the quantity domestic firms supply at Pw' },
+    gen() {
+      for (let n = 0; ; n++) {
+        const m = baseMarket(), dir = imp ? -1 : 1, ok = [1, 2, 3, 4].filter(g => controlOK(m, m.ye + dir * g));
+        if (!ok.length) continue;
+        const gap = pick(ok), P = m.ye + dir * gap, qs = Sx(m, P), qd = Dx(m, P);
+        const sc = { ...m, kind, gap, P, qs, qd, q1: Math.min(qs, qd), q2: Math.max(qs, qd) };
+        if (labelsFit(sc) || n > 500) return sc;
+      }
+    },
+    diagram(sc) {
+      return {
+        lines: [{ line: fLine(sc.a, -sc.b), name: 'D domestic' }, { line: fLine(sc.c, sc.d), name: 'S domestic' }, { line: hLine(sc.P), name: wl }],
+        points: [{ x: sc.xe, y: sc.ye, pn: 'Pe', qn: 'Qe' }, { x: sc.q1, y: sc.P, pn: 'Pw', qn: 'Q1' }, { x: sc.q2, y: sc.P, qn: 'Q2' }],
+        annos: [{ x1: sc.q1, x2: sc.q2, y: sc.P, name: imp ? 'Imports' : 'Exports', below: imp }]   // on the far side of Pw from Pe, clear of the crossing
+      };
+    },
+    base(sc) { return { lines: T.diagram(sc).lines.slice(0, 2), pt: { x: sc.xe, y: sc.ye, pn: 'Pe', qn: 'Qe' } }; },
+    concepts(sc) {
+      const { a, c, xe, ye, P, q1, q2, qs, qd } = sc;
+      return {
+        cs1: { name: 'consumer surplus before trade', poly: [[0, a], [0, ye], [xe, ye]], why: 'Below D domestic, above Pe, up to Qe.' },
+        ps1: { name: 'producer surplus before trade', poly: [[0, c], [0, ye], [xe, ye]], why: 'Above S domestic, below Pe, up to Qe.' },
+        cs2: { name: 'consumer surplus with free trade', poly: [[0, a], [0, P], [qd, P]], why: `Below D domestic, above Pw, up to ${imp ? 'Q2' : 'Q1'}.` },
+        ps2: { name: 'domestic producer surplus with free trade', poly: [[0, c], [0, P], [qs, P]], why: `Above S domestic, below Pw, up to ${imp ? 'Q1' : 'Q2'}.` },
+        trade: { name: imp ? 'spending on imports' : 'export revenue', poly: [[q1, 0], [q2, 0], [q2, P], [q1, P]], why: `Pw × the quantity of ${tr}: the rectangle under Pw from Q1 to Q2.` },
+        home: { name: imp ? 'domestic producers’ revenue with free trade' : 'domestic producers’ revenue from sales at home', poly: [[0, 0], [q1, 0], [q1, P], [0, P]], why: 'Pw × Q1: the rectangle under Pw up to Q1.' },
+        gain: { name: 'the net gain in welfare from trade', poly: [[q1, P], [xe, ye], [q2, P]], why: imp ? 'Consumers gain more than producers lose: the triangle between S domestic and D domestic, above Pw.' : 'Producers gain more than consumers lose: the triangle between D domestic and S domestic, below Pw.' },
+      };
+    },
+    effects(sc) {
+      const L = [], gapQ = ['Q2 − Q1', 'Q2 − Qe', 'Qe − Q1'], who = ['Domestic producers', 'Domestic consumers', 'Nobody'];
+      L.push(['What happens to the price in the domestic market?', UDN, imp ? 'Falls' : 'Rises', 'With free trade the price moves from Pe to the world price Pw.']);
+      L.push(['What happens to the quantity domestic firms produce?', UDN, imp ? 'Falls' : 'Rises', imp ? 'At the lower price Pw, domestic firms supply less: Qe to Q1.' : 'At the higher price Pw, domestic firms supply more: Qe to Q2.']);
+      L.push(['What happens to the quantity domestic consumers buy?', UDN, imp ? 'Rises' : 'Falls', imp ? 'At the lower price Pw, consumers buy more: Qe to Q2.' : 'At the higher price Pw, consumers buy less: Qe to Q1.']);
+      L.push([`On the graph, ${tr} are...`, gapQ, gapQ[0], imp ? 'Consumers buy Q2 but domestic firms only make Q1. The rest is imported.' : 'Domestic firms make Q2 but consumers at home only buy Q1. The rest is exported.']);
+      L.push(['What happens to consumer surplus?', UDN, imp ? 'Rises' : 'Falls', imp ? 'Consumers pay less and buy more.' : 'Consumers pay more and buy less.']);
+      L.push(['What happens to domestic producer surplus?', UDN, imp ? 'Falls' : 'Rises', imp ? 'Domestic firms get a lower price and sell less.' : 'Domestic firms get a higher price and sell more.']);
+      L.push(['Who loses from free trade in this market?', who, imp ? who[0] : who[1], imp ? 'Domestic firms get a lower price and sell less. Consumers gain.' : 'Consumers at home pay a higher price and buy less. Producers gain.']);
+      L.push(['What happens to total welfare (social surplus)?', UDN, 'Rises', imp ? 'The gain in consumer surplus is bigger than the loss of producer surplus.' : 'The gain in producer surplus is bigger than the loss of consumer surplus.']);
+      L.push([`The world price is ${imp ? 'above' : 'below'} the price with no trade. The country will...`, ['Export the good', 'Import the good', 'Not trade'], imp ? 'Export the good' : 'Import the good',
+        imp ? 'Domestic firms can sell abroad for more than at home, so they produce more than consumers at home buy.' : 'The good is cheaper from abroad, so consumers buy more than domestic firms make.', true]);
+      L.push(['The world price line is horizontal because...', ['The country is too small to change the world price', 'World demand is zero', 'The government fixes the price'], 'The country is too small to change the world price',
+        'It can buy or sell as much as it likes at Pw without moving the world price.', true]);
+      return L;
+    },
+    calcs(sc) {
+      const { a, c, P } = sc, Q1 = sc.q1 * 10, Q2 = sc.q2 * 10, Qe = sc.xe * 10, Qs = sc.qs * 10, Qd = sc.qd * 10, L = [];
+      const gain = 0.5 * Math.abs(sc.ye - P) * (Q2 - Q1);
+      L.push([`Calculate the quantity of ${tr}.`, Q2 - Q1, 'units', `Q2 − Q1 = ${Q2} − ${Q1} = ${Q2 - Q1} units.`]);
+      L.push([imp ? 'Calculate spending on imports.' : 'Calculate export revenue.', P * (Q2 - Q1), '$', `Pw × (Q2 − Q1) = ${money(P)} × ${Q2 - Q1} = ${money(P * (Q2 - Q1))}.`]);
+      L.push([imp ? 'Calculate domestic producers’ revenue with free trade.' : 'Calculate domestic producers’ total revenue with free trade.', P * Qs, '$', `Pw × ${imp ? 'Q1' : 'Q2'} = ${money(P)} × ${Qs} = ${money(P * Qs)}.`]);
+      L.push([`By how much does domestic production ${imp ? 'fall' : 'rise'}?`, Math.abs(Qs - Qe), 'units', imp ? `Qe − Q1 = ${Qe} − ${Qs} = ${Qe - Qs} units.` : `Q2 − Qe = ${Qs} − ${Qe} = ${Qs - Qe} units.`]);
+      L.push(['Calculate consumer surplus with free trade.', 0.5 * (a - P) * Qd, '$', `½ × (${money(a)} − ${money(P)}) × ${Qd} = ${money(0.5 * (a - P) * Qd)}. (D domestic meets the price axis at ${money(a)}.)`]);
+      L.push(['Calculate domestic producer surplus with free trade.', 0.5 * (P - c) * Qs, '$', `½ × (${money(P)} − ${money(c)}) × ${Qs} = ${money(0.5 * (P - c) * Qs)}. (S domestic meets the price axis at ${money(c)}.)`]);
+      L.push(['Calculate the net gain in welfare from trade.', gain, '$', `The triangle between Pe and Pw from Q1 to Q2: ½ × ${money(Math.abs(sc.ye - P))} × ${Q2 - Q1} = ${money(gain)}.`]);
+      return L;
+    },
+    context(sc) { return `Free trade at a world price of ${money(sc.P)}`; },
+    lineCands(sc) {
+      const other = imp ? sc.ye + sc.gap : sc.ye - sc.gap, cands = [{ line: hLine(sc.P), ok: true }, { line: vLine(sc.q2) }];
+      if (other >= 1 && other <= GY - 1) cands.push({ line: hLine(other) });
+      return { prompt: `The country opens up to free trade and starts ${imp ? 'importing' : 'exporting'} the good. Tap a line that could be the world price.`, cands,
+        why: imp ? 'A country imports when the world price is BELOW its own price Pe.' : 'A country exports when the world price is ABOVE its own price Pe.' };
+    },
+    labelWhy() {
+      return imp ? 'Pw is below Pe. At Pw, read Q1 off S domestic (what domestic firms make) and Q2 off D domestic (what consumers buy). The gap is imports.'
+                 : 'Pw is above Pe. At Pw, read Q1 off D domestic (what consumers at home buy) and Q2 off S domestic (what domestic firms make). The gap is exports.';
+    },
+  };
+  return T;
+}
+TOPICS.imports = tradeTopic(true);
+TOPICS.exports = tradeTopic(false);
+
+// ---------- building questions ----------
+function contextText(sc) {
+  if (isExt(sc)) return contextExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].context(sc);
+  if (sc.kind === 'tax') return `A ${money(sc.t)} per unit indirect tax`;
+  if (sc.kind === 'subsidy') return `A ${money(sc.s)} per unit subsidy`;
+  if (sc.kind === 'ceiling') return `A maximum price (price ceiling) of ${money(sc.P)}`;
+  return `A minimum price (price floor) of ${money(sc.P)}`;
+}
+function lineCands(sc) {
+  if (isExt(sc)) return lineCandsExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].lineCands(sc);
+  const S =(k) => fLine(k, sc.d), D = (k) => fLine(k, -sc.b);
+  if (sc.kind === 'tax') {
+    const t = sc.t, c = [{ line: S(sc.c + t), ok: true }, { line: S(sc.c - t) }, { line: D(sc.a - t) }];
+    c.push({ line: sc.c + 2 * t < GY - 2 ? S(sc.c + 2 * t) : D(sc.a + t) });
+    return { prompt: `A ${money(sc.t)} per unit indirect tax is placed on producers. Tap the new supply curve.`, cands: c,
+      why: `The tax adds ${money(t)} to the cost of every unit, so supply shifts up by exactly ${money(t)} at every quantity, parallel to S.` };
+  }
+  if (sc.kind === 'subsidy') {
+    const s = sc.s, c = [{ line: S(sc.c - s), ok: true }, { line: S(sc.c + s) }, { line: D(sc.a + s) }, { line: D(sc.a - s) }];
+    return { prompt: `Producers get a ${money(s)} per unit subsidy. Tap the new supply curve.`, cands: c,
+      why: `The subsidy cuts the cost of every unit by ${money(s)}, so supply shifts down by exactly ${money(s)}, parallel to S.` };
+  }
+  const ceil = sc.kind === 'ceiling', other = ceil ? sc.ye + sc.gap : sc.ye - sc.gap;
+  const c = [{ line: hLine(sc.P), ok: true }, { line: vLine(ceil ? sc.qs : sc.qd) }];
+  if (other >= 1 && other <= GY - 1) c.push({ line: hLine(other) });
+  return { prompt: ceil ? 'The government sets a price ceiling that actually affects the market. Tap a line that could be it.' : 'The government sets a price floor that actually affects the market. Tap a line that could be it.',
+    cands: c, why: ceil ? 'A binding ceiling is a horizontal line BELOW Pe. Above Pe it changes nothing.' : 'A binding floor is a horizontal line ABOVE Pe. Below Pe it changes nothing.' };
+}
+function buildQuestion(kind, skill) {
+  const sc = gen(kind), steps = [];
+  if (skill === 'draw') {
+    const lc = lineCands(sc);
+    steps.push({ skill: 'draw', type: 'line', prompt: lc.prompt, cands: shuffle(lc.cands), context: [], why: lc.why });
+    if ((kind === 'ceiling' || kind === 'floor' || kind === 'minwage') && sc.next != null && Math.random() < 0.7) {
+      const ceil = kind === 'ceiling', mw = kind === 'minwage', P2 = sc.next;
+      const decoy = ceil ? sc.ye + 1 : sc.ye - 1;
+      const cands = [{ line: hLine(P2), ok: true }, { line: hLine(decoy) }];
+      steps.push({ skill: 'draw', type: 'line', prompt: ceil ? 'The government now LOWERS the ceiling. Tap the new ceiling.' : mw ? 'The government now RAISES the minimum wage. Tap the new minimum wage.' : 'The government now RAISES the floor. Tap the new floor.',
+        cands: shuffle(cands), context: [hLine(sc.P)], why: ceil ? 'Lower ceiling: a horizontal line further below Pe.' : mw ? 'Higher minimum wage: a horizontal line further above We.' : 'Higher floor: a horizontal line further above Pe.',
+        after: () => setControl(sc, P2) });
+      steps.push({ skill: 'effects', type: 'mc', q: ceil ? 'What happens to the shortage?' : mw ? 'What happens to unemployment?' : 'What happens to the surplus?', opts: ['It gets bigger', 'It gets smaller', 'No change'], ans: 'It gets bigger',
+        why: ceil ? 'Lower price: Qs falls further and Qd rises further, so the gap widens.' : mw ? 'Higher wage: Qs rises further and Qd falls further, so the gap widens.' : 'Higher price: Qs rises further and Qd falls further, so the gap widens.' });
+    }
+    steps.push({ skill: 'label', type: 'label', prompt: 'Now label it. Tap a label, then tap its box.' });
+  } else if (skill === 'label') {
+    steps.push({ skill: 'label', type: 'label', prompt: 'Label the diagram. Tap a label, then tap its box.' });
+  } else if (skill === 'shade') {
+    // DWL is the one students miss most, so it comes up in about half of shading questions
+    let cs = shuffle(Object.keys(conceptsFor(sc)).filter(c => c !== 'dwl')).slice(0, 2);
+    if (conceptsFor(sc).dwl && Math.random() < 0.5) cs[rnd(2)] = 'dwl';
+    cs.forEach(c => steps.push({ skill: 'shade', type: 'shade', concept: c }));
+  } else if (skill === 'effects') {
+    shuffle(effectsFor(sc)).slice(0, 3).forEach(e => steps.push({ skill: 'effects', type: 'mc', ...e }));
+  } else {
+    shuffle(store.level === 'HL' ? calcsFor(sc) : readsFor(sc)).slice(0, store.level === 'HL' ? 2 : 3).forEach(e => steps.push({ skill: 'calc', type: 'num', ...e }));
+  }
+  return { kind, sc, steps, i: 0 };
+}
+
+// ---------- session ----------
+let session = null, Q = null, ui = null;
+function startDrill(mode, kind, skill) {
+  session = { mode, kind, skill, streak: 0 };
+  document.getElementById('home').hidden = true;
+  document.getElementById('drill').hidden = false;
+  newQuestion();
+}
+function weakest() {
+  let best = null, bestScore = 2;
+  for (const k of Object.keys(KINDS)) for (const s of skillList()) {
+    const a = store.scores[k + '.' + s] || [];
+    const sc = a.length ? a.reduce((x, y) => x + y, 0) / 10 : -1 + Math.random() * 0.1;
+    const v = sc + Math.random() * 0.05;
+    if (v < bestScore) { bestScore = v; best = [k, s]; }
+  }
+  return best;
+}
+function newQuestion() {
+  let kind = session.kind, skill = session.skill;
+  if (session.mode === 'mix' || session.mode === 'skill') kind = pick(Object.keys(KINDS));
+  if (session.mode === 'mix' || session.mode === 'kind' || session.mode === 'sect') skill = pick(skillList());
+  if (session.mode === 'weak') [kind, skill] = weakest();
+  // "All four mixed" and section drills: deal the types from a shuffled deck, so every round covers all of them and
+  // the same type never comes twice in a row (plain random gave long runs of one type: Sam)
+  const pool = kind === 'ext' ? EXT_KINDS : session.mode === 'sect' ? SECTIONS[session.kind].kinds : null;
+  if (pool) {
+    if (!session.deck || !session.deck.length) {
+      const d = shuffle(pool);
+      if (d.length > 1 && d[0] === session.lastExt) d.push(d.shift());
+      session.deck = d;
+    }
+    kind = session.lastExt = session.deck.shift();
+  }
+  Q = buildQuestion(kind, skill);
+  renderStep();
+}
+function nextStep() {
+  if (Q.i < Q.steps.length - 1) { Q.i++; renderStep(); } else newQuestion();
+}
+
+function renderStep() {
+  const st = Q.steps[Q.i], sc = Q.sc;
+  ui = { selected: null, filled: {}, cells: null, checked: false, revealed: false, chip: null, tries: 0, wrongC: new Set(), bad: new Set() };
+  document.getElementById('streak').innerHTML = session.streak ? `<b>${session.streak}</b> in a row` : '';
+  document.getElementById('context').textContent = KINDS[Q.kind] + ' · ' + skillName(st.skill) + (st.type === 'line' || st.noGraph ? '' : ' · ' + contextText(sc));
+  document.getElementById('stepcount').textContent = Q.steps.length > 1 ? `Step ${Q.i + 1} of ${Q.steps.length}` : '';
+  document.getElementById('eqs').textContent = st.type === 'num' && store.level === 'HL' ? 'Use the graph.' : '';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('next-btn').hidden = true;
+  document.getElementById('skip-btn').hidden = false;
+  toggleReport(false);
+  document.getElementById('report-link').textContent = 'Report a problem with this question';
+  const checkBtn = document.getElementById('check-btn');
+  checkBtn.hidden = st.type === 'mc'; checkBtn.disabled = false;
+  let prompt = st.prompt || st.q || '';
+  if (st.type === 'shade') { prompt = `Shade ${conceptsFor(sc)[st.concept].name}.`; ui.cells = buildCells(sc); ui.sel = new Set(); }
+  document.getElementById('prompt').textContent = prompt;
+  const ctl = document.getElementById('controls');
+  if (st.type === 'label') {
+    const names = shuffle(labelSlots(sc).map(s => s.answer));
+    ctl.innerHTML = '<div class="hint" style="margin:0 0 6px">Drag a label onto a box, or tap a label then a box.</div><div class="chips">' + names.map((n, i) => `<button class="chip" data-chip="${i}">${esc(n)}</button>`).join('') + '</div>';
+    ui.chips = names;
+  } else if (st.type === 'mc') {
+    ctl.innerHTML = '<div class="opts">' + shuffle(st.opts).map(o => `<button class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('') + '</div>';
+  } else if (st.type === 'num') {
+    ctl.innerHTML = `<div class="num">${st.unit === '$' ? '$' : ''}<input id="num-in" inputmode="decimal" autocomplete="off">${st.unit && st.unit !== '$' ? ' ' + st.unit : ''}</div>`;
+    const inp = document.getElementById('num-in'); inp.focus();
+  } else if (st.type === 'shade') {
+    ctl.innerHTML = '<div class="hint">Tap areas to shade them. Tap again to unshade.</div>';
+  } else ctl.innerHTML = '';
+  drawChart();
+}
+
+function drawChart() {
+  const st = Q.steps[Q.i], sc = Q.sc; let s = '';
+  if (st.type === 'line') {
+    s += svgAxes(true, sc);
+    const db = drawBase(sc), e = db.pt;
+    s += `<line x1="${X(0)}" y1="${Y(e.y)}" x2="${X(e.x)}" y2="${Y(e.y)}" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/><line x1="${X(e.x)}" y1="${Y(e.y)}" x2="${X(e.x)}" y2="${Y(0)}" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+    s += `<text x="${OX - 24}" y="${Y(e.y) + 4}" font-size="15" font-weight="600" fill="#7a1409" text-anchor="end">${e.pn}</text><text x="${X(e.x)}" y="${OY + 32}" font-size="15" font-weight="600" fill="#7a1409" text-anchor="middle">${e.qn}</text>`;
+    const base = db.lines, spots = labelSpots(base);
+    base.forEach((l, i) => { s += svgLine(l.line, `stroke="${lineColour(l.name)}" stroke-width="2.6"`); s += `<text x="${spots[i].x}" y="${spots[i].y}" font-size="15" font-weight="600" fill="${lineColour(l.name)}" text-anchor="${spots[i].anchor}">${l.name}</text>`; });
+    st.context.forEach(L => s += svgLine(L, 'stroke="#111" stroke-width="2.6"'));
+    st.cands.forEach((c, i) => {
+      let cls = ui.wrongC.has(i) ? 'wrong' : ui.selected === i ? 'sel' : '';
+      if (ui.checked) cls = c.ok ? 'right' : ui.selected === i ? 'wrong' : '';
+      if (ui.checked && !c.ok && ui.selected !== i) return;
+      s += `<g class="cand ${cls}" data-cand="${i}">${svgLine(c.line, 'class="vis" stroke-linecap="round"')}${svgLine(c.line, 'class="hit"')}</g>`;
+    });
+  } else if (st.type === 'label') {
+    s += svgAxes(false, sc) + svgDiagram(sc, { labels: 'slots', slotState: { filled: ui.filled, marks: ui.marks, revealed: ui.revealed } });
+  } else if (st.type === 'shade') {
+    s += svgAxes(true, sc);
+    ui.cells.forEach((g, i) => {
+      const inAns = g.sig.includes(st.concept), on = ui.sel.has(i);
+      let cls = on ? (ui.bad.has(i) ? 'wrong' : 'sel') : '';
+      if (ui.checked) cls = inAns ? (on ? 'right' : 'missed') : (on ? 'wrong' : '');
+      const d = g.polys.map(p => 'M' + p.map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join('L') + 'Z').join('');
+      s += `<path class="cell ${cls}" data-cell="${i}" d="${d}"/>`;
+    });
+    s += `<g class="noclick">${svgDiagram(sc, { labels: true })}</g>`;
+  } else {
+    // multiple choice asks about the result, so the graph mustn't say "Shortage"/"Surplus"
+    s += svgAxes(true, sc) + svgDiagram(sc, { labels: true, noAnno: st.type === 'mc' });
+  }
+  const chart = document.getElementById('chart');
+  chart.innerHTML = st.noGraph ? '' : s;
+  chart.style.display = st.noGraph ? 'none' : '';
+}
+
+// ---------- input ----------
+document.getElementById('chart').addEventListener('click', e => {
+  if (!Q || ui.checked) return;
+  const st = Q.steps[Q.i];
+  const cand = e.target.closest('[data-cand]'), cell = e.target.closest('[data-cell]'), slot = e.target.closest('[data-slot]');
+  if (cand && st.type === 'line' && !ui.wrongC.has(+cand.dataset.cand)) { ui.selected = +cand.dataset.cand; drawChart(); }
+  if (cell && st.type === 'shade') { const i = +cell.dataset.cell; ui.bad.delete(i); ui.sel.has(i) ? ui.sel.delete(i) : ui.sel.add(i); drawChart(); }
+  if (slot && st.type === 'label' && !dragJustEnded) {
+    const id = slot.dataset.slot;
+    if (ui.chip != null) { placeLabel(ui.chips[ui.chip], id); ui.chip = null; }
+    else { delete ui.filled[id]; if (ui.marks) delete ui.marks[id]; }
+    refreshChips(); drawChart();
+  }
+});
+function placeLabel(name, id) {
+  for (const k in ui.filled) if (ui.filled[k] === name) { delete ui.filled[k]; if (ui.marks) delete ui.marks[k]; }
+  if (ui.marks) delete ui.marks[id];
+  ui.filled[id] = name;
+}
+
+// Drag a chip (or a filled box) onto a box. A press that doesn't move is left to the click handlers.
+let drag = null, dragJustEnded = false;
+document.addEventListener('pointerdown', e => {
+  if (!Q || ui.checked || Q.steps[Q.i].type !== 'label' || e.button > 0) return;
+  const chip = e.target.closest('[data-chip]'), slot = e.target.closest('[data-slot]');
+  let name = null, from = null;
+  if (chip) name = ui.chips[+chip.dataset.chip];
+  else if (slot && ui.filled[slot.dataset.slot]) { from = slot.dataset.slot; name = ui.filled[from]; }
+  if (name) drag = { name, from, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.moved = true;
+    drag.ghost = document.createElement('div');
+    drag.ghost.className = 'chip dragghost'; drag.ghost.textContent = drag.name;
+    document.body.appendChild(drag.ghost);
+  }
+  e.preventDefault();
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  const el = document.elementFromPoint(e.clientX, e.clientY), slot = el && el.closest('[data-slot]');
+  if (drag.over && drag.over !== slot) drag.over.classList.remove('over');
+  if (slot) slot.classList.add('over');
+  drag.over = slot;
+});
+function endDrag(e, drop) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) return;
+  d.ghost.remove();
+  dragJustEnded = true; setTimeout(() => dragJustEnded = false, 50);
+  const el = drop && document.elementFromPoint(e.clientX, e.clientY), slot = el && el.closest('[data-slot]');
+  if (slot && slot.dataset.slot !== d.from) { placeLabel(d.name, slot.dataset.slot); ui.chip = null; }
+  refreshChips(); drawChart();
+}
+document.addEventListener('pointerup', e => endDrag(e, true));
+document.addEventListener('pointercancel', e => endDrag(e, false));
+document.getElementById('controls').addEventListener('click', e => {
+  if (!Q) return;
+  const st = Q.steps[Q.i];
+  const chip = e.target.closest('[data-chip]'), opt = e.target.closest('[data-opt]');
+  if (chip && !ui.checked && !dragJustEnded) { const i = +chip.dataset.chip; ui.chip = ui.chip === i ? null : i; refreshChips(); }
+  if (opt && st.type === 'mc' && !ui.checked) { ui.answer = opt.dataset.opt; check(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || document.getElementById('drill').hidden) return;
+  if (e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA') return;   // the focused button handles Enter itself
+  // Without this, marking moves focus to Next and the same Enter press "clicks" it.
+  e.preventDefault();
+  if (!ui.checked) { if (Q.steps[Q.i].type !== 'mc') check(); } else nextStep();
+});
+function refreshChips() {
+  const used = new Set(Object.values(ui.filled));
+  document.querySelectorAll('[data-chip]').forEach(b => {
+    const i = +b.dataset.chip;
+    b.classList.toggle('sel', ui.chip === i);
+    b.classList.toggle('used', used.has(ui.chips[i]) && ui.chip !== i);
+  });
+}
+
+// ---------- marking ----------
+// Only the first attempt at a step counts towards the score. A wrong answer leaves the step
+// open with the mistakes in red; "Show me the answer" gives up and reveals it.
+function check() {
+  const st = Q.steps[Q.i], sc = Q.sc;
+  let ok = false, tip = '';
+  if (st.type === 'line') {
+    if (ui.selected == null) return hint('Tap a grey line first.');
+    ok = !!st.cands[ui.selected].ok;
+    if (!ok) { ui.wrongC.add(ui.selected); ui.selected = null; tip = 'The red line isn’t it. Tap another one.'; }
+  } else if (st.type === 'label') {
+    const slots = labelSlots(sc);
+    if (Object.keys(ui.filled).length < slots.length) return hint('Fill every box first.');
+    ui.marks = {}; ok = true;
+    for (const s of slots) { ui.marks[s.id] = ui.filled[s.id] === s.answer; if (!ui.marks[s.id]) ok = false; }
+    if (!ok) {
+      // wrong labels go back to the list, so the red boxes are empty and ready to refill
+      for (const s of slots) if (!ui.marks[s.id]) delete ui.filled[s.id];
+      ui.chip = null; refreshChips();
+      tip = 'Wrong labels have gone back to the list. Put them in the red boxes.';
+    }
+  } else if (st.type === 'shade') {
+    if (!ui.sel.size) return hint('Tap at least one area.');
+    ok = ui.cells.every((g, i) => g.sig.includes(st.concept) === ui.sel.has(i));
+    if (!ok) {
+      ui.bad = new Set([...ui.sel].filter(i => !ui.cells[i].sig.includes(st.concept)));
+      const missed = ui.cells.some((g, i) => g.sig.includes(st.concept) && !ui.sel.has(i));
+      tip = ui.bad.size && missed ? 'Red areas shouldn’t be shaded, and some areas are missing.'
+          : ui.bad.size ? 'Red areas shouldn’t be shaded. Tap them to remove them.'
+          : 'Right so far, but some areas are missing.';
+    }
+  } else if (st.type === 'mc') {
+    ok = ui.answer === st.ans;
+    if (!ok) {
+      const b = [...document.querySelectorAll('[data-opt]')].find(b => b.dataset.opt === ui.answer);
+      b.classList.add('wrong'); b.disabled = true; tip = 'Pick another answer.';
+    }
+  } else if (st.type === 'num') {
+    const inp = document.getElementById('num-in');
+    const raw = inp.value.replace(/[$,\s]/g, '').replace(/[−–]/g, '-').replace(/(units?|workers?)$/i, '');
+    if (raw === '' || isNaN(+raw)) return hint('Type a number.');
+    ok = Math.abs((st.abs ? Math.abs(+raw) : +raw) - st.ans) < 0.011;
+    if (!ok) { tip = 'Check your working and type a new answer.'; inp.select(); }
+  }
+  if (!ui.tries) {
+    record(Q.kind + '.' + st.skill, ok);
+    session.streak = ok ? session.streak + 1 : 0;
+    document.getElementById('streak').innerHTML = session.streak ? `<b>${session.streak}</b> in a row` : '';
+  }
+  ui.tries++;
+  if (ok) return finish(true);
+  drawChart();
+  document.getElementById('feedback').innerHTML =
+    `<div class="verdict bad">Not quite. Try again.</div><div class="tip">${esc(tip)}</div>` +
+    `<button class="giveup" onclick="finish(false)">Show me the answer</button>`;
+}
+function finish(ok) {
+  const st = Q.steps[Q.i], sc = Q.sc;
+  let why = st.why || '', answerText = '';
+  ui.checked = true; ui.revealed = !ok;
+  if (st.type === 'label') {
+    why = labelWhy(sc);
+    ui.marks = {}; for (const s of labelSlots(sc)) ui.marks[s.id] = ui.filled[s.id] === s.answer;
+    document.querySelectorAll('[data-chip]').forEach(b => b.classList.add('used'));
+  }
+  if (st.type === 'shade') why = conceptsFor(sc)[st.concept].why;
+  if (st.type === 'mc') document.querySelectorAll('[data-opt]').forEach(b => { b.disabled = true; if (b.dataset.opt === st.ans) b.classList.add('right'); });
+  if (st.type === 'num') {
+    document.getElementById('num-in').disabled = true;
+    answerText = `Answer: ${st.unit === '$' ? money(st.ans) : fmt(st.ans) + (st.unit ? ' ' + st.unit : '')}`;
+  }
+  if (st.type === 'line' && !ok) ui.selected = null;
+  if (st.after) st.after();
+  drawChart();
+  document.getElementById('check-btn').hidden = true;
+  document.getElementById('skip-btn').hidden = Q.i === Q.steps.length - 1;
+  const verdict = ok ? (ui.tries > 1 ? 'Got it' : 'Correct') : 'Here’s the answer';
+  document.getElementById('feedback').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${verdict}</div>` +
+    (answerText ? `<div style="font-size:17px;margin-top:2px">${esc(answerText)}</div>` : '') +
+    (why ? `<details${ok ? '' : ' open'}><summary>Why</summary>${esc(why)}</details>` : '');
+  const nb = document.getElementById('next-btn');
+  nb.hidden = false; nb.textContent = Q.i < Q.steps.length - 1 ? 'Next step' : 'Next question'; nb.focus();
+}
+function hint(msg) { document.getElementById('feedback').innerHTML = `<div class="hint">${esc(msg)}</div>`; }
+function labelWhy(sc) {
+  if (isExt(sc)) return labelWhyExt(sc);
+  if (TOPICS[sc.kind]) return TOPICS[sc.kind].labelWhy(sc);
+  if (sc.kind === 'tax') return 'Pc (consumers pay) is where S + tax meets demand. Pp (producers keep) is straight below it on the original S: Pc − Pp = the tax. Qt is the new quantity.';
+  if (sc.kind === 'subsidy') return 'Pc (consumers pay) is where S + subsidy meets demand. Pp (producers receive) is straight above it on the original S: Pp − Pc = the subsidy. Q2 is the new quantity.';
+  if (sc.kind === 'ceiling') return 'At Pmax, read Qs off supply and Qd off demand. Qd > Qs: the gap is the shortage.';
+  return 'At Pmin, read Qd off demand and Qs off supply. Qs > Qd: the gap is the surplus.';
+}
+
+// ---------- report a question (shared unisam-feedback inbox, see ../feedback/CLAUDE.md) ----------
+const FEEDBACK_URL = 'https://unisam.nz/feedback/api/report';
+let reportReason = null;
+function toggleReport(show) {
+  const box = document.getElementById('report');
+  show = show == null ? box.hidden : show;
+  box.hidden = !show;
+  document.getElementById('report-link').hidden = show;
+  if (show) {
+    reportReason = null;
+    document.getElementById('report-text').value = '';
+    document.getElementById('report-msg').textContent = '';
+    document.getElementById('report-send').disabled = false;
+    document.querySelectorAll('[data-reason]').forEach(b => b.classList.remove('sel'));
+  }
+}
+document.getElementById('report-reasons').addEventListener('click', e => {
+  const b = e.target.closest('[data-reason]'); if (!b) return;
+  reportReason = b.dataset.reason;
+  document.querySelectorAll('[data-reason]').forEach(x => x.classList.toggle('sel', x === b));
+});
+function currentAnswer() {
+  const st = Q.steps[Q.i];
+  if (st.type === 'line') return { selected: ui.selected, wrongTries: [...ui.wrongC] };
+  if (st.type === 'label') return { filled: ui.filled };
+  if (st.type === 'shade') return { shaded: [...(ui.sel || [])].map(i => ui.cells[i].key) };
+  if (st.type === 'mc') return { picked: ui.answer || null };
+  const inp = document.getElementById('num-in'); return { typed: inp ? inp.value : '' };
+}
+async function sendReport() {
+  const text = document.getElementById('report-text').value.trim();
+  const msgEl = document.getElementById('report-msg');
+  if (!reportReason && !text) { msgEl.textContent = 'Pick a reason or write a few words first.'; return; }
+  const st = Q.steps[Q.i];
+  const prompt = document.getElementById('prompt').textContent;
+  const question = { kind: Q.kind, level: store.level, stepIndex: Q.i, step: st, market: Q.sc, answer: currentAnswer(), tries: ui.tries, checked: ui.checked };
+  const payload = {
+    app: 'grill', type: 'bug',
+    message: (reportReason || 'Report') + (text ? ': ' + text : '') + '\n\nQuestion: ' + prompt,
+    website: document.getElementById('report-website').value,
+    diagram: JSON.stringify(question),
+    meta: {
+      page: location.host + location.pathname, browser: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight,
+      level: store.level, topic: KINDS[Q.kind], skill: skillName(st.skill), stepType: st.type, prompt,
+    },
+  };
+  const btn = document.getElementById('report-send');
+  btn.disabled = true; msgEl.textContent = 'Sending…';
+  try {
+    const r = await fetch(FEEDBACK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (r.status === 429) throw new Error('Too many reports from here in the last hour. Try again later.');
+    if (!r.ok) throw new Error('The report could not be sent (error ' + r.status + ').');
+    toggleReport(false);
+    document.getElementById('report-link').textContent = 'Thanks, report sent. Report another problem?';
+  } catch (e) {
+    btn.disabled = false;
+    msgEl.textContent = e.message.startsWith('Too many') || e.message.startsWith('The report') ? e.message : 'Could not reach the server. Check your connection and try again.';
+  }
+}
+
+// ---------- home ----------
+// the mixed row ('ext') shows the four externality rows' scores added together
+function scoreCell(k, s) {
+  const a = k === 'ext' ? EXT_KINDS.flatMap(x => store.scores[x + '.' + s] || []) : store.scores[k + '.' + s] || [];
+  if (!a.length) return { text: '–', cls: '' };
+  const n = a.reduce((x, y) => x + y, 0), frac = n / a.length;
+  return { text: `${n}/${a.length}`, cls: a.length >= 3 && frac >= 0.8 ? 's-good' : frac >= 0.5 ? 's-mid' : 's-bad' };
+}
+function renderHome() {
+  const sk = skillList();
+  const row = (k, name, mix) => `<tr><td class="row"><button class="topicbtn${mix ? ' mix' : ''}" onclick="startDrill('kind','${k}')">${name}</button></td>` +
+    sk.map(s => { const c = scoreCell(k, s); return `<td><button class="${c.cls}${mix ? ' mix' : ''}" onclick="startDrill('cell','${k}','${s}')" aria-label="${name} ${skillName(s)}">${c.text}</button></td>`; }).join('') + '</tr>';
+  let h = '<tr><th></th>' + sk.map(s => `<th><button class="skillbtn" onclick="startDrill('skill',null,'${s}')">${skillName(s)}</button></th>`).join('') + '</tr>';
+  // sections run in syllabus order (the order students meet the graphs), each with its guide number
+  SECTIONS.forEach((s, i) => {
+    h += `<tr><th colspan="${sk.length + 1}" class="sect"><button class="skillbtn sectbtn" onclick="startDrill('sect',${i})">${s.name}</button></th></tr>`;
+    for (const k of s.kinds) h += row(k, KINDS[k].replace(' externality', ''));
+    if (s.kinds === EXT_KINDS) h += row('ext', 'All four mixed', true);
+  });
+  document.getElementById('grid').innerHTML = h;
+  document.querySelectorAll('.level button').forEach(b => b.classList.toggle('on', b.dataset.level === store.level));
+}
+function showHome() {
+  document.getElementById('drill').hidden = true;
+  document.getElementById('home').hidden = false;
+  Q = null; renderHome();
+}
+function setLevel(l) {
+  store.level = l; saveStore(); renderHome();
+}
+let resetArmed = null;
+function resetProgress() {
+  const b = document.getElementById('reset-btn');
+  if (!resetArmed) { b.textContent = 'Tap again to wipe all scores'; b.style.color = '#b3261e'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset my progress'; b.style.color = ''; }, 4000); return; }
+  clearTimeout(resetArmed); resetArmed = null;
+  store.scores = {}; saveStore(); b.textContent = 'Reset my progress'; b.style.color = ''; renderHome();
+}
+renderHome();
+</script>
+</body>
+</html>

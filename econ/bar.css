@@ -1,0 +1,34 @@
+/* One thin bar, identical on the portal and every copied tool. All sizes in px so tool styles cannot change it. */
+#econ-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:18px;width:100%;height:44px;flex:0 0 44px;box-sizing:border-box;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;background:#1e2a4a;border-bottom:3px solid #f4a629;font-family:'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:20px;text-align:left;position:fixed;top:0;left:0;right:0;z-index:2147483000}
+/* room for the fixed bar, whatever layout the tool's body uses */
+html{padding-top:44px!important;scroll-padding-top:44px}
+#econ-bar a{flex:0 0 auto;display:flex;align-items:center;height:41px;box-sizing:border-box;margin:0;padding:3px 0 0;width:auto;color:#fff;text-decoration:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font:inherit;letter-spacing:0;text-transform:none;text-shadow:none;box-shadow:none}
+#econ-bar a[aria-current]{border-bottom-color:#f4a629}
+#econ-bar a:focus-visible{outline:2px solid #f4a629;outline-offset:-2px}
+#econ-bar .econ-brand{gap:7px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:16px}
+#econ-bar img{width:28px;height:28px;margin:0;max-width:none}
+#econ-bar .econ-site{margin-left:auto;color:#c9d2ea;font-size:13px}
+@media print{#econ-bar{display:none}}
+
+/* The unicorn appears once, in the bar. "unisam.nz" links inside tools now lead to the portal, so hide them. */
+body img[src*="geocorn"]:not(#econ-bar img),body img[src*="unisamicon"],body img[src*="unisamsq"]{display:none!important}
+body a[href="/econ/"]:not(#econ-bar a){display:none!important}
+
+/* Things the tools stick to the top of the window stick under the bar instead */
+body:has(#econ-bar.econ-ibecon) .nav{position:sticky;top:44px}
+body:has(#econ-bar.econ-ibecon){min-height:calc(100vh - 44px)}
+body:has(#econ-bar.econ-ibecon) main{padding-top:2rem}
+body:has(#econ-bar.econ-definitions) .poolwrap{top:56px!important}
+body:has(#econ-bar.econ-econrevision) header{top:44px!important}
+body:has(#econ-bar.econ-samples) .toolbar{top:44px!important}
+@media (min-width:861px){body:has(#econ-bar.econ-econia) aside.sidebar{top:44px!important;height:calc(100vh - 44px)!important}}
+/* full-height layouts lose the bar's 44px, so the page does not scroll just because of the bar */
+body:has(#econ-bar.econ-graphs){height:calc(100vh - 44px);height:calc(100dvh - 44px)}
+@media (min-width:901px){body:has(#econ-bar.econ-printergoesbrrr) #app{height:calc(100vh - 92px)}}
+body:has(#econ-bar.econ-printergoesbrrr){min-height:calc(100vh - 44px)}
+body:has(#econ-bar.econ-ibeconinequality),body:has(#econ-bar.econ-ibeconinequality) #screen-entry,body:has(#econ-bar.econ-ibeconinequality) [style*="min-height: 100vh"]{min-height:calc(100vh - 44px)!important}
+body:has(#econ-bar.econ-econia) .layout{min-height:calc(100vh - 44px)}
+/* phones: tall tool headers scroll away instead of covering the screen */
+@media (max-width:700px){body:has(#econ-bar.econ-ibecon) .nav,body:has(#econ-bar.econ-econrevision) header{position:static}}
+/* phones: the unicorn stays put while the tabs scroll sideways */
+@media (max-width:700px){#econ-bar .econ-brand{position:sticky;left:-14px;z-index:1;background:#1e2a4a;padding-left:14px;margin-left:-14px;padding-right:8px;font-size:0;gap:0}}

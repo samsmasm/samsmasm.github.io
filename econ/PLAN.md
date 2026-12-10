@@ -51,8 +51,8 @@ python3 econ/build_search.py   # rebuilds search.js
 
 ## Stages
 
-- [ ] 1. Shell, unlinked and noindex
-- [ ] 2. Copies and bar
+- [x] 1. Shell, unlinked and noindex
+- [x] 2. Copies and bar
 - [ ] 3. Themes
 - [ ] 4. Home: search, tiles, questions
 - [ ] 5. Link check and screen tests

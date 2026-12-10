@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IB Econ IA: Example IA</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="/unisamicon2.png">
+  <style>
+    .gate {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+    .gate-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .gate-box h2 { margin-bottom: 0.5rem; font-size: 1.3rem; }
+    .gate-box p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .gate-input {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .gate-input:focus { border-color: var(--accent); }
+    .gate-input.error { border-color: #dc2626; }
+    .gate-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .gate-submit:hover { background: #1d4ed8; }
+    .gate-error {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+    .gate-cancel {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      padding: 0.4rem;
+    }
+    .gate-cancel:hover { text-decoration: underline; }
+  </style>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap"><link rel="stylesheet" href="/econ/bar.css?v=6d34f321"></head>
+<body><div id="econ-bar" class="econ-econia"><a class="econ-brand" href="/econ/"><img src="/geocornsmall.png" alt="">Economics</a><a href="/econ/#home">Home</a><a href="/econ/#learn">Learn</a><a href="/econ/#remember">Remember</a><a href="/econ/#practise">Practise and write</a><a href="/econ/#ia" aria-current="true">IA</a><a href="/econ/#explore">Explore</a><a class="econ-site" href="/">unisam.nz</a></div><script>(function(){var b=document.getElementById("econ-bar"),a=b.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>b.clientWidth)b.scrollLeft=a.offsetLeft-60})()</script>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">IB Econ IA <span>Your guide, start to finish</span></div>
+    <nav id="main-nav"></nav>
+  </aside>
+
+  <main class="main" id="page-content">
+    <div class="stage-tag">Example</div>
+    <h1>Example commentaries</h1>
+    <p class="subtitle">Three examples: one strong student commentary and two provided by the IB.</p>
+
+    <p>Read these carefully. Notice how the structure maps onto the <a href="../structure/">six sections</a>, how the diagrams are labelled, how the key concept runs throughout, and how the evaluation develops multiple CLASPP points. What do you notice? What can you learn from each one?</p>
+
+    <div class="callout">
+      <strong>These are models, not templates.</strong> Don't copy the structure of the argument: copy the standard of the technique.
+    </div>
+
+    <div id="pdf-pages"></div>
+  </main>
+</div>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h2>One quick question</h2>
+    <p>What's our animal?</p>
+    <input class="gate-input" id="gate-input" type="text" placeholder="Type your answer…" autocomplete="off">
+    <button class="gate-submit" id="gate-submit">Let me in</button>
+    <div class="gate-error" id="gate-error">That's not it: try again.</div>
+    <button class="gate-cancel" id="gate-cancel">Go back</button>
+  </div>
+</div>
+
+<script src="../nav.js"></script>
+<script>
+(function () {
+  const SK = 'econia-example-ok';
+  const PDFS = [
+    { file: 'KZ Micro.pdf',      label: 'KZ Micro (student commentary)' },
+    { file: 'IB provided 1.pdf', label: 'IB provided example 1' },
+    { file: 'IB provided 2.pdf', label: 'IB provided example 2' },
+    { file: 'IB provided 3.pdf', label: 'IB provided example 3' },
+  ];
+
+  function syncCheck(val) {
+    const s = val.toLowerCase().trim();
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) {
+      h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0;
+    }
+    return h === 1131826964;
+  }
+
+  function reveal() {
+    document.getElementById('gate').remove();
+    const wrap = document.getElementById('pdf-pages');
+
+    // Tab bar
+    const tabBar = document.createElement('div');
+    tabBar.style.cssText = 'display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;';
+    wrap.appendChild(tabBar);
+
+    // Single iframe
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'width:100%;height:85vh;border:1px solid var(--border);border-radius:8px;display:block;';
+    wrap.appendChild(iframe);
+
+    let activeBtn = null;
+
+    PDFS.forEach(function (p, i) {
+      const btn = document.createElement('button');
+      btn.textContent = p.label;
+      btn.style.cssText = 'padding:0.5rem 1rem;border:1.5px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font-weight:600;cursor:pointer;font-size:0.875rem;';
+      btn.addEventListener('click', function () {
+        iframe.src = '/econia/example/' + p.file.replace(/ /g, '%20');
+        if (activeBtn) { activeBtn.style.background = 'transparent'; activeBtn.style.color = 'var(--accent)'; }
+        btn.style.background = 'var(--accent)';
+        btn.style.color = '#fff';
+        activeBtn = btn;
+      });
+      tabBar.appendChild(btn);
+      if (i === 0) btn.click();
+    });
+  }
+
+  if (sessionStorage.getItem(SK) === '1') { reveal(); return; }
+
+  function attempt() {
+    const val = document.getElementById('gate-input').value;
+    if (syncCheck(val)) {
+      sessionStorage.setItem(SK, '1');
+      reveal();
+    } else {
+      const inp = document.getElementById('gate-input');
+      const err = document.getElementById('gate-error');
+      inp.classList.add('error');
+      err.style.display = 'block';
+      setTimeout(function () { inp.classList.remove('error'); err.style.display = 'none'; }, 2000);
+    }
+  }
+
+  document.getElementById('gate-submit').addEventListener('click', attempt);
+  document.getElementById('gate-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') attempt();
+  });
+
+  document.getElementById('gate-cancel').addEventListener('click', function () {
+    window.location.href = '../';
+  });
+})();
+</script>
+<script data-goatcounter="https://samsmasm.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

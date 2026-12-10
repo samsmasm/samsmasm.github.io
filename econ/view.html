@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Economics</title><link rel="icon" href="/geocornsmall.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
+<link rel="stylesheet" href="/econ/bar.css?v=6d34f321">
+<style>body{margin:0}iframe{display:block;width:100%;height:calc(100vh - 44px);height:calc(100dvh - 44px);border:0}</style></head>
+<body><div id="econ-bar"><a class="econ-brand" href="/econ/"><img src="/geocornsmall.png" alt="">Economics</a><a href="/econ/#home">Home</a><a href="/econ/#learn">Learn</a><a href="/econ/#remember">Remember</a><a href="/econ/#practise">Practise and write</a><a href="/econ/#ia">IA</a><a href="/econ/#explore" aria-current="true">Explore</a><a class="econ-site" href="/">unisam.nz</a></div>
+<iframe id="page" title="Page from EconNews or the weekly quiz"></iframe>
+<script>
+// Shows an original EconNews or quiz page under the portal bar, so the bar never goes away.
+// Those pages change every week, so they are never copied.
+(function(){
+  var f=document.getElementById("page"), ALLOWED=["/econnews/","/quiz/"];
+  var u=new URL(new URLSearchParams(location.search).get("p")||"/quiz/",location.origin);
+  function allowed(path){return ALLOWED.some(function(a){return path.indexOf(a)===0})}
+  if(u.origin!==location.origin||!allowed(u.pathname)){location.replace("/econ/#explore");return}
+  f.addEventListener("load",function(){
+    var d; try{d=f.contentDocument}catch(e){return} if(!d||!d.head) return;
+    document.title=d.title||"Economics";
+    var s=d.createElement("style");
+    s.textContent='img[src*="geocorn"],img[src*="unisam"],a.back-link[href="/index.html"]{display:none!important}';
+    d.head.appendChild(s);
+    // links inside the page stay under the bar
+    d.addEventListener("click",function(e){
+      var a=e.target.closest&&e.target.closest("a[href]"); if(!a||a.getAttribute("href").charAt(0)==="#") return;
+      var t=new URL(a.href,d.baseURI);
+      if(t.protocol!=="http:"&&t.protocol!=="https:") return;
+      if(t.origin!==location.origin||/\.pdf$/i.test(t.pathname)){a.target="_blank";a.rel="noopener";return}
+      e.preventDefault();
+      if(/^\/econnews\/(index\.html)?$/.test(t.pathname)) location.href="/econ/econnews/";
+      else if(t.pathname==="/econnews/archives.html") location.href="/econ/econnews/archives.html";
+      else if(allowed(t.pathname)) location.href="/econ/view.html?p="+encodeURIComponent(t.pathname+t.search);
+      else location.href="/econ/";
+    });
+  });
+  f.src=u.pathname+u.search;
+})();
+</script>
+</body></html>

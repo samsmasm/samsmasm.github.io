@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who's Feeling It? NZ Inflation by Group</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap"><link rel="stylesheet" href="/econ/bar.css?v=6d34f321"></head>
+<body><div id="econ-bar" class="econ-inflation"><a class="econ-brand" href="/econ/"><img src="/geocornsmall.png" alt="">Economics</a><a href="/econ/#home">Home</a><a href="/econ/#learn">Learn</a><a href="/econ/#remember">Remember</a><a href="/econ/#practise">Practise and write</a><a href="/econ/#ia">IA</a><a href="/econ/#explore" aria-current="true">Explore</a><a class="econ-site" href="/">unisam.nz</a></div><script>(function(){var b=document.getElementById("econ-bar"),a=b.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>b.clientWidth)b.scrollLeft=a.offsetLeft-60})()</script>
+
+  <header class="page-header">
+    <h1>Who's feeling it?</h1>
+    <p class="tagline">How inflation hits New Zealanders differently</p>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-widgets">
+        <div class="hero-widget">
+          <div class="hero-eyebrow">Headline CPI</div>
+          <div class="hero-number" id="hero-cpi-rate">—</div>
+          <div class="hero-meta">What the media reports · <span id="hero-cpi-quarter"></span></div>
+        </div>
+        <div class="hero-widget hero-widget--group">
+          <div id="hero-hook">
+            <p class="hero-hook-line">The headline is a national average.</p>
+            <p class="hero-hook-question">But how much more are <em>you</em> paying?</p>
+            <p class="hero-hook-cta">Select your group below ↓</p>
+          </div>
+          <div id="hero-group-stats" hidden>
+            <div class="hero-eyebrow" id="hero-group-name"></div>
+            <div class="hero-number" id="hero-group-rate">—</div>
+            <div class="hero-diff" id="hero-diff"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <div class="controls">
+
+      <div class="group-selector-label">Compare groups</div>
+      <div class="group-selector">
+
+        <div class="selector-section">
+          <div class="selector-section-label">Demographic</div>
+          <div class="selector-pills open" id="pills-demographic"></div>
+        </div>
+
+        <div class="selector-section">
+          <button class="section-toggle" data-category="income">
+            Income <span class="section-chevron">+</span>
+          </button>
+          <div class="selector-pills" id="pills-income"></div>
+        </div>
+
+        <div class="selector-section">
+          <button class="section-toggle" data-category="expenditure">
+            Spending <span class="section-chevron">+</span>
+          </button>
+          <div class="selector-pills" id="pills-expenditure"></div>
+        </div>
+
+      </div>
+
+      <!-- Tenure selector -->
+      <div class="tenure-row">
+        <span class="tenure-row-label">Housing tenure</span>
+        <div class="tenure-chips">
+          <label class="tenure-chip"><input type="radio" name="tenure" value="none" checked><span>Group average</span></label>
+          <label class="tenure-chip"><input type="radio" name="tenure" value="renter"><span>Renter</span></label>
+          <label class="tenure-chip"><input type="radio" name="tenure" value="outright"><span>Outright owner</span></label>
+          <label class="tenure-chip"><input type="radio" name="tenure" value="mortgaged"><span>Mortgaged owner</span></label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Line chart -->
+    <section class="chart-section">
+      <div class="chart-header">
+        <h2 class="chart-title">Inflation over time</h2>
+        <div class="chart-toolbar">
+          <div class="period-selector">
+            <button class="period-btn active" data-years="1">1yr</button>
+            <button class="period-btn" data-years="2">2yr</button>
+            <button class="period-btn" data-years="3">3yr</button>
+            <button class="period-btn" data-years="5">5yr</button>
+            <button class="period-btn" data-years="10">10yr</button>
+          </div>
+          <div class="view-selector">
+            <button class="view-btn active" data-view="annual">Annual %</button>
+            <button class="view-btn" data-view="index">Cumulative</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap" id="line-chart-wrap">
+        <canvas id="line-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Bar chart -->
+    <section class="chart-section">
+      <h2 class="chart-title">Inflation by category</h2>
+      <div id="bar-group-tabs" class="bar-group-tabs"></div>
+      <p class="chart-subtitle" id="bar-chart-subtitle"></p>
+      <div class="chart-wrap" id="bar-chart-wrap">
+        <canvas id="bar-chart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p class="footer-source">Source: Stats NZ Household Living-costs Price Indexes, December 2025 quarter. Expenditure weights from the 2024 HLPI review. Annual change = percentage change from same quarter of previous year.</p>
+    <details class="footer-explainer">
+      <summary>What's the difference between CPI and HLPI?</summary>
+      <div class="httr-body">
+        <div class="httr-grid">
+          <div class="httr-item">
+            <h3>CPI vs HLPI</h3>
+            <p>The <strong>CPI</strong> is what the news reports — a national average, weighted to the average household's spending pattern.</p>
+            <p>The <strong>HLPI</strong> uses the same prices but reweights them to each group's actual spending. If beneficiaries spend more of their budget on food, their HLPI rises faster when food prices spike.</p>
+            <p><a class="httr-link" href="https://www.stats.govt.nz/methods/how-housing-costs-are-measured-in-consumer-price-indexes-at-stats-nz/#CPI-HLPIs" target="_blank" rel="noopener">Stats NZ: how housing costs are measured in CPI vs HLPI ↗</a></p>
+          </div>
+          <div class="httr-item">
+            <h3>Mortgage interest</h3>
+            <p>The CPI excludes mortgage interest payments. The HLPI includes them as a living cost. When the Reserve Bank raised the OCR sharply in 2022–23, HLPI rates for mortgaged households spiked well above the CPI.</p>
+          </div>
+          <div class="httr-item">
+            <h3>Annual vs cumulative</h3>
+            <p><strong>Annual % change</strong> shows price growth versus the same quarter one year earlier — the number you hear in the news.</p>
+            <p><strong>Cumulative change</strong> shows total price growth since the start of the selected period: how much more expensive is everything now?</p>
+          </div>
+          <div class="httr-item">
+            <h3>Interest payments category</h3>
+            <p>The <em>Interest payments</em> row appears in the HLPI category breakdown but not in the CPI — it is an HLPI-only category. The CPI bar is intentionally absent for this row.</p>
+          </div>
+          <div class="httr-item">
+            <h3>Tenure adjustment</h3>
+            <p>The HLPI basket weights each housing sub-component by the proportion of the group that pays it. Renters pay rent but not rates or maintenance; owners pay the reverse. The tenure adjustment in the Personalise tab rescales these weights to reflect what a specific tenure type actually pays.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
