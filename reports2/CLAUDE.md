@@ -36,6 +36,14 @@ The students page is fitted to Sam's 13-inch MacBook Air (screen 1470 x 956, so 
 
 The preamble (per class, goes before every comment when copying or downloading) is edited on the class page and at the top of each class on the comments page.
 
+## Skill categories
+
+The bank builder adds two categories: **Skill strengths** (after Standout qualities, list mode, lead "[THEIR_CAP] strongest skills include", up to 2) and **Skills to develop** (before Next steps, list mode, lead "[NAME] is now developing", up to 2). Their comment types come from `SKILL_SETS` in `app.js`, chosen by "Skills for" in the builder and guessed from the Class box (FMW or HIST gives FMW; ECON, BUS, BM or IB gives the IB list):
+- **FMW**: from Sam's FMW skills sequencing work (`/fmwskills`, `skills-overview.md` threads), plus finding evidence and citing sources.
+- **IB Economics and Business Management** (one shared list): from the markbands, Sam's marking guides and his feedback themes (using data, explaining why evidence matters, conclusions with judgment).
+- **General**: a short any-subject list.
+Labels use US spelling, as Sam's reports do.
+
 ## Banks explorer (`step: 'banks'`, menu "Banks")
 
 Like the old tool's Templates tab: pick a bank, then every category is a table of button label, wording, and "how it reads" for a sample student (name and he/she/they at the top). Combos and pairs (understanding x effort) are rows too. Edits save as you type (`data-xbind` paths on the bank). "Find wording" filters rows. "Settings and order" opens the older detailed editor (select, mode, drop order, lead, tail, reordering). Class cards link here with "See and edit the wording".
@@ -46,17 +54,16 @@ The class page says so: each class card shows "On the default set" with a "Make 
 
 ## Google (sign-in, Drive backup, Google Doc export)
 
-- Firebase Auth Google sign-in on project `coldwar-d8109` (same config as tracker and Checkin), loaded lazily by dynamic import from gstatic 10.12.0 (`window.RCG_FIREBASE_BASE` overrides the base URL; the smoke test points it at `test/fake/`). Named Firebase app `rcg2`.
-- Scope: `https://www.googleapis.com/auth/drive.file` only, so the app can see only files it created. The OAuth access token from `GoogleAuthProvider.credentialFromResult` is kept in memory for 50 minutes; after that, or on a 401, the next action asks to sign in again. Nothing Google-related is stored in localStorage.
-- Backup menu opens a panel (in `#status`): "This computer" (download / restore a file) and "Google Drive" (sign in, save, restore). Drive backup is one file, `Report comments backup.json`, tagged `appProperties.rcg2 = 'backup'`; later saves PATCH the same file (`S.driveFileId`). Restore lists tagged files.
-- Comments page: "Export to Google Doc" uploads HTML (grouped by class and block, name in bold, preamble + comment) with mimeType `application/vnd.google-apps.document`, then shows a link.
-- The smoke test fakes Firebase (`test/fake/`) and Drive (Playwright route on www.googleapis.com) and checks the requests: token on every call, only drive.file asked for, the same file updated on a second save, the Doc containing the comments.
-- **Console steps Sam needs to do once (not done from here, not yet tested against real Google):**
-  1. Google Cloud console, project coldwar-d8109: APIs and Services > Library > **Google Drive API > Enable**.
-  2. OAuth consent screen: add the `.../auth/drive.file` scope. If the publishing status is **Testing**, only listed test users can sign in; switch to **In production** before colleagues use it (drive.file is a non-sensitive scope).
-  3. Firebase > Authentication > Settings > Authorized domains must include `unisam.nz` (it should already, for the tracker).
-  4. School Google Workspace accounts may block third-party apps until the school's admin allows them; personal Gmail accounts work.
-- Privacy wording on the welcome page and footer says names stay in the browser **unless** the teacher backs up or exports to their own Drive.
+**Rule from Sam (2026-12-10): data lives only in the teacher's own browser or their own Google account.** Nothing is stored on any server of Sam's: no Firebase, no Firestore, no Worker, and no record of who signed in.
+
+- Sign-in is Google Identity Services, loaded on demand from `https://accounts.google.com/gsi/client` (`window.RCG_GIS_SRC` overrides it; the smoke test points it at `test/fake/gsi.js`). Not Firebase Auth, which would keep a list of everyone's email addresses in Sam's Firebase console.
+- `CLIENT_ID` (in `app.js`, near "Google Identity Services") is the OAuth web client ID from Sam's Google Cloud project, with `https://unisam.nz` as an authorised JavaScript origin. It is public, not a secret. Empty means sign-in says "not switched on for this site yet". `window.RCG_GOOGLE_CLIENT_ID` overrides it (tests).
+- Scope `https://www.googleapis.com/auth/drive.file` only: the app sees only files it created. The access token is kept in memory for 50 minutes and never saved; the signed-in email comes from Drive's `about` call and is shown, not stored.
+- Backup menu opens a panel (in `#status`): "This computer" (download or restore a file) and "Google Drive" (sign in, save, restore). Drive backup is one file, `Report comments backup.json`, tagged `appProperties.rcg2 = 'backup'`; later saves update the same file (`S.driveFileId`). Restore lists tagged files.
+- Comments page: "Export to Google Doc" uploads HTML (grouped by class and block, name in bold, preamble then comment) as a Google Doc and shows a link.
+- The smoke test fakes the sign-in library and Drive (Playwright route on www.googleapis.com) and checks: the token on every call, only drive.file asked for, the same Drive file updated on a second save, the Doc holding the comments, and nothing but `rcg2_state_v1` in localStorage, with no token or email in it.
+- **One-off console setup by Sam (not yet done or tested against real Google):** enable the Google Drive API; set up the OAuth consent screen (External, In production) with the drive.file scope; create an OAuth client ID of type "Web application" with authorised JavaScript origin `https://unisam.nz`, and put its client ID into `CLIENT_ID`. School Google Workspace accounts may block outside apps until the school admin allows them.
+- Privacy wording on the welcome page and footer says names stay in the browser unless the teacher backs up or exports to their own Drive.
 
 ## Storage
 

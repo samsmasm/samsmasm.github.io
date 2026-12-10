@@ -9,7 +9,7 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
 const page = await ctx.newPage();
-await page.addInitScript((b) => { window.RCG_FIREBASE_BASE = b + '/reports2/test/fake/'; }, base);
+await page.addInitScript((b) => { window.RCG_GIS_SRC = b + '/reports2/test/fake/gsi.js'; window.RCG_GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com'; }, base);
 // A pretend Google Drive: records what the app sends and answers like the real API.
 const drive = { files: {}, docs: [], auth: [] };
 await page.route('https://www.googleapis.com/**', async (route) => {
@@ -23,6 +23,7 @@ await page.route('https://www.googleapis.com/**', async (route) => {
     drive.files.f1 = { meta, media, modifiedTime: new Date().toISOString() }; return json({ id: 'f1', modifiedTime: drive.files.f1.modifiedTime });
   }
   if (req.method() === 'PATCH' && u.pathname === '/upload/drive/v3/files/f1') { drive.files.f1.media = media; drive.files.f1.modifiedTime = new Date().toISOString(); return json({ id: 'f1' }); }
+  if (req.method() === 'GET' && u.pathname === '/drive/v3/about') return json({ user: { emailAddress: 'teacher@example.com' } });
   if (req.method() === 'GET' && u.pathname === '/drive/v3/files') return json({ files: Object.entries(drive.files).map(([id, f]) => ({ id, name: f.meta.name, modifiedTime: f.modifiedTime })) });
   if (req.method() === 'GET' && u.pathname === '/drive/v3/files/f1') return route.fulfill({ status: 200, contentType: 'application/json', body: drive.files.f1.media });
   return route.fulfill({ status: 404, body: 'not found' });
@@ -197,6 +198,9 @@ if (prompt.includes('"Reflective"')) fail('prompt should not include unticked ty
 if (prompt.includes('"id": "progress"')) fail('prompt should not include unticked category');
 if (!prompt.includes('"label": "Homework"') || !prompt.includes('"id": "always_done"')) fail('prompt missing custom category');
 if (!prompt.includes('my class "ECON"') || !/"class_codes": \[\s*"ECON"\s*\]/.test(prompt)) fail('prompt should carry the class');
+if (!prompt.includes('"label": "Skill strengths"') || !prompt.includes('"label": "Skills to develop"')) fail('prompt missing the skill categories');
+if (!prompt.includes('"label": "Drawing and explaining diagrams"')) fail('ECON class should get the IB skill list');
+if ((await page.inputValue('#b-skills')) !== 'ib') fail('skill set should follow the ECON class');
 // Pretend to be the chatbot: fill in every text and paste the reply back for ECON
 const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
 skel.meta.subject_label = 'Built Bank'; skel.meta.skills_phrase = 'core skills';
@@ -226,6 +230,12 @@ await page.click('.mast nav [data-step=students]');
 if ((await page.locator('#list .item').count()) !== 62) fail('expected 60 made-up + 2 real students, got ' + await page.locator('#list .item').count());
 if ((await page.locator('#list .group').count()) !== 7) fail('expected 6 made-up class groups + ECON B');
 
+// FMW skill list
+await page.click('.mast nav [data-step=class]'); await openBuilder();
+await page.selectOption('#b-skills', 'fmw');
+if (!(await page.textContent('#promptText')).includes('"label": "Evaluating sources"')) fail('FMW skill list missing from prompt');
+if ((await page.textContent('#promptText')).includes('Drawing and explaining diagrams')) fail('IB skills should be replaced by FMW skills');
+
 // Class page: a class on the default set gets a "Make a bank for this class" button that fills in the builder
 await page.click('.mast nav [data-step=class]');
 const engCard = page.locator('.cat', { hasText: '20 students' }).first();
@@ -253,7 +263,9 @@ if (!drive.files.f1 || drive.files.f1.meta.appProperties.rcg2 !== 'backup') fail
 if (!JSON.parse(drive.files.f1.media).state.students.length) fail('Drive backup should hold the students');
 if (drive.auth.some(a => a !== 'Bearer fake-token')) fail('every Drive call should carry the Google token');
 const scopes = await page.evaluate(() => window.__rcgScopes);
-if (JSON.stringify(scopes) !== JSON.stringify(['https://www.googleapis.com/auth/drive.file'])) fail('only the drive.file scope should be asked for: ' + scopes);
+if (scopes !== 'https://www.googleapis.com/auth/drive.file') fail('only the drive.file scope should be asked for: ' + scopes);
+if (await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'rcg2_state_v1').length)) fail('nothing but the app state should be in localStorage');
+if (/token|teacher@example\.com/.test(await page.evaluate(() => localStorage.getItem('rcg2_state_v1')))) fail('no Google token or email should be saved');
 if (/due/i.test(await page.textContent('#nav [data-action=backupMenu]'))) fail('backup not due after saving to Drive');
 await page.click('#nav [data-action=saveNow]');
 await page.click('#status [data-action=gSave]');

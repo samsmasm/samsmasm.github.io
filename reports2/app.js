@@ -709,13 +709,50 @@
   }
 
   // ── Bank builder: choose categories and comment types, then an AI chatbot writes the wording ──
+  // Skill lists for the two skill categories. FMW comes from Sam's FMW skills sequencing work (/fmwskills,
+  // skills-overview.md threads); IB Economics and Business Management share one list. US spelling, as in Sam's reports.
+  var SKILL_SETS = {
+    ib: { label: 'IB Economics and Business Management', types: ['Precise definitions', 'Drawing and explaining diagrams', 'Step-by-step reasoning', 'Applying theory to cases', 'Using data and evidence', 'Explaining why evidence matters', 'Real-world examples', 'Calculations', 'Evaluation and judgment', 'Answering the question asked', 'Structuring extended responses', 'Time management in exams', 'Independent research (IA)'] },
+    fmw: { label: 'FMW (Grade 9 history)', types: ['Finding evidence', 'Evaluating sources', 'Analyzing images and media', 'Multiple perspectives', 'Cause and consequence', 'Chronology', 'Building an argument', 'Designing research questions', 'Citing sources', 'Communicating ideas', 'Reflecting on own work', 'Managing a project', 'Using AI tools responsibly'] },
+    general: { label: 'General', types: ['Research', 'Writing', 'Discussion', 'Problem-solving', 'Organization', 'Using feedback'] }
+  };
+  function guessSkillSet(cls) {
+    cls = up(cls);
+    if (/FMW|HIST/.test(cls)) return 'fmw';
+    if (/ECON|BUS|BM|IB/.test(cls)) return 'ib';
+    return null;
+  }
+  function skillTypes(set, keepCustom) {
+    var ids = [];
+    return SKILL_SETS[set].types.map(function (l) { var id = freshId(l, ids); ids.push(id); return { id: id, label: l, on: true, custom: false }; })
+      .concat((keepCustom || []).filter(function (t) { return t.custom; }));
+  }
+  // Adds "Skill strengths" (after Standout qualities) and "Skills to develop" (before Next steps) if missing.
+  function ensureSkillCats(B) {
+    B.skillSet = B.skillSet || guessSkillSet(B.cls || '') || 'ib';
+    var has = function (id) { return B.cats.some(function (c) { return c.id === id; }); };
+    var at = function (id) { for (var i = 0; i < B.cats.length; i++) if (B.cats[i].id === id) return i; return -1; };
+    if (!has('skill_strengths')) {
+      var i1 = at('strengths'); i1 = i1 < 0 ? B.cats.length : i1 + 1;
+      B.cats.splice(i1, 0, { id: 'skill_strengths', label: 'Skill strengths', select: 'many', max: 2, mode: 'list', drop: 7, lead: '[THEIR_CAP] strongest skills include', tail: '', on: true, custom: false, skills: true, types: skillTypes(B.skillSet) });
+    }
+    if (!has('skill_develop')) {
+      var i2 = at('steps'); i2 = i2 < 0 ? B.cats.length : i2;
+      B.cats.splice(i2, 0, { id: 'skill_develop', label: 'Skills to develop', select: 'many', max: 2, mode: 'list', drop: 5, lead: '[NAME] is now developing', tail: '', on: true, custom: false, skills: true, types: skillTypes(B.skillSet) });
+    }
+    return B;
+  }
+  function setSkillSet(B, set) {
+    B.skillSet = set;
+    B.cats.forEach(function (c) { if (c.skills) c.types = skillTypes(set, c.types); });
+  }
   function builderFrom(bank) {
     return { cls: '', target: 500, cats: (bank ? bank.categories : []).filter(function (c) { return !c.custom; }).map(function (c) {
       return { id: c.id, label: c.label, select: c.select, max: c.max, mode: c.mode, drop: c.drop, lead: c.lead || '', tail: c.tail || '', on: true, custom: false,
         types: c.options.map(function (o) { return { id: o.id, label: o.label, on: true, custom: false }; }) };
     }) };
   }
-  function builder() { if (!S.builder || !S.builder.cats) S.builder = builderFrom(defaultBank()); return S.builder; }
+  function builder() { if (!S.builder || !S.builder.cats) S.builder = builderFrom(defaultBank()); return ensureSkillCats(S.builder); }
   function freshId(label, taken) { var id = E.slug(label), base = id, n = 2; while (taken.indexOf(id) >= 0) id = base + '_' + n++; return id; }
   function builderCats() {
     return builder().cats.filter(function (c) { return c.on && c.types.some(function (t) { return t.on; }); });
@@ -767,7 +804,10 @@
       '<datalist id="b-cls-list">' + codes.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
       '<p class="small muted" style="margin:4px 0 0">This class uses the bank when you paste it back.</p></div>' +
       '<div><label class="f" for="b-target">Longest a typical comment should be (characters)</label><input id="b-target" type="number" min="150" step="10" data-onchange="bSet" data-k="target" value="' + esc(B.target) + '"></div></div>' +
-      '<p class="small muted" style="margin:4px 0 0">A typical comment has one choice ticked in every category, and two in one category.</p></li>';
+      '<p class="small muted" style="margin:4px 0 0">A typical comment has one choice ticked in every category, and two in one category.</p>' +
+      '<div class="row" style="margin-top:8px"><label class="f" for="b-skills" style="margin:0">Skills for</label><select id="b-skills" class="inline" style="width:auto" data-onchange="bSkillSet">' +
+      Object.keys(SKILL_SETS).map(function (k) { return '<option value="' + k + '"' + (B.skillSet === k ? ' selected' : '') + '>' + esc(SKILL_SETS[k].label) + '</option>'; }).join('') +
+      '</select><span class="small muted">fills "Skill strengths" and "Skills to develop"</span></div></li>';
     h += '<li><b>Choose the categories and comment types.</b> <span class="small muted">Untick what you do not want; add your own types or categories.</span><div class="bcats">';
     B.cats.forEach(function (c, i) {
       h += '<div class="bcat' + (c.on ? '' : ' off') + '"><div class="row spread"><label class="check"><input type="checkbox" data-onchange="bToggleCat" data-i="' + i + '"' + (c.on ? ' checked' : '') + '> <strong>' + esc(c.label) + '</strong>' +
@@ -819,28 +859,44 @@
   }
 
   // ── Google: sign in, back up to Drive, export to a Google Doc ──────────────
-  // Same Firebase project as the tracker and Checkin. Drive access is drive.file only: this app sees only files it made.
-  var FIREBASE = { apiKey: 'AIzaSyDMlxhx94WHh-nVOyLPDEfEIY-ohGX7KRY', authDomain: 'coldwar-d8109.firebaseapp.com', projectId: 'coldwar-d8109', appId: '1:329049097500:web:fd7184fb4c0ba011db66d9' };
-  var G = { mods: null, token: null, tokenAt: 0, email: null, busy: false, files: null };
+  // Google Identity Services (accounts.google.com/gsi/client), not Firebase: nothing is recorded on any server of Sam's.
+  // The access token lives in memory only. Scope drive.file: the app can see only files it created itself.
+  // CLIENT_ID is the OAuth web client ID from Google Cloud (Sam's project), with https://unisam.nz as an authorised
+  // JavaScript origin. It is public, not a secret. Until it is filled in, sign-in says it is not set up yet.
+  var CLIENT_ID = window.RCG_GOOGLE_CLIENT_ID || '';
+  var SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var G = { lib: null, token: null, tokenAt: 0, email: null, busy: false, files: null };
   var DRIVE = 'https://www.googleapis.com';
   function loadGoogle() {
-    if (G.mods) return G.mods;
-    var base = window.RCG_FIREBASE_BASE || 'https://www.gstatic.com/firebasejs/10.12.0/';
-    G.mods = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]).then(function (m) {
-      var app = m[0].initializeApp(FIREBASE, 'rcg2'), auth = m[1].getAuth(app), provider = new m[1].GoogleAuthProvider();
-      provider.addScope('https://www.googleapis.com/auth/drive.file');
-      provider.setCustomParameters({ prompt: 'select_account' });
-      return { A: m[1], auth: auth, provider: provider };
+    if (G.lib) return G.lib;
+    G.lib = new Promise(function (res, rej) {
+      if (window.google && google.accounts && google.accounts.oauth2) return res();
+      var sc = document.createElement('script');
+      sc.src = window.RCG_GIS_SRC || 'https://accounts.google.com/gsi/client'; sc.async = true;
+      sc.onload = function () { res(); }; sc.onerror = function () { rej(new Error('Failed to fetch')); };
+      document.head.appendChild(sc);
     });
-    G.mods.catch(function () { G.mods = null; });
-    return G.mods;
+    G.lib.catch(function () { G.lib = null; });
+    return G.lib;
   }
   function gSignIn() {
-    return loadGoogle().then(function (g) { return g.A.signInWithPopup(g.auth, g.provider).then(function (res) {
-      var cred = g.A.GoogleAuthProvider.credentialFromResult(res);
-      G.token = cred && cred.accessToken; G.tokenAt = Date.now(); G.email = res.user && res.user.email;
-      if (!G.token) throw new Error('no-token');
-    }); });
+    if (!CLIENT_ID) return Promise.reject({ code: 'no-client' });
+    return loadGoogle().then(function () {
+      return new Promise(function (res, rej) {
+        var tc = google.accounts.oauth2.initTokenClient({
+          client_id: CLIENT_ID, scope: SCOPE,
+          callback: function (r) {
+            if (r && r.access_token) { G.token = r.access_token; G.tokenAt = Date.now(); res(); }
+            else rej({ code: (r && r.error) || 'denied' });
+          },
+          error_callback: function (e) { rej({ code: (e && e.type) || 'popup_failed_to_open' }); }
+        });
+        tc.requestAccessToken({ prompt: G.email ? '' : 'select_account' });
+      });
+    }).then(function () {
+      return gFetch(DRIVE + '/drive/v3/about?fields=user(emailAddress)').then(function (r) { return r.json(); })
+        .then(function (j) { G.email = (j.user && j.user.emailAddress) || 'your Google account'; }, function () { G.email = 'your Google account'; });
+    });
   }
   function gReady() { return (G.token && Date.now() - G.tokenAt < 50 * 60 * 1000) ? Promise.resolve() : gSignIn(); }
   function gFetch(url, opts) {
@@ -858,9 +914,11 @@
   }
   function gErr(e) {
     var code = (e && e.code) || '', m = (e && e.message) || '';
-    if (code === 'auth/popup-blocked') return 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.';
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in was cancelled.';
-    if (code === 'auth/unauthorized-domain') return 'Google sign-in is not set up for this web address yet.';
+    if (code === 'no-client') return 'Google sign-in is not switched on for this site yet.';
+    if (code === 'popup_failed_to_open') return 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.';
+    if (code === 'popup_closed') return 'Sign-in was cancelled.';
+    if (code === 'access_denied') return 'Google sign-in was not allowed, so nothing was saved to Google.';
+    if (code === 'invalid_client' || code === 'idpiframe_initialization_failed') return 'Google sign-in is not set up for this web address yet.';
     if (m === 'expired') return 'Your Google sign-in timed out. Try again and sign in when asked.';
     if (m === 'not-a-backup') return 'That Drive file is not a backup from this tool, so nothing was changed.';
     if (e && e.status === 403) return 'Google Drive refused the request. Drive may not be switched on for this app yet, or your school account may not allow it.';
@@ -969,8 +1027,8 @@
     backupMenu: function () { UI.backupOpen = !UI.backupOpen; if (UI.backupOpen) loadGoogle(); renderNav(); renderStatus(); },
     gSignIn: function (t) { gRun(t, function () { return 'Signed in to Google as ' + G.email + '.'; }); },
     gSignOut: function () {
+      if (G.token && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(G.token, function () {});
       G.token = null; G.email = null; G.files = null;
-      if (G.mods) G.mods.then(function (g) { return g.A.signOut(g.auth); }).catch(function () {});
       render();
     },
     gSave: function (t) { gRun(t, driveSave); },
@@ -989,7 +1047,7 @@
     },
     makeBankFor: function (t) {
       var code = t.dataset.cls, B = builder();
-      B.cls = code; delete B.subject; UI.builderOpen = true; save(); render();
+      B.cls = code; delete B.subject; if (guessSkillSet(code)) setSkillSet(B, guessSkillSet(code)); UI.builderOpen = true; save(); render();
       var el = $('#builder'); if (el) el.scrollIntoView({ block: 'start' });
     },
     saveNow: function () {
@@ -1083,7 +1141,7 @@
     },
     bReset: function (t) {
       if (!confirmClick(t, 'breset')) return;
-      S.builder = builderFrom(defaultBank()); UI.builderOpen = true; save(); render();
+      var keepCls = builder().cls; S.builder = ensureSkillCats(builderFrom(defaultBank())); S.builder.cls = keepCls || ''; if (keepCls && guessSkillSet(keepCls)) setSkillSet(S.builder, guessSkillSet(keepCls)); UI.builderOpen = true; save(); render();
     },
     backup: function () {
       S.lastBackup = Date.now(); S.dirty = false; save(true);
@@ -1175,7 +1233,8 @@
 
   var changes = {
     setBank: actions.setBank,
-    bSet: function (t) { var B = builder(); B[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : (t.dataset.k === 'cls' ? up(t.value) : t.value.trim()); if (t.dataset.k === 'cls') delete B.subject; save(); refreshPrompt(); },
+    bSet: function (t) { var B = builder(); B[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : (t.dataset.k === 'cls' ? up(t.value) : t.value.trim()); if (t.dataset.k === 'cls') { delete B.subject; var g = guessSkillSet(B.cls); if (g && g !== B.skillSet) { setSkillSet(B, g); save(); render(); return; } } save(); refreshPrompt(); },
+    bSkillSet: function (t) { setSkillSet(builder(), t.value); UI.builderOpen = true; save(); render(); },
     bToggleCat: function (t) { builder().cats[+t.dataset.i].on = t.checked; UI.builderOpen = true; save(); render(); },
     bToggleType: function (t) { builder().cats[+t.dataset.i].types[+t.dataset.j].on = t.checked; save(); refreshPrompt(); },
     csvFile: function (t) {
