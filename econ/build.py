@@ -54,7 +54,8 @@ SHOW_CURRENT = ('<script>(function(){var b=document.getElementById("econ-bar"),a
 
 
 def bar(tool, tab):
-    links = "".join('<a href="/econ/#%s"%s>%s</a>' % (k, ' aria-current="true"' if k == tab else "", v) for k, v in TABS)
+    links = "".join('<a href="%s"%s>%s</a>' % ("/econ/econia/" if k == "ia" else "/econ/#" + k,   # IA has one thing in it: go straight there
+                    ' aria-current="true"' if k == tab else "", v) for k, v in TABS)
     return ('<div id="econ-bar" class="econ-%s"><a class="econ-brand" href="/econ/"><img src="/geocornsmall.png" alt="">Economics</a>%s'
             '<a class="econ-site" href="/">unisam.nz</a></div>' % (tool, links) + SHOW_CURRENT)
 

@@ -10,7 +10,7 @@ Started 2026-12-10. One portal for IB Economics students, built the same way as 
 | Learn | IBEcon notes, Inequality and tax simulation, Central Bank Simulator |
 | Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
 | Practise and write | Grill, ShiftWork, Samples (model answers), IB1 practice questions |
-| IA | Econia |
+| IA | Goes straight to Econia (no tab page, since it holds one thing). `/econ/#ia` redirects there |
 | Explore | EconNews, Talkonomics quiz, Who's Feeling It? (NZ inflation) |
 
 ## What is in and out

@@ -65,7 +65,7 @@ legend{font-weight:700}
 <link rel="stylesheet" href="/econ/bar.css?v=79a73af5">
 </head>
 <body>
-<div id="econ-bar"><a class="econ-brand" href="#home"><img src="/geocornsmall.png" alt="">Economics</a><a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="#ia">IA</a><a href="#explore">Explore</a><a class="econ-site" href="/">unisam.nz</a></div>
+<div id="econ-bar"><a class="econ-brand" href="#home"><img src="/geocornsmall.png" alt="">Economics</a><a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="/econ/econia/">IA</a><a href="#explore">Explore</a><a class="econ-site" href="/">unisam.nz</a></div>
 <main class="wrap">
 
 <section id="home">
@@ -82,7 +82,7 @@ legend{font-weight:700}
     <a class="tile" href="#remember"><strong>Remember it</strong><span>Definitions, puzzles and revision</span></a>
     <a class="tile" href="/econ/grill/"><strong>Drill the diagrams</strong><span>Draw, label, shade and calculate</span></a>
     <a class="tile" href="/econ/samples/"><strong>Write a long answer</strong><span>10 and 15 mark model answers</span></a>
-    <a class="tile" href="#ia"><strong>Work on my IA</strong><span>One stage at a time</span></a>
+    <a class="tile" href="/econ/econia/"><strong>Work on my IA</strong><span>One stage at a time</span></a>
     <a class="tile" href="/econ/econrevision/"><strong>Revising for an exam</strong><span>IB1 path, checklist and practice</span></a>
   </div>
 
@@ -124,10 +124,6 @@ legend{font-weight:700}
   <a class="card" href="/econ/graphs/"><strong>ShiftWork: graph maker</strong><span>Make clean diagrams for your commentaries and essays</span></a>
   <a class="card" href="/econ/samples/"><strong>Model answers</strong><span>10 and 15 mark answers you build up step by step</span></a>
   <a class="card" href="/econ/econrevision/practice.html"><strong>Practice questions</strong><span>Define, calculate, draw and explain (IB1 micro)</span></a>
-</section>
-
-<section id="ia" hidden><h2>IA</h2>
-  <a class="card" href="/econ/econia/"><strong>Econia</strong><span>The IA commentary, start to finish, one stage at a time</span></a>
 </section>
 
 <section id="explore" hidden><h2>Explore</h2>
@@ -241,7 +237,7 @@ legend{font-weight:700}
     if (!r.list.length) {
       var p = document.createElement("p");
       p.appendChild(document.createTextNode("Nothing matches that. Try one word, a topic number such as 2.3, or browse: "));
-      [["Learn","#learn"],["Remember","#remember"],["Practise","#practise"],["IA","#ia"]].forEach(function(x,k){
+      [["Learn","#learn"],["Remember","#remember"],["Practise","#practise"],["IA","/econ/econia/"]].forEach(function(x,k){
         var a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; if (k) p.appendChild(document.createTextNode(", ")); p.appendChild(a);
       });
       res.appendChild(p); stat.textContent = "No results"; return;
@@ -275,6 +271,7 @@ legend{font-weight:700}
 
   function route(){
     var id = location.hash.slice(1);
+    if (id === "ia") { location.replace("/econ/econia/"); return; }   // the IA tab is just Econia
     var ten = id === "ten"; if (ten) { id = "home"; history.replaceState(null, "", "#home"); }
     if (!document.querySelector("section#" + (id || "home").replace(/[^a-z]/g, ""))) id = "home";
     id = id || "home";
