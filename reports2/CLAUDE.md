@@ -11,7 +11,7 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 | `index.html` | Shell only: masthead, `#app`, footer. Noindex until Sam says otherwise. |
 | `styles.css` | Option B (paper and ink) from `AESTHETIC.md`. Step colours: 1 blue, 2 green, 3 brown, set by `body[data-step]`. |
 | `engine.js` | Pure functions, no DOM: `generate`, `validateBank`, `normaliseBank`, `longestPossible`, `parseStudents`, `convertV2`. Test in Node. |
-| `bank.js` | THE BANK SLOT. `window.RCG_BUNDLED_BANKS`. Currently a placeholder bank. Sam will replace it with a real one; see `BANK-SPEC.md`. |
+| `bank.js` | THE BANK SLOT. `window.RCG_BUNDLED_BANKS`. The general "Default set" in Sam's style (from his other session, 2026-12-10). Format in `BANK-SPEC.md`. Tests use `test/fixture-bank.json` (the old placeholder) for wording checks, so editing this bank does not break them; `engine.test.mjs` only checks that it is valid and keeps the ids the front page uses. |
 | `app.js` | The interface: welcome, class, students, comments, bank editor. |
 | `BANK-SPEC.md` | The bank format and what the real bank needs. |
 | `test/` | `run.sh` runs `engine.test.mjs` then `smoke.mjs` (headless Chromium, needs Playwright). |

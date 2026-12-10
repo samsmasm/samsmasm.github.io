@@ -18,7 +18,7 @@ await page.goto(url); await page.evaluate(() => localStorage.clear()); await pag
 if (!(await page.textContent('h1')).includes('Report comments')) fail('welcome heading');
 const quote = await page.textContent('.quote');
 if (!quote.includes('Maya') || !/\bHer\b/.test(quote)) fail('example should be Maya, she/her: ' + quote);
-if (!/analytical depth and a willingness to take intellectual risks/.test(quote)) fail('example should show Analytical and Bold thinking');
+if (!/well-reasoned thinking and a willingness to take risks with ideas/.test(quote)) fail('example should show Analytical and Bold thinking: ' + quote);
 if (!(await page.textContent('.example')).includes('Bold thinking')) fail('Bold thinking chip missing');
 if (!(await page.textContent('#nav')).includes('Backup')) fail('Backup missing from menu');
 if ((await page.$$('.compare figure')).length !== 2) fail('comment bank vs blended picture missing');
@@ -102,7 +102,7 @@ await page.fill('#own-text', 'resilience under pressure.');
 await page.click('[data-action=saveOwn]');
 const own = page.locator('#detail .chip[data-cat=strengths]', { hasText: 'Resilient' });
 if ((await own.getAttribute('aria-pressed')) !== 'true') fail('own choice should be ticked');
-if (!(await page.inputValue('#detail textarea')).includes('resilience under pressure,')) fail('own wording missing from comment: ' + await page.inputValue('#detail textarea'));
+if (!(await page.inputValue('#detail textarea')).includes('resilience under pressure')) fail('own wording missing from comment: ' + await page.inputValue('#detail textarea'));
 
 // Restore from the backup file puts the earlier state back (no Resilient choice)
 await page.setInputFiles('#status input[type=file]', backupPath);

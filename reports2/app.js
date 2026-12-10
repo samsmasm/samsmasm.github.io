@@ -56,7 +56,7 @@
       var n = E.normaliseBank(raw);
       // An earlier copy of the same bundled bank that nobody has edited is updated in place (same id, so classes keep it).
       var old = S.banks.filter(function (x) {
-        return x.bundledKey && x.meta.subject_label === n.meta.subject_label && (!x.seedHash || x.seedHash === contentHash(x));
+        return x.bundledKey && (x.meta.subject_label === n.meta.subject_label || x.meta.subject_label === 'Sample bank (placeholder)') && (!x.seedHash || x.seedHash === contentHash(x));
       })[0];
       if (old) { n.id = old.id; S.banks[S.banks.indexOf(old)] = n; }
       else { n.id = uid('b_'); S.banks.push(n); }
@@ -282,7 +282,7 @@
       '<div class="card"><div class="num">3</div>' + iconDoc() + '<h3>Check, edit, copy</h3><p>Every comment is editable, with a length check against your limit, and copies out in one click.</p></div></div>' +
       '<div class="card"><h3>What you tick, and what you get</h3><div class="example"><div>' + chips + '</div>' +
       '<div><div class="label">Maya, sample comment</div><div class="quote">' + esc(res.comment) + '</div></div></div>' +
-      '<p class="small muted" style="margin:10px 0 0">The wording above comes from a placeholder bank. You write your own sentences, or load a bank, and you can add your own categories for each class.</p></div>';
+      '<p class="small muted" style="margin:10px 0 0">The wording above comes from the default set. You can edit any of it, write your own choices and categories for each class, or load a bank of your own.</p></div>';
   }
 
   // Step 1: class ---------------------------------------------------------------

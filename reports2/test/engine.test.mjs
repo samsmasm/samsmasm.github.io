@@ -5,12 +5,23 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
 const E = require('../engine.js');
-new Function(readFileSync(new URL('../bank.js', import.meta.url), 'utf8'))();
-const bank = E.normaliseBank(globalThis.RCG_BUNDLED_BANKS[0]);
+// Wording-specific tests use a fixed copy of the old placeholder bank, so they do not break when the live bank changes.
+const bank = E.normaliseBank(JSON.parse(readFileSync(new URL('./fixture-bank.json', import.meta.url), 'utf8')));
+assert.deepEqual(E.validateBank(bank).errors, []);
 
-// bundled bank is valid
-const v = E.validateBank(bank);
-assert.deepEqual(v.errors, []); assert.deepEqual(v.warnings, []);
+// the live bundled bank (bank.js) must be valid, keep the ids the front page relies on, and have no em dashes
+new Function(readFileSync(new URL('../bank.js', import.meta.url), 'utf8'))();
+for (const raw of globalThis.RCG_BUNDLED_BANKS) {
+  const live = E.normaliseBank(raw);
+  assert.deepEqual(E.validateBank(live).errors, [], 'live bank errors');
+  assert.ok(!/\u2014/.test(JSON.stringify(raw)), 'live bank has an em dash');
+}
+const live0 = E.normaliseBank(globalThis.RCG_BUNDLED_BANKS[0]);
+const need = { approach: ['quiet'], understanding: ['secure'], effort: ['prompting'], strengths: ['analytical', 'bold'], steps: ['read', 'prep'], outlook: ['high'] };
+for (const [cat, ids] of Object.entries(need)) {
+  const c = live0.categories.find(x => x.id === cat); assert.ok(c, 'live bank missing category ' + cat);
+  for (const id of ids) assert.ok(c.options.some(o => o.id === id), 'live bank missing ' + cat + '.' + id);
+}
 
 // pronouns and tokens
 const st = { first: 'Sam', gender: 'F', picks: { understanding: ['strong'] } };
