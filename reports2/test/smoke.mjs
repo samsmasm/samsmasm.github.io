@@ -9,7 +9,7 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
 const page = await ctx.newPage();
-await page.addInitScript((b) => { window.RCG_GIS_SRC = b + '/reports2/test/fake/gsi.js'; window.RCG_GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com'; }, base);
+await page.addInitScript((b) => { window.RCG_GIS_SRC = b + '/reports2/test/fake/gsi.js'; window.RCG_GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com'; window.RCG_SYNC_MS = 200; }, base);
 // A pretend Google Drive: records what the app sends and answers like the real API.
 const drive = { files: {}, docs: [], auth: [] };
 await page.route('https://www.googleapis.com/**', async (route) => {
@@ -293,6 +293,11 @@ if (scopes !== 'https://www.googleapis.com/auth/drive.file') fail('only the driv
 if (await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'rcg2_state_v1').length)) fail('nothing but the app state should be in localStorage');
 if (/token|teacher@example\.com/.test(await page.evaluate(() => localStorage.getItem('rcg2_state_v1')))) fail('no Google token or email should be saved');
 if (/due/i.test(await page.textContent('#nav [data-action=backupMenu]'))) fail('backup not due after saving to Drive');
+// While signed in, a change (here, bank wording) is copied to Drive by itself
+await page.fill('textarea[data-xbind="categories.0.options.1.text"]', '[NAME] works generously with others in groups.');
+await page.waitForFunction(() => !/due/i.test(document.querySelector('#nav [data-action=backupMenu]').textContent), null, { timeout: 5000 });
+if (!drive.files.f1.media.includes('works generously with others in groups')) fail('bank change should be saved to Drive automatically');
+if (!(await page.textContent('#status')).includes('Saved to Google Drive at')) fail('panel should say when it last saved to Drive');
 await page.click('#nav [data-action=saveNow]');
 await page.click('#status [data-action=gSave]');
 await page.waitForSelector('text=Saved to your Google Drive');

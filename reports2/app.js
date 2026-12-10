@@ -24,6 +24,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { UI.msg = { t: 'bad', m: 'This browser would not let me save (storage full or blocked). Download a backup now so you do not lose work.' }; }
     renderStatus(); if ($('#nav')) renderNav();
+    if (!clean) scheduleDriveSync();
   }
 
   // One place that says what is saved and what is backed up.
@@ -48,7 +49,8 @@
     el.innerHTML = '<span><b>Saved</b> in this browser' + (time ? ' at ' + time : '') + '</span>' +
       '<span class="sb ' + cls + '">' + state + '</span>' +
       '<span class="row"><button type="button" class="btn small ' + (cls === 'ok' ? 'ghost' : 'step') + '" style="--step:var(--masthead)" data-action="backup" title="Saves a file to your computer, as a safety copy">Download backup</button>' +
-      '<label class="btn ghost small" style="cursor:pointer" title="Load a backup file you downloaded earlier">Restore from backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></span>';
+      '<label class="btn ghost small" style="cursor:pointer" title="Load a backup file you downloaded earlier">Restore from backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label>' +
+      '<button type="button" class="btn ghost small" data-action="backupMenu" title="Keep everything in your own Google Drive, saved automatically">Google Drive</button></span>';
   }
 
   function contentHash(b) { return hash(JSON.stringify({ m: b.meta, c: b.categories, p: b.pairs, k: b.class_codes })); }
@@ -972,6 +974,21 @@
       .then(function () { G.busy = false; if (after) after(); save(true); render(); });
   }
   function backupJSON() { return JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2); }
+  // While signed in, every change is copied to the Drive backup a few seconds later (unless switched off).
+  // The sign-in lasts about an hour; after that, changes stay in this browser until the teacher signs in again.
+  var SYNC_MS = window.RCG_SYNC_MS || 8000, syncT = null;
+  function tokenLive() { return !!G.token && Date.now() - G.tokenAt < 50 * 60 * 1000; }
+  function scheduleDriveSync() {
+    if (!tokenLive() || S.autoDrive === false) return;
+    clearTimeout(syncT);
+    syncT = setTimeout(function () {
+      if (!tokenLive()) return;
+      if (G.busy) { scheduleDriveSync(); return; }
+      G.busy = true;
+      driveSave().then(function () { G.lastSync = Date.now(); G.syncErr = null; }, function (e) { G.syncErr = gErr(e); })
+        .then(function () { G.busy = false; save(true); });
+    }, SYNC_MS);
+  }
   function driveSave() {
     var meta = { name: 'Report comments backup.json', mimeType: 'application/json', appProperties: { rcg2: 'backup' } };
     var create = function () {
@@ -1041,7 +1058,12 @@
       h += '<p class="small muted">Saves a backup file to your own Google Drive, so you can pick up on another computer. This tool can only see files it made.</p>' +
         '<button type="button" class="btn ghost small" data-action="gSignIn">Sign in with Google</button>';
     } else {
-      h += '<p class="small muted">Signed in as ' + esc(G.email) + '. <button type="button" class="linkish" data-action="gSignOut">Sign out</button></p><div class="row">' +
+      var tm = function (t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+      h += '<p class="small muted">Signed in as ' + esc(G.email) + '. <button type="button" class="linkish" data-action="gSignOut">Sign out</button></p>' +
+        (tokenLive() ? '' : '<div class="notice warn small">Your Google sign-in has timed out, so changes are only in this browser. <button type="button" class="btn small ghost" data-action="gSignIn">Sign in again</button></div>') +
+        '<label class="check small" style="margin-bottom:6px"><input type="checkbox" data-onchange="autoDrive"' + (S.autoDrive === false ? '' : ' checked') + '> Save to Google Drive automatically after each change</label>' +
+        (G.syncErr ? '<div class="notice bad small">' + esc(G.syncErr) + '</div>' : (G.lastSync ? '<p class="small" style="color:var(--ok);margin:0 0 6px"><b>Saved to Google Drive at ' + tm(G.lastSync) + '</b></p>' : '')) +
+        '<div class="row">' +
         '<button type="button" class="btn step small" style="--step:var(--masthead)" data-action="gSave">Save to Google Drive</button>' +
         '<button type="button" class="btn ghost small" data-action="gList">Restore from Google Drive</button></div>';
       if (G.files && G.files.length) h += '<ul class="dlist">' + G.files.map(function (f) {
@@ -1065,7 +1087,7 @@
       S.selected = E.studentId('Alex', 'Rivera', 'SAMPLE', 'A'); go('students');
     },
     backupMenu: function () { UI.backupOpen = !UI.backupOpen; if (UI.backupOpen) loadGoogle(); renderNav(); renderStatus(); },
-    gSignIn: function (t) { gRun(t, function () { return 'Signed in to Google as ' + G.email + '.'; }); },
+    gSignIn: function (t) { gRun(t, function () { return 'Signed in to Google as ' + G.email + '. Changes now save to your Drive automatically.'; }, function () { if (S.dirty || !S.driveFileId) { S.dirty = true; scheduleDriveSync(); } }); },
     gSignOut: function () {
       if (G.token && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(G.token, function () {});
       G.token = null; G.email = null; G.files = null;
@@ -1274,6 +1296,7 @@
 
   var changes = {
     setBank: actions.setBank,
+    autoDrive: function (t) { S.autoDrive = t.checked; save(true); if (t.checked && S.dirty) scheduleDriveSync(); },
     bSet: function (t) { var B = builder(); B[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : (t.dataset.k === 'cls' ? up(t.value) : t.value.trim()); if (t.dataset.k === 'cls') { delete B.subject; var g = guessSkillSet(B.cls); if (g && g !== B.skillSet) { setSkillSet(B, g); save(); render(); return; } } save(); refreshPrompt(); },
     bSkillSet: function (t) { setSkillSet(builder(), t.value); UI.builderOpen = true; save(); render(); },
     bToggleCat: function (t) { builder().cats[+t.dataset.i].on = t.checked; UI.builderOpen = true; save(); render(); },
