@@ -54,6 +54,6 @@ python3 econ/build_search.py   # rebuilds search.js
 - [x] 1. Shell, unlinked and noindex
 - [x] 2. Copies and bar
 - [x] 3. Themes
-- [ ] 4. Home: search, tiles, questions
+- [x] 4. Home: search, tiles, questions
 - [ ] 5. Link check and screen tests
 - [ ] Later: link from the homepage when asked

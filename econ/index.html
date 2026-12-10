@@ -26,6 +26,9 @@ a.card:hover{border-color:var(--econ)}
 .card span{color:var(--muted);font-size:.95rem}
 .later{border-style:dashed}
 .q small{display:block;color:var(--muted);margin-bottom:2px}
+.q strong{display:inline}
+.q details{margin-top:8px}
+.q details p{margin:6px 0 0}
 button{font:inherit;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 button.primary{background:var(--masthead);border-color:var(--masthead);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -66,6 +69,42 @@ legend{font-weight:700}
 <main class="wrap">
 
 <section id="home">
+  <div class="find" role="search">
+    <label for="q">Search topics, skills or practice</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try: elasticity, 15 marker, tariff, 2.3">
+    <p class="try" id="try">Try: <button type="button">elasticity</button><button type="button">15 marker</button><button type="button">tariff</button><button type="button">AD/AS</button><button type="button">IA</button></p>
+    <div id="sres"></div><div class="sr" id="sstatus" aria-live="polite"></div>
+  </div>
+
+  <h2 class="lead">What do you need right now?</h2>
+  <div class="tiles">
+    <a class="tile" href="#learn"><strong>Learn a topic</strong><span>Notes, diagrams and simulations</span></a>
+    <a class="tile" href="#remember"><strong>Remember it</strong><span>Definitions, puzzles and revision</span></a>
+    <a class="tile" href="/econ/grill/"><strong>Drill the diagrams</strong><span>Draw, label, shade and calculate</span></a>
+    <a class="tile" href="/econ/samples/"><strong>Write a long answer</strong><span>10 and 15 mark model answers</span></a>
+    <a class="tile" href="#ia"><strong>Work on my IA</strong><span>One stage at a time</span></a>
+    <a class="tile" href="/econ/econrevision/"><strong>Revising for an exam</strong><span>IB1 path, checklist and practice</span></a>
+  </div>
+
+  <div class="split">
+  <div class="left">
+  <h2 class="sep">Three to define</h2>
+  <div id="qs" aria-live="polite"></div>
+  <div class="row"><button class="primary" id="more" type="button">Three more</button></div>
+  <details id="choose"><summary>Choose topics</summary>
+    <p class="row"><button type="button" id="all">All</button><button type="button" id="none">None</button><label><input type="checkbox" id="hl" checked> Include HL only</label></p>
+    <div id="topics"></div>
+    <p><a href="/econ/definitions/economics/">Practise these properly in Definition Drill</a></p>
+  </details>
+  </div>
+  <aside class="right ten" id="ten" tabindex="-1">
+    <h2 class="sep">Got ten minutes?</h2>
+    <a class="big" href="/econ/grill/"><strong>Grill</strong><span>A quick round of diagram drills.</span></a>
+    <a class="big" href="/econ/birds/#economics"><strong>Birds of a Feather</strong><span>Sixteen cards hide four groups. A fresh puzzle every day.</span></a>
+    <a class="big" href="/econ/definitions/economics/"><strong>Definition Drill</strong><span>Rebuild a handful of definitions piece by piece.</span></a>
+    <a class="big" href="/econ/econnews/"><strong>EconNews</strong><span>Read one of this week's economics stories.</span></a>
+  </aside>
+  </div>
 </section>
 
 <section id="learn" hidden><h2>Learn</h2>
@@ -98,11 +137,144 @@ legend{font-weight:700}
 </section>
 
 </main>
+<script src="questions.js"></script>
+<script src="search.js"></script>
 <script>
 (function(){
+  var units = window.ECON_QUESTIONS, $ = function(id){return document.getElementById(id)};
+  var KEY = "econ-portal-v1", saved = {off: [], hl: true};
+  try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e) {}
+  var off = new Set(saved.off), recent = [];
+  $("hl").checked = saved.hl;
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({off: Array.from(off), hl: $("hl").checked})); } catch(e) {} }
+  function pool(){
+    var out = [];
+    units.forEach(function(u){ u.topics.forEach(function(t){
+      if (off.has(t.name)) return;
+      t.qs.forEach(function(q){
+        if (!$("hl").checked && q.hl) return;
+        out.push({topic: t.name, q: q.q, a: q.a});
+      });
+    });});
+    return out;
+  }
+  function draw(){
+    var all = pool(), fresh = all.filter(function(x){return recent.indexOf(x.q) < 0});
+    if (fresh.length < 3) { recent = []; fresh = all; }
+    var box = $("qs"); box.textContent = "";
+    if (!fresh.length) { box.textContent = "Choose at least one topic below."; return; }
+    for (var i = 0; i < 3 && fresh.length; i++) {
+      var x = fresh.splice(Math.floor(Math.random() * fresh.length), 1)[0];
+      recent.push(x.q);
+      var d = document.createElement("div"); d.className = "card q";
+      var s = document.createElement("small"); s.textContent = x.topic;
+      var w = document.createElement("div"), t = document.createElement("strong");
+      t.textContent = x.q; w.appendChild(document.createTextNode("Define: ")); w.appendChild(t);
+      var more = document.createElement("details"), sum = document.createElement("summary"), p = document.createElement("p");
+      sum.textContent = "Show definition"; p.textContent = x.a; more.appendChild(sum); more.appendChild(p);
+      d.appendChild(s); d.appendChild(w); d.appendChild(more); box.appendChild(d);
+    }
+  }
+  function topics(){
+    var box = $("topics"); box.textContent = "";
+    units.forEach(function(u){
+      var f = document.createElement("fieldset"), l = document.createElement("legend");
+      l.textContent = u.unit; f.appendChild(l);
+      u.topics.forEach(function(t){
+        var lab = document.createElement("label"), c = document.createElement("input");
+        c.type = "checkbox"; c.checked = !off.has(t.name);
+        c.onchange = function(){ c.checked ? off.delete(t.name) : off.add(t.name); save(); draw(); };
+        lab.appendChild(c); lab.appendChild(document.createTextNode(" " + t.name)); f.appendChild(lab);
+      });
+      box.appendChild(f);
+    });
+  }
+  $("more").onclick = draw;
+  $("all").onclick = function(){ off.clear(); save(); topics(); draw(); };
+  $("none").onclick = function(){ units.forEach(function(u){u.topics.forEach(function(t){off.add(t.name)})}); save(); topics(); draw(); };
+  $("hl").onchange = function(){ save(); draw(); };
+
+
+  /* ---- search: plain keyword matching over econ/search.js, no AI ---- */
+  var DATA = window.ECON_SEARCH || [], LABEL = {learn:"Learn it", remember:"Remember it", practise:"Practise it", ia:"IA", explore:"Explore"};
+  var STOP = {the:1,a:1,an:1,of:1,to:1,how:1,do:1,i:1,my:1,for:1,in:1,on:1,what:1,is:1,and:1,about:1,with:1,me:1,can:1,get:1,more:1,ones:1,one:1,some:1,vs:1,versus:1,need:1,want:1,help:1,find:1,make:1,up:1,tell:1,show:1};
+  function words(s){ return s.toLowerCase().replace(/\bad\s*[\/\-&]\s*as\b/g,"adas").replace(/&/g," and ").replace(/['’]/g,"").split(/[^a-z0-9.]+/).map(function(w){return w.replace(/^\.+|\.+$/g,"")}).map(single).filter(Boolean); }
+  function single(w){ return w.length < 4 ? w : /ies$/.test(w) ? w.slice(0,-3)+"y" : /(x|ch|sh|ss)es$/.test(w) ? w.slice(0,-2) : w.replace(/([^s])s$/,"$1"); }
+  function flat(s){ return s.toLowerCase().replace(/[^a-z0-9]/g,""); }
+  function lev(a,b,max){
+    if (Math.abs(a.length-b.length) > max) return max+1;
+    var p=[],i,j; for(j=0;j<=b.length;j++) p[j]=j;
+    for(i=1;i<=a.length;i++){ var c=[i], m=i; for(j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(c[j]<m) m=c[j]; } if(m>max) return max+1; p=c; }
+    return p[b.length];
+  }
+  DATA.forEach(function(e){ e.tw=words(e.t); e.kw=words(e.w+" "+e.d); e.tf=flat(e.t); e.kf=flat(e.w); });
+  function tokenScore(q, e){
+    var best = 0, qf = flat(q), n = q.length, i, w;
+    for (i=0;i<e.tw.length;i++){ w=e.tw[i]; if (w===q) best=Math.max(best,10); else if (n>=3 && w.indexOf(q)===0) best=Math.max(best,8); }
+    if (best < 6 && qf.length >= 4 && e.tf.indexOf(qf) >= 0) best = 6;
+    for (i=0;i<e.kw.length;i++){ w=e.kw[i]; if (w===q) best=Math.max(best,5); else if (n>=3 && w.indexOf(q)===0) best=Math.max(best,4); else if (n>=4 && w.indexOf(q)>0) best=Math.max(best,2); }
+    if (best < 2 && qf.length >= 5 && e.kf.indexOf(qf) >= 0) best = 2;
+    if (best < 3 && n >= 5){
+      var max = n >= 8 ? 2 : 1, all = e.tw.concat(e.kw);
+      for (i=0;i<all.length;i++){ w=all[i]; if (w[0]===q[0] && lev(q,w, n>=6 && w.slice(0,3)===q.slice(0,3) ? 2 : max) <= (n>=6 && w.slice(0,3)===q.slice(0,3) ? 2 : max)) { best=3; break; } }
+    }
+    return best;
+  }
+  function search(text){
+    var qs = words(text).filter(function(w){return !STOP[w]}); if (!qs.length) qs = words(text);
+    if (!qs.length) return {list:[], exact:true};
+    var rows = DATA.map(function(e,idx){
+      var sc = qs.map(function(q){return tokenScore(q,e)});
+      return {e:e, idx:idx, sum:sc.reduce(function(a,b){return a+b},0), all:sc.every(function(x){return x>0}), any:sc.some(function(x){return x>0})};
+    });
+    var hit = rows.filter(function(r){return r.all}), exact = true;
+    if (!hit.length) { hit = rows.filter(function(r){return r.any}); exact = false; }
+    hit.sort(function(a,b){return (b.sum+b.e.h)-(a.sum+a.e.h) || a.idx-b.idx});
+    return {list: hit.slice(0,7).map(function(r){return r.e}), exact: exact};
+  }
+  var qBox = $("q"), res = $("sres"), stat = $("sstatus");
+  function showResults(){
+    var text = qBox.value.trim(); res.textContent = ""; $("try").hidden = !!text;
+    if (!text) { stat.textContent = ""; return; }
+    var r = search(text), i;
+    if (!r.list.length) {
+      var p = document.createElement("p");
+      p.appendChild(document.createTextNode("Nothing matches that. Try one word, a topic number such as 2.3, or browse: "));
+      [["Learn","#learn"],["Remember","#remember"],["Practise","#practise"],["IA","#ia"]].forEach(function(x,k){
+        var a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; if (k) p.appendChild(document.createTextNode(", ")); p.appendChild(a);
+      });
+      res.appendChild(p); stat.textContent = "No results"; return;
+    }
+    if (!r.exact) { var h = document.createElement("p"); h.textContent = "No exact match. Closest ideas:"; res.appendChild(h); }
+    r.list.forEach(function(e){
+      var a = document.createElement("a"); a.className = "card"; a.href = e.u;
+      var s = document.createElement("small"); s.textContent = LABEL[e.k] || "";
+      var b = document.createElement("strong"); b.textContent = e.t;
+      var d = document.createElement("span"); d.textContent = e.d;
+      a.appendChild(s); a.appendChild(b); a.appendChild(d); res.appendChild(a);
+    });
+    stat.textContent = r.list.length + " result" + (r.list.length === 1 ? "" : "s");
+  }
+  qBox.addEventListener("input", showResults);
+  qBox.addEventListener("keydown", function(ev){
+    var links = res.querySelectorAll("a.card");
+    if (ev.key === "ArrowDown" && links.length) { ev.preventDefault(); links[0].focus(); }
+    else if (ev.key === "Enter" && links.length) { location.href = links[0].getAttribute("href"); }
+    else if (ev.key === "Escape") { qBox.value = ""; showResults(); }
+  });
+  res.addEventListener("keydown", function(ev){
+    var links = Array.prototype.slice.call(res.querySelectorAll("a.card")), i = links.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (ev.key === "ArrowDown") { ev.preventDefault(); (links[i+1] || links[i]).focus(); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); (i ? links[i-1] : qBox).focus(); }
+  });
+  Array.prototype.forEach.call($("try").querySelectorAll("button"), function(b){
+    b.onclick = function(){ qBox.value = b.textContent; showResults(); qBox.focus(); };
+  });
+
   function route(){
     var id = location.hash.slice(1);
-    var $ = function(i){return document.getElementById(i)};
     var ten = id === "ten"; if (ten) { id = "home"; history.replaceState(null, "", "#home"); }
     if (!document.querySelector("section#" + (id || "home").replace(/[^a-z]/g, ""))) id = "home";
     id = id || "home";
@@ -115,7 +287,7 @@ legend{font-weight:700}
     if (ten) { var t = $("ten"); t.scrollIntoView(); t.focus({preventScroll:true}); } else window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
-  route();
+  topics(); draw(); route();
 })();
 </script>
 </body>
