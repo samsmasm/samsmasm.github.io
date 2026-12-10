@@ -11,6 +11,7 @@ const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } })
 const page = await ctx.newPage();
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+const openBuilder = async () => { if ((await page.getAttribute('#builder', 'open')) === null) await page.click('#builder > summary'); };
 const snap = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png`, fullPage: true }); };
 const url = base + '/reports2/';
 
@@ -130,7 +131,7 @@ const oldBank = { class_codes: ['OLD'], meta: { subject_label: 'Old Econ', skill
   performance: { strong: { diligent: '[THEIR_CAP] understanding is strong and diligent.' } },
   qual_phrases: { analytical: 'analytical depth' }, progress_note: '[THEIR_CAP] progress is strong.',
   next_steps: { read: 'reading widely' }, predicted_grade: { high: '[NAME] is predicted high.' } };
-await page.click('summary:has-text("Comment banks")');
+await openBuilder();
 await page.fill('#bankpaste', JSON.stringify(oldBank));
 await page.click('[data-action=addBankPaste]');
 await page.click('summary:has-text("Comment banks")');
@@ -157,26 +158,42 @@ await page.click('#list .item >> text=Sarah');
 if ((await page.getAttribute('#detail [data-action=setGender][data-g=F]', 'aria-pressed')) !== 'true') fail('Sarah should be she/her from the F');
 if (!(await page.textContent('#detail')).includes('block B')) fail('block B from the block box');
 
-// Advanced: untick a category for this class, add a custom one
+// Bank builder: choose categories and types, the prompt lists exactly those, the reply decides the buttons
 await page.click('.mast nav [data-step=class]');
-await page.click('details[data-adv=ECON] summary');
-await page.locator('details[data-adv=ECON] label.check', { hasText: 'Outlook' }).locator('input').uncheck();
-await page.fill('#custom-ECON', 'Homework');
-await page.click('[data-action=addCustomCat][data-cls=ECON]');
-if (!(await page.getAttribute('details[data-adv=ECON]', 'open') !== null)) fail('advanced should stay open');
+await openBuilder();
+const strengths = page.locator('.bcat', { hasText: 'Standout qualities' });
+await strengths.locator('label.btype', { hasText: 'Reflective' }).locator('input').uncheck();
+await strengths.locator('input[type=text]').fill('Leadership');
+await strengths.locator('[data-action=bAddType]').click();
+await page.locator('.bcat', { hasText: 'Progress' }).locator('input[type=checkbox]').first().uncheck();
+await page.fill('#bnewcat', 'Homework');
+await page.selectOption('#bnewsel', 'one');
+await page.fill('#bnewtypes', 'Always done, Usually done');
+await page.click('[data-action=bAddCat]');
+if (!(await page.getAttribute('#builder', 'open') !== null)) fail('builder should stay open');
+const prompt = await page.textContent('#promptText');
+if (!prompt.includes('"label": "Leadership"')) fail('prompt missing added type');
+if (prompt.includes('"Reflective"')) fail('prompt should not include unticked type');
+if (prompt.includes('"id": "progress"')) fail('prompt should not include unticked category');
+if (!prompt.includes('"label": "Homework"') || !prompt.includes('"id": "always_done"')) fail('prompt missing custom category');
+// Pretend to be the chatbot: fill in every text and paste the reply back for ECON
+const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
+skel.meta.subject_label = 'Built Bank'; skel.meta.skills_phrase = 'core skills';
+for (const c of skel.categories) for (const o of c.options) o.text = c.mode === 'list' ? 'showing ' + o.label.toLowerCase() : '[NAME] shows ' + o.label.toLowerCase() + '.';
+await page.fill('#bankpaste', 'Here you go:\n```json\n' + JSON.stringify(skel) + '\n```');
+await page.click('[data-action=addBankPaste]');
+if (!(await page.textContent('#app')).includes('Now used by ECON')) fail('built bank should be assigned to ECON');
 await page.click('.mast nav [data-step=students]');
 await page.click('#list .item >> text=Sarah');
-if (await page.locator('#detail .chip[data-cat=outlook]').count()) fail('Outlook should be hidden for ECON');
-if (!(await page.textContent('#detail')).includes('Homework')) fail('custom category missing');
-await page.click('[data-action=openOwn] >> nth=-1');
-await page.fill('#own-label', 'Always done');
-await page.fill('#own-text', '[NAME] completes homework reliably');
-await page.click('[data-action=saveOwn]');
-if (!(await page.inputValue('#detail textarea')).includes('completes homework reliably.')) fail('custom category wording missing from comment');
+const det = await page.textContent('#detail');
+if (!det.includes('Leadership') || !det.includes('Always done')) fail('buttons should come from the pasted bank');
+if (det.includes('Reflective') || /Progress\s*choose one/.test(det)) fail('unticked type or category should not be a button');
+await page.locator('#detail .chip', { hasText: 'Always done' }).click();
+if (!(await page.inputValue('#detail textarea')).includes('Sarah shows always done.')) fail('built bank wording missing from comment');
 
 // Pasting a chatbot reply with extra text and code fences around the JSON
 await page.click('.mast nav [data-step=class]');
-await page.click('summary:has-text("Comment banks")');
+await openBuilder();
 await page.fill('#bankpaste', 'Here is your bank:\n```json\n' + JSON.stringify({ meta: { subject_label: 'Pasted Bank' }, categories: [{ label: 'Effort', select: 'one', options: [{ label: 'Good', text: '[NAME] works well.' }] }] }) + '\n```\nLet me know!');
 await page.click('[data-action=addBankPaste]');
 if (!(await page.textContent('#app')).includes('Added: Pasted Bank')) fail('fenced chatbot reply should import');

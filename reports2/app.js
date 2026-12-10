@@ -318,7 +318,6 @@
           '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">Make a separate copy for this class</button></div></div>' +
           '<div><label class="f" for="pre-' + esc(code) + '">Preamble for this class</label>' +
           '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="Goes before every comment in this class, for example a sentence or two on what the course covered this term.">' + esc(c.preamble) + '</textarea></div></div>' +
-          advancedHTML(code) +
           '<div class="row end"><button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
       });
       html += '</div>';
@@ -334,40 +333,12 @@
         (S.banks.length > 1 ? '<button class="btn danger small" data-action="deleteBank" data-id="' + esc(b.id) + '">Delete</button>' : '') + '</div></div></div>';
     });
     html += '<div class="row"><button class="btn ghost" data-action="newBank" data-kind="default">New bank from the default set</button>' +
-      '<label class="btn ghost" style="cursor:pointer">Load a bank file<input type="file" accept=".json,.txt" data-onchange="bankFile" hidden></label></div>' +
-      '<h3 style="margin-top:18px">Have an AI chatbot write a bank for you</h3><ol class="steps">' +
-      '<li><label for="prompt-target"><b>Choose the longest a typical comment should be:</b></label> ' +
-      '<input id="prompt-target" type="number" min="150" step="10" value="' + esc(UI.promptTarget || 500) + '" class="inline" style="width:100px"> characters. ' +
-      '<span class="small muted">A typical comment has one choice ticked in every category, and two in one category.</span><br>' +
-      '<button class="btn ghost small" style="margin-top:6px" data-action="copyPrompt">Copy the prompt</button></li>' +
-      '<li><b>Paste the prompt into an AI chatbot</b> (Claude, ChatGPT, Gemini or another) and answer its questions about your subject.</li>' +
-      '<li><b>Copy the chatbot\'s whole reply and paste it here.</b> <span class="small muted">It is a block of code (JSON) that starts with [ or {. Copying a little extra text around it is fine.</span>' +
-      '<textarea id="bankpaste" style="min-height:80px;margin-top:6px" aria-label="The chatbot\'s reply"></textarea>' +
-      '<button class="btn ghost small" style="margin-top:6px" data-action="addBankPaste">Add this bank</button></li></ol></details>';
+      '<label class="btn ghost" style="cursor:pointer">Load a bank file<input type="file" accept=".json,.txt" data-onchange="bankFile" hidden></label></div></details>';
+
+    html += builderHTML(codes);
 
     html += '<div class="row end"><button class="btn step" data-action="go" data-step="students"' + (S.students.length ? '' : ' disabled') + '>Next: tick traits for each student</button></div>';
     return html;
-  }
-
-  // Advanced: which categories this class uses, plus a few of its own
-  var MAX_CUSTOM = 3;
-  function advancedHTML(code) {
-    var c = ensureClass(code), b = bankFor(code); if (!b) return '';
-    var mine = b.categories.filter(function (x) { return x.custom === code; });
-    var h = '<details class="adv"' + (UI.advOpen && UI.advOpen[code] ? ' open' : '') + ' data-adv="' + esc(code) + '"><summary>Advanced: choose categories</summary>' +
-      '<p class="small muted">Untick a category to leave it out for this class. You can add up to ' + MAX_CUSTOM + ' of your own; write their choices while ticking in step 2, with "+ Add your own choice".</p><div class="checks">';
-    b.categories.forEach(function (cat) {
-      if (cat.custom && cat.custom !== code) return;
-      var on = c.hidden.indexOf(cat.id) < 0;
-      h += '<label class="check"><input type="checkbox" data-onchange="toggleCat" data-cls="' + esc(code) + '" data-cat="' + esc(cat.id) + '"' + (on ? ' checked' : '') + '> ' + esc(cat.label) +
-        (cat.custom ? ' <span class="small muted">(your own)</span> <button type="button" class="btn danger small" data-action="removeCustom" data-cls="' + esc(code) + '" data-cat="' + esc(cat.id) + '">Remove</button>' : '') + '</label>';
-    });
-    h += '</div>';
-    if (mine.length < MAX_CUSTOM) {
-      h += '<div class="row" style="margin-top:8px"><input type="text" class="inline" style="width:260px" id="custom-' + esc(code) + '" placeholder="e.g. Homework, Leadership, Lab skills" aria-label="New category name">' +
-        '<button type="button" class="btn ghost small" data-action="addCustomCat" data-cls="' + esc(code) + '">Add category</button></div>';
-    }
-    return h + '</details>';
   }
 
   // Bank editor (flexible categories) -------------------------------------------
@@ -631,7 +602,7 @@
     UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The made-up students were removed.' : '.') };
   }
 
-  function importBanks(text) {
+  function importBanks(text, assign) {
     var parsed, t = String(text || '').replace(/```[a-zA-Z]*/g, '').trim();
     var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
     if (a >= 0 && z > a) t = t.slice(a, z + 1);
@@ -643,10 +614,106 @@
       else if (!entry || !Array.isArray(entry.categories)) { skipped++; return; }
       var n = E.normaliseBank(src); n.id = uid('b_');
       S.banks.push(n); names.push(n.meta.subject_label);
-      n.class_codes.map(up).forEach(function (code) { if (S.classes[code]) S.classes[code].bankId = n.id; });
+      n.class_codes.map(up).concat(assign || []).forEach(function (code) { if (S.classes[code]) S.classes[code].bankId = n.id; });
     });
     if (!names.length) { UI.msg = { t: 'bad', m: 'I could not find any banks in that file.' }; return; }
     UI.msg = { t: converted ? 'warn' : 'ok', m: 'Added: ' + names.join(', ') + '.' + (converted ? ' ' + plural(converted, 'bank was', 'banks were') + ' converted from the old format. The old quality-specific opening sentences are not carried over; open Edit to check the result.' : '') + (skipped ? ' ' + skipped + ' entries were skipped.' : '') };
+  }
+
+  // ── Bank builder: choose categories and comment types, then an AI chatbot writes the wording ──
+  function builderFrom(bank) {
+    return { subject: '', target: 500, cats: (bank ? bank.categories : []).filter(function (c) { return !c.custom; }).map(function (c) {
+      return { id: c.id, label: c.label, select: c.select, max: c.max, mode: c.mode, drop: c.drop, lead: c.lead || '', tail: c.tail || '', on: true, custom: false,
+        types: c.options.map(function (o) { return { id: o.id, label: o.label, on: true, custom: false }; }) };
+    }) };
+  }
+  function builder() { if (!S.builder || !S.builder.cats) S.builder = builderFrom(defaultBank()); return S.builder; }
+  function freshId(label, taken) { var id = E.slug(label), base = id, n = 2; while (taken.indexOf(id) >= 0) id = base + '_' + n++; return id; }
+  function builderCats() {
+    return builder().cats.filter(function (c) { return c.on && c.types.some(function (t) { return t.on; }); });
+  }
+  function builderSkeleton() {
+    var B = builder(), target = Number(B.target) > 0 ? Math.round(Number(B.target)) : 500;
+    var cats = builderCats().map(function (c) {
+      var types = c.types.filter(function (t) { return t.on; });
+      var o = { id: c.id, label: c.label, select: c.select };
+      if (c.select === 'many') o.max = Math.min(c.max || 3, types.length);
+      o.mode = c.mode; o.drop = c.drop;
+      if (c.mode === 'list') { o.lead = c.lead || '[NAME] would benefit from'; if (c.tail) o.tail = c.tail; }
+      if (c.mode === 'first' && c.select === 'many') o.combos = {};
+      o.options = types.map(function (t) { return { id: t.id, label: t.label, text: '' }; });
+      return o;
+    });
+    var bank = { class_codes: [], meta: { version: '3', subject_label: B.subject || '', skills_phrase: '', max_chars: target }, categories: cats };
+    var ids = cats.map(function (c) { return c.id; });
+    if (ids.indexOf('understanding') >= 0 && ids.indexOf('effort') >= 0) bank.pairs = [{ cats: ['understanding', 'effort'], texts: {} }];
+    return bank;
+  }
+  function builderPrompt() {
+    var B = builder(), sk = builderSkeleton(), target = sk.meta.max_chars;
+    var firstMany = sk.categories.filter(function (c) { return c.combos; }).map(function (c) { return '"' + c.label + '"'; });
+    return 'I am a teacher writing end-of-term report comments. Please write the wording for my comment bank.\n\n' +
+      (B.subject ? 'Subject: ' + B.subject + '.' : 'First ask me which subject this is for.') +
+      ' Also ask me for the skills students develop in it (4 to 8 words, used for [SUBJECT_SKILLS]), and offer to match my style if I paste two or three of my own past report comments.\n\n' +
+      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" and "skills_phrase". ' +
+      'Keep every category, option, id, label and setting exactly as given: do not add, remove, rename or reorder anything. You may reword "lead" and "tail" to suit the style.\n\n' +
+      'How the text is used:\n' +
+      '- mode "sentences": each ticked option is its own full sentence.\n' +
+      '- mode "list": options are short phrases joined into one sentence after "lead" (and before "tail"), for example "[NAME] would benefit from reading widely and preparing before each class." List phrases have no full stop.\n' +
+      '- mode "first": only one option is used, so each is a full sentence.\n' +
+      (firstMany.length ? '- For ' + firstMany.join(', ') + ', also fill "combos": one sentence for each pair of options ticked together, keyed by the two ids in alphabetical order joined with + (for example "group+quiet").\n' : '') +
+      (sk.pairs ? '- Fill "pairs": one sentence for every combination of an Understanding option and an Effort option, keyed "understandingId+effortId" (for example "strong+consistent"). It is used instead of the two separate sentences.\n' : '') +
+      '\nLength: a typical comment has one option ticked in every category and two options ticked in one category. That typical comment must be no longer than ' + target +
+      ' characters, including the student\'s name. Aim for about ' + Math.round(target * 0.9) + ', and check the longest options against this before you finish.\n\n' +
+      'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Students may be he, she or they, so never write he, she, his or her. ' +
+      'Every sentence starts with [NAME] or a _CAP placeholder (never [THEIR], [THEY] or [THEM]) and ends with a full stop.\n\n' +
+      'Style: warm and strengths-based; frame weaknesses as next steps, never "is distracted" or "needs to try harder". Across a whole comment the name should appear 2 or 3 times, and consecutive sentences should not both start with the name. No em dashes: use commas, semicolons or new sentences.\n\n' +
+      'Output only the completed JSON in one code block.\n\n' + JSON.stringify(sk, null, 2);
+  }
+  function builderHTML(codes) {
+    var B = builder(), h = '';
+    h += '<details class="card" id="builder"' + (UI.builderOpen ? ' open' : '') + '><summary>Make a comment bank with an AI chatbot</summary>' +
+      '<p class="muted">Choose the categories, and the types of comment in each. The chatbot writes wording for exactly these, and when you paste its reply back, the buttons in step 2 come from what it wrote.</p><ol class="steps">';
+    h += '<li><div class="grid2"><div><label class="f" for="b-subject">Subject <span class="small muted">(optional)</span></label><input id="b-subject" type="text" data-onchange="bSet" data-k="subject" value="' + esc(B.subject) + '" placeholder="e.g. IB Economics"></div>' +
+      '<div><label class="f" for="b-target">Longest a typical comment should be (characters)</label><input id="b-target" type="number" min="150" step="10" data-onchange="bSet" data-k="target" value="' + esc(B.target) + '"></div></div>' +
+      '<p class="small muted" style="margin:4px 0 0">A typical comment has one choice ticked in every category, and two in one category.</p></li>';
+    h += '<li><b>Choose the categories and comment types.</b> <span class="small muted">Untick what you do not want; add your own types or categories.</span><div class="bcats">';
+    B.cats.forEach(function (c, i) {
+      h += '<div class="bcat' + (c.on ? '' : ' off') + '"><div class="row spread"><label class="check"><input type="checkbox" data-onchange="bToggleCat" data-i="' + i + '"' + (c.on ? ' checked' : '') + '> <strong>' + esc(c.label) + '</strong>' +
+        ' <span class="small muted">' + (c.select === 'one' ? 'tick one' : 'tick up to ' + (c.max || 3)) + '</span></label>' +
+        (c.custom ? '<button type="button" class="btn danger small" data-action="bDelCat" data-i="' + i + '">Remove</button>' : '') + '</div><div class="btypes">';
+      c.types.forEach(function (t, j) {
+        h += '<label class="btype"><input type="checkbox" data-onchange="bToggleType" data-i="' + i + '" data-j="' + j + '"' + (t.on ? ' checked' : '') + (c.on ? '' : ' disabled') + '> ' + esc(t.label) +
+          (t.custom ? ' <button type="button" class="linkish" data-action="bDelType" data-i="' + i + '" data-j="' + j + '" aria-label="Remove ' + esc(t.label) + '">remove</button>' : '') + '</label>';
+      });
+      h += '</div><div class="row" style="margin-top:4px"><input type="text" class="inline" style="width:240px" id="bnew-' + i + '" placeholder="Add a type, e.g. Leadership" aria-label="New comment type for ' + esc(c.label) + '"' + (c.on ? '' : ' disabled') + '>' +
+        '<button type="button" class="btn ghost small" data-action="bAddType" data-i="' + i + '"' + (c.on ? '' : ' disabled') + '>Add</button></div></div>';
+    });
+    h += '<div class="bcat"><strong>Your own category</strong><div class="row" style="margin-top:6px">' +
+      '<input type="text" class="inline" style="width:200px" id="bnewcat" placeholder="e.g. Homework" aria-label="Category name">' +
+      '<select id="bnewsel" class="inline" style="width:auto" aria-label="How many can be ticked"><option value="one">Tick one</option><option value="many">Tick several</option></select>' +
+      '<input type="text" class="inline" style="width:300px" id="bnewtypes" placeholder="Types, separated by commas: Always done, Usually done" aria-label="Comment types">' +
+      '<button type="button" class="btn ghost small" data-action="bAddCat">Add category</button></div></div>';
+    h += '</div><div class="row" style="margin-top:6px"><button type="button" class="btn ghost small" data-action="bReset">Reset to the default set</button></div></li>';
+    h += '<li><b>Copy the prompt and paste it into an AI chatbot</b> (Claude, ChatGPT, Gemini or another), then answer its questions.' +
+      '<div class="row" style="margin-top:6px"><button type="button" class="btn step small" style="--step:var(--s1)" data-action="copyPrompt">Copy the prompt</button>' +
+      '<span class="small muted" id="b-summary">' + builderSummary() + '</span></div>' +
+      '<details style="margin-top:6px"><summary class="small">See the prompt</summary><pre id="promptText" class="prompt">' + esc(builderPrompt()) + '</pre></details></li>';
+    h += '<li><b>Copy the chatbot\'s whole reply and paste it here.</b> <span class="small muted">It is a block of code (JSON) that starts with { or [. A little extra text around it is fine.</span>' +
+      '<textarea id="bankpaste" style="min-height:80px;margin-top:6px" aria-label="The chatbot\'s reply"></textarea>' +
+      (codes.length ? '<div class="row small" style="margin-top:6px"><span>Use it for:</span>' + codes.map(function (c) {
+        return '<label class="check"><input type="checkbox" name="assign" value="' + esc(c) + '" checked> ' + esc(c) + '</label>';
+      }).join('') + '</div>' : '') +
+      '<button class="btn step small" style="--step:var(--s1);margin-top:6px" data-action="addBankPaste">Add this bank</button></li></ol></details>';
+    return h;
+  }
+  function builderSummary() {
+    var cats = builderCats(), n = cats.reduce(function (a, c) { return a + c.types.filter(function (t) { return t.on; }).length; }, 0);
+    return plural(cats.length, 'category', 'categories') + ', ' + plural(n, 'comment type', 'comment types');
+  }
+  function refreshPrompt() {
+    var p = $('#promptText'); if (p) p.textContent = builderPrompt();
+    var m = $('#b-summary'); if (m) m.textContent = builderSummary();
   }
 
   function togglePick(st, catId, optId) {
@@ -661,23 +728,6 @@
   function newCategory() {
     return { id: uid('c_'), label: 'New category', select: 'many', max: 2, mode: 'sentences', lead: '', tail: '', drop: null, combos: {},
       options: [{ id: uid('o_'), label: 'First choice', text: '[NAME] ...' }] };
-  }
-
-  function buildPrompt(target) {
-    target = Number(target) > 0 ? Math.round(Number(target)) : 500;
-    return 'I am a teacher writing end-of-term report comments. Please write me a comment bank as JSON.\n\n' +
-      'First ask me: the subject, the skills students develop (4 to 8 words), and which categories I want. ' +
-      'Useful categories are: approach in class, understanding, effort, standout qualities, next steps, progress, predicted grade, but I may want different ones.\n\n' +
-      'Length: a typical comment has one choice ticked in every category and two choices ticked in one category. That typical comment must be no longer than ' + target +
-      ' characters, including the student\'s name, so keep every sentence short enough to fit. Aim for about ' + Math.round(target * 0.9) + '. Set "max_chars" to ' + target + '.\n\n' +
-      'Output only a JSON object in this shape:\n' +
-      '{ "class_codes": ["CODE"],\n  "meta": { "version": "3", "subject_label": "Subject name", "skills_phrase": "...", "max_chars": ' + target + ' },\n  "categories": [\n    { "id": "effort", "label": "Effort", "select": "one", "mode": "sentences", "drop": null,\n      "options": [ { "id": "consistent", "label": "Consistent", "text": "[NAME] puts in steady, consistent effort." } ] },\n' +
-      '    { "id": "steps", "label": "Next steps", "select": "many", "max": 3, "mode": "list", "drop": 3, "lead": "[NAME] would benefit from",\n      "options": [ { "id": "read", "label": "Read widely", "text": "reading more widely around the topics studied" } ] }\n  ] }\n\n' +
-      'Rules: select is "one" or "many" (many needs "max"). mode is "sentences" (each choice a full sentence), "list" (choices are phrases joined after "lead", optional "tail") or "first" (use the first choice only). ' +
-      'drop is null (never removed when shortening) or a number, where bigger numbers are removed first. ' +
-      'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Always use the _CAP form at the start of a sentence. ' +
-      'Every sentence must start with [NAME] or a _CAP placeholder and end with a full stop, except list phrases, which have no full stop. ' +
-      'Write in a warm, strengths-based tone, with no long dashes. Give 3 to 6 choices per category.';
   }
 
   var actions = {
@@ -721,32 +771,6 @@
       UI.msg = { t: 'ok', m: 'Added ' + added + ' made-up students: English, Maths and Science, two classes each, in blocks A to F. Adding your own students later removes them.' };
       save(); render();
     },
-    toggleCat: function (t) {
-      var c = ensureClass(t.dataset.cls), id = t.dataset.cat;
-      c.hidden = c.hidden.filter(function (x) { return x !== id; });
-      if (!t.checked) c.hidden.push(id);
-      UI.advOpen = UI.advOpen || {}; UI.advOpen[t.dataset.cls] = true;
-      save();
-    },
-    addCustomCat: function (t) {
-      var code = t.dataset.cls, inp = $('#custom-' + code), name = inp ? inp.value.trim() : '';
-      UI.advOpen = UI.advOpen || {}; UI.advOpen[code] = true;
-      if (!name) { UI.msg = { t: 'warn', m: 'Type a name for the new category first, for example Homework.' }; render(); return; }
-      var b = bankFor(code);
-      var cat = { id: uid('c_'), label: name, select: 'many', max: 2, mode: 'sentences', lead: '', tail: '', drop: 6, combos: {}, options: [], custom: code };
-      b.categories.push(cat);
-      Object.keys(S.classes).forEach(function (k) { if (k !== code && S.classes[k].bankId === b.id) ensureClass(k).hidden.push(cat.id); });
-      UI.msg = { t: 'ok', m: '"' + name + '" added for ' + code + '. Write its choices while ticking in step 2, with "+ Add your own choice".' };
-      save(); render();
-    },
-    removeCustom: function (t) {
-      if (!confirmClick(t, 'rmcustom' + t.dataset.cat)) return;
-      var b = bankFor(t.dataset.cls), id = t.dataset.cat;
-      b.categories = b.categories.filter(function (c) { return c.id !== id; });
-      Object.keys(S.classes).forEach(function (k) { S.classes[k].hidden = (S.classes[k].hidden || []).filter(function (x) { return x !== id; }); });
-      UI.advOpen = UI.advOpen || {}; UI.advOpen[t.dataset.cls] = true;
-      save(); render();
-    },
     startOwn: function () {
       S.students = S.students.filter(function (s) { return !s.sample; });
       go('class');
@@ -781,8 +805,42 @@
       Object.keys(S.classes).forEach(function (k) { if (S.classes[k].bankId === id) S.classes[k].bankId = S.banks[0].id; });
       save(); render();
     },
-    addBankPaste: function () { importBanks($('#bankpaste').value); save(); render(); },
-    copyPrompt: function (t) { var v = $('#prompt-target'); UI.promptTarget = v ? v.value : 500; copyText(buildPrompt(UI.promptTarget)).then(function () { flash(t, 'Copied'); }); },
+    addBankPaste: function () {
+      var assign = [].slice.call(document.querySelectorAll('input[name=assign]:checked')).map(function (x) { return x.value; });
+      importBanks($('#bankpaste').value, assign); UI.builderOpen = true;
+      if (assign.length && UI.msg && UI.msg.t !== 'bad') UI.msg.m += ' Now used by ' + assign.join(', ') + '.';
+      save(); render();
+    },
+    copyPrompt: function (t) {
+      if (!builderCats().length) { UI.msg = { t: 'warn', m: 'Tick at least one category and comment type first.' }; UI.builderOpen = true; render(); return; }
+      copyText(builderPrompt()).then(function () { flash(t, 'Copied'); }, function () { flash(t, 'Could not copy: open "See the prompt" and copy it from there'); });
+    },
+    bAddType: function (t) {
+      var c = builder().cats[+t.dataset.i], inp = $('#bnew-' + t.dataset.i), names = (inp ? inp.value : '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      UI.builderOpen = true;
+      if (!names.length) { UI.msg = { t: 'warn', m: 'Type the name of the comment type first, for example Leadership.' }; render(); return; }
+      names.forEach(function (nm) { c.types.push({ id: freshId(nm, c.types.map(function (x) { return x.id; })), label: nm, on: true, custom: true }); });
+      save(); render(); var nx = $('#bnew-' + t.dataset.i); if (nx) nx.focus();
+    },
+    bDelType: function (t) { builder().cats[+t.dataset.i].types.splice(+t.dataset.j, 1); UI.builderOpen = true; save(); render(); },
+    bAddCat: function () {
+      var B = builder(), name = $('#bnewcat').value.trim(), sel = $('#bnewsel').value;
+      var types = $('#bnewtypes').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      UI.builderOpen = true;
+      if (!name || !types.length) { UI.msg = { t: 'warn', m: 'Give the new category a name and at least one comment type, separated by commas.' }; render(); return; }
+      var ids = [];
+      var c = { id: freshId(name, B.cats.map(function (x) { return x.id; })), label: name, select: sel, max: 2, mode: 'sentences', drop: 6, lead: '', tail: '', on: true, custom: true,
+        types: types.map(function (nm) { var id = freshId(nm, ids); ids.push(id); return { id: id, label: nm, on: true, custom: true }; }) };
+      B.cats.push(c); save(); render();
+    },
+    bDelCat: function (t) {
+      if (!confirmClick(t, 'bdelcat' + t.dataset.i)) return;
+      builder().cats.splice(+t.dataset.i, 1); UI.builderOpen = true; save(); render();
+    },
+    bReset: function (t) {
+      if (!confirmClick(t, 'breset')) return;
+      S.builder = builderFrom(defaultBank()); UI.builderOpen = true; save(); render();
+    },
     backup: function () {
       S.lastBackup = Date.now(); S.dirty = false; save(true);
       download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2));
@@ -873,7 +931,9 @@
 
   var changes = {
     setBank: actions.setBank,
-    toggleCat: function (t) { actions.toggleCat(t); },
+    bSet: function (t) { builder()[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : t.value.trim(); save(); refreshPrompt(); },
+    bToggleCat: function (t) { builder().cats[+t.dataset.i].on = t.checked; UI.builderOpen = true; save(); render(); },
+    bToggleType: function (t) { builder().cats[+t.dataset.i].types[+t.dataset.j].on = t.checked; save(); refreshPrompt(); },
     csvFile: function (t) {
       var f = t.files[0]; if (!f) return;
       var r = new FileReader();
@@ -916,6 +976,8 @@
     var fn = actions[t.dataset.action]; if (fn) fn(t, e);
   });
 
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'builder') UI.builderOpen = e.target.open; }, true);
+
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.dataset && t.dataset.onchange) { changes[t.dataset.onchange](t, e); return; }
@@ -952,6 +1014,8 @@
   // ── Start ──────────────────────────────────────────────────────────────────
   S = load();
   seedBanks();
+  // Choosing categories moved from each class into the bank builder, so no class hides categories any more.
+  Object.keys(S.classes).forEach(function (k) { S.classes[k].hidden = []; });
   S.students.forEach(function (s) { ensureClass(s.cls); });
   render();
 })();
