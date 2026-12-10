@@ -34,6 +34,10 @@
   }
   function agree(t, p) {
     if (p.sub === 'they') return t;
+    // A second verb joined by "and" in the same sentence as a pronoun subject ("[THEY_CAP] are focused and are improving").
+    t = t.replace(/[^.!?]*\[(?:THEY|THEY_CAP)\][^.!?]*[.!?]?/g, function (sentence) {
+      return sentence.replace(/(\band\s+(?:also\s+)?)(are|were|have)\b/g, function (m, pre, v) { return pre + IRREG[v]; });
+    });
     var re = new RegExp('\\[(THEY|THEY_CAP)\\](\\s+' + ADV + ')?(\\s+)([A-Za-z\']+)', 'g');
     t = t.replace(re, function (m, tok, adv, sp, v) {
       var lv = v.toLowerCase(), out = null;

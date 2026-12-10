@@ -39,6 +39,8 @@ assert.equal(AG('While it is clear, [THEY] study hard and [THEY] approach tasks 
 assert.equal(AG("[THEY_CAP] don't give up, and [THEY]'re keen.", 'F'), "She doesn't give up, and she's keen.");
 assert.equal(AG('[THEY_CAP] were careful and [THEY] would benefit from more.', 'M'), 'He was careful and he would benefit from more.');
 assert.equal(AG('[THEY_CAP] showed real growth.', 'F'), 'She showed real growth.');
+assert.equal(AG('[THEY_CAP] are focused and are improving. Peers and teachers are pleased.', 'F'), 'She is focused and is improving. Peers and teachers are pleased.');
+assert.equal(AG('[THEY_CAP] are focused and are improving.', 'N'), 'They are focused and are improving.');
 
 // list join, serial comma
 const L = { first: 'Al', gender: 'N', picks: { steps: ['read', 'prep', 'questions'] } };
