@@ -1,0 +1,59 @@
+# Economics portal, `/econ`: plan
+
+Started 2026-12-10. One portal for IB Economics students, built the same way as `/bm`. Organised by what the student is doing, not by syllabus. An experiment: noindex, not linked from the homepage. Originals are never edited; `/econ` holds generated copies.
+
+## Structure
+
+| Tab | Contents |
+|---|---|
+| Home | Search, six "What do you need right now?" tiles, three review questions beside "Got ten minutes?" (Grill, Birds of a Feather, Definition Drill, EconNews) |
+| Learn | IBEcon notes, Inequality and tax simulation, Central Bank Simulator |
+| Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
+| Practise and write | Grill, ShiftWork, Samples (model answers), IB1 practice questions |
+| IA | Econia |
+| Explore | EconNews, Talkonomics quiz, Who's Feeling It? (NZ inflation) |
+
+## What is in and out
+
+In: ibecon, econia, graphs, grill, definitions (Economics only), birds, samples, econrevision, ibeconinequality, inflation, printergoesbrrr, econnews, quiz.
+
+Out:
+
+- supplyanddemand: an early prototype, mouse only, no phone layout; ShiftWork and Grill cover it.
+- `ibecon/today/`: unlisted class board.
+- exhibita, realecon: drafts waiting for approval. Add later.
+- IB and student PDFs in Econia: the portal links to the originals instead of making a second copy.
+- Anything private or personal (see the root CLAUDE.md).
+
+## Decisions
+
+- Review questions: qreview is Business Management only, so the home page asks for definitions from the Definition Drill bank (`definitions/data/economics.json`), with the answer behind a click. Terms still tagged "subject to review" are left out.
+- Look: sophisticated (navy bar, paper, Fraunces, Atkinson Hyperlegible), Economics green `#145c34` as accent. Grill (barbecue look), ShiftWork (an app toolbar) and the Central Bank Simulator (dark game screen) keep their own looks and get only the bar.
+- Same domain, so copies share saved browser progress and live databases with the originals. Playing or testing in `/econ` is real data.
+- Changing content is never copied: EconNews pages are read from `/econnews/` (only the front page and archive are copied), and the quiz is shown from `/quiz/` under the bar through `view.html`.
+- Samples keeps its "Not checked by Sam" boxes.
+- econrevision is temporary. When it is retired, remove it from `build.py`, `build_search.py` and `index.html`.
+
+## Building
+
+Run after changing an original or any css here:
+
+```
+python3 econ/build.py          # rebuilds copies and questions.js, stamps css links
+python3 econ/build_search.py   # rebuilds search.js
+```
+
+**Never hand-edit the copied folders**: they are deleted and rebuilt.
+
+- `bar.css` styles the one 44px bar, fixed on every page. A tool with its own sticky or fixed element near the top needs a 44px offset there.
+- `themes/<tool>.css` gives a copy the shared look.
+- Search is plain keyword matching in `index.html` over `search.js` (no AI). When a search misses, add words to `ALIASES`, `TOPIC_WORDS` or `HAND` at the top of `build_search.py`.
+
+## Stages
+
+- [ ] 1. Shell, unlinked and noindex
+- [ ] 2. Copies and bar
+- [ ] 3. Themes
+- [ ] 4. Home: search, tiles, questions
+- [ ] 5. Link check and screen tests
+- [ ] Later: link from the homepage when asked
