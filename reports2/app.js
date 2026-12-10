@@ -508,7 +508,9 @@
     var bank = classBank(st.cls), gen = genFor(st);
     var vis = visibleStudents(), idx = vis.indexOf(st), nxt = vis[idx + 1];
     var gb = function (g, l) { return '<button type="button" class="chip" data-action="setGender" data-g="' + g + '" aria-pressed="' + (st.gender === g) + '">' + l + '</button>'; };
-    var h = '<div class="card dhead"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '') + ' · ' + bank.meta.subject_label) + '</span></div>' +
+    var h = '<div class="card dhead"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '')) + '</span>' +
+      '<div class="row small" style="margin-top:4px;gap:6px"><label for="sbank">This class uses</label><select id="sbank" class="inline" style="width:auto;padding:3px 6px" data-onchange="setBank" data-cls="' + esc(st.cls) + '">' +
+      S.banks.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === bank.id ? ' selected' : '') + '>' + esc(b.meta.subject_label) + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="row"><span class="small muted">Pronouns</span>' + gb('M', 'he/him') + gb('F', 'she/her') + gb('N', 'they/them') +
       '<button type="button" class="chip" data-action="flag" data-id="' + esc(st.id) + '" aria-pressed="' + !!st.review + '">Flag to review</button></div></div></div>';
     h += '<div class="dcols"><div><div class="card chipcard"><div class="chipgrid">';

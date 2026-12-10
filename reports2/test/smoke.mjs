@@ -229,6 +229,16 @@ await page.click('#list .item >> text=Sarah');
 const det = await page.textContent('#detail');
 if (!det.includes('Leadership') || !det.includes('Always done')) fail('buttons should come from the pasted bank');
 if (det.includes('Reflective') || /Progress\s*choose one/.test(det)) fail('unticked type or category should not be a button');
+if (!(await page.locator('#sbank option:checked').textContent()).includes('Built Bank')) fail('students tab should show the class bank');
+// Changing the bank on the students tab changes it on the class page too
+const otherBank = await page.locator('#sbank option', { hasText: 'Default set' }).first().getAttribute('value');
+await page.selectOption('#sbank', otherBank);
+await page.click('.mast nav [data-step=class]');
+if ((await page.inputValue('#bk-ECON')) !== otherBank) fail('class page should follow the students tab bank choice');
+await page.selectOption('#bk-ECON', { label: 'Built Bank' });
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Sarah');
+if (!(await page.locator('#sbank option:checked').textContent()).includes('Built Bank')) fail('students tab should follow the class page bank choice');
 await page.locator('#detail .chip', { hasText: 'Always done' }).click();
 if (!(await page.inputValue('#detail textarea')).includes('Sarah shows always done.')) fail('built bank wording missing from comment');
 
