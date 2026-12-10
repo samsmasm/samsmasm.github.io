@@ -192,6 +192,25 @@ await page.waitForFunction(() => document.body.dataset.step === 'students');
 await page.click('.mast nav [data-step=class]');
 await page.fill('#paste', '');
 
+// Two pastes with the Class box left empty become two classes, each keeping its own bank; a class can be renamed
+await page.click('.mast nav [data-step=class]');
+await page.fill('#defcls', ''); await page.fill('#defblock', '');
+await page.fill('#paste', 'Gina Geo F'); await page.click('[data-action=addStudents]');
+await page.fill('#defcls', ''); await page.fill('#paste', 'Bea Biz F'); await page.click('[data-action=addStudents]');
+if (!(await page.textContent('#app')).includes('CLASS 2')) fail('second empty-class paste should make CLASS 2');
+await page.fill('#rename-class_1', 'geo'); await page.click('[data-action=renameClass][data-cls="CLASS 1"]');
+if (!(await page.textContent('#app')).includes('CLASS 1 is now called GEO')) fail('rename message');
+await page.click('[data-action=copyBankFor][data-cls=GEO]'); await page.click('[data-action=closeBank]');
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Bea');
+await page.selectOption('#sbank', { label: 'Default set' });
+await page.click('#list .item >> text=Gina');
+if (!(await page.locator('#sbank option:checked').textContent()).includes('(GEO)')) fail('GEO should keep its own bank after CLASS 2 changes');
+if (!(await page.textContent('#detail')).includes('GEO uses')) fail('students tab should name the class');
+await page.click('.mast nav [data-step=class]');
+await page.click('[data-action=removeClass][data-cls=GEO]'); await page.click('[data-action=removeClass][data-cls=GEO]');
+await page.click('[data-action=removeClass][data-cls="CLASS 2"]'); await page.click('[data-action=removeClass][data-cls="CLASS 2"]');
+
 // Bank builder: choose categories and types, the prompt lists exactly those, the reply decides the buttons
 await page.click('.mast nav [data-step=class]');
 await openBuilder();

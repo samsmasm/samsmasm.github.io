@@ -300,7 +300,7 @@
     html += '<div class="card"><h3>Who is in your class?</h3>' +
       '<div class="grid2"><div><label for="defcls" class="f">Class</label><input id="defcls" type="text" placeholder="e.g. ECON"></div>' +
       '<div><label for="defblock" class="f">Block</label><input id="defblock" type="text" placeholder="e.g. A"></div></div>' +
-      '<p class="small muted" style="margin-top:4px">Both can be left empty. They apply to every student you paste below.</p>' +
+      '<p class="small muted" style="margin-top:4px">They apply to every student you paste below. Each class has its own comment bank, so give each class its own name. Left empty, the class is named CLASS 1, CLASS 2 and so on.</p>' +
       '<label for="paste" class="f">Students, one per line: first name, last name, then M, F or N</label>' +
       '<p class="small muted" style="margin:0 0 6px">M is he/him, F is she/her and N is they/them. Leave the letter off and the student gets they/them, which you can change in step 2.</p>' +
       '<textarea id="paste" placeholder="Sarah Smith F&#10;Sam Marley N&#10;Tom Jones M" aria-label="Students"></textarea>' +
@@ -328,7 +328,9 @@
           '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">' + (isDefault ? 'Copy the default set to edit' : 'Make a separate copy') + '</button></div></div>' +
           '<div><label class="f" for="pre-' + esc(code) + '">Preamble for this class</label>' +
           '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="Goes before every comment in this class, for example a sentence or two on what the course covered this term.">' + esc(c.preamble) + '</textarea></div></div>' +
-          '<div class="row end"><button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
+          '<div class="row spread" style="margin-top:8px"><div class="row"><input type="text" class="inline" style="width:160px" id="rename-' + esc(E.slug(code)) + '" placeholder="New name" aria-label="New name for ' + esc(code) + '">' +
+          '<button class="btn ghost small" data-action="renameClass" data-cls="' + esc(code) + '">Rename class</button></div>' +
+          '<button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
       });
       html += '</div>';
     }
@@ -511,7 +513,7 @@
     var vis = visibleStudents(), idx = vis.indexOf(st), nxt = vis[idx + 1];
     var gb = function (g, l) { return '<button type="button" class="chip" data-action="setGender" data-g="' + g + '" aria-pressed="' + (st.gender === g) + '">' + l + '</button>'; };
     var h = '<div class="card dhead"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '')) + '</span>' +
-      '<div class="row small" style="margin-top:4px;gap:6px"><label for="sbank">This class uses</label><select id="sbank" class="inline" style="width:auto;padding:3px 6px" data-onchange="setBank" data-cls="' + esc(st.cls) + '">' +
+      '<div class="row small" style="margin-top:4px;gap:6px"><label for="sbank"><b>' + esc(st.cls) + '</b> uses</label><select id="sbank" class="inline" style="width:auto;padding:3px 6px" data-onchange="setBank" data-cls="' + esc(st.cls) + '">' +
       S.banks.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === bank.id ? ' selected' : '') + '>' + esc(b.meta.subject_label) + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="row"><span class="small muted">Pronouns</span>' + gb('M', 'he/him') + gb('F', 'she/her') + gb('N', 'they/them') +
       '<button type="button" class="chip" data-action="flag" data-id="' + esc(st.id) + '" aria-pressed="' + !!st.review + '">Flag to review</button></div></div></div>';
@@ -705,8 +707,15 @@
   function go(step) { S.step = step; UI.editBank = null; save(true); syncHash(true); render(); window.scrollTo(0, 0); }
 
   // ── Actions ────────────────────────────────────────────────────────────────
+  // A left-empty Class box gets a name no class is using yet (CLASS 1, CLASS 2...), so two pastes never merge by accident.
+  function freshClassName() {
+    var used = classCodes(), n = 1;
+    while (used.indexOf('CLASS ' + n) >= 0) n++;
+    return 'CLASS ' + n;
+  }
   function addStudentsFrom(text, defcls, defblock) {
-    var r = E.parseStudents(text, defcls, defblock);
+    var autoName = !String(defcls || '').trim() ? freshClassName() : null;
+    var r = E.parseStudents(text, autoName || defcls, defblock);
     if (!r.students.length) { UI.msg = { t: 'warn', m: 'I could not find any names in that. Paste one name per line, for example "Sarah Smith".' }; return; }
     var hadSample = S.students.some(function (s) { return s.sample; });
     if (hadSample) S.students = S.students.filter(function (s) { return !s.sample; });
@@ -717,7 +726,9 @@
       else { n.picks = {}; n.edited = null; n.editedFrom = null; n.useEdited = false; n.review = false; S.students.push(n); added++; }
       ensureClass(n.cls);
     });
-    UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The made-up students were removed.' : '.') };
+    var autoUsed = autoName && r.students.some(function (x) { return x.cls === up(autoName); });
+    UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The made-up students were removed.' : '.') +
+      (autoUsed ? ' They are in a class called ' + up(autoName) + ', because the Class box was empty. Rename it under "Your classes".' : '') };
   }
 
   function importBanks(text) {
@@ -1209,6 +1220,22 @@
     backup: function () {
       S.lastBackup = Date.now(); S.dirty = false; save(true);
       download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', backupJSON());
+    },
+    renameClass: function (t) {
+      var old = t.dataset.cls, inp = document.getElementById('rename-' + E.slug(old)), nu = up(inp ? inp.value : '');
+      if (!nu) { UI.msg = { t: 'warn', m: 'Type the new name for ' + old + ' first.' }; render(); return; }
+      if (nu === old) return;
+      if (classCodes().indexOf(nu) >= 0) { UI.msg = { t: 'warn', m: nu + ' is already a class. Pick a name no other class uses.' }; render(); return; }
+      S.students.forEach(function (st) {
+        if (st.cls !== old) return;
+        var wasSel = S.selected === st.id;
+        st.cls = nu; st.id = E.studentId(st.first, st.last, nu, st.block);
+        if (wasSel) S.selected = st.id;
+      });
+      S.classes[nu] = S.classes[old]; delete S.classes[old];
+      dropDraft('rename-' + E.slug(old));
+      UI.msg = { t: 'ok', m: old + ' is now called ' + nu + '. Its students, ticks, comments, bank and preamble came with it.' };
+      save(); render();
     },
     removeClass: function (t) {
       if (!confirmClick(t, 'rmcls' + t.dataset.cls)) return;
