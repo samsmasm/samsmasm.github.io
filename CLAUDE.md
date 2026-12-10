@@ -73,6 +73,7 @@ The GitHub Pages repo for **unisam.nz** — a teacher-built site for IB students
 Read the folder's own CLAUDE.md before working in any of these.
 
 **Teaching tools (IB / classroom)**
+- `exhibita/`: Exhibit A, real-world examples for IB Econ Paper 1 (b) with progress ticking. Draft figures, unlinked and noindex. Read its CLAUDE.md.
 - `econia/`: step-by-step IB Economics IA commentary guide with stage progress tracking
 - `ibeconinequality/`: tax and redistribution simulation (Lorenz curve, Gini)
 - `slopstudy/`: Slop Study (CaseGen), slot-machine IB BM case study + exam question generator
