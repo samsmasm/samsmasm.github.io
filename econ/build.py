@@ -40,7 +40,7 @@ def wanted(tool, rel):
     parts = Path(rel).parts
     if any(p in SKIP_DIRS for p in parts[:-1]):
         return False
-    if rel.endswith((".md", ".py", ".toml", ".pdf", ".test.js", ".test.mjs")) or parts[-1].startswith("."):
+    if rel.endswith((".md", ".py", ".toml", ".pdf", ".test.js", ".test.mjs")) or parts[-1].startswith((".", "today.")):
         return False
     # Econia's example page images are not used by any page
     return not (tool == "econia" and rel.startswith("example/img/"))
@@ -73,6 +73,9 @@ def rewrite(tool, text):
     text = re.sub(r"""(["'])/quiz/?(["'])""", r"\1/econ/view.html?p=/quiz/\2", text)
     if tool == "econia":   # example PDFs (behind the page's own question) are not copied
         text = text.replace("iframe.src = p.file", "iframe.src = '/econia/example/' + p.file")
+    if tool == "graphs":   # the frozen old version stays outside the portal
+        text = text.replace('href="../graphsold/"', 'href="/graphsold/"')
+    text = re.sub(r"/unisam(?:icon2?|sq)\.(?:png|jpg)", "/geocornsmall.png", text)   # photo icons: use the unicorn
     return text.replace('href="/"', 'href="/econ/"').replace('href="/index.html"', 'href="/econ/"')
 
 

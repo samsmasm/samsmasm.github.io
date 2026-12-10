@@ -55,5 +55,16 @@ python3 econ/build_search.py   # rebuilds search.js
 - [x] 2. Copies and bar
 - [x] 3. Themes
 - [x] 4. Home: search, tiles, questions
-- [ ] 5. Link check and screen tests
+- [x] 5. Link check and screen tests
 - [ ] Later: link from the homepage when asked
+
+## Checking after a rebuild
+
+- Serve the repo with `python3 -m http.server` and look at pages at 1100px and 390px, scrolled as well as at the top.
+- List elements with `position: fixed` or `sticky` and a top under 44px; offset any new one in `bar.css`.
+- `graphs/test/tests.js` and `grill/test/tests.js` accept `SW_URL` / `GR_URL`, so they can be pointed at the copies. One ShiftWork check fails on the copy by design (the old-version link is changed and hidden).
+
+## Known limits
+
+- IBEcon has no Unit 4 notes yet, so Unit 4 searches lead to definitions and Grill.
+- Some copies are wider than a phone screen, as their originals are (ShiftWork, Central Bank Simulator, a few IBEcon and Econia pages).
