@@ -85,7 +85,11 @@
     }
     bank.categories.forEach(function (c) {
       var where = '"' + c.label + '"';
-      if (!c.options.length) { errors.push('Category ' + where + ' has no options.'); return; }
+      if (!c.options.length) {
+        if (c.custom) warnings.push('Category ' + where + ' has no choices yet. Add them while ticking in step 2, with "+ Add your own choice".');
+        else errors.push('Category ' + where + ' has no options.');
+        return;
+      }
       c.options.forEach(function (o) {
         var w = 'Option "' + o.label + '" in ' + where;
         var inPair = (bank.pairs || []).some(function (pr) { return pr.cats.indexOf(c.id) >= 0; });
@@ -219,6 +223,24 @@
     return total + Math.max(0, n - 1);
   }
 
+  // Longest "typical" comment: one choice in every category, and two in the one category where a
+  // second choice adds the most. This is the length the AI prompt asks a bank to stay under.
+  function typicalLength(bank) {
+    var ctx = { name: 'Charlie', p: PRON.N, sk: bank.meta && bank.meta.skills_phrase };
+    var total = 0, n = 0, extra = 0;
+    bank.categories.forEach(function (c) {
+      if (!c.options.length) return;
+      var ranked = c.options.map(function (o) { return { id: o.id, len: categoryText(c, [o.id], ctx).length }; })
+        .sort(function (a, b) { return b.len - a.len; });
+      var one = ranked[0].len;
+      if (one) { total += one; n++; }
+      if (c.select === 'many' && c.mode !== 'first' && ranked.length > 1) {
+        extra = Math.max(extra, categoryText(c, [ranked[0].id, ranked[1].id], ctx).length - one);
+      }
+    });
+    return total + Math.max(0, n - 1) + extra;
+  }
+
   // ── Students ──────────────────────────────────────────────────────────────
   function normGender(g) {
     var s = String(g || '').trim().toLowerCase();
@@ -247,25 +269,29 @@
     return out;
   }
 
-  // Accepts: full CSV with header, or just names ("Sarah Smith", one per line), or tab-separated from a sheet.
-  function parseStudents(text, defaultClass) {
+  // Accepts: "Sarah Smith F" lines (gender letter optional), or columns pasted from a sheet or CSV
+  // (First, Last, Class, Block, Gender). defaultClass and defaultBlock fill in what a line leaves out.
+  function parseStudents(text, defaultClass, defaultBlock) {
     var lines = String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     var rows = [], skipped = 0;
-    var dc = (defaultClass || 'CLASS').trim() || 'CLASS';
+    var dc = String(defaultClass || '').trim() || 'CLASS';
+    var db = String(defaultBlock || '').trim();
     lines.forEach(function (line, idx) {
       var cells = splitRow(line);
       if (idx === 0 && /^(first\s*name|first|given|name)$/i.test(cells[0])) return; // header
       var first, last, cls, block, gender;
       if (cells.length === 1) {
         var bits = cells[0].split(/\s+/);
+        gender = 'N';
+        if (bits.length > 1 && /^[MFN]$/i.test(bits[bits.length - 1])) gender = bits.pop();
         first = bits.shift(); last = bits.join(' ');
-        cls = dc; block = ''; gender = 'N';
+        cls = dc; block = db;
       } else {
         first = cells[0]; last = cells[1] || '';
-        cls = cells[2] || dc; block = cells[3] || ''; gender = cells[4];
+        cls = cells[2] || dc; block = cells[3] || db; gender = cells[4];
       }
       if (!first) { skipped++; return; }
-      cls = cls.toUpperCase();
+      cls = cls.toUpperCase(); block = block.toUpperCase();
       rows.push({
         id: studentId(first, last, cls, block),
         first: first, last: last, cls: cls, block: block, gender: normGender(gender)
@@ -344,7 +370,7 @@
   root.RCG = {
     PRON: PRON, KNOWN_TOKENS: KNOWN_TOKENS, MODES: MODES,
     applyTokens: applyTokens, normaliseBank: normaliseBank, validateBank: validateBank,
-    generate: generate, longestPossible: longestPossible, categoryText: categoryText,
+    generate: generate, longestPossible: longestPossible, typicalLength: typicalLength, categoryText: categoryText,
     parseStudents: parseStudents, studentId: studentId, normGender: normGender,
     isV2: isV2, convertV2: convertV2, slug: slug, comboKey: comboKey
   };

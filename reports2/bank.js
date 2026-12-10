@@ -45,7 +45,7 @@ window.RCG_BUNDLED_BANKS = [
         "options": [
           { "id": "analytical", "label": "Analytical", "text": "analytical depth" },
           { "id": "original", "label": "Original thinker", "text": "original thinking" },
-          { "id": "bold", "label": "Bold", "text": "a willingness to take intellectual risks" },
+          { "id": "bold", "label": "Bold thinking", "text": "a willingness to take intellectual risks" },
           { "id": "critical", "label": "Critical approach", "text": "a critical approach to ideas" }
         ]
       },

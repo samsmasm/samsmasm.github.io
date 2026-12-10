@@ -59,6 +59,19 @@ r = E.parseStudents('FirstName,LastName,Class,Block,Gender\nSarah,Smith,econ,A,F
 assert.equal(r.students.length, 2); assert.equal(r.students[0].id, 'sarah_smith_econ_a'); assert.equal(r.students[1].gender, 'M');
 r = E.parseStudents('Ana\tLopez\tBUS\t1\tF', ''); assert.equal(r.students[0].cls, 'BUS');
 
+// gender letter at the end of a line, and default class and block
+r = E.parseStudents('Sarah Smith F\nSam Marley n\nTom van der Berg', 'econ', 'b');
+assert.equal(r.students[0].gender, 'F'); assert.equal(r.students[1].gender, 'N'); assert.equal(r.students[2].last, 'van der Berg');
+assert.equal(r.students[0].cls, 'ECON'); assert.equal(r.students[0].block, 'B'); assert.equal(r.students[0].id, 'sarah_smith_econ_b');
+r = E.parseStudents('Jo Bloggs M', '', ''); assert.equal(r.students[0].cls, 'CLASS'); assert.equal(r.students[0].gender, 'M');
+
+// typical length: one choice per category plus the best second choice; never more than the longest possible
+const typ = E.typicalLength(bank); assert.ok(typ > 200 && typ <= E.longestPossible(bank), 'typical ' + typ);
+
+// a custom category with no choices yet is a warning, not an error
+const cust = E.normaliseBank({ categories: [{ label: 'Homework', custom: 'ECON', options: [] }] });
+const cv = E.validateBank(cust); assert.equal(cv.errors.length, 0); assert.ok(cv.warnings.some(w => /no choices yet/.test(w)));
+
 // conversion from the old (version 2) bank format keeps the 4 x 4 wording and the double-opening wording
 const old = { class_codes: ['ECON'], meta: { subject_label: 'Old Econ', skills_phrase: 'economic analysis' },
   opening: { quiet: { default: '[NAME] is quiet.' }, group: { default: '[NAME] is a group learner.' }, social: { default: '[NAME] is social.' } },

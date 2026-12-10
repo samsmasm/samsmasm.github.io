@@ -21,6 +21,11 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 - Banks are lists of categories (format version 3), not a fixed grid. Teachers add, rename, reorder and delete categories per class in the app (step 1, Edit categories). A class can have its own copy of a bank.
 - A new bank can start from the default set (a copy of the bundled bank) or blank, and while ticking in step 2 the teacher can write their own choice into any category ("+ Add your own choice"). It is added to the class's bank and ticked.
 - Combined wording for two categories (the old tool's 16 understanding x effort sentences) is editable in the bank editor, and new pairings can be added.
+- Adding students: Class and Block boxes (both optional) above a box of lines like `Sarah Smith F` (M, F or N at the end; none means they/them). Spreadsheet columns `First, Last, Class, Block, Gender` still work. "Fill with made-up students" adds 60 (`sample: true`): ENG blocks A and B, MATH C and D, SCI E and F, 10 each; adding real students removes them.
+- Advanced (per class, in its card): checkboxes leave categories out for that class (`S.classes[code].hidden`), and up to 3 custom categories per class (`custom: code` on the category, hidden in other classes sharing the bank). Custom categories start empty and are filled with "+ Add your own choice" in step 2. `classBank(code)` is the bank as that class sees it; use it for anything that generates or shows chips.
+- AI bank route: three numbered steps on the class page. The prompt includes the target length: a typical comment (one choice in every category, two in one) must not exceed it. `typicalLength()` in the engine measures the same thing, and the bank check screen shows it. Pasted replies can include code fences and chat text around the JSON.
+- No blank banks: a new bank always starts as a copy of the default set.
+- The bundled bank in `bank.js` updates in place for existing users if they have not edited it (`seedHash`).
 - Old (version 2) banks load and are converted by `convertV2`. Tested in `engine.test.mjs`.
 - No fixed trait list in the code: the chips on screen come from the bank assigned to the student's class.
 - The engine is its own file so it can be tested without a browser (the old tool's single file broke silently once; `smoke.mjs` fails on any console error).
@@ -29,7 +34,7 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 
 `localStorage` key `rcg2_state_v1` only (students, banks, class settings). It never touches the old tool's `rcg_*` keys. Student names never leave the browser; there is no network call apart from the Google Fonts stylesheet.
 
-Saving is two layers, shown in one status bar under the masthead on every page once there are students:
+Save and Backup are also in the top menu on every page (Save confirms; Backup shows "due" when there are changes since the last backup file). Saving is two layers, also shown in a status bar under the masthead once there are students (and on the class page, for Restore, before there are any):
 1. Autosave in the browser on every change ("Saved in this browser at 04:59 PM").
 2. A backup file the teacher downloads, as protection against cleared browser data. The bar says "No backup file yet", "Changes since your last backup file (date)" (warning, with the Download backup button as the main button) or "Backup file is up to date (date)". "Restore from backup" loads a file and counts as backed up.
 

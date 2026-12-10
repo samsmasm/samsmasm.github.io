@@ -16,7 +16,11 @@ const url = base + '/reports2/';
 
 await page.goto(url); await page.evaluate(() => localStorage.clear()); await page.goto(url);
 if (!(await page.textContent('h1')).includes('Report comments')) fail('welcome heading');
-if (!(await page.textContent('.quote')).includes('Alex')) fail('example comment missing');
+const quote = await page.textContent('.quote');
+if (!quote.includes('Maya') || !/\bHer\b/.test(quote)) fail('example should be Maya, she/her: ' + quote);
+if (!/analytical depth and a willingness to take intellectual risks/.test(quote)) fail('example should show Analytical and Bold thinking');
+if (!(await page.textContent('.example')).includes('Bold thinking')) fail('Bold thinking chip missing');
+if (!(await page.textContent('#nav')).includes('Backup')) fail('Backup missing from menu');
 if ((await page.$$('.compare figure')).length !== 2) fail('comment bank vs blended picture missing');
 if ((await page.$$('.compare .page')).length !== 2) fail('picture pages missing');
 await snap('1-welcome');
@@ -61,10 +65,11 @@ await snap('4-comments');
 
 // Class step, add students by pasting plain names
 await page.click('.mast nav [data-step=class]');
-await page.fill('#paste', 'Sarah Smith\nTom Jones');
+await page.fill('#paste', 'Sarah Smith F\nTom Jones');
 await page.fill('#defcls', 'ECON');
+await page.fill('#defblock', 'B');
 await page.click('[data-action=addStudents]');
-if (!(await page.textContent('#app')).includes('The sample class was removed')) fail('sample not replaced by real class');
+if (!(await page.textContent('#app')).includes('made-up students were removed')) fail('sample not replaced by real class');
 await snap('5-class');
 
 // Bank editor: add a category and an option, check validation updates
@@ -133,6 +138,45 @@ await page.click('[data-action=newBank][data-kind=default]');
 await page.waitForSelector('#bankcheck');
 if ((await page.locator('.cat strong', { hasText: /^\d+\. / }).count()) < 6) fail('default set should bring its categories');
 await page.click('[data-action=closeBank]');
+
+// Menu Save and Backup
+await page.click('#nav [data-action=saveNow]');
+if ((await page.textContent('#nav [data-action=saveNow]')) !== 'Saved') fail('Save button should confirm');
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Sarah');
+if ((await page.getAttribute('#detail [data-action=setGender][data-g=F]', 'aria-pressed')) !== 'true') fail('Sarah should be she/her from the F');
+if (!(await page.textContent('#detail')).includes('block B')) fail('block B from the block box');
+
+// Advanced: untick a category for this class, add a custom one
+await page.click('.mast nav [data-step=class]');
+await page.click('details[data-adv=ECON] summary');
+await page.locator('details[data-adv=ECON] label.check', { hasText: 'Outlook' }).locator('input').uncheck();
+await page.fill('#custom-ECON', 'Homework');
+await page.click('[data-action=addCustomCat][data-cls=ECON]');
+if (!(await page.getAttribute('details[data-adv=ECON]', 'open') !== null)) fail('advanced should stay open');
+await page.click('.mast nav [data-step=students]');
+await page.click('#list .item >> text=Sarah');
+if (await page.locator('#detail .chip[data-cat=outlook]').count()) fail('Outlook should be hidden for ECON');
+if (!(await page.textContent('#detail')).includes('Homework')) fail('custom category missing');
+await page.click('[data-action=openOwn] >> nth=-1');
+await page.fill('#own-label', 'Always done');
+await page.fill('#own-text', '[NAME] completes homework reliably');
+await page.click('[data-action=saveOwn]');
+if (!(await page.inputValue('#detail textarea')).includes('completes homework reliably.')) fail('custom category wording missing from comment');
+
+// Pasting a chatbot reply with extra text and code fences around the JSON
+await page.click('.mast nav [data-step=class]');
+await page.click('summary:has-text("Comment banks")');
+await page.fill('#bankpaste', 'Here is your bank:\n```json\n' + JSON.stringify({ meta: { subject_label: 'Pasted Bank' }, categories: [{ label: 'Effort', select: 'one', options: [{ label: 'Good', text: '[NAME] works well.' }] }] }) + '\n```\nLet me know!');
+await page.click('[data-action=addBankPaste]');
+if (!(await page.textContent('#app')).includes('Added: Pasted Bank')) fail('fenced chatbot reply should import');
+
+// Made-up students: 60 in 6 classes
+await page.click('[data-action=fillRandom]');
+if (!(await page.textContent('#app')).includes('Added 60 made-up students')) fail('random names message');
+await page.click('.mast nav [data-step=students]');
+if ((await page.locator('#list .item').count()) !== 62) fail('expected 60 made-up + 2 real students, got ' + await page.locator('#list .item').count());
+if ((await page.locator('#list .group').count()) !== 7) fail('expected 6 made-up class groups + ECON B');
 
 // Reload keeps state
 await page.reload();

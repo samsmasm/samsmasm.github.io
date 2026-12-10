@@ -23,13 +23,18 @@
     if (!clean) S.dirty = true;
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { UI.msg = { t: 'bad', m: 'This browser would not let me save (storage full or blocked). Download a backup now so you do not lose work.' }; }
-    renderStatus();
+    renderStatus(); if ($('#nav')) renderNav();
   }
 
   // One place that says what is saved and what is backed up.
   function renderStatus() {
     var el = $('#status'); if (!el) return;
-    if (!S.students.length && !S.lastBackup) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!S.students.length && !S.lastBackup) {
+      if (S.step !== 'class') { el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false;
+      el.innerHTML = '<span class="muted">Moving from another computer or browser?</span><span class="row"><label class="btn ghost small" style="cursor:pointer">Restore from backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></span>';
+      return;
+    }
     var day = function (t) { return new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
     var time = S.savedAt ? new Date(S.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
     var state, cls;
@@ -43,27 +48,49 @@
       '<label class="btn ghost small" style="cursor:pointer" title="Load a backup file you downloaded earlier">Restore from backup<input type="file" accept=".json" data-onchange="restoreFile" hidden></label></span>';
   }
 
+  function contentHash(b) { return hash(JSON.stringify({ m: b.meta, c: b.categories, p: b.pairs, k: b.class_codes })); }
   function seedBanks() {
-    (window.RCG_BUNDLED_BANKS || []).forEach(function (b) {
-      var key = hash(JSON.stringify(b));
+    (window.RCG_BUNDLED_BANKS || []).forEach(function (raw) {
+      var key = hash(JSON.stringify(raw));
       if (S.banks.some(function (x) { return x.bundledKey === key; })) return;
-      var n = E.normaliseBank(b); n.id = uid('b_'); n.bundledKey = key;
-      S.banks.push(n);
+      var n = E.normaliseBank(raw);
+      // An earlier copy of the same bundled bank that nobody has edited is updated in place (same id, so classes keep it).
+      var old = S.banks.filter(function (x) {
+        return x.bundledKey && x.meta.subject_label === n.meta.subject_label && (!x.seedHash || x.seedHash === contentHash(x));
+      })[0];
+      if (old) { n.id = old.id; S.banks[S.banks.indexOf(old)] = n; }
+      else { n.id = uid('b_'); S.banks.push(n); }
+      n.bundledKey = key; n.seedHash = contentHash(n);
     });
   }
+  function defaultBank() { return S.banks.filter(function (b) { return b.bundledKey; })[0] || S.banks[0]; }
 
   // ── Classes, banks, students ───────────────────────────────────────────────
   function up(s) { return String(s || '').toUpperCase().trim(); }
   function ensureClass(code) {
     if (!S.classes[code]) {
       var b = S.banks.filter(function (x) { return x.class_codes.map(up).indexOf(code) >= 0; })[0] || S.banks[0];
-      S.classes[code] = { bankId: b ? b.id : null, preamble: '' };
+      S.classes[code] = { bankId: b ? b.id : null, preamble: '', hidden: [] };
+      S.classes[code].hidden = othersCustom(b, code);
     }
+    if (!S.classes[code].hidden) S.classes[code].hidden = [];
     return S.classes[code];
+  }
+  // Custom categories belong to the class that added them; other classes sharing the bank start with them hidden.
+  function othersCustom(bank, code) {
+    return bank ? bank.categories.filter(function (c) { return c.custom && c.custom !== code; }).map(function (c) { return c.id; }) : [];
   }
   function bankFor(code) {
     var c = ensureClass(code);
     return S.banks.filter(function (b) { return b.id === c.bankId; })[0] || S.banks[0];
+  }
+  // The bank as this class sees it: categories ticked off under Advanced are left out.
+  function classBank(code) {
+    var b = bankFor(code), hid = ensureClass(code).hidden;
+    if (!b || !hid.length) return b;
+    var v = {}; for (var k in b) v[k] = b[k];
+    v.categories = b.categories.filter(function (c) { return hid.indexOf(c.id) < 0; });
+    return v;
   }
   function bankById(id) { return S.banks.filter(function (b) { return b.id === id; })[0]; }
   function classCodes() {
@@ -78,7 +105,7 @@
     });
   }
   function hasPicks(st) { return Object.keys(st.picks || {}).some(function (k) { return (st.picks[k] || []).length; }); }
-  function genFor(st) { return E.generate(st, bankFor(st.cls)); }
+  function genFor(st) { return E.generate(st, classBank(st.cls)); }
   function textFor(st) {
     if (st.useEdited && st.edited != null) return st.edited;
     return genFor(st).comment;
@@ -166,7 +193,10 @@
     $('#nav').innerHTML = items.map(function (it) {
       return '<button type="button" data-action="go" data-step="' + it[0] + '"' + (S.step === it[0] ? ' aria-current="step"' : '') + '>' +
         (it[1] ? '<span class="n">' + it[1] + '</span>' : '') + esc(it[2]) + '</button>';
-    }).join('');
+    }).join('') + '<span class="navsep" aria-hidden="true"></span>' +
+      '<button type="button" data-action="saveNow" title="Everything is also saved automatically in this browser">Save</button>' +
+      '<button type="button" data-action="backup" title="Download a backup file to your computer, as a safety copy">Backup' +
+      (S.students.length && (S.dirty || !S.lastBackup) ? '<span class="due">due</span>' : '') + '</button>';
   }
 
   // Welcome / pitch ------------------------------------------------------------
@@ -215,9 +245,20 @@
       '<div class="keys">' + key('R', 'Approach in class') + key('B', 'Understanding') + key('G', 'Effort') + key('A', 'Strengths') + key('P', 'Next steps') + '</div></div>';
   }
 
+  // The front-page example: fixed ticks, so it always shows Analytical and Bold thinking.
+  var EXAMPLE = { approach: ['quiet'], understanding: ['secure'], effort: ['prompting'], strengths: ['analytical', 'bold'], steps: ['read', 'prep'], outlook: ['high'] };
+  function examplePicks(bank) {
+    var picks = {}, hits = 0;
+    bank.categories.forEach(function (c) {
+      var want = (EXAMPLE[c.id] || []).filter(function (id) { return c.options.some(function (o) { return o.id === id; }); });
+      if (want.length) { picks[c.id] = want; hits++; }
+    });
+    return hits >= 3 ? picks : samplePicks(bank, 0);
+  }
+
   function viewWelcome() {
-    var bank = S.banks[0];
-    var ex = { first: 'Alex', gender: 'N', picks: bank ? samplePicks(bank, 0) : {} };
+    var bank = defaultBank();
+    var ex = { first: 'Maya', gender: 'F', picks: bank ? examplePicks(bank) : {} };
     var res = bank ? E.generate(ex, bank) : { comment: '' };
     var chips = '';
     if (bank) {
@@ -240,7 +281,7 @@
       '<div class="card"><div class="num">2</div>' + iconTicks() + '<h3>Tick what is true</h3><p>A few taps per student. The comment builds itself as you go, so you can see what each tick does.</p></div>' +
       '<div class="card"><div class="num">3</div>' + iconDoc() + '<h3>Check, edit, copy</h3><p>Every comment is editable, with a length check against your limit, and copies out in one click.</p></div></div>' +
       '<div class="card"><h3>What you tick, and what you get</h3><div class="example"><div>' + chips + '</div>' +
-      '<div><div class="label">Alex, sample comment</div><div class="quote">' + esc(res.comment) + '</div></div></div>' +
+      '<div><div class="label">Maya, sample comment</div><div class="quote">' + esc(res.comment) + '</div></div></div>' +
       '<p class="small muted" style="margin:10px 0 0">The wording above comes from a placeholder bank. You write your own sentences, or load a bank, and you can add your own categories for each class.</p></div>';
   }
 
@@ -252,15 +293,17 @@
     var html = msgHTML() + stepHead('1', 'Class', 'Add your students, and choose the wording each class will use.');
 
     html += '<div class="card"><h3>Who is in your class?</h3>' +
-      '<p>Paste names, one per line, or paste cells copied from a spreadsheet.</p>' +
-      '<textarea id="paste" placeholder="Sarah Smith&#10;Tom Jones&#10;Priya Nair" aria-label="Student names"></textarea>' +
-      '<div class="row" style="margin-top:8px"><label for="defcls" class="f" style="margin:0">Class name</label>' +
-      '<input id="defcls" type="text" class="inline" style="width:160px" value="' + esc(codes[0] || '') + '" placeholder="e.g. ECON">' +
-      '<span class="small muted">used when your list has no class column</span></div>' +
+      '<div class="grid2"><div><label for="defcls" class="f">Class</label><input id="defcls" type="text" placeholder="e.g. ECON"></div>' +
+      '<div><label for="defblock" class="f">Block</label><input id="defblock" type="text" placeholder="e.g. A"></div></div>' +
+      '<p class="small muted" style="margin-top:4px">Both can be left empty. They apply to every student you paste below.</p>' +
+      '<label for="paste" class="f">Students, one per line: first name, last name, then M, F or N</label>' +
+      '<p class="small muted" style="margin:0 0 6px">M is he/him, F is she/her and N is they/them. Leave the letter off and the student gets they/them, which you can change in step 2.</p>' +
+      '<textarea id="paste" placeholder="Sarah Smith F&#10;Sam Marley N&#10;Tom Jones M" aria-label="Students"></textarea>' +
       '<div class="row" style="margin-top:10px"><button class="btn step" data-action="addStudents">Add these students</button>' +
-      '<label class="btn ghost" style="cursor:pointer">Upload a CSV file<input type="file" accept=".csv,.txt" data-onchange="csvFile" hidden></label></div>' +
-      '<details style="margin-top:10px"><summary>More than names: class, block and pronouns</summary>' +
-      '<p class="small">Add columns separated by commas or tabs: <code>First, Last, Class, Block, Gender</code>. Gender is M, F or N (they/them). A header row is fine. If you only paste names, everyone gets they/them until you change it in step 2.</p></details></div>';
+      '<label class="btn ghost" style="cursor:pointer">Upload a CSV file<input type="file" accept=".csv,.txt" data-onchange="csvFile" hidden></label>' +
+      '<button class="btn ghost" data-action="fillRandom">Fill with made-up students to try it</button></div>' +
+      '<details style="margin-top:10px"><summary>Pasting from a spreadsheet</summary>' +
+      '<p class="small">Copy the cells and paste them in. Columns, in this order: <code>First, Last, Class, Block, Gender</code>. A header row is fine. Any class or block left blank uses the boxes above.</p></details></div>';
 
     if (S.students.length) {
       html += '<div class="card"><h3>Your classes</h3><p class="muted">Each class starts with a default set of categories and wording. Edit any of it, write your own choices (here, or while ticking in step 2), or start a bank of your own.</p>';
@@ -274,6 +317,7 @@
           '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">Make a separate copy for this class</button></div></div>' +
           '<div><label class="f" for="pre-' + esc(code) + '">Opening paragraph for this class (optional)</label>' +
           '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="A sentence or two about the course, placed before every comment.">' + esc(c.preamble) + '</textarea></div></div>' +
+          advancedHTML(code) +
           '<div class="row end"><button class="btn danger small" data-action="removeClass" data-cls="' + esc(code) + '">Remove this class</button></div></div>';
       });
       html += '</div>';
@@ -288,15 +332,41 @@
         '<button class="btn ghost small" data-action="downloadBank" data-id="' + esc(b.id) + '">Download</button>' +
         (S.banks.length > 1 ? '<button class="btn danger small" data-action="deleteBank" data-id="' + esc(b.id) + '">Delete</button>' : '') + '</div></div></div>';
     });
-    html += '<div class="row"><label class="btn ghost" style="cursor:pointer">Load a bank file<input type="file" accept=".json,.txt" data-onchange="bankFile" hidden></label>' +
-      '<button class="btn ghost" data-action="newBank" data-kind="default">New bank from the default set</button>' +
-      '<button class="btn ghost" data-action="newBank" data-kind="blank">New blank bank</button>' +
-      '<button class="btn ghost" data-action="copyPrompt">Copy a prompt for an AI chatbot</button></div>' +
-      '<label class="f" for="bankpaste">Or paste bank text here</label><textarea id="bankpaste" style="min-height:70px"></textarea>' +
-      '<div class="row" style="margin-top:6px"><button class="btn ghost small" data-action="addBankPaste">Add pasted bank</button></div></details>';
+    html += '<div class="row"><button class="btn ghost" data-action="newBank" data-kind="default">New bank from the default set</button>' +
+      '<label class="btn ghost" style="cursor:pointer">Load a bank file<input type="file" accept=".json,.txt" data-onchange="bankFile" hidden></label></div>' +
+      '<h3 style="margin-top:18px">Have an AI chatbot write a bank for you</h3><ol class="steps">' +
+      '<li><label for="prompt-target"><b>Choose the longest a typical comment should be:</b></label> ' +
+      '<input id="prompt-target" type="number" min="150" step="10" value="' + esc(UI.promptTarget || 500) + '" class="inline" style="width:100px"> characters. ' +
+      '<span class="small muted">A typical comment has one choice ticked in every category, and two in one category.</span><br>' +
+      '<button class="btn ghost small" style="margin-top:6px" data-action="copyPrompt">Copy the prompt</button></li>' +
+      '<li><b>Paste the prompt into an AI chatbot</b> (Claude, ChatGPT, Gemini or another) and answer its questions about your subject.</li>' +
+      '<li><b>Copy the chatbot\'s whole reply and paste it here.</b> <span class="small muted">It is a block of code (JSON) that starts with [ or {. Copying a little extra text around it is fine.</span>' +
+      '<textarea id="bankpaste" style="min-height:80px;margin-top:6px" aria-label="The chatbot\'s reply"></textarea>' +
+      '<button class="btn ghost small" style="margin-top:6px" data-action="addBankPaste">Add this bank</button></li></ol></details>';
 
     html += '<div class="row end"><button class="btn step" data-action="go" data-step="students"' + (S.students.length ? '' : ' disabled') + '>Next: tick traits for each student</button></div>';
     return html;
+  }
+
+  // Advanced: which categories this class uses, plus a few of its own
+  var MAX_CUSTOM = 3;
+  function advancedHTML(code) {
+    var c = ensureClass(code), b = bankFor(code); if (!b) return '';
+    var mine = b.categories.filter(function (x) { return x.custom === code; });
+    var h = '<details class="adv"' + (UI.advOpen && UI.advOpen[code] ? ' open' : '') + ' data-adv="' + esc(code) + '"><summary>Advanced: choose categories</summary>' +
+      '<p class="small muted">Untick a category to leave it out for this class. You can add up to ' + MAX_CUSTOM + ' of your own; write their choices while ticking in step 2, with "+ Add your own choice".</p><div class="checks">';
+    b.categories.forEach(function (cat) {
+      if (cat.custom && cat.custom !== code) return;
+      var on = c.hidden.indexOf(cat.id) < 0;
+      h += '<label class="check"><input type="checkbox" data-onchange="toggleCat" data-cls="' + esc(code) + '" data-cat="' + esc(cat.id) + '"' + (on ? ' checked' : '') + '> ' + esc(cat.label) +
+        (cat.custom ? ' <span class="small muted">(your own)</span> <button type="button" class="btn danger small" data-action="removeCustom" data-cls="' + esc(code) + '" data-cat="' + esc(cat.id) + '">Remove</button>' : '') + '</label>';
+    });
+    h += '</div>';
+    if (mine.length < MAX_CUSTOM) {
+      h += '<div class="row" style="margin-top:8px"><input type="text" class="inline" style="width:260px" id="custom-' + esc(code) + '" placeholder="e.g. Homework, Leadership, Lab skills" aria-label="New category name">' +
+        '<button type="button" class="btn ghost small" data-action="addCustomCat" data-cls="' + esc(code) + '">Add category</button></div>';
+    }
+    return h + '</details>';
   }
 
   // Bank editor (flexible categories) -------------------------------------------
@@ -387,8 +457,10 @@
     v.errors.forEach(function (m) { h += '<div class="notice bad">Fix: ' + esc(m) + '</div>'; });
     v.warnings.forEach(function (m) { h += '<div class="notice warn">Check: ' + esc(m) + '</div>'; });
     if (!v.errors.length) {
-      var longest = E.longestPossible(b), r = E.generate(demo, b);
-      h += '<p class="small">The longest comment this bank could make is about <b>' + longest + '</b> characters (limit ' + b.meta.max_chars + '), before any shortening.</p>' +
+      var longest = E.longestPossible(b), typical = E.typicalLength(b), r = E.generate(demo, b), lim = b.meta.max_chars;
+      h += '<p class="small">A typical comment (one choice in every category, two in one) comes to about <b>' + typical + '</b> characters at most. ' +
+        (typical > lim ? '<b style="color:var(--bad)">That is over the ' + lim + ' limit</b>, so shorten some wording or untick categories you do not need.' : 'That is within the ' + lim + ' limit.') +
+        ' With everything ticked it could reach about ' + longest + ', and "Shorten to fit" handles that.</p>' +
         '<div class="label">Sample comment</div><div class="notice" style="background:var(--surface-2)">' + esc(r.comment || 'Add some wording to see a sample.') + '</div>';
     }
     el.innerHTML = h;
@@ -453,7 +525,7 @@
     var el = $('#detail'); if (!el) return;
     var st = studentById(S.selected);
     if (!st) { el.innerHTML = '<div class="card muted">Choose a student from the list.</div>'; return; }
-    var bank = bankFor(st.cls), gen = genFor(st);
+    var bank = classBank(st.cls), gen = genFor(st);
     var vis = visibleStudents(), idx = vis.indexOf(st), nxt = vis[idx + 1];
     var gb = function (g, l) { return '<button type="button" class="chip" data-action="setGender" data-g="' + g + '" aria-pressed="' + (st.gender === g) + '">' + l + '</button>'; };
     var h = '<div class="card"><div class="row spread"><div><h3 style="margin:0">' + esc(st.first + ' ' + st.last) + '</h3><span class="muted small">' + esc(st.cls + (st.block ? ' · block ' + st.block : '') + ' · ' + bank.meta.subject_label) + '</span></div>' +
@@ -537,8 +609,8 @@
   function go(step) { S.step = step; UI.editBank = null; save(true); render(); window.scrollTo(0, 0); }
 
   // ── Actions ────────────────────────────────────────────────────────────────
-  function addStudentsFrom(text, defcls) {
-    var r = E.parseStudents(text, defcls);
+  function addStudentsFrom(text, defcls, defblock) {
+    var r = E.parseStudents(text, defcls, defblock);
     if (!r.students.length) { UI.msg = { t: 'warn', m: 'I could not find any names in that. Paste one name per line, for example "Sarah Smith".' }; return; }
     var hadSample = S.students.some(function (s) { return s.sample; });
     if (hadSample) S.students = S.students.filter(function (s) { return !s.sample; });
@@ -549,12 +621,14 @@
       else { n.picks = {}; n.edited = null; n.editedFrom = null; n.useEdited = false; n.review = false; S.students.push(n); added++; }
       ensureClass(n.cls);
     });
-    UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The sample class was removed.' : '.') };
+    UI.msg = { t: 'ok', m: 'Added ' + plural(added, 'student', 'students') + (kept ? ' (' + kept + ' already in the list, ticks kept)' : '') + (hadSample ? '. The made-up students were removed.' : '.') };
   }
 
   function importBanks(text) {
-    var parsed;
-    try { parsed = JSON.parse(text); } catch (e) { UI.msg = { t: 'bad', m: 'That does not look like a bank file. It should be JSON text starting with [ or {.' }; return; }
+    var parsed, t = String(text || '').replace(/```[a-zA-Z]*/g, '').trim();
+    var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
+    if (a >= 0 && z > a) t = t.slice(a, z + 1);
+    try { parsed = JSON.parse(t); } catch (e) { UI.msg = { t: 'bad', m: 'That does not look like the chatbot\'s reply. Copy its whole reply: the part that matters starts with [ or {.' }; return; }
     var arr = Array.isArray(parsed) ? parsed : [parsed], names = [], converted = 0, skipped = 0;
     arr.forEach(function (entry) {
       var src = entry;
@@ -582,17 +656,22 @@
       options: [{ id: uid('o_'), label: 'First choice', text: '[NAME] ...' }] };
   }
 
-  var AI_PROMPT = 'I am a teacher writing end-of-term report comments. Please write me a comment bank as JSON.\n\n' +
-    'First ask me: the subject, the skills students develop (4 to 8 words), the character limit for a comment, and which categories I want. ' +
-    'Useful categories are: approach in class, understanding, effort, standout qualities, next steps, progress, predicted grade, but I may want different ones.\n\n' +
-    'Output only a JSON object in this shape:\n' +
-    '{ "class_codes": ["CODE"],\n  "meta": { "version": "3", "subject_label": "Subject name", "skills_phrase": "...", "max_chars": 500 },\n  "categories": [\n    { "id": "effort", "label": "Effort", "select": "one", "mode": "sentences", "drop": null,\n      "options": [ { "id": "consistent", "label": "Consistent", "text": "[NAME] puts in steady, consistent effort." } ] },\n' +
-    '    { "id": "steps", "label": "Next steps", "select": "many", "max": 3, "mode": "list", "drop": 3, "lead": "[NAME] would benefit from",\n      "options": [ { "id": "read", "label": "Read widely", "text": "reading more widely around the topics studied" } ] }\n  ] }\n\n' +
-    'Rules: select is "one" or "many" (many needs "max"). mode is "sentences" (each choice a full sentence), "list" (choices are phrases joined after "lead", optional "tail") or "first" (use the first choice only). ' +
-    'drop is null (never removed when shortening) or a number, where bigger numbers are removed first. ' +
-    'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Always use the _CAP form at the start of a sentence. ' +
-    'Every sentence must start with [NAME] or a _CAP placeholder and end with a full stop, except list phrases, which have no full stop. ' +
-    'Write in a warm, strengths-based tone, 15 to 30 words per sentence, with no long dashes. Give 3 to 6 choices per category.';
+  function buildPrompt(target) {
+    target = Number(target) > 0 ? Math.round(Number(target)) : 500;
+    return 'I am a teacher writing end-of-term report comments. Please write me a comment bank as JSON.\n\n' +
+      'First ask me: the subject, the skills students develop (4 to 8 words), and which categories I want. ' +
+      'Useful categories are: approach in class, understanding, effort, standout qualities, next steps, progress, predicted grade, but I may want different ones.\n\n' +
+      'Length: a typical comment has one choice ticked in every category and two choices ticked in one category. That typical comment must be no longer than ' + target +
+      ' characters, including the student\'s name, so keep every sentence short enough to fit. Aim for about ' + Math.round(target * 0.9) + '. Set "max_chars" to ' + target + '.\n\n' +
+      'Output only a JSON object in this shape:\n' +
+      '{ "class_codes": ["CODE"],\n  "meta": { "version": "3", "subject_label": "Subject name", "skills_phrase": "...", "max_chars": ' + target + ' },\n  "categories": [\n    { "id": "effort", "label": "Effort", "select": "one", "mode": "sentences", "drop": null,\n      "options": [ { "id": "consistent", "label": "Consistent", "text": "[NAME] puts in steady, consistent effort." } ] },\n' +
+      '    { "id": "steps", "label": "Next steps", "select": "many", "max": 3, "mode": "list", "drop": 3, "lead": "[NAME] would benefit from",\n      "options": [ { "id": "read", "label": "Read widely", "text": "reading more widely around the topics studied" } ] }\n  ] }\n\n' +
+      'Rules: select is "one" or "many" (many needs "max"). mode is "sentences" (each choice a full sentence), "list" (choices are phrases joined after "lead", optional "tail") or "first" (use the first choice only). ' +
+      'drop is null (never removed when shortening) or a number, where bigger numbers are removed first. ' +
+      'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Always use the _CAP form at the start of a sentence. ' +
+      'Every sentence must start with [NAME] or a _CAP placeholder and end with a full stop, except list phrases, which have no full stop. ' +
+      'Write in a warm, strengths-based tone, with no long dashes. Give 3 to 6 choices per category.';
+  }
 
   var actions = {
     go: function (t) { go(t.dataset.step); },
@@ -607,30 +686,82 @@
       UI.classFilter = 'all'; UI.listFilter = 'all';
       S.selected = E.studentId('Alex', 'Rivera', 'SAMPLE', 'A'); go('students');
     },
+    saveNow: function () {
+      save(true);
+      var b = $('#nav [data-action=saveNow]'); flash(b, 'Saved');
+    },
+    fillRandom: function () {
+      S.students = S.students.filter(function (s) { return !s.sample; });
+      var F = ['Amelia', 'Hana', 'Linh', 'Priya', 'Sofia', 'Chloe', 'Mei', 'Aisha', 'Zara', 'Isla', 'Yuna', 'Mia', 'Ananya', 'Grace', 'Leila', 'Thao', 'Ruby', 'Ines', 'Freya', 'Nadia'];
+      var M = ['Liam', 'Minh', 'Arjun', 'Lucas', 'Kenji', 'Omar', 'Ethan', 'Mateo', 'Noah', 'Ravi', 'Jun', 'Felix', 'Daniel', 'Khoa', 'Hugo', 'Samuel', 'Theo', 'Ali', 'Oscar', 'Leo'];
+      var N = ['Alex', 'Jordan', 'Sky', 'Riley', 'Quinn', 'Sam', 'Rowan', 'Kai'];
+      var L = ['Nguyen', 'Tran', 'Smith', 'Patel', 'Kim', 'Garcia', 'Chen', 'Muller', 'Okafor', 'Rossi', 'Tanaka', 'Silva', 'Haddad', 'Novak', 'Le', 'Brown', 'Singh', 'Park', 'Dubois', 'Jensen', 'Wong', 'Ahmed', 'Costa', 'Lee', 'Walker', 'Ito', 'Pham', 'Kowalski', 'Moreau', 'Hassan'];
+      var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+      var classes = [['ENG', 'A'], ['ENG', 'B'], ['MATH', 'C'], ['MATH', 'D'], ['SCI', 'E'], ['SCI', 'F']], added = 0;
+      classes.forEach(function (cb) {
+        var seen = {};
+        while (Object.keys(seen).length < 10) {
+          var r = Math.random(), g = r < 0.45 ? 'F' : r < 0.9 ? 'M' : 'N';
+          var first = pick(g === 'F' ? F : g === 'M' ? M : N), last = pick(L), id = E.studentId(first, last, cb[0], cb[1]);
+          if (seen[id] || studentById(id)) continue;
+          seen[id] = 1;
+          S.students.push({ id: id, first: first, last: last, cls: cb[0], block: cb[1], gender: g, picks: {}, edited: null, editedFrom: null, useEdited: false, review: false, sample: true });
+          added++;
+        }
+        ensureClass(cb[0]);
+      });
+      UI.classFilter = 'all'; UI.listFilter = 'all'; S.selected = null;
+      UI.msg = { t: 'ok', m: 'Added ' + added + ' made-up students: English, Maths and Science, two classes each, in blocks A to F. Adding your own students later removes them.' };
+      save(); render();
+    },
+    toggleCat: function (t) {
+      var c = ensureClass(t.dataset.cls), id = t.dataset.cat;
+      c.hidden = c.hidden.filter(function (x) { return x !== id; });
+      if (!t.checked) c.hidden.push(id);
+      UI.advOpen = UI.advOpen || {}; UI.advOpen[t.dataset.cls] = true;
+      save();
+    },
+    addCustomCat: function (t) {
+      var code = t.dataset.cls, inp = $('#custom-' + code), name = inp ? inp.value.trim() : '';
+      UI.advOpen = UI.advOpen || {}; UI.advOpen[code] = true;
+      if (!name) { UI.msg = { t: 'warn', m: 'Type a name for the new category first, for example Homework.' }; render(); return; }
+      var b = bankFor(code);
+      var cat = { id: uid('c_'), label: name, select: 'many', max: 2, mode: 'sentences', lead: '', tail: '', drop: 6, combos: {}, options: [], custom: code };
+      b.categories.push(cat);
+      Object.keys(S.classes).forEach(function (k) { if (k !== code && S.classes[k].bankId === b.id) ensureClass(k).hidden.push(cat.id); });
+      UI.msg = { t: 'ok', m: '"' + name + '" added for ' + code + '. Write its choices while ticking in step 2, with "+ Add your own choice".' };
+      save(); render();
+    },
+    removeCustom: function (t) {
+      if (!confirmClick(t, 'rmcustom' + t.dataset.cat)) return;
+      var b = bankFor(t.dataset.cls), id = t.dataset.cat;
+      b.categories = b.categories.filter(function (c) { return c.id !== id; });
+      Object.keys(S.classes).forEach(function (k) { S.classes[k].hidden = (S.classes[k].hidden || []).filter(function (x) { return x !== id; }); });
+      UI.advOpen = UI.advOpen || {}; UI.advOpen[t.dataset.cls] = true;
+      save(); render();
+    },
     startOwn: function () {
       S.students = S.students.filter(function (s) { return !s.sample; });
       go('class');
     },
     addStudents: function () {
-      addStudentsFrom($('#paste').value, $('#defcls').value);
+      addStudentsFrom($('#paste').value, $('#defcls').value, $('#defblock').value);
       save(); render();
     },
-    setBank: function (t) { ensureClass(t.dataset.cls).bankId = t.value; save(); render(); },
+    setBank: function (t) { var c = ensureClass(t.dataset.cls); c.bankId = t.value; c.hidden = othersCustom(bankById(t.value), t.dataset.cls); save(); render(); },
     editBank: function (t) { UI.editBank = t.dataset.id; render(); window.scrollTo(0, 0); },
     closeBank: function () { UI.editBank = null; render(); },
     copyBankFor: function (t) {
       var code = t.dataset.cls, src = bankFor(code), n = JSON.parse(JSON.stringify(src));
-      n.id = uid('b_'); delete n.bundledKey; n.meta.subject_label = src.meta.subject_label + ' (' + code + ')'; n.class_codes = [code];
+      n.id = uid('b_'); delete n.bundledKey; delete n.seedHash; n.meta.subject_label = src.meta.subject_label + ' (' + code + ')'; n.class_codes = [code];
       S.banks.push(n); ensureClass(code).bankId = n.id; UI.editBank = n.id;
       UI.msg = { t: 'ok', m: 'Made a separate copy for ' + code + '. Changes here only affect that class.' }; save(); render();
     },
-    newBank: function (t) {
-      var base = null;
-      if (t && t.dataset.kind === 'default') {
-        var src = S.banks.filter(function (b) { return b.bundledKey; })[0] || S.banks[0];
-        if (src) { base = JSON.parse(JSON.stringify(src)); delete base.bundledKey; base.meta.subject_label = 'My bank'; base.class_codes = []; }
-      }
-      var n = E.normaliseBank(base || { meta: { subject_label: 'My new bank' }, categories: [newCategory()] }); n.id = uid('b_');
+    newBank: function () {
+      var src = defaultBank(), base = JSON.parse(JSON.stringify(src));
+      delete base.bundledKey; delete base.seedHash; base.meta.subject_label = 'My bank'; base.class_codes = [];
+      base.categories = base.categories.filter(function (c) { return !c.custom; });
+      var n = E.normaliseBank(base); n.id = uid('b_');
       S.banks.push(n); UI.editBank = n.id; save(); render(); window.scrollTo(0, 0);
     },
     downloadBank: function (t) {
@@ -644,7 +775,7 @@
       save(); render();
     },
     addBankPaste: function () { importBanks($('#bankpaste').value); save(); render(); },
-    copyPrompt: function (t) { copyText(AI_PROMPT).then(function () { flash(t, 'Copied'); }); },
+    copyPrompt: function (t) { var v = $('#prompt-target'); UI.promptTarget = v ? v.value : 500; copyText(buildPrompt(UI.promptTarget)).then(function () { flash(t, 'Copied'); }); },
     backup: function () {
       S.lastBackup = Date.now(); S.dirty = false; save(true);
       download('report-comments-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'rcg2', v: 1, state: S }, null, 2));
@@ -685,7 +816,7 @@
       if (S.step === 'students') { renderList(); renderDetail(); } else render();
     },
     shorten: function (t) {
-      var st = studentById(t.dataset.id), gen = genFor(st), r = E.generate(st, bankFor(st.cls), { trim: true });
+      var st = studentById(t.dataset.id), gen = genFor(st), r = E.generate(st, classBank(st.cls), { trim: true });
       st.edited = r.comment; st.editedFrom = gen.comment; st.useEdited = true; save(); renderList(); renderDetail();
       UI.msg = null;
       var d = $('#detail'); if (d && r.dropped.length) d.insertAdjacentHTML('afterbegin', '<div class="notice warn">Shortened by removing: ' + esc(r.dropped.join('; ')) + '.</div>');
@@ -735,10 +866,11 @@
 
   var changes = {
     setBank: actions.setBank,
+    toggleCat: function (t) { actions.toggleCat(t); },
     csvFile: function (t) {
       var f = t.files[0]; if (!f) return;
       var r = new FileReader();
-      r.onload = function () { addStudentsFrom(String(r.result), $('#defcls') ? $('#defcls').value : ''); save(); render(); };
+      r.onload = function () { addStudentsFrom(String(r.result), $('#defcls') ? $('#defcls').value : '', $('#defblock') ? $('#defblock').value : ''); save(); render(); };
       r.readAsText(f);
     },
     bankFile: function (t) {
