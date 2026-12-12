@@ -222,6 +222,7 @@ The website should orient students and let them move from the whole-project map 
 ### Navigation and fun material
 
 - Keep a clear Project Map / Today / 1990–2015 Intro / current sprint path.
+- Student pages carry only student-facing resources; keep teacher resources (e.g. C3 Inquiry Design Model) off them and keep resource lists short.
 - Preserve side links to the existing music playlists, Gibbons, Guestbook, Kitty Maze, Mandelbrot, 90s web references, and SkiFree. These are the “90s Detour” and should remain a playful side journey, not interrupt assessment instructions.
 - The current `nav.js` has a hard-coded `/moa26/` deployment base and links out to `/moa/...` for existing fun and research content. If changing deployment paths, make local preview and deployed paths work.
 - Keep the Today page easy for the teacher to update. Do not add Firebase or a CMS unless asked and the hosting setup is known.
