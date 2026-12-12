@@ -25,6 +25,7 @@ The GitHub Pages repo for **unisam.nz** — a teacher-built site for IB students
   ibnews/                 ← IB News Finder (Cloudflare Worker + frontend)
   ratibro/                ← IB Finance revision app (Firebase auth + Firestore)
   moa/                    ← MOA: Modern Origin Archive (retro Windows 9x aesthetic)
+  moa26/                  ← MOA26: pilot redesign of the FMW 1990-2015 inquiry as history + design thinking (5 sprints, checkpoints A/B/C). Static; read its CLAUDE.md. Leave moa/ untouched until Sam decides to migrate
   fmwskills/              ← FMW skills-sequencing planning docs + collaborative Kanban tool (Firebase, see CLAUDE.md inside)
   longcut/                ← Quiet-route A* pathfinder (Leaflet + OSM, single HTML)
   turtle/                 ← Turtle Artist: kids' turtle-graphics tool (single HTML, see CLAUDE.md inside)
