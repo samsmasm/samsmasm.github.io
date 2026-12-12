@@ -196,6 +196,11 @@ Do not re-open settled decisions without a reason. Resolve these when the teache
 - How much prototyping versus polishing is expected, and whether physical/digital products require different criteria.
 - Exact AI policy: allowed production uses, prohibited uses, disclosure, and how to assess student authorship/process.
 
+### Site content (raised 2026-12-12)
+
+- Does the Class 3/4 sourcing wording (who made it, when, why, what it can and can't tell me, can I trust it) match how Sam teaches sourcing?
+- Should Checkpoint A state a length or format (for example about 300 words)? It currently says the teacher will confirm.
+
 ### Assessment and standards
 
 - Confirm local markbook standards. C3 is a tentative reference only.
@@ -209,9 +214,9 @@ Do not re-open settled decisions without a reason. Resolve these when the teache
 
 The website should orient students and let them move from the whole-project map to today's task and the current sprint, with the assessment gates and history thread always visible.
 
-1. **Project Map (`index.html`)** — short front door (Sam found the first version overwhelming, 2026-12-12). Only: the big question in one sentence; an inline-SVG doodle of the five-sprint route in an early-90s soda-ad style (thick wobbly outlines via an feTurbulence filter, neon pink/teal/yellow/lime fills, Memphis zigzags, triangles and dots, flags A/B/C on the road, and an ORIGINAL mascot: round-headed kid with a zigzag cap, big sneakers and a sketchbook pointing along the road; never draw Fido Dido or use 7 Up branding); three small A/B/C boxes; two big buttons (Today, Start Sprint 1); topic and approval rules in a collapsed `<details>`. The SVG has role="img" with title/desc; an ordered list of the sprints sits under it, screen-reader-only on desktop and shown as a vertical doodle road below 640px (the SVG is hidden there). The mascot bobs gently; off under prefers-reduced-motion.
+1. **Project Map (`index.html`)** — short front door (Sam found the first version overwhelming, 2026-12-12). Only: the big question in one sentence; the vertical clickable map (below); two big buttons (Today, Start Sprint 1); topic and approval rules in a collapsed `<details>`. The A/B/C boxes were dropped: the checkpoints are stops on the map.
 2. **1990–2015 Intro (`nineties/index.html`)** — the period material moved off the Project Map: the four chapters (Reset, Dream, Shift, Re-order) with soundtracks, artifact prompts (notice, wonder, what changed, who lived through it), topic sparks, and a link on to Sprint 1. Linked from the nav (between Project Map and Sprint 1), the Project Map, Today and Sprint 1.
-- **The map is clickable (2026-12-12, Sam: "it really is a map that holds it all together").** The SVG uses `role="group"` with SVG `<a>` links: sprint stops 1–2 go to `sprint1/` and `sprint2/`; class markers 1–4 (small numbered circles on the road) go to `sprint1/#class1`, `#class2`, `sprint2/#class3`, `#class4`; flag A goes to `sprint2/#checkpoint-a`. Flags sit at the END of their sprint (A before stop 3, B before stop 4, C at the road's end). Everything not built yet (stops 3–5, classes 5–11, flags B and C) is a plain `<g class="soon">`: dimmed, dashed, with a "(coming soon)" title tooltip and no link. When a sprint page is built, turn its `<g class="soon">` pieces into `<a class="hot">` and add the same links to the phone list (`.route-list`, with `.sub` class links) and the A/B/C boxes. viewBox is 0 0 1000 500.
+- **The map is a vertical road you walk down (rebuilt 2026-12-12 after Sam found the small SVG markers not clickable).** It is an HTML `<ol class="vstops">` of real `<a class="hit">` links, alternating left/right (`pos-l`, `pos-r`, `pos-c`). `nav.js` draws the doodle road (black edge, teal fill, white dashes) as an SVG path through the centre of every `.node`, and redraws on resize; links work without JS. Order: start stop (our ORIGINAL mascot, the round-headed zigzag-cap kid, with the bubble "Let me tell you about the old days…", links to `nineties/`; Sam asked for Fido Dido saying it, but Fido Dido is 7 Up's character, so never draw him or use 7 Up branding), Sprint 1 banner, Classes 1–2, Sprint 2, Classes 3–4, Checkpoint A, Sprint 3, Classes 5–6, Checkpoint B, Sprint 4, Classes 7–9, Sprint 5, Classes 10–11, Checkpoint C, finish line "Share it!". Built and linked: the 90s, Sprints 1–2, Classes 1–4 (`#classN`), Checkpoint A (`sprint2/#checkpoint-a`). Everything else is `<li class="stop soon">` with a `title` tooltip: dashed, greyed, no link. Class titles for 5–11 are provisional, taken from §4. When a sprint page is built, change its `<span class="hit">` to `<a class="hit" href=… aria-label=…>` and drop `soon` and the "coming soon" text. Doodles (zigzags, triangles, dots) are absolutely positioned `.doodle` SVGs with `pointer-events: none`. Nodes are at least 46px; focus shows a dashed blue outline; the mascot bob is off under prefers-reduced-motion. Test clicks by really clicking in a browser.
 3. **Today (`today/index.html`)** — quick class landing page. Current implementation is a static editable sample, not Firebase-connected. It should identify current sprint/class, task, materials, what to save/submit, and link to the full sprint guide.
 4. **Sprint 1 (`sprint1/index.html`)** — classes 1–2 as separate sections `#class1` (Explore the period) and `#class2` (Focus the inquiry), each with Today, Steps, Save and at most three Help links, plus a jump bar. The LoC and Reading Like a Historian links stay (in the class sections) until Sam decides on them.
 5. **Sprint 2 (`sprint2/index.html`)** — built 2026-12-12. `#class3` Find and check your sources (source check card table: who, when, why, what it can and can't tell me, trust; context), `#class4` Build your claim (corroborate, change and continuity before/after table, claim-evidence-reasoning table, uncertainty), `#checkpoint-a` (hand-in checklist from §5 A, "what good looks like", NoodleTools check-in). Scaffolds are inline tables, not outside links. No grades, weights or rubric levels: those are still open.
@@ -243,6 +248,8 @@ The currently implemented skin is in `style.css`; it applies tiled teal dots, si
 
 ## 10. Current file inventory and implementation constraints
 
+- **Publishing: Sam's standing rule (2026-12-12): push moa26 changes straight to `main` without asking.** Still check desktop and phone widths and links first, and bump the `?v=` cache-buster when style.css or nav.js changes.
+
 - `index.html` — short Project Map: big question, inline-SVG route doodle (with list fallback), A/B/C boxes, Today and Sprint 1 buttons, collapsed rules.
 - `nineties/index.html` — 1990–2015 Intro: period chapters, artifact prompts, topic sparks.
 - `today/index.html` — static editable Today sample; no Firebase dependency.
@@ -260,7 +267,7 @@ Keep the site simple and static unless a concrete requirement calls for more. Us
 
 1. Finish the 90s visual layer deliberately: consider a compact browser toolbar, a few small badge graphics/tiles, and period-appropriate details; inspect at desktop and mobile sizes for readability.
 2. ~~Build the Sprint 2 guide and Checkpoint A checklist~~ (done 2026-12-12; a rubric still waits on the open assessment decisions).
-3. Build Sprint 3 (and switch its map pieces from "coming soon" to links) with teacher-approved, privacy-aware fieldwork scaffolds and Checkpoint B.
+3. Build Sprint 3 (and switch its map stops from `soon` spans to links) with teacher-approved, privacy-aware fieldwork scaffolds and Checkpoint B.
 4. Build Sprint 4 with the creativity/remix session, explicit tool teaching, and low-fidelity prototype planner.
 5. Build Sprint 5 with audience testing, revision evidence, and reflection for Checkpoint C.
 6. Add needed printable/downloadable resources and connect them to their sprint pages.

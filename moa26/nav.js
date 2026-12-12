@@ -47,6 +47,31 @@
       clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
     tick(); setInterval(tick, 30000);
+    // Project Map: draw the doodle road through the centre of every stop's .node
+    const vmap = document.getElementById('vmap');
+    if (vmap) {
+      const road = vmap.querySelector('.vroad');
+      const draw = () => {
+        const box = vmap.getBoundingClientRect();
+        const pts = [...vmap.querySelectorAll('.vstops .node')].map(n => {
+          const r = n.getBoundingClientRect();
+          return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
+        });
+        if (pts.length < 2) return;
+        let d = 'M' + pts[0][0] + ',' + pts[0][1];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+          const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+          const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          d += ' C' + c1.join(',') + ' ' + c2.join(',') + ' ' + p2.join(',');
+        }
+        road.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+      };
+      draw();
+      if ('ResizeObserver' in window) new ResizeObserver(draw).observe(vmap);
+      window.addEventListener('load', draw);
+    }
+
     // MOA logo from /moa: spins once on load, then once a minute (steps(8), like /moa). Click goes to the Project Map.
     const logo = document.querySelector('.site-logo');
     if (logo) {
