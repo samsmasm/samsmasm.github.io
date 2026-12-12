@@ -9,7 +9,10 @@
     { slug: '', label: '🗺 Project Map' },
     { slug: 'nineties', label: '📼 1990–2015 Intro' },
     { slug: 'sprint1', label: '🚀 Sprint 1: Launch' },
-    { slug: 'sprint2', label: '🔎 Sprint 2: History' }
+    { slug: 'sprint2', label: '🔎 Sprint 2: History' },
+    { slug: 'sprint3', label: '👂 Sprint 3: Audience' },
+    { slug: 'sprint4', label: '💡 Sprint 4: Prototype' },
+    { slug: 'sprint5', label: '📣 Sprint 5: Test' }
   ];
   const fun = [
     { label: '🎵 Music Playlists', href: '/moa/music/' },
@@ -71,6 +74,18 @@
       if ('ResizeObserver' in window) new ResizeObserver(draw).observe(vmap);
       window.addEventListener('load', draw);
     }
+
+    // Open a closed <details> when a link points at it (or at something inside it)
+    const openTarget = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      let el = t;
+      while (el) { if (el.tagName === 'DETAILS') el.open = true; el = el.parentElement; }
+      t.scrollIntoView();
+    };
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
 
     // MOA logo from /moa: spins once on load, then once a minute (steps(8), like /moa). Click goes to the Project Map.
     const logo = document.querySelector('.site-logo');
