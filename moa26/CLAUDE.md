@@ -247,6 +247,7 @@ The currently implemented skin is in `style.css`; it applies tiled teal dots, si
 - `today/index.html` — static editable Today sample; no Firebase dependency.
 - `sprint1/index.html` — detailed first two classes and starter resources.
 - `style.css` — shared retro skin and responsive layout.
+- Cache: unisam.nz serves CSS/JS through Cloudflare with a 4-hour cache, so every page links `style.css?v=…` and `nav.js?v=…`. Whenever you change either file, bump the `?v=` value on all pages (first 8 chars of `cat style.css nav.js | shasum`), or students get new HTML with old CSS.
 - `nav.js` — nav links (Today, Project Map, 1990–2015 Intro, Sprint 1), local clock, adjustable text size, and 90s detour links.
 - `CLAUDE.md` — this complete handoff.
 
