@@ -7,7 +7,6 @@ V = sys.argv[1]
 ROOT = 'moa26'
 
 STAGES = [
-    ('ask', 'ASK', '❓', '#ff2e93'),
     ('investigate', 'INVESTIGATE', '🔍', '#ffe600'),
     ('empathise', 'EMPATHISE', '👂', '#19d3c5'),
     ('define', 'DEFINE', '🎯', '#b6ff2e'),
@@ -105,13 +104,13 @@ SPRINTS = []
 
 # ---------------- Sprint 1 ----------------
 SPRINTS.append(dict(
-    n=1, slug='sprint1', title='Launch and Focus', icon='🚀', stages=['ask'], classes='1–2',
+    n=1, slug='sprint1', title='Launch and Focus', icon='🚀', stages=['investigate'], classes='1–2',
     marquee='SPRINT 1 • CLASSES 1–2 • NOTICE • WONDER • WHAT CHANGED? • ASK A REAL QUESTION',
-    where='Stage 1 of 8: <strong>ASK</strong>. You start with the past, not with a product.',
+    where='Stage 1 of 7: <strong>INVESTIGATE</strong>, part 1: ask a real question. You start with the past, not with a product.',
     byend=['An approved topic about a change from 1990–2015', 'A research question and 3–4 supporting questions', 'Your first source in NoodleTools'],
     pre='',
     classes_list=[
-        dict(n=1, stage='ask', title='Explore the period',
+        dict(n=1, stage='investigate', title='Explore the period',
              goal='Find changes from 1990–2015 that you’re curious about.',
              steps=['Look at the artifacts in class and in the ' + L('../nineties/', '1990–2015 Intro') + '.',
                     'For each one, before reading the caption, write: <em>I notice… I wonder… What changed?</em>',
@@ -120,7 +119,7 @@ SPRINTS.append(dict(
              save='Your notice/wonder notes and your exit note, in your project document.',
              help=[ul(['📼 ' + L('../nineties/', '1990–2015 Intro') + ': four chapters and topic sparks',
                        '📜 ' + EXT('https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/guides/?reload=no', 'Library of Congress: Primary Source Analysis Tool')], 'res-list')]),
-        dict(n=2, stage='ask', title='Focus the inquiry',
+        dict(n=2, stage='investigate', title='Focus the inquiry',
              goal='Turn your curiosity into a question that evidence can answer.',
              steps=['Look at the five worked examples (in Help). Pick a topic, or propose your own for teacher approval.',
                     'Write one research question about a <em>change</em>: what changed, how, why, or for whom.',
@@ -138,7 +137,7 @@ SPRINTS.append(dict(
 SPRINTS.append(dict(
     n=2, slug='sprint2', title='Establish the History', icon='🔎', stages=['investigate'], classes='3–4',
     marquee='SPRINT 2 • CLASSES 3–4 • WHO MADE IT? WHEN? WHY? • DO TWO SOURCES AGREE? • CLAIM + EVIDENCE + REASONING • CHECKPOINT A',
-    where='Stage 2 of 8: <strong>INVESTIGATE</strong>. This is the history your whole project stands on.',
+    where='Stage 1 of 7: <strong>INVESTIGATE</strong>, part 2: find the evidence. This is the history your whole project stands on.',
     byend=['3+ checked sources in NoodleTools', 'A claim about your change, backed by evidence', 'Checkpoint A handed in'],
     pre='',
     classes_list=[
@@ -204,7 +203,7 @@ GATE = '''
 SPRINTS.append(dict(
     n=3, slug='sprint3', title='Empathise and Define', icon='👂', stages=['empathise', 'define'], classes='5–6',
     marquee='SPRINT 3 • CLASSES 5–6 • LISTEN • HEARD OR ASSUMED? • WHAT DO THEY NEED? • CHECKPOINT B',
-    where='Stages 3–4 of 8: <strong>EMPATHISE</strong> then <strong>DEFINE</strong>. Your history meets real people.',
+    where='Stages 2–3 of 7: <strong>EMPATHISE</strong> then <strong>DEFINE</strong>. Your history meets real people.',
     byend=['Real evidence about what your audience knows and needs', 'A need statement linked to your history claim', 'Checkpoint B handed in'],
     pre=GATE,
     classes_list=[
@@ -270,7 +269,7 @@ MENU = tool('🎁 Product ideas (inspiration, not a list to copy)',
 SPRINTS.append(dict(
     n=4, slug='sprint4', title='Ideate and Prototype', icon='💡', stages=['ideate', 'prototype'], classes='7–9',
     marquee='SPRINT 4 • CLASSES 7–9 • LOTS OF IDEAS • REMIX • CHOOSE • MAKE IT ROUGH, MAKE IT TESTABLE',
-    where='Stages 5–6 of 8: <strong>IDEATE</strong> then <strong>PROTOTYPE</strong>. Keep your history claim in view.',
+    where='Stages 4–5 of 7: <strong>IDEATE</strong> then <strong>PROTOTYPE</strong>. Keep your history claim in view.',
     byend=['Lots of ideas, and one chosen with reasons', 'A rough prototype your audience can try', 'Every fact in it backed by your sources'],
     pre='\n      <div class="pre-tools">' + MENU + '</div>',
     classes_list=[
@@ -315,7 +314,7 @@ SPRINTS.append(dict(
 SPRINTS.append(dict(
     n=5, slug='sprint5', title='Test and Reflect', icon='📣', stages=['test', 'reflect'], classes='10–11',
     marquee='SPRINT 5 • CLASSES 10–11 • WATCH THEM USE IT • WHAT DID THEY DO? • BEFORE → AFTER → BECAUSE • SHARE IT!',
-    where='Stages 7–8 of 8: <strong>TEST</strong> then <strong>REFLECT &amp; SHARE</strong>. The finish line.',
+    where='Stages 6–7 of 7: <strong>TEST</strong> then <strong>REFLECT &amp; SHARE</strong>. The finish line.',
     byend=['Test evidence from real people in your audience', 'One revision, explained with evidence', 'Checkpoint C handed in'],
     pre='',
     classes_list=[
