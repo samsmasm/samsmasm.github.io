@@ -209,18 +209,19 @@ Do not re-open settled decisions without a reason. Resolve these when the teache
 
 The website should orient students and let them move from the whole-project map to today's task and the current sprint, with the assessment gates and history thread always visible.
 
-1. **Project Map (`index.html`)** — front door. Show purpose/question, 1990–2015 period map, five-sprint route, A/B/C checkpoints, topic/approval reminders, and links to Today and Sprint 1.
-2. **Today (`today/index.html`)** — quick class landing page. Current implementation is a static editable sample, not Firebase-connected. It should identify current sprint/class, task, materials, what to save/submit, and link to the full sprint guide.
-3. **Sprint 1 (`sprint1/index.html`)** — detailed guide for classes 1–2: artifact exploration, topic/question formation, source planning, topic approval, resources, and saved evidence.
-4. **Sprint 2 page (planned)** — classes 3–4 and Checkpoint A; historical method lessons, source/evidence scaffolds, rubric/checklist.
-5. **Sprint 3 page (planned)** — classes 5–6 and Checkpoint B; fieldwork safety/approval, persona/journey/need definition, evidence templates.
-6. **Sprint 4 page (planned)** — classes 7–9; creativity/remix session, concept selection, prototype templates, audience/history criteria.
-7. **Sprint 5 page (planned)** — classes 10–11 and Checkpoint C; test protocol, feedback capture, revision record, presentation/reflection.
-8. **Resource/tool pages or downloads (planned as needed)** — NoodleTools/source help; interview and observation guide; persona/journey; value proposition/pain-gain; creativity/remix; prototype/test; reflection and assessment criteria. Reuse existing `/moa` guides where appropriate without assuming they are part of this local pilot.
+1. **Project Map (`index.html`)** — short front door (Sam found the first version overwhelming, 2026-12-12). Only: the big question in one sentence; an inline-SVG doodle of the five-sprint route in an early-90s soda-ad style (thick wobbly outlines via an feTurbulence filter, neon pink/teal/yellow/lime fills, Memphis zigzags, triangles and dots, flags A/B/C on the road, and an ORIGINAL mascot: round-headed kid with a zigzag cap, big sneakers and a sketchbook pointing along the road; never draw Fido Dido or use 7 Up branding); three small A/B/C boxes; two big buttons (Today, Start Sprint 1); topic and approval rules in a collapsed `<details>`. The SVG has role="img" with title/desc; an ordered list of the sprints sits under it, screen-reader-only on desktop and shown as a vertical doodle road below 640px (the SVG is hidden there). The mascot bobs gently; off under prefers-reduced-motion.
+2. **1990–2015 Intro (`nineties/index.html`)** — the period material moved off the Project Map: the four chapters (Reset, Dream, Shift, Re-order) with soundtracks, artifact prompts (notice, wonder, what changed, who lived through it), topic sparks, and a link on to Sprint 1. Linked from the nav (between Project Map and Sprint 1), the Project Map, Today and Sprint 1.
+3. **Today (`today/index.html`)** — quick class landing page. Current implementation is a static editable sample, not Firebase-connected. It should identify current sprint/class, task, materials, what to save/submit, and link to the full sprint guide.
+4. **Sprint 1 (`sprint1/index.html`)** — detailed guide for classes 1–2: artifact exploration, topic/question formation, source planning, topic approval, resources, and saved evidence.
+5. **Sprint 2 page (planned)** — classes 3–4 and Checkpoint A; historical method lessons, source/evidence scaffolds, rubric/checklist.
+6. **Sprint 3 page (planned)** — classes 5–6 and Checkpoint B; fieldwork safety/approval, persona/journey/need definition, evidence templates.
+7. **Sprint 4 page (planned)** — classes 7–9; creativity/remix session, concept selection, prototype templates, audience/history criteria.
+8. **Sprint 5 page (planned)** — classes 10–11 and Checkpoint C; test protocol, feedback capture, revision record, presentation/reflection.
+9. **Resource/tool pages or downloads (planned as needed)** — NoodleTools/source help; interview and observation guide; persona/journey; value proposition/pain-gain; creativity/remix; prototype/test; reflection and assessment criteria. Reuse existing `/moa` guides where appropriate without assuming they are part of this local pilot.
 
 ### Navigation and fun material
 
-- Keep a clear Project Map / Today / current sprint path.
+- Keep a clear Project Map / Today / 1990–2015 Intro / current sprint path.
 - Preserve side links to the existing music playlists, Gibbons, Guestbook, Kitty Maze, Mandelbrot, 90s web references, and SkiFree. These are the “90s Detour” and should remain a playful side journey, not interrupt assessment instructions.
 - The current `nav.js` has a hard-coded `/moa26/` deployment base and links out to `/moa/...` for existing fun and research content. If changing deployment paths, make local preview and deployed paths work.
 - Keep the Today page easy for the teacher to update. Do not add Firebase or a CMS unless asked and the hosting setup is known.
@@ -240,11 +241,12 @@ The currently implemented skin is in `style.css`; it applies tiled teal dots, si
 
 ## 10. Current file inventory and implementation constraints
 
-- `index.html` — project map; five-sprint route and checkpoint overview.
+- `index.html` — short Project Map: big question, inline-SVG route doodle (with list fallback), A/B/C boxes, Today and Sprint 1 buttons, collapsed rules.
+- `nineties/index.html` — 1990–2015 Intro: period chapters, artifact prompts, topic sparks.
 - `today/index.html` — static editable Today sample; no Firebase dependency.
 - `sprint1/index.html` — detailed first two classes and starter resources.
 - `style.css` — shared retro skin and responsive layout.
-- `nav.js` — nav links, local clock, adjustable text size, and 90s detour links.
+- `nav.js` — nav links (Today, Project Map, 1990–2015 Intro, Sprint 1), local clock, adjustable text size, and 90s detour links.
 - `CLAUDE.md` — this complete handoff.
 
 Keep the site simple and static unless a concrete requirement calls for more. Use semantic HTML, descriptive links, readable contrast, and responsive behavior. Avoid new dependencies. When adding a page, reuse shared styles/navigation, update the project map and navigation, and keep checkpoint/assessment language consistent with this document.

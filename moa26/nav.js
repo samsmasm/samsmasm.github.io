@@ -7,6 +7,7 @@
   const pages = [
     { slug: 'today', label: '📅 Today' },
     { slug: '', label: '🗺 Project Map' },
+    { slug: 'nineties', label: '📼 1990–2015 Intro' },
     { slug: 'sprint1', label: '🚀 Sprint 1: Launch' }
   ];
   const fun = [
