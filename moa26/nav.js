@@ -5,7 +5,6 @@
   const base = at >= 0 ? path.slice(0, at) + marker : '/moa26/';
   const current = at >= 0 ? path.slice(at + marker.length).replace(/index\.html$/, '').replace(/\/$/, '') : '';
   const pages = [
-    { slug: 'today', label: '📅 Today' },
     { slug: '', label: '🗺 Project Map' },
     { slug: 'nineties', label: '📼 1990–2015 Intro' },
     { slug: 'sprint1', label: '🚀 Sprint 1: Launch' },

@@ -379,7 +379,7 @@ def page(sp):
   <link rel="stylesheet" href="../style.css?v={V}">
 </head>
 <body>
-<div class="taskbar"><span class="taskbar-title">MOA26: Modern Origin Archive</span><a class="taskbar-link" href="../today/">📅 Today</a><a class="taskbar-link" href="../">🗺 Project Map</a>{prev_link}<span id="taskbar-clock" class="taskbar-clock">00:00</span></div>
+<div class="taskbar"><span class="taskbar-title">MOA26: Modern Origin Archive</span><a class="taskbar-link" href="../">🗺 Project Map</a>{prev_link}<span id="taskbar-clock" class="taskbar-clock">00:00</span></div>
 <div class="marquee-bar"><marquee>{sp['marquee']}</marquee></div>
 <div class="badge-strip" aria-label="MOA26 site badges"><span class="pixel-badge badge-pink">MOA26<br>HISTORY WEB</span><span class="pixel-badge badge-blue">MADE OF<br>QUESTIONS</span><span class="pixel-badge badge-yellow">UNDER<br>CONSTRUCTION</span></div>
 <div class="layout">
