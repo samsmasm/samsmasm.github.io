@@ -46,6 +46,19 @@
       clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
     tick(); setInterval(tick, 30000);
+    // MOA logo from /moa: spins once on load, then once a minute (steps(8), like /moa). Click goes to the Project Map.
+    const logo = document.querySelector('.site-logo');
+    if (logo) {
+      const img = document.createElement('img');
+      img.src = base + 'moa.png';
+      img.alt = 'MOA26: Modern Origin Archive, go to the Project Map';
+      img.className = 'moa-logo';
+      img.width = 140; img.height = 138;
+      const spin = () => { img.classList.remove('spinning'); void img.offsetWidth; img.classList.add('spinning'); };
+      spin(); setInterval(spin, 60000);
+      img.addEventListener('click', () => { window.location.href = base; });
+      logo.prepend(img);
+    }
     const size = document.getElementById('text-size');
     if (size) {
       let fs = Number(localStorage.getItem('moa26-fontsize')) || 16;
