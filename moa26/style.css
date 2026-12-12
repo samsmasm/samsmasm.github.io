@@ -215,11 +215,28 @@ h2::before { color: #f90; }
 .route-svg { display: block; width: 100%; height: auto; }
 .route-svg text { font-family: "Arial Black", Arial, sans-serif; text-anchor: middle; }
 .route-headline { font-size: 40px; fill: #ffe600; stroke: #111; stroke-width: 3px; paint-order: stroke; letter-spacing: 2px; }
-.route-svg .labels rect { stroke: #111; stroke-width: 3px; }
-.route-svg .labels text { font-size: 13px; fill: #111; }
-.route-svg .labels text.small { font: bold 12px "Courier New", monospace; fill: #740078; }
-.route-svg .stop-nums text { font-size: 30px; fill: #111; }
-.route-svg .flag-letters text { font-size: 17px; fill: #111; }
+.route-svg .lab { stroke: #111; stroke-width: 3px; }
+.route-svg .lab-t { font-size: 13px; fill: #111; }
+.route-svg text.small { font: bold 12px "Courier New", monospace; fill: #740078; }
+.route-svg .stop-num { font-size: 30px; fill: #111; }
+.route-svg .flag-letter { font-size: 15px; fill: #111; }
+.route-svg .classes .dot { fill: #fff; stroke: #111; stroke-width: 3px; }
+.route-svg .classes text { font: bold 14px Arial, sans-serif; fill: #111; }
+.route-svg .classes text.two { font-size: 11px; }
+.route-svg .soon { opacity: .5; }
+.route-svg .soon .dot { stroke-dasharray: 4 3; }
+.route-svg a.hot { cursor: pointer; }
+.route-svg a.hot:hover .dot, .route-svg a.hot:focus .dot { fill: #ffe600; }
+.route-svg a.hot:hover .lab, .route-svg a.hot:focus .lab { fill: #ffff99; }
+.route-svg a.hot:hover .flagface, .route-svg a.hot:focus .flagface { fill: #ff2e93; }
+.route-svg a.hot:focus { outline: none; }
+.route-svg a.hot:focus-visible .dot, .route-svg a.hot:focus-visible .lab, .route-svg a.hot:focus-visible circle[stroke] { stroke: #0000ee; stroke-width: 6px; }
+.route-svg a.hot:focus-visible .flagface { stroke: #0000ee; stroke-width: 6px; }
+.route-cap { margin: 4px 2px 0; color: var(--muted); font: 12px "Courier New", monospace; }
+.route-list .sub { display: block; margin-top: 4px; }
+.route-list .sub a { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; min-height: 34px; color: #00e; background: #fff; border: 2px outset #ddd; font: bold 13px Arial, sans-serif; }
+.route-list .soon-li { opacity: .6; }
+.route-list .soon-li::before { border-style: dashed !important; }
 .route-svg .bubble-text { font-size: 20px; fill: #ff2e93; }
 .mascot { transform-box: view-box; animation: bob 2.8s ease-in-out infinite; }
 .point-arm { transform-origin: 112px 276px; animation: point 2.8s ease-in-out infinite; }
@@ -245,10 +262,35 @@ details.rules ul { margin: 0; padding: 0 14px 10px 32px; }
   .route-list li:last-child { border-left-color: transparent; padding-bottom: 4px; }
   .route-list li::before { content: counter(stop); position: absolute; left: -26px; top: 0; width: 38px; height: 38px; display: grid; place-items: center; border: 4px solid #111; border-radius: 50%; font: 20px "Arial Black", Arial, sans-serif; }
   .route-list .r1::before { background: #ff2e93; } .route-list .r2::before { background: #ffe600; } .route-list .r3::before { background: #b6ff2e; } .route-list .r4::before { background: #ff8a00; } .route-list .r5::before { background: #c58cff; }
+  .route-list a strong { color: #00e; }
   .route-list strong { display: block; font: 15px "Arial Black", Arial, sans-serif; }
   .route-list span { display: block; font-size: 14px; }
-  .route-list .flag { display: inline-block; padding: 0 6px; background: #ffe600; border: 2px solid #111; font-family: Arial, sans-serif; }
+  .route-list .sub a.flag { background: #ffe600; color: #111; }
+  .route-cap { display: none; }
 }
+
+/* Class sections and inline scaffolds (sprint pages) */
+.class-sec { margin: 18px 0 0; border: 3px ridge #c0c0c0; background: #f4ffff; scroll-margin-top: 50px; }
+.class-sec > .lesson-hd { font-size: 14px; }
+.class-sec .lesson-bd h3 { margin: 12px 0 4px; color: #000080; font-family: "Courier New", monospace; }
+.class-sec .lesson-bd ol, .class-sec .lesson-bd ul { margin: 4px 0 8px; padding-left: 22px; }
+.save { padding: 8px 10px; margin: 10px 0; background: #fffbdc; border: 2px dashed #aa8800; }
+.res-list { list-style: none; padding: 0 !important; }
+.res-list li { margin: 0 0 4px; }
+.scaffold { width: 100%; margin: 8px 0 12px; border-collapse: collapse; background: #fff; font-size: 14px; }
+.scaffold caption { padding: 6px 8px; text-align: left; color: #ff0; background: #000080; font: bold 12px "Courier New", monospace; }
+.scaffold th, .scaffold td { padding: 6px 8px; vertical-align: top; border: 2px solid #000080; text-align: left; }
+.scaffold th { width: 34%; background: #f0f0ff; font: bold 13px Arial, sans-serif; }
+.scaffold td.blank { height: 44px; }
+.checklist { list-style: none; padding-left: 4px !important; }
+.checklist li { margin-bottom: 6px; padding-left: 28px; position: relative; }
+.checklist li::before { content: ""; position: absolute; left: 0; top: 3px; width: 16px; height: 16px; background: #fff; border: 2px inset #ccc; }
+.class-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.class-jump a { padding: 6px 10px; background: #fff; border: 2px outset #ddd; font: bold 12px "Courier New", monospace; }
+@media (max-width: 580px) { .scaffold th { width: 40%; } }
+
+.cp-link { color: #ff0 !important; }
+.soon-tag { font-weight: normal; font-size: 10px; color: #cfc; }
 
 /* MOA logo, brought over from /moa with its spin */
 @keyframes moa-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

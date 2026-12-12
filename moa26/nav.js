@@ -8,7 +8,8 @@
     { slug: 'today', label: '📅 Today' },
     { slug: '', label: '🗺 Project Map' },
     { slug: 'nineties', label: '📼 1990–2015 Intro' },
-    { slug: 'sprint1', label: '🚀 Sprint 1: Launch' }
+    { slug: 'sprint1', label: '🚀 Sprint 1: Launch' },
+    { slug: 'sprint2', label: '🔎 Sprint 2: History' }
   ];
   const fun = [
     { label: '🎵 Music Playlists', href: '/moa/music/' },
