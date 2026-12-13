@@ -1155,12 +1155,13 @@ $('zout').onclick = () => { zoom = curPx / 1.4; sizeSheet(); };
 $('zfit').onclick = () => { zoom = 0; sizeSheet(); };
 $('zreal').onclick = () => {
   let asked = false; try { asked = !!localStorage.getItem('printamap.calib'); } catch (e) { }
-  if (!asked) { openCalib(); return; }
+  if (!asked || zoom === 'real') { openCalib(); return; } // a second press re-checks the size
   zoom = 'real'; sizeSheet();
 };
 function openCalib() {
   $('calibr').value = calib;
-  const upd = () => { $('calib').querySelector('.card').style.transform = `scale(${$('calibr').value})`; $('calib').querySelector('.card').style.transformOrigin = 'top left'; };
+  // resize the card itself (not a CSS transform), so it never covers the slider or buttons
+  const upd = () => { const v = +$('calibr').value, c = $('calib').querySelector('.card'); c.style.width = (85.6 * v) + 'mm'; c.style.height = (53.98 * v) + 'mm'; };
   $('calibr').oninput = upd; upd();
   $('calib').classList.add('on');
 }
@@ -1170,6 +1171,7 @@ $('calibok').onclick = () => {
   $('calib').classList.remove('on'); zoom = 'real'; sizeSheet();
 };
 $('calibreset').onclick = () => { $('calibr').value = 1; $('calibr').oninput(); };
+$('calibcancel').onclick = () => $('calib').classList.remove('on');
 window.addEventListener('resize', () => { if (!zoom) sizeSheet(); });
 
 // ---------------------------------------------------------------- picker (choose the area)
