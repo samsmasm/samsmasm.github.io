@@ -196,6 +196,20 @@
   .student-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
   .dot.done { background: var(--success); }
+  .dot.approved { background: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+
+  /* ── Approved / locked ── */
+  .approve-btn {
+    background: none; border: 1px solid var(--border); cursor: pointer;
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+    padding: 4px 10px; border-radius: 999px; transition: all .15s;
+  }
+  .approve-btn:hover { border-color: var(--success); color: var(--success); }
+  .approve-btn.on { background: var(--success); border-color: var(--success); color: white; }
+  .approved-note { font-size: 12px; color: var(--success); font-weight: 600; margin-bottom: 12px; }
+  .chips.locked .chip { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  #preview-box.approved { border-left: 3px solid var(--success); }
+  .approved-badge { font-size: 11px; font-weight: 700; color: var(--success); border: 1px solid var(--success); border-radius: 999px; padding: 2px 8px; }
 
   /* ── Trait panel ── */
   #trait-panel-wrap {
@@ -1224,6 +1238,33 @@ function isStacked(t){ return (t.performance||[]).length>1 || (t.workEthic||[]).
 function doubleDisp(t){ return (t.disposition||[]).length>1; }
 function isConfigured(s){ const t=s.traits||{}; return (t.disposition||[]).length>0 || (t.performance||[]).length>0; }
 
+// Active comment for a student: the locked text if approved, else edited/generated
+function getActiveComment(st){
+  if(st.approved && st.approvedComment) return st.approvedComment;
+  const edited = st.editedComment||'';
+  return (st.useEdited && edited) ? edited : generate(st);
+}
+
+// Approve = lock the current active comment so later trait/bank changes can't alter it
+function toggleApproved(id, e){
+  if(e) e.stopPropagation();
+  update(s=>{
+    const st = (s.students||[]).find(x=>x.id===id);
+    if(!st) return;
+    if(st.approved){
+      delete st.approved; delete st.approvedComment;
+    } else {
+      const c = getActiveComment(st);
+      if(!c) return;
+      st.approved = true; st.approvedComment = c;
+    }
+  });
+  if(editingId===id) editingId=null;
+  renderList();
+  if(selId === id) renderTraitPanel();
+  renderComments();
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 //  STATE  (localStorage)
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1398,7 +1439,7 @@ function onCsvUpload(e){
       const existing = {};
       (s.students||[]).forEach(x=>{ existing[x.id]=x; });
       // Preserve traits for existing students matched by id; merge new ones
-      s.students = students.map(st => existing[st.id] ? {...st, traits: existing[st.id].traits} : st);
+      s.students = students.map(st => existing[st.id] ? {...st, traits: existing[st.id].traits, ...(existing[st.id].approved ? {approved:true, approvedComment: existing[st.id].approvedComment} : {})} : st);
     });
     document.getElementById('csv-msg').innerHTML = `<p class="status-msg status-ok">✓ ${students.length} students loaded. Existing traits preserved.</p>`;
     renderAll();
@@ -1417,7 +1458,7 @@ function onCsvPaste(){
   update(s => {
     const existing = {};
     (s.students||[]).forEach(x=>{ existing[x.id]=x; });
-    s.students = students.map(st => existing[st.id] ? {...st, traits: existing[st.id].traits} : st);
+    s.students = students.map(st => existing[st.id] ? {...st, traits: existing[st.id].traits, ...(existing[st.id].approved ? {approved:true, approvedComment: existing[st.id].approvedComment} : {})} : st);
   });
   document.getElementById('csv-msg').innerHTML = `<p class="status-msg status-ok">✓ ${students.length} students loaded from pasted text. Existing traits preserved.</p>`;
   ta.value = '';
@@ -1738,7 +1779,7 @@ function renderList(){
       </div>
       <div style="display:flex;align-items:center;gap:4px">
         <button class="review-btn ${st.reviewLater?'on':''}" onclick="toggleReview('${st.id}',event)" title="Flag for review">★</button>
-        <div class="dot ${isConfigured(st)?'done':''}"></div>
+        <div class="dot ${st.approved?'approved':isConfigured(st)?'done':''}" title="${st.approved?'Approved':isConfigured(st)?'Configured':'Not started'}"></div>
       </div>
     </div>
   `).join('') || '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:13px">No students found</div>';
@@ -1762,16 +1803,17 @@ function renderTraitPanel(){
   const t = student.traits||{};
   const panel = document.getElementById('trait-form');
 
+  const locked = !!student.approved;
   const section = (key, title, items) => `
     <div class="trait-group">
       <div class="section-label">${title}</div>
-      <div class="chips">${items.map(it=>`
+      <div class="chips ${locked?'locked':''}">${items.map(it=>`
         <div class="chip ${(t[key]||[]).includes(it.id)?'on':''}" onclick="toggleTrait('${key}','${it.id}')">${it.label}</div>
       `).join('')}</div>
     </div>
   `;
 
-  const comment  = generate(student);
+  const comment  = locked ? getActiveComment(student) : generate(student);
   const preamble = (load().preambles||{})[getSubjectKey(student.cls)]||'';
   const clen  = comment.length;
   const tlen  = preamble.length + (preamble && comment ? 1 : 0) + clen;
@@ -1787,8 +1829,12 @@ function renderTraitPanel(){
         <span style="font-weight:700;font-size:16px">${student.first} ${student.last}</span>
         <span style="color:var(--text-muted);font-size:12px;margin-left:8px">${getSubjectLabel(student.cls)} · Block ${student.block} · ${(P[student.gender]||P.N).label}</span>
       </div>
-      <button class="review-btn ${student.reviewLater?'on':''}" onclick="toggleReview('${student.id}',event)" title="Flag for review" style="font-size:18px">★</button>
+      <div class="row gap-8" style="align-items:center">
+        ${(locked || comment) ? `<button class="approve-btn ${locked?'on':''}" onclick="toggleApproved('${student.id}',event)" title="${locked?'Unlock to make changes':'Lock this comment, ready for copying'}">${locked?'✓ Approved':'Approve'}</button>` : ''}
+        <button class="review-btn ${student.reviewLater?'on':''}" onclick="toggleReview('${student.id}',event)" title="Flag for review" style="font-size:18px">★</button>
+      </div>
     </div>
+    ${locked ? '<div class="approved-note">Approved: comment locked. Click ✓ Approved to unlock and make changes.</div>' : ''}
 
     ${section('performance','Performance',getVisibleDefs('performance'))}
     ${section('workEthic','Work Ethic',getVisibleDefs('workEthic'))}
@@ -1800,13 +1846,14 @@ function renderTraitPanel(){
     <div style="margin-top:24px">
       <div class="section-label">Comment Preview</div>
       ${isStacked(t)?'<div class="stacked-label">stacked</div>':''}
-      <div id="preview-box" class="${doubleDisp(t)?'double-disp':''}">
+      <div id="preview-box" class="${doubleDisp(t)?'double-disp':''} ${locked?'approved':''}">
         ${comment || '<em style="color:var(--text-muted)">Select traits above to preview the comment.</em>'}
       </div>
       <div class="char-bar">
         <div class="char-track"><div class="char-fill" style="width:${fillW}%;background:${fillC}"></div></div>
         <span class="char-count ${cClass}">${cMsg||'0 chars'}</span>
         ${tMsg?`<span class="char-count" style="color:var(--text-muted)">· ${tMsg}</span>`:''}
+        ${locked ? `<button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="copyComment('${student.id}',this)">Copy</button>` : ''}
       </div>
     </div>
   `;
@@ -1815,7 +1862,7 @@ function renderTraitPanel(){
 function toggleTrait(key, val){
   const s = load();
   const student = (s.students||[]).find(x=>x.id===selId);
-  if(!student) return;
+  if(!student || student.approved) return;
   if(!student.traits) student.traits={};
   if(!student.traits[key]) student.traits[key]=[];
   const arr = student.traits[key];
@@ -1854,10 +1901,11 @@ function buildCommentCard(st, preamble){
   const origComment   = generate(st);
   const editedComment = st.editedComment||'';
   const useEdited     = !!(st.useEdited && editedComment);
-  const activeComment = useEdited ? editedComment : origComment;
-  const altComment    = useEdited ? origComment   : editedComment;
-  const hasEdited     = !!editedComment;
-  const isEditing     = editingId === st.id;
+  const approved      = !!st.approved;
+  const activeComment = getActiveComment(st);
+  const altComment    = approved ? '' : (useEdited ? origComment : editedComment);
+  const hasEdited     = !!editedComment && !approved;
+  const isEditing     = editingId === st.id && !approved;
   const configured    = isConfigured(st);
   const stacked       = isStacked(st.traits||{});
   const dd            = doubleDisp(st.traits||{});
@@ -1896,13 +1944,14 @@ function buildCommentCard(st, preamble){
         </div>
         <div class="row gap-8" style="flex-wrap:wrap;justify-content:flex-end">
           <button class="review-btn ${st.reviewLater?'on':''}" onclick="toggleReview('${st.id}',event)" title="${st.reviewLater?'Remove flag':'Flag for review'}">★</button>
+          ${approved ? `<span class="approved-badge" title="Locked. Unlock on the Students tab.">✓ Approved</span>` : ''}
           ${versionPills}
-          <button class="btn btn-ghost btn-sm" onclick="goToStudent('${st.id}')">Edit traits</button>
-          ${overCap && !useEdited && !isEditing ? `<button class="btn btn-ghost btn-sm" style="color:var(--warning)" onclick="autoShortenComment('${st.id}')">Auto shorten</button>` : ''}
-          ${configured && !isEditing ? `<button class="btn btn-ghost btn-sm" onclick="startEdit('${st.id}')">✏ Edit</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="goToStudent('${st.id}')">${approved?'View':'Edit traits'}</button>
+          ${overCap && !useEdited && !isEditing && !approved ? `<button class="btn btn-ghost btn-sm" style="color:var(--warning)" onclick="autoShortenComment('${st.id}')">Auto shorten</button>` : ''}
+          ${configured && !isEditing && !approved ? `<button class="btn btn-ghost btn-sm" onclick="startEdit('${st.id}')">✏ Edit</button>` : ''}
           ${isEditing ? `<button class="btn btn-primary btn-sm" onclick="saveEdit('${st.id}')">Save</button>
                          <button class="btn btn-ghost btn-sm" onclick="discardEdit('${st.id}')">Discard</button>` : ''}
-          ${configured && !isEditing ? `<button class="btn btn-primary btn-sm" onclick="copyComment('${st.id}',this)">Copy</button>` : ''}
+          ${(configured || approved) && !isEditing ? `<button class="btn btn-primary btn-sm" onclick="copyComment('${st.id}',this)">Copy</button>` : ''}
         </div>
       </div>
       ${preamble?`<div class="preamble-block">${preamble}</div>`:''}
@@ -2077,20 +2126,10 @@ function copyComment(id, btn){
   const st = (s.students||[]).find(x=>x.id===id);
   if(!st) return;
   const preamble      = (s.preambles||{})[getSubjectKey(st.cls)]||'';
-  const origComment   = generate(st);
-  const editedComment = st.editedComment||'';
-  const useEdited     = !!(st.useEdited && editedComment);
-  const activeComment = useEdited ? editedComment : origComment;
-  const altComment    = useEdited ? origComment   : editedComment;
-  const stacked       = isStacked(st.traits||{});
-  const lines = [
-    ...(stacked ? ['stacked'] : []),
-    st.first,
-    ...(preamble ? [preamble, ''] : ['']),
-    activeComment,
-    ...(altComment ? ['', `[${altComment}]`] : [])
-  ];
-  navigator.clipboard.writeText(lines.join('\n')).then(()=>{
+  const activeComment = getActiveComment(st);
+  // Preamble and comment only (no name, no stacked label, no alternate version)
+  const text = preamble ? preamble + '\n\n' + activeComment : activeComment;
+  navigator.clipboard.writeText(text).then(()=>{
     const orig=btn.textContent; btn.textContent='Copied!';
     setTimeout(()=>btn.textContent=orig, 1600);
   });
@@ -2136,8 +2175,8 @@ function exportAll(){
       const origComment   = generate(st);
       const editedComment = st.editedComment||'';
       const useEdited     = !!(st.useEdited && editedComment);
-      const activeComment = useEdited ? editedComment : origComment;
-      const altComment    = useEdited ? origComment   : editedComment;
+      const activeComment = getActiveComment(st);
+      const altComment    = st.approved ? '' : (useEdited ? origComment : editedComment);
       const stacked       = isStacked(st.traits||{});
       return [
         ...(stacked ? ['stacked'] : []),
@@ -2196,7 +2235,7 @@ function exportCsv(){
     const generated     = generate(st);
     const editedComment = st.editedComment||'';
     const useEdited     = !!(st.useEdited && editedComment);
-    const active        = useEdited ? editedComment : generated;
+    const active        = getActiveComment(st);
 
     const cells = [st.last, st.first, st.cls, st.block, preamble, active, charCount(preamble, active)];
     if(anyEdited) cells.push(editedComment, charCount(preamble, editedComment), generated, charCount(preamble, generated));
