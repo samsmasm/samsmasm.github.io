@@ -37,6 +37,7 @@ async function run(mode) {
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/',
     beforeParse(win) {
+      win.localStorage.setItem('wbr', JSON.stringify({ xopen: true })); // the city table only loads with its section open
       if (mode === 'live') win.fetch = (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(fakeResponse(String(url))) });
       win.addEventListener('error', (e) => console.log('PAGE ERROR', e.message));
     }
@@ -108,4 +109,5 @@ async function run(mode) {
   for (const m of ['example', 'live']) {
     console.log(JSON.stringify(await run(m), null, 1));
   }
+  process.exit(0); // the page refreshes itself every minute, which would keep node running
 })();

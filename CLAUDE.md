@@ -157,7 +157,7 @@ Pattern for these sims (racecar and amoeba, 2026-11): pull the rules into a shar
 - `scrim/`: Collaborative note/web canvas with pan/zoom, connectors, JPG/TXT export and password-protected rooms.
 - `spin/`: Word spinner with saved word lists, temporary sets, dice and a timer.
 - `turnright/`: Generates walking routes by always turning one way (left- or right-hand rule) from a start pin for a target distance, on OSM streets.
-- `weather/`: Wet Bulb Range: league table of 152 cities (feels like, temperature, wet bulb, humidity, sun, UV with ranges across weather models) plus a per-city model-by-model forecast for rain, temperature, sun, storms, wind and air quality (Open-Meteo, single HTML). Opens on a Now view (current conditions), then today, tomorrow, day after. GoatCounter on. Live data tested 2026-10-20; read its CLAUDE.md first. Not yet linked from any index.
+- `weather/`: Weather, Sam's daily weather app (was Wet Bulb Range): the last city viewed now (temperature, feels like, humidity, dew point, wet bulb, rain in the next 12 hours, 12-hour strip), saved cities, 7 days, then each of eight models' forecasts side by side; the 152-city table, wet bulb section and game are folded away at the bottom. No verdicts on model agreement, never example values at the top. Open-Meteo, single HTML, refreshes itself. Read its CLAUDE.md first. Not yet linked from any index.
 
 **Maths toys and practice**
 - `algeqs/`: Generates NCEA-style algebra questions at Achieved, Merit or Excellence level.

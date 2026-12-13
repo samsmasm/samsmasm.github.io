@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wet Bulb Range</title>
+<title>Weather</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: phone = one column (day picker, your places, league table, then the selected city). From 1000px: dashboard, sticky table on the left, city panels as a grid. The table can be hidden. */
+/* Layout: phone = one column: the city now, your places, the week, then the model-by-model cards, then (folded away) the city table, wet bulb and game. From 1000px the top is two columns and the cards form a grid. */
 :root {
   --bg: #edf1f3;
   --surface: #fcfdfd;
@@ -124,7 +124,7 @@ h1 { font-family: var(--display); font-weight: 600; font-size: 38px; line-height
 
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--fg2); }
 .chip-status { font-family: var(--mono); font-size: 12px; border: 1px solid var(--axis); border-radius: 999px; padding: 3px 10px; color: var(--fg); background: var(--surface); }
-.status .link { background: none; border: 0; padding: 4px 0; text-decoration: underline; color: var(--fg); min-height: 32px; }
+.link, .status .link { background: none; border: 0; padding: 4px 0; text-decoration: underline; color: var(--fg); min-height: 32px; }
 
 .seg { display: inline-flex; border: 1px solid var(--fg); border-radius: 999px; overflow: hidden; align-self: flex-start; max-width: 100%; }
 .seg button { border: 0; background: transparent; padding: 8px 14px; min-height: 40px; font-size: 14px; white-space: nowrap; }
@@ -315,19 +315,69 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
 .findlist .none { padding: 8px 12px; font-size: 13px; color: var(--fg2); }
 #saveBtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
-/* Dashboard on wide screens: table on the left (sticky, scrolls on its own), the city's panels as a grid */
+/* Top of the page: the city now, the next 12 hours, your places, the week */
+.top, .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ghead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ghead h2 { font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1; margin: 0; text-wrap: balance; }
+.ghead .ctry { color: var(--fg2); font-size: 13px; margin-top: 4px; }
+.gnow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; margin-top: 14px; }
+.gnow .num { font-family: var(--display); font-weight: 600; font-size: 88px; line-height: 0.82; letter-spacing: -0.01em; }
+.gnow .num small { font-size: 34px; font-weight: 500; color: var(--fg2); margin-left: 2px; }
+.gnow .feel { font-family: var(--display); font-weight: 600; font-size: 46px; line-height: 0.9; }
+.gnow .feel .eyebrow { display: block; font-family: var(--body); font-weight: 400; font-size: 11px; margin-bottom: 6px; }
+.gnow .rng { flex-basis: 100%; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+.gnote { margin: 12px 0 0; font-size: 13.5px; color: var(--fg2); }
+.gnote b { font-family: var(--mono); font-weight: 500; color: var(--fg); }
+.strip12 { display: block; width: 100%; height: auto; margin-top: 12px; }
+.strip12 text { font-size: 9px; }
+.strip12 .t12 { font-size: 12.5px; font-weight: 500; fill: var(--fg); }
+.strip12 .f12 { font-size: 10.5px; fill: var(--s2); }
+svg .rbar { fill: var(--s1); }
+.key12 { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--fg2); margin-top: 4px; }
+.key12 i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.key12 .kf { color: var(--s2); font-weight: 500; }
+.gstat { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.link { background: none; border: 0; padding: 4px 0; text-decoration: underline; color: var(--fg); min-height: 32px; font-family: var(--body); font-size: 13px; }
+.prows { display: flex; flex-direction: column; margin-top: 6px; }
+.prows .hint { margin: 4px 0 0; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 16px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 9px 6px; min-height: 52px; color: var(--fg); }
+.prow:first-child { border-top: 0; }
+.prow:hover { background: var(--sel); }
+.prow[aria-current="true"] { background: var(--sel); border-radius: 8px; }
+.prow .pn { display: block; font-weight: 500; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.prow .pt { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.prow .pv { font-family: var(--mono); text-align: right; font-size: 17px; font-weight: 500; white-space: nowrap; }
+.prow .pr { font-family: var(--mono); text-align: right; font-size: 13px; white-space: nowrap; }
+.prow .pv small, .prow .pr small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.prow .pv small { color: var(--s2); }
+.prow.stale .pv, .prow.stale .pr { opacity: 0.55; }
+.places .finder .search { width: 100%; }
+.week svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.week text { font-size: 10px; }
+.week .wd { font-family: var(--body); font-size: 12.5px; fill: var(--fg); }
+.week .wv { font-size: 12px; font-weight: 500; fill: var(--fg); }
+.week .wf { fill: var(--s2); }
+svg .wbar { fill: var(--fg2); }
+svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
+.sechead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 12px; }
+.sechead h2 { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1; margin: 0; }
+.sechead p { margin: 0; font-size: 13px; color: var(--fg2); }
+/* everything that used to lead the page: city table, wet bulb, game */
+.extras > summary { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-height: 48px; cursor: pointer; font-weight: 500; }
+.extras[open] > summary { margin-bottom: 14px; }
+.xin { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.xbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Wide screens: the city on the left, places and week on the right; model cards and the wet bulb section as grids */
 @media (min-width: 1000px) {
-  .wrap { max-width: 1560px; }
-  .places { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(240px, 340px); align-items: center; gap: 12px 16px; }
-  .places .phead { grid-column: 1; }
-  .places .pchips { margin-top: 0; }
-  .places .finder .search { margin-top: 0; }
+  .wrap { max-width: 1400px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  #fcBox { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
   #main { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 16px; align-items: start; }
   #main.notable { grid-template-columns: minmax(0, 1fr); }
   .league { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
   #detail { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
   #detail > .dhead, #detail > .result, #detail > .sens { grid-column: 1 / -1; }
-  #fcBox { display: contents; }
   #toTop { display: none; }
 }
 </style>
@@ -336,73 +386,87 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
 <div class="wrap">
   <header>
     <div class="title">
-      <h1>Wet Bulb Range</h1>
-      <p class="sub">Heat measures for cities worldwide, today and the next two days, from several weather sources at once.</p>
+      <h1>Weather</h1>
+      <p class="sub">Now, the next 12 hours and the week, from eight weather models. Each model's own forecast is further down.</p>
     </div>
-    <button class="btn" id="gameBtn" type="button">Guess first</button>
   </header>
 
-  <div class="status" id="status"></div>
-
-  <div class="seg" id="days" role="group" aria-label="Day"></div>
-
-  <section class="card places" id="places" aria-label="Your places">
-    <div class="phead">
-      <div class="eyebrow">Your places</div>
-      <button class="btn" id="tableBtn" type="button" aria-controls="league" aria-expanded="true">Hide table</button>
-    </div>
-    <div class="pchips" id="pchips"></div>
-    <div class="finder">
-      <input class="search" id="find" type="search" placeholder="Find a city" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a city" aria-controls="findList">
-      <div class="findlist" id="findList" hidden></div>
-    </div>
-  </section>
-
-  <section class="card guess" id="guessCard" hidden>
-    <div class="eyebrow">Your guess</div>
-    <p class="q" id="guessQ">What will the median wet bulb be?</p>
-    <div class="gv"><span id="gval">25.0</span><span class="u">&deg;C</span></div>
-    <label class="eyebrow" for="gslider" style="display:block;margin-top:8px">Slide to set your guess</label>
-    <input type="range" id="gslider" min="0" max="40" step="0.5" value="25">
-    <div class="scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
-    <div class="row" style="margin-top:14px"><button class="btn solid" id="revealBtn" type="button">Reveal</button></div>
-  </section>
-
-  <div id="main">
-    <section class="card league" id="league">
-      <div class="eyebrow">League table</div>
-      <p class="hint">Each day's peak hour, in local time. Tap a column heading to sort, or a city for the detail.</p>
-      <input class="search" id="q" type="search" placeholder="Search a city or country" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a city or country">
-      <div class="count" id="count" aria-live="polite"></div>
-      <div class="tablewrap">
-        <table>
-          <thead id="lhead"></thead>
-          <tbody id="lrows"></tbody>
-        </table>
+  <div class="top">
+    <section class="card glance" id="glance" aria-live="polite">
+      <div class="ghead">
+        <div><h2 id="gName">-</h2><div class="ctry" id="gWhere"></div></div>
+        <button class="btn" id="saveBtn" type="button" aria-pressed="false">☆ Save</button>
       </div>
+      <div id="gBody"></div>
     </section>
+    <div class="side">
+      <section class="card places" id="places" aria-label="Your places">
+        <div class="eyebrow">Your places</div>
+        <div class="prows" id="prows"></div>
+        <div class="finder">
+          <input class="search" id="find" type="search" placeholder="Find a city" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a city" aria-controls="findList">
+          <div class="findlist" id="findList" hidden></div>
+        </div>
+      </section>
+      <section class="card week" id="week"></section>
+    </div>
+  </div>
 
-    <div id="detail">
-      <div class="dhead">
-        <div>
-          <div class="eyebrow">Selected city</div>
-          <h2 id="dName">-</h2>
-          <div class="ctry" id="dCountry"></div>
-        </div>
-        <div class="row">
-          <button class="btn" id="saveBtn" type="button" aria-pressed="false">☆ Save</button>
-          <button class="btn" id="toTop" type="button">Back to league</button>
-        </div>
+  <div class="sechead" id="models"><h2>Model by model</h2><p>Each model's forecast for the city at the top, side by side.</p></div>
+  <div id="fcBox"></div>
+  <section class="card howto"><details><summary>How to read these charts</summary><ul id="howto"></ul></details></section>
+
+  <details class="extras" id="extras">
+    <summary>City table, wet bulb and guessing game</summary>
+    <div class="xin">
+      <div class="status" id="status"></div>
+      <div class="xbar">
+        <div class="seg" id="days" role="group" aria-label="Day"></div>
+        <button class="btn" id="tableBtn" type="button" aria-controls="league" aria-expanded="true">Hide table</button>
+        <button class="btn" id="gameBtn" type="button">Guess first</button>
       </div>
 
-      <section class="card result" id="resultCard" hidden>
-        <div class="eyebrow">Result</div>
-        <p id="resText" style="margin-top:6px"></p>
-        <div class="row" style="margin-top:10px"><button class="btn solid" id="againBtn" type="button">Try another city</button></div>
+      <section class="card guess" id="guessCard" hidden>
+        <div class="eyebrow">Your guess</div>
+        <p class="q" id="guessQ">What will the median wet bulb be?</p>
+        <div class="gv"><span id="gval">25.0</span><span class="u">&deg;C</span></div>
+        <label class="eyebrow" for="gslider" style="display:block;margin-top:8px">Slide to set your guess</label>
+        <input type="range" id="gslider" min="0" max="40" step="0.5" value="25">
+        <div class="scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+        <div class="row" style="margin-top:14px"><button class="btn solid" id="revealBtn" type="button">Reveal</button></div>
       </section>
 
-      <div id="fcBox"></div>
-      <section class="card howto"><details><summary>How to read these charts</summary><ul id="howto"></ul></details></section>
+      <div id="main">
+        <section class="card league" id="league">
+          <div class="eyebrow">City table</div>
+          <p class="hint">Each day at its hottest hour (highest feels like), in local time. Tap a column heading to sort, or a city to show it at the top.</p>
+          <input class="search" id="q" type="search" placeholder="Search a city or country" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a city or country">
+          <div class="count" id="count" aria-live="polite"></div>
+          <div class="tablewrap">
+            <table>
+              <thead id="lhead"></thead>
+              <tbody id="lrows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div id="detail">
+          <div class="dhead">
+            <div>
+              <div class="eyebrow">Wet bulb</div>
+              <h2 id="dName">-</h2>
+              <div class="ctry" id="dCountry"></div>
+            </div>
+            <div class="row">
+              <button class="btn" id="toTop" type="button">Back to table</button>
+            </div>
+          </div>
+
+          <section class="card result" id="resultCard" hidden>
+            <div class="eyebrow">Result</div>
+            <p id="resText" style="margin-top:6px"></p>
+            <div class="row" style="margin-top:10px"><button class="btn solid" id="againBtn" type="button">Try another city</button></div>
+          </section>
 
       <section class="card readout" aria-live="polite">
         <div class="eyebrow" id="midLbl">Median wet bulb</div>
@@ -448,13 +512,17 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       </section>
 
       <p class="sens" id="sens"></p>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
 
   <section class="notes">
     <h2>Notes</h2>
     <ul>
-      <li>Each day shows its peak hour: the hour with the highest wet bulb across the weather models, in the city's local time. Temperature, humidity and feels like are taken at that hour. Every ranged figure shows the lowest and highest value across the sources.</li>
+      <li>The top of the page and the model cards use eight models: ECMWF, GFS, ICON, GEM, JMA, Meteo-France, UK Met Office and CMA. Big numbers are the average of the models; the small ranges run from the lowest to the highest model. Rain counts say how many models expect 1&nbsp;mm or more (in the 12-hour strip, 0.1&nbsp;mm in that hour). The 7-day outlook uses each model's daily figures, and fewer models reach the later days.</li>
+      <li>Figures refresh every 10 minutes while the page is open, and again when you come back to it. If the connection drops, your places keep their last figures, marked with their age.</li>
+      <li>The city table shows each day at its hottest hour (the highest feels like across four models), in the city's local time. Temperature, humidity and wet bulb are taken at that hour. Every ranged figure shows the lowest and highest value across the sources.</li>
       <li>Peak sun is the day's strongest sunlight in watts per square metre, and UV max is the day's highest UV index. Not every model reports UV, so it can be blank.</li>
       <li>Feels like comes from the weather model. If you edit a temperature or humidity, it switches to a simple shade estimate with light wind.</li>
       <li>Stull (2011) uses temperature and humidity only and is good to about 1&deg;C in normal conditions. The full method solves the psychrometric equation and also uses pressure.</li>
@@ -463,10 +531,9 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       <li>This is plain wet bulb temperature. WBGT, used for outdoor work and sport, also counts sun and wind.</li>
       <li>The forecast detail compares up to eight weather models: ECMWF, GFS, ICON, GEM, JMA, Meteo-France, UK Met Office and CMA. Today is hourly, tomorrow is in three-hour blocks and the day after is in six-hour blocks. Hours already gone today are the models&rsquo; own estimate, not station readings.</li>
       <li>Rain is shown model by model, not only averaged, because models often disagree on whether a storm happens and when. Bar height is the average rate and each colour is one model&rsquo;s share, so a long drizzle and a short downpour look different.</li>
-      <li>Heat level uses simple thresholds I chose (feels like 32, 38 and 45&deg;C, wet bulb 25, 28 and 31&deg;C), not an official scale. The best and hardest three hours between 6am and 6pm score feels like temperature plus a penalty for rain and UV.</li>
       <li>Of the weather models only GFS publishes a UV index, so UV is GFS plus CAMS, the European atmosphere service&rsquo;s UV forecast. Some models also skip other things (JMA has no gusts, sunshine or storm energy); a missing value is left out, never counted as zero.</li>
       <li>Air quality comes from Open-Meteo&rsquo;s separate air quality service and is one forecast, not a comparison of models. Storm energy (CAPE) shows how much fuel there is for thunderstorms, not whether one will form.</li>
-      <li>Example values are rough mid-October guesses. The spread between example sources, the day-to-day changes, sun, UV, feels like and everything in the forecast detail (all eight models, rain, wind, air quality) are simulated. Live data, when it loads, comes from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> under CC BY 4.0.</li>
+      <li>If live data fails, the city table and wet bulb section fall back to example values (rough mid-October guesses, labelled as such). The top of the page and the model cards never show example values. Live data comes from Open-Meteo.com under CC BY 4.0.</li>
     </ul>
   </section>
 </div>
@@ -495,7 +562,7 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     { k: 'sw', n: 'Sun', long: 'Peak sun', now: 'Sun now', u: 'W/m²', d: 0 },
     { k: 'uv', n: 'UV', long: 'UV max', now: 'UV now', u: 'index', d: 1 }
   ];
-  /* days[0..2] are today, tomorrow and the day after (peak wet bulb hour); days[NOW] is the current hour */
+  /* days[0..2] are today, tomorrow and the day after (hottest hour by feels like); days[NOW] is the current hour */
   var NOW = 3;
   function colLong(col) { return state.day === NOW && col.now ? col.now : col.long; }
 
@@ -735,9 +802,11 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
   }
 
   /* ---------- state ---------- */
-  var state = { city: CITIES[0].id, day: NOW, method: 'stull', game: 'off', guess: 25, sort: { key: 'at', dir: 'desc' }, places: [], table: true, data: {}, liveState: 'idle', fetched: null };
+  var state = { city: CITIES[0].id, day: NOW, method: 'stull', game: 'off', guess: 25, sort: { key: 'at', dir: 'desc' }, places: [], table: true, xopen: false, home: null, data: {}, liveState: 'idle', fetched: null };
   CITIES.forEach(function (c) { state.data[c.id] = fresh(c); });
   function city() { return BYID[state.city]; }
+  /* the city at the top of the page: the game borrows state.city, so keep the real one in state.home while it runs */
+  function topCity() { return BYID[state.game !== 'off' && state.home ? state.home : state.city]; }
   function cur() { return state.data[state.city].days[state.day]; }
 
   try {
@@ -747,9 +816,10 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     if (saved.sort && COLS.some(function (c) { return c.k === saved.sort.key; }) && (saved.sort.dir === 'asc' || saved.sort.dir === 'desc')) state.sort = saved.sort;
     if (Array.isArray(saved.places)) state.places = saved.places.filter(function (id) { return BYID[id]; });
     if (saved.table === false) state.table = false;
+    if (saved.xopen === true) state.xopen = true;
   } catch (e) { /* storage unavailable, carry on */ }
   function persist() {
-    try { localStorage.setItem('wbr', JSON.stringify({ city: state.city, method: state.method, sort: state.sort, places: state.places, table: state.table })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('wbr', JSON.stringify({ city: topCity().id, method: state.method, sort: state.sort, places: state.places, table: state.table, xopen: state.xopen })); } catch (e) { /* ignore */ }
   }
 
   function wbOf(r, p, rhShift) {
@@ -977,7 +1047,7 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
   function update() {
     var d = cur(), list = calc(d, 0);
     lastList = list;
-    renderPlaces();
+    renderTop();
     renderForecast();
     Array.prototype.forEach.call($('rows').children, function (tr) {
       var k = tr.getAttribute('data-k'), it = list.filter(function (x) { return x.k === k; })[0];
@@ -991,7 +1061,7 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     var isNow = state.day === NOW;
     var when = dayWord(state.day) + (d.hour ? (isNow ? ' (' + d.hour + ')' : ' around ' + d.hour) : '');
     var whenTag = dayName(state.day) + (d.hour ? ' · ' + d.hour + ' local' : '');
-    var whenTip = isNow ? 'Current conditions in the city’s local time, from the models’ hourly values.' : 'The day’s peak wet bulb hour, in the city’s local time. Sun and UV are the day’s maximum.';
+    var whenTip = isNow ? 'Current conditions in the city’s local time, from the models’ hourly values.' : 'The day’s hottest hour (highest feels like), in the city’s local time. Sun and UV are the day’s maximum.';
     Array.prototype.forEach.call(document.querySelectorAll('.when'), function (n) { n.textContent = whenTag; n.title = whenTip; });
     if (!list.length) {
       $('mid').textContent = '-'; $('fRange').textContent = '-'; $('fSpread').textContent = '-'; $('fGap').textContent = '-';
@@ -1007,11 +1077,7 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     $('fSpread').textContent = fmt(spread) + '°C';
     var gap = LIMIT - st.mid;
     $('fGap').textContent = (gap >= 0 ? fmt(gap) : fmt(-gap) + ' over') + '°C';
-    var f;
-    if (st.n < 2) f = ['', 'Only one source, so there is no spread to compare.'];
-    else if (spread <= 1) f = ['≈', 'Sources agree closely.'];
-    else if (spread <= 2) f = ['~', 'Moderate spread between sources.'];
-    else f = ['≠', 'Sources disagree, so treat the middle with care.'];
+    var f = st.n < 2 ? ['', 'Only one source, so there is no spread to compare.'] : ['', ''];
     var fl = $('flag'); fl.textContent = ''; fl.appendChild(el('b', null, f[0])); fl.appendChild(document.createTextNode(f[1]));
     $('chart').innerHTML = chartSVG(list, st);
     var drier = calc(d, -5), sens = $('sens');
@@ -1042,8 +1108,14 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       '°C, and your guess ' + (inside ? 'landed inside that range.' : 'fell outside it.');
   }
   $('gameBtn').addEventListener('click', function () {
-    state.game = state.game === 'off' ? 'guessing' : 'off';
-    if (state.game === 'guessing') { state.city = CITIES[Math.floor(Math.random() * CITIES.length)].id; renderTable(); }
+    if (state.game === 'off') {
+      state.home = state.city; state.game = 'guessing';
+      state.city = CITIES[Math.floor(Math.random() * CITIES.length)].id; renderTable();
+    } else {
+      state.game = 'off';
+      if (state.home) state.city = state.home;
+      renderTable();
+    }
     applyGame(); update();
   });
   $('gslider').addEventListener('input', function (e) {
@@ -1097,39 +1169,40 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     update();
   }
   function selectCity(id, scroll) {
+    state.game = 'off'; state.home = null;
     state.city = id; persist();
-    if (state.game === 'revealed') state.game = 'off';
     renderTable(); applyGame(); update();
     fcLoad(BYID[id]);
-    if (scroll) goto('detail');
+    if (scroll) goto('glance');
   }
 
   /* ---------- your places: saved cities, finder, table toggle ---------- */
   function renderPlaces() {
-    var box = $('pchips'); box.textContent = '';
-    if (!state.places.length) box.appendChild(el('p', 'hint', 'Tap ☆ Save next to a city’s name to keep it here.'));
+    var box = $('prows'), out = [], top = topCity();
+    if (!state.places.length) out.push('<p class="hint">Tap ☆ Save on a city to keep it here. Saved cities update on their own.</p>');
     state.places.forEach(function (id) {
-      var c = BYID[id], s = rowStats(id), b = el('button', 'pchip'); b.type = 'button';
-      b.setAttribute('data-id', id);
-      b.setAttribute('aria-pressed', id === state.city ? 'true' : 'false');
-      b.appendChild(el('span', null, c.name));
-      if (s && s.at && ok(s.at.mid)) {
-        var v = el('span', 'pv', Math.round(s.at.mid) + '°'); v.title = 'Feels like, ' + dayWord(state.day);
-        b.appendChild(v);
-      }
-      box.appendChild(b);
+      var c = BYID[id], r = glanceFor(c), g = r.g, sub;
+      if (g) sub = localNow(g.off) + ' local' + (r.stale ? ' · as of ' + ago(g.at) : '');
+      else sub = fcLive[id] === 'failed' ? 'could not load' : 'loading…';
+      var hl = g && g.today.hi ? Math.round(g.today.hi.mean) + '° / ' + (g.today.lo ? Math.round(g.today.lo.mean) + '°' : '-') : '';
+      var rn = g && g.r12 ? 'rain ' + f1(g.r12.mean) + ' mm, ' + g.r12.w + '/' + g.r12.n : '';
+      out.push('<button type="button" class="prow' + (r.stale ? ' stale' : '') + '" data-id="' + id + '" aria-current="' + (id === top.id ? 'true' : 'false') + '">' +
+        '<span><span class="pn">' + esc(c.name) + '</span><span class="pt">' + sub + '</span></span>' +
+        '<span class="pv">' + (g && g.t ? Math.round(g.t.mean) + '°' : '-') + '<small>' + (g && g.fl ? 'feels ' + Math.round(g.fl.mean) + '°' : '') + '</small></span>' +
+        '<span class="pr">' + (hl || '&nbsp;') + '<small>' + (rn || '&nbsp;') + '</small></span></button>');
     });
-    var on = state.places.indexOf(state.city) >= 0, sb = $('saveBtn');
+    box.innerHTML = out.join('');
+    var on = state.places.indexOf(top.id) >= 0, sb = $('saveBtn');
     sb.textContent = on ? '★ Saved' : '☆ Save';
     sb.setAttribute('aria-pressed', on ? 'true' : 'false');
-    sb.setAttribute('aria-label', (on ? 'Remove ' : 'Save ') + city().name + (on ? ' from your places' : ' to your places'));
+    sb.setAttribute('aria-label', (on ? 'Remove ' : 'Save ') + top.name + (on ? ' from your places' : ' to your places'));
   }
   function applyTableVis() {
     $('league').hidden = !state.table;
     $('main').classList.toggle('notable', !state.table);
     $('tableBtn').textContent = state.table ? 'Hide table' : 'Show table';
     $('tableBtn').setAttribute('aria-expanded', state.table ? 'true' : 'false');
-    $('toTop').textContent = state.table ? 'Back to league' : 'Show all cities';
+    $('toTop').textContent = state.table ? 'Back to table' : 'Show all cities';
   }
   function setTable(on) { state.table = on; persist(); applyTableVis(); }
   var findSel = 0;
@@ -1174,14 +1247,14 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
   document.addEventListener('click', function (e) {
     if (!$('findList').hidden && !(e.target.closest && e.target.closest('.finder'))) $('findList').hidden = true;
   });
-  $('pchips').addEventListener('click', function (e) {
+  $('prows').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-id]') : null;
-    if (b) selectCity(b.getAttribute('data-id'), false);
+    if (b) selectCity(b.getAttribute('data-id'), true);
   });
   $('saveBtn').addEventListener('click', function () {
-    var i = state.places.indexOf(state.city);
-    if (i >= 0) state.places.splice(i, 1); else state.places.push(state.city);
-    persist(); renderPlaces();
+    var id = topCity().id, i = state.places.indexOf(id);
+    if (i >= 0) state.places.splice(i, 1); else state.places.push(id);
+    persist(); saveGCache(); renderPlaces();
   });
   $('tableBtn').addEventListener('click', function () { setTable(!state.table); });
 
@@ -1260,8 +1333,8 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       for (i = a; i < b; i++) {
         var w = [];
         MODELS.forEach(function (m) {
-          var t = seriesOf(h, 'temperature_2m', m), r = seriesOf(h, 'relative_humidity_2m', m);
-          if (t && r && ok(t[i]) && ok(r[i])) w.push(wbStull(t[i], Math.min(99, Math.max(5, r[i]))));
+          var at = seriesOf(h, 'apparent_temperature', m);
+          if (at && ok(at[i])) w.push(at[i]);
         });
         if (w.length >= 2) { var md = stats(w).mid; if (md > best) { best = md; bi = i; } }
       }
@@ -1356,6 +1429,8 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     ['sw', 'shortwave_radiation'], ['uv', 'uv_index'], ['cape', 'cape']
   ];
   var BSIZE = [1, 3, 6];
+  /* daily figures per model for the 7-day outlook */
+  var WEEKV = [['hi', 'temperature_2m_max'], ['lo', 'temperature_2m_min'], ['fl', 'apparent_temperature_max'], ['pr', 'precipitation_sum']];
   var GX0 = 34, GX1 = 352;
   var fcUI = { focus: null, models: false, key: '' };
   var fcLive = {}, fcTried = {}, fcEx = {}, fcReal = {};
@@ -1479,8 +1554,8 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
   /* ----- live forecasts: one request for the city (8 models), one for air quality ----- */
   function fcUrl(c) {
     return 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
-      '&hourly=' + FV.map(function (v) { return v[1]; }).join(',') + '&daily=sunrise,sunset' +
-      '&models=' + FM.map(function (m) { return FSRC[m].key; }).join(',') + '&forecast_days=3&timezone=auto';
+      '&hourly=' + FV.map(function (v) { return v[1]; }).join(',') + '&daily=' + WEEKV.map(function (v) { return v[1]; }).concat(['sunrise', 'sunset']).join(',') +
+      '&models=' + FM.map(function (m) { return FSRC[m].key; }).join(',') + '&forecast_days=7&timezone=auto';
   }
   function aqUrl(c) {
     return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat + '&longitude=' + c.lon +
@@ -1521,7 +1596,15 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     /* CAMS UV joins the UV strip as an extra source ('cams'); it is not a forecast model, so it stays out of fc.models */
     var cuv = aqj && aqj.hourly && aqj.hourly.uv_index;
     if (cuv && cuv.length >= 72 && cuv.some(ok)) H.uv.cams = cuv.slice(0, 72);
-    var fc = { live: true, fetched: new Date(), offset: off, models: models, H: H, aq: aq, sun: sun };
+    var week = null;
+    if (dly.time && dly.time.length) {
+      week = { time: dly.time.slice(0, 7) };
+      WEEKV.forEach(function (v) {
+        week[v[0]] = {};
+        FM.forEach(function (m) { var arr = dly[v[1] + '_' + FSRC[m].key]; if (arr && arr.some(ok)) week[v[0]][m] = arr.slice(0, 7); });
+      });
+    }
+    var fc = { live: true, fetched: new Date(), offset: off, models: models, H: H, aq: aq, sun: sun, week: week };
     deriveWb(fc);
     return fc;
   }
@@ -1562,10 +1645,10 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     Promise.all([getJson(fcUrl(c), true), getJson(aqUrl(c), true).catch(function () { return null; })]).then(function (r) {
       var fc = parseFc(r[0], r[1], c);
       if (fc) { fcReal[c.id] = fc; fcLive[c.id] = 'ok'; } else fcLive[c.id] = 'failed';
-      if (state.city === c.id) renderForecast(true);
+      afterFc(c);
     }, function () {
       fcLive[c.id] = 'failed';
-      if (state.city === c.id) renderForecast(true);
+      afterFc(c);
     });
   }
   function fcFor(c) {
@@ -1865,17 +1948,12 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       }
       rows.push({ name: name, peak: best === null ? 'no data' : peakFmt(best, bj), cells: best === null ? null : cells });
     }
-    build(function (j) {
-      var a = agg(fc, 'at', d, j, 'mean'), w = agg(fc, 'wb', d, j, 'mean');
-      if (!a && !w) return null;
-      return Math.max(a ? lvAT(a.mean) : 0, w ? lvWB(w.mean) : 0);
-    }, function (v) { return v; }, function (v) { return HEAT[v]; }, function (v, bj) { return 'worst: ' + HEAT[v].toLowerCase() + ' at ' + hh(bj * g.B); }, true, 'Heat level');
     build(function (j) { var a = agg(fc, 'cape', d, j, 'max'); return a ? a.mean : null; }, lvCape,
       function (v) { return v >= 1000 ? f1(v / 1000) + 'k' : f0(v); }, function (v) { return 'peak ' + f0(v) + ' J/kg'; }, false, 'Storm energy (CAPE)');
     build(function (j) { var a = agg(fc, 'wg', d, j, 'max'); return a ? a.mean : null; }, lvGust,
       function (v) { return f0(v); }, function (v) { return 'up to ' + f0(v) + ' km/h'; }, false, 'Wind gusts, km/h');
     build(function (j) { var a = agg(fc, 'dp', d, j, 'mean'); return a ? a.mean : null; }, lvDew,
-      function (v) { return f0(v); }, function (v) { return 'up to ' + f1(v) + '°C'; }, false, 'Dew point, °C (muggy: 24+)');
+      function (v) { return f0(v); }, function (v) { return 'up to ' + f1(v) + '°C'; }, false, 'Dew point, °C');
     build(function (j) { var a = agg(fc, 'uv', d, j, 'max'); return a ? a.mean : null; }, lvUV,
       function (v) { return f0(v); }, function (v) { return 'max ' + f1(v) + ', ' + uvName(v); }, false, 'UV index');
     build(function (j) { var a = agg(fc, 'cl', d, j, 'mean'); return a ? a.mean : null; }, null,
@@ -1973,10 +2051,10 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     'Ranges under each number run from the lowest to the highest model.',
     'Today is hourly, tomorrow is in three-hour blocks and the day after in six-hour blocks. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
     'Rain dots: one per model, filled when that model expects 1 mm or more over the day.',
-    'Day bar: shaded is night. Green is the best three daytime hours to be outside (coolest feels like, least rain and UV), red the hardest.',
+    'Day bar: shaded is night, the dashed line is now.',
     'Rain bars: height is the average rain rate across the models; each colour is one model’s share. Many colours means the models agree, one colour means a single model is calling it. Tap a model to follow it.',
     'Temperature: lines are the model average, the grey band is the lowest to highest model temperature.',
-    'Strips: darker orange and red means more of it. Storm energy (CAPE) is fuel for thunderstorms, not a promise that one forms.',
+    'Strips: darker orange and red means more of it, on the usual scales (UV: WHO; air quality: US AQI). Storm energy (CAPE) is fuel for thunderstorms, not a promise that one forms.',
     'Tap any column in a chart to see the numbers behind it.'
   ];
   $('howto').innerHTML = HOWTO.map(function (t) { return '<li>' + t + '</li>'; }).join('');
@@ -1985,7 +2063,17 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
   function renderForecast(force) {
     var box = $('fcBox');
     if (!box) return;
-    var c = city(), fc = fcFor(c), d = state.day === NOW ? 0 : state.day;
+    var c = topCity(), d = state.day === NOW ? 0 : state.day;
+    if (!fcReal[c.id] && !DEMO) {
+      var k0 = c.id + '|none|' + (fcLive[c.id] || '');
+      if (!force && k0 === fcUI.key) return;
+      fcUI.key = k0;
+      box.innerHTML = '<section class="card"><p class="hint" style="margin:0">' + (fcLive[c.id] === 'failed' ?
+        'Could not load the models for ' + esc(c.name) + '. <button type="button" class="link" data-retry="1">Try again</button>' :
+        'Loading the eight models for ' + esc(c.name) + '…') + '</p></section>';
+      return;
+    }
+    var fc = fcFor(c);
     var key = [c.id, d, fcUI.focus, fcUI.models, fc.live ? fc.fetched.getTime() : 'x', fcLive[c.id] || '', Math.floor(Date.now() / 60000)].join('|');
     if (!force && key === fcUI.key) return;
     fcUI.key = key;
@@ -1998,11 +2086,10 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
     var hi = summ(dayVals(fc, 't', d, 'max')), fl = summ(dayVals(fc, 'at', d, 'max')), wbm = summ(dayVals(fc, 'wb', d, 'max'));
     var rain = summ(dayVals(fc, 'pr', d, 'sum')), uvm = summ(dayVals(fc, 'uv', d, 'max'));
     var lo = summ(dayVals(fc, 't', d, 'min'));
-    var bw = windowFor(fc, d, true), ww = windowFor(fc, d, false);
-    out.push('<section class="card"><div class="fchead"><div><div class="eyebrow">Forecast</div><h3>' + esc(c.name) + ', ' + dayWord(d) + '</h3></div><span class="chip-status">' + st + '</span></div>' + seg +
+    out.push('<section class="card"><div class="fchead"><div><div class="eyebrow">Day summary</div><h3>' + esc(c.name) + ', ' + dayWord(d) + '</h3></div><span class="chip-status">' + st + '</span></div>' + seg +
       '<div class="facts">' + factHTML('High', hi, 1, '°C') + factHTML('Feels up to', fl, 1, '°C') + factHTML('Wet bulb', wbm, 1, '°C') +
       factHTML('Low', lo, 1, '°C') + factHTML('Rain', rain, 1, 'mm') + factHTML('UV max', uvm, 1, '') + '</div>' +
-      rainVote(fc, d) + daySVG(fc, d, bw, ww) +
+      rainVote(fc, d) + daySVG(fc, d, null, null) +
       '<p class="tip fctip"></p></section>');
     /* B: rain */
     if (fc.H.pr && Object.keys(fc.H.pr).length) {
@@ -2045,18 +2132,175 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
       if (t.closest('#fcModels')) { fcUI.models = !fcUI.models; renderForecast(true); return; }
       b = t.closest('[data-j]');
       if (b) {
-        var txt = tipFor(fcFor(city()), state.day, +b.getAttribute('data-j'));
+        var txt = tipFor(fcFor(topCity()), state.day === NOW ? 0 : state.day, +b.getAttribute('data-j'));
         Array.prototype.forEach.call(box.querySelectorAll('.fctip'), function (n) { n.textContent = txt; });
       }
     });
   })();
 
+
+  /* ---------- top of the page: the city now, next 12 hours, your places, 7 days (live data only, never example values) ---------- */
+  var DEMO = /[?&]demo\b/.test(location.search);
+  var WET = 1; /* mm: a model "expects rain" over a period when its total is at least this */
+  var gCache = {};
+  try { gCache = JSON.parse(localStorage.getItem('wx-glance') || '{}') || {}; } catch (e) { gCache = {}; }
+  function saveGCache() {
+    var keep = {};
+    state.places.concat(topCity().id).forEach(function (id) { if (gCache[id]) keep[id] = gCache[id]; });
+    gCache = keep;
+    try { localStorage.setItem('wx-glance', JSON.stringify(keep)); } catch (e) { /* ignore */ }
+  }
+  function liveFc(c) { return fcReal[c.id] || (DEMO ? fcFor(c) : null); }
+  function atNow(fc, key, i, f) {
+    var arrs = fc.H[key] || {}, ms = arrs.cams ? fc.models.concat('cams') : fc.models, vals = [];
+    ms.forEach(function (m) { var v = lerpAt(arrs[m], i, f); if (ok(v)) vals.push(v); });
+    return summ(vals);
+  }
+  function localNow(off) { var n = new Date(Date.now() + off * 1000); return pad2(n.getUTCHours()) + ':' + pad2(n.getUTCMinutes()); }
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  function wetOf(a, min) { return a ? { mean: a.mean, min: a.min, max: a.max, n: a.n, w: a.vals.filter(function (v) { return v >= min; }).length } : null; }
+  /* everything the top needs, as plain numbers (so it can be kept in localStorage) */
+  function glanceOf(fc) {
+    var x = fcNowF(fc), i = Math.floor(x), f = x - i, j, hrs = [], best = 0, bh = null;
+    for (j = 0; j < 12; j++) {
+      var k = i + j, d = Math.floor(k / 24), h = k % 24, sun = fc.sun[Math.min(d, fc.sun.length - 1)];
+      var t = across(fc, 't', k, k + 1, 'mean'), a = across(fc, 'at', k, k + 1, 'mean'), pr = across(fc, 'pr', k, k + 1, 'mean');
+      hrs.push({ h: h, t: t ? t.mean : null, a: a ? a.mean : null, pr: pr ? pr.mean : null,
+        w: pr ? pr.vals.filter(function (v) { return v >= 0.1; }).length : 0, n: pr ? pr.n : 0, night: h + 0.5 < sun.rise || h + 0.5 > sun.set });
+      if (pr && pr.mean > best) { best = pr.mean; bh = h; }
+    }
+    function day(dd) {
+      return { hi: summ(dayVals(fc, 't', dd, 'max')), lo: summ(dayVals(fc, 't', dd, 'min')), fl: summ(dayVals(fc, 'at', dd, 'max')),
+        pr: wetOf(across(fc, 'pr', dd * 24, dd * 24 + 24, 'sum'), WET) };
+    }
+    var r12 = wetOf(across(fc, 'pr', i, i + 12, 'sum'), WET), wg = across(fc, 'wg', i, i + 12, 'max');
+    if (r12) r12.peak = best >= 0.1 ? bh : null;
+    return {
+      at: fc.fetched ? fc.fetched.getTime() : Date.now(), off: fc.offset, nm: fc.models.length, live: !!fc.live,
+      t: atNow(fc, 't', i, f), fl: atNow(fc, 'at', i, f), wb: atNow(fc, 'wb', i, f), dp: atNow(fc, 'dp', i, f), rh: atNow(fc, 'rh', i, f),
+      ws: atNow(fc, 'ws', i, f), wg: wg ? summ(wg.vals) : null, uv: atNow(fc, 'uv', i, f),
+      r12: r12, today: day(0), tmrw: day(1), hrs: hrs
+    };
+  }
+  function glanceFor(c) {
+    var fc = liveFc(c);
+    if (fc) return { g: glanceOf(fc), stale: false };
+    var g = gCache[c.id];
+    if (g && Date.now() - g.at < 86400000) return { g: g, stale: true };
+    return { g: null, stale: false };
+  }
+  function afterFc(c) {
+    if (fcReal[c.id]) { gCache[c.id] = glanceOf(fcReal[c.id]); saveGCache(); }
+    renderTop();
+    if (topCity().id === c.id) renderForecast(true);
+  }
+  function rng(s, dec, unit) { return s ? s.min.toFixed(dec) + ' to ' + s.max.toFixed(dec) + (unit || '') : ''; }
+  /* next 12 hours: hour, temperature, feels like, rain bar (average of models), models with rain */
+  function strip12(g) {
+    var W = 360, x0 = 2, cw = (W - 4) / 12, p = [], mx = 1;
+    g.hrs.forEach(function (o) { if (ok(o.pr) && o.pr > mx) mx = o.pr; });
+    p.push('<svg class="strip12" viewBox="0 0 360 112" role="img" aria-label="Next 12 hours by hour: temperature, feels like and rain">');
+    g.hrs.forEach(function (o, j) {
+      var x = x0 + j * cw, cx = (x + cw / 2).toFixed(1);
+      if (o.night) p.push('<rect class="night" x="' + x.toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="94"/>');
+      if (j && o.h === 0) p.push('<line class="axis" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="0" y2="108"/>');
+      p.push('<text x="' + cx + '" y="11" text-anchor="middle">' + (j ? pad2(o.h) : 'now') + '</text>');
+      p.push('<text class="t12" x="' + cx + '" y="32" text-anchor="middle">' + (ok(o.t) ? Math.round(o.t) + '°' : '-') + '</text>');
+      p.push('<text class="f12" x="' + cx + '" y="48" text-anchor="middle">' + (ok(o.a) ? Math.round(o.a) + '°' : '') + '</text>');
+      var bh = ok(o.pr) && o.pr > 0.02 ? Math.max(1.5, o.pr / mx * 34) : 0;
+      if (bh) p.push('<rect class="rbar" x="' + (x + 5).toFixed(1) + '" y="' + (92 - bh).toFixed(1) + '" width="' + (cw - 10).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5"/>');
+      p.push('<text x="' + cx + '" y="106" text-anchor="middle">' + (o.w ? o.w + '/' + o.n : '') + '</text>');
+    });
+    p.push('<line class="axis" x1="' + x0 + '" x2="' + (W - 2) + '" y1="92.5" y2="92.5"/></svg>');
+    p.push('<div class="key12"><span>Temperature</span><span class="kf">Feels like</span><span><i style="background:var(--s1)"></i>rain, average mm per hour (tallest ' + f1(mx) + ')</span><span>3/8: models with rain that hour</span></div>');
+    return p.join('');
+  }
+  function renderGlance() {
+    var c = topCity(), r = glanceFor(c), g = r.g, st = fcLive[c.id], out = [];
+    $('gName').textContent = c.name;
+    $('gWhere').textContent = c.country + (g ? ' · ' + localNow(g.off) + ' local time' : '');
+    if (!g) {
+      $('gBody').innerHTML = '<p class="gnote">' + (st === 'failed' ? 'Could not reach Open-Meteo for ' + esc(c.name) + '. <button type="button" class="link" data-retry="1">Try again</button>' : 'Loading the live forecast for ' + esc(c.name) + '…') + '</p>';
+      return;
+    }
+    out.push('<div class="gnow"><div class="num">' + (g.t ? Math.round(g.t.mean) : '-') + '<small>°C</small></div>' +
+      '<div class="feel"><span class="eyebrow">Feels like</span>' + (g.fl ? Math.round(g.fl.mean) + '°' : '-') + '</div>' +
+      '<div class="rng">' + (r.stale ? 'At ' + hhmm(new Date(g.at)) + ', ' : 'Now, ') + 'across models: ' + rng(g.t, 1, '°C') + (g.fl ? '; feels like ' + rng(g.fl, 1, '°C') : '') + '</div></div>');
+    out.push('<div class="facts">' + factHTML('Humidity', g.rh, 0, '%') + factHTML('Dew point', g.dp, 1, '°C') + factHTML('Wet bulb', g.wb, 1, '°C') +
+      factHTML('High today', g.today.hi, 1, '°C') + factHTML('Low today', g.today.lo, 1, '°C') + factHTML('Rain, 12 h', g.r12, 1, 'mm') +
+      factHTML('UV now', g.uv, 1, '') + factHTML('Wind now', g.ws, 0, 'km/h') + factHTML('Gusts, 12 h', g.wg, 0, 'km/h') + '</div>');
+    if (g.r12) out.push('<p class="gnote">Next 12 hours: <b>' + g.r12.w + ' of ' + g.r12.n + '</b> models expect 1 mm of rain or more' +
+      (g.r12.peak !== null ? ', heaviest on average around <b>' + pad2(g.r12.peak) + ':00</b>.' : '.') + '</p>');
+    out.push(strip12(g));
+    var tm = g.tmrw;
+    if (tm && tm.hi) out.push('<p class="gnote">Tomorrow: high <b>' + f1(tm.hi.mean) + '°</b> (' + rng(tm.hi, 1) + '), low <b>' + (tm.lo ? f1(tm.lo.mean) : '-') + '°</b>, feels up to <b>' + (tm.fl ? f1(tm.fl.mean) : '-') + '°</b>' +
+      (tm.pr ? ', rain <b>' + f1(tm.pr.mean) + ' mm</b> on average (' + rng(tm.pr, 1) + '), 1 mm or more in <b>' + tm.pr.w + ' of ' + tm.pr.n + '</b> models' : '') + '.</p>');
+    var s;
+    if (!g.live) s = '○ Example data (demo mode)';
+    else if (r.stale) s = '○ Figures from ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + '. ' + (st === 'loading' ? 'Checking for new data.' : 'Could not reach Open-Meteo. <button type="button" class="link" data-retry="1">Try again</button>');
+    else s = '● ' + g.nm + ' models · updated ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + (st === 'loading' ? ' · checking for new data' : ' · refreshes every 10 min');
+    out.push('<div class="gstat">' + s + '</div>');
+    $('gBody').innerHTML = out.join('');
+  }
+  /* 7 days: bar from average low to average high, thin line from the coldest to the hottest model, rain total and models with 1 mm or more */
+  function renderWeek() {
+    var c = topCity(), fc = liveFc(c), box = $('week'), w = fc && fc.week, head = '<div class="eyebrow">Next 7 days</div>';
+    if (!w) { box.innerHTML = head + '<p class="hint">' + (fc ? 'No daily figures for this city.' : fcLive[c.id] === 'failed' ? 'Could not load.' : 'Loading…') + '</p>'; return; }
+    var rows = [], lo = 1e9, hi = -1e9;
+    w.time.forEach(function (t, d) {
+      function col(k) { var v = []; Object.keys(w[k]).forEach(function (m) { var x = w[k][m][d]; if (ok(x)) v.push(x); }); return v; }
+      var H = summ(col('hi')), L = summ(col('lo')), F = summ(col('fl')), Pv = col('pr');
+      if (!H || !L) return;
+      lo = Math.min(lo, L.min); hi = Math.max(hi, H.max);
+      rows.push({ t: t, d: d, H: H, L: L, F: F, P: summ(Pv), w: Pv.filter(function (v) { return v >= WET; }).length });
+    });
+    if (!rows.length) { box.innerHTML = head + '<p class="hint">No daily figures for this city.</p>'; return; }
+    function X(v) { return 120 + (v - lo) / Math.max(1, hi - lo) * 112; }
+    function sh(v) { return v < 10 ? f1(v) : f0(v); }
+    var RH = 40, p = ['<svg viewBox="0 0 360 ' + rows.length * RH + '" role="img" aria-label="Seven-day outlook: low and high temperature, and rain, across models">'];
+    rows.forEach(function (o, i) {
+      var y = i * RH, lab = o.d === 0 ? 'Today' : o.d === 1 ? 'Tomorrow' : new Date(o.t + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+      if (i) p.push('<line class="grid" x1="0" x2="360" y1="' + (y + 0.5) + '" y2="' + (y + 0.5) + '"/>');
+      p.push('<text class="wd" x="0" y="' + (y + 18) + '">' + esc(lab) + '</text>');
+      if (o.F) p.push('<text class="wf" x="0" y="' + (y + 32) + '">feels ' + Math.round(o.F.mean) + '°</text>');
+      p.push('<text class="wv" x="113" y="' + (y + 22) + '" text-anchor="end">' + Math.round(o.L.mean) + '°</text>');
+      p.push('<line class="wwhisk" x1="' + X(o.L.min).toFixed(1) + '" x2="' + X(o.H.max).toFixed(1) + '" y1="' + (y + 18) + '" y2="' + (y + 18) + '"/>');
+      p.push('<rect class="wbar" x="' + X(o.L.mean).toFixed(1) + '" y="' + (y + 14) + '" width="' + Math.max(3, X(o.H.mean) - X(o.L.mean)).toFixed(1) + '" height="8" rx="4"/>');
+      p.push('<text class="wv" x="239" y="' + (y + 22) + '">' + Math.round(o.H.mean) + '°</text>');
+      p.push('<text class="wv" x="360" y="' + (y + 18) + '" text-anchor="end">' + (o.P ? f1(o.P.mean) + ' mm' : '-') + '</text>');
+      if (o.P) p.push('<text x="360" y="' + (y + 32) + '" text-anchor="end">' + o.w + '/' + o.P.n + ' · ' + sh(o.P.min) + ' to ' + sh(o.P.max) + '</text>');
+    });
+    p.push('</svg>');
+    box.innerHTML = head + p.join('') + '<p class="hint">Dark bar: average low to high. Thin line: coldest to hottest model. Rain: average total, then models with 1 mm or more, and the lowest to highest model.</p>';
+  }
+  function renderTop() { renderGlance(); renderPlaces(); renderWeek(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-retry]') : null;
+    if (!b) return;
+    [topCity().id].concat(state.places).forEach(function (id) { if (!fcReal[id] || fcLive[id] === 'failed') { fcTried[id] = 0; fcLoad(BYID[id], true); } });
+    renderTop(); renderForecast(true);
+  });
+  /* keep it current: forecasts refetch after 10 minutes (fcLoad checks), checked every minute and on coming back to the page */
+  function refreshLive() {
+    fcLoad(topCity());
+    state.places.forEach(function (id) { fcLoad(BYID[id]); });
+    if (state.xopen && state.liveState === 'ok' && state.fetched && Date.now() - state.fetched.getTime() > 600000) loadLiveAll(true);
+  }
+  function tick() { refreshLive(); renderTop(); renderForecast(); }
+
   /* ---------- start ---------- */
   setMethod(state.method);
   applyTableVis();
   renderDays(); renderStatus(); renderTable(); applyGame(); update();
-  loadLiveAll(false);
-  fcLoad(city());
+  refreshLive();
+  /* the city table needs 10 requests, so it only loads once its section is opened */
+  if (state.xopen) { $('extras').open = true; loadLiveAll(false); }
+  $('extras').addEventListener('toggle', function () {
+    state.xopen = $('extras').open; persist();
+    if (state.xopen && state.liveState === 'idle') loadLiveAll(false);
+  });
+  setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 })();
 </script>
 <script data-goatcounter="https://samsmasm.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

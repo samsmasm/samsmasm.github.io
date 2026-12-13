@@ -1,0 +1,100 @@
+// Checks the top of the page (city now, next 12 hours, your places, 7 days) and the model cards,
+// with a fake Open-Meteo (tests/fake.js) and with Open-Meteo unreachable. Run: node top.js
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const { fake } = require('./fake');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+let fails = 0;
+function check(name, cond, info) { console.log((cond ? 'ok   ' : 'FAIL ') + name + (info ? '  [' + info + ']' : '')); if (!cond) fails++; }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function load(mode, store) {
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/weather/',
+    beforeParse(win) {
+      Object.keys(store || {}).forEach((k) => win.localStorage.setItem(k, store[k]));
+      win.fetch = (url) => mode === 'live'
+        ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(fake(String(url))) })
+        : Promise.reject(new Error('offline'));
+      win.addEventListener('error', (e) => { console.log('PAGE ERROR', e.message); fails++; });
+    }
+  });
+  await wait(mode === 'live' ? 600 : 7000); // offline: let the retries run out
+  return dom;
+}
+const bad = (t) => /NaN|undefined|Infinity/.test(t);
+
+(async () => {
+  // 1. live: Ho Chi Minh City at the top
+  let dom = await load('live', { wbr: JSON.stringify({ city: 'ho-chi-minh-city', places: ['auckland', 'london'] }) });
+  let w = dom.window, d = w.document, q = (s) => d.querySelector(s), qa = (s) => Array.from(d.querySelectorAll(s));
+  const top = q('#glance').textContent.replace(/\s+/g, ' ');
+  check('top names the city', q('#gName').textContent === 'Ho Chi Minh City');
+  check('top has a temperature and feels like', /\d+°C/.test(q('.gnow .num').textContent) && /\d+°/.test(q('.gnow .feel').textContent), q('.gnow').textContent.replace(/\s+/g, ' '));
+  check('top: no NaN/undefined', !bad(top), top.slice(0, 200));
+  check('top: 9 facts', qa('#glance .facts > div').length === 9);
+  check('top: 12-hour strip with 12 temperatures', qa('#glance .strip12 .t12').length === 12);
+  check('top: live status line', /8 models · updated/.test(q('.gstat').textContent), q('.gstat').textContent);
+  check('top: tomorrow line', /Tomorrow: high/.test(top));
+  check('no verdict words at the top', !/agree closely|treat the middle|Best|Hardest|Severe|muggy/i.test(top));
+  const rows = qa('#prows .prow');
+  check('places: two rows', rows.length === 2, rows.map((r) => r.textContent.replace(/\s+/g, ' ')).join(' | '));
+  check('places: no NaN', !bad(q('#prows').textContent));
+  const wk = q('#week').textContent;
+  check('week: 7 days', qa('#week .wd').length === 7, qa('#week .wd').map((n) => n.textContent).join(','));
+  check('week: no NaN', !bad(wk) && !bad(q('#week').innerHTML));
+  check('week: later days have fewer models', /\/7 ·/.test(wk) && /\/8 ·/.test(wk));
+  const fcText = q('#fcBox').textContent;
+  check('model cards live, no example label', /Live, 8 models/.test(fcText) && !/Example/.test(fcText));
+  check('model cards: no heat level or best/hardest', !/Heat level|Best|Hardest/.test(fcText));
+  check('model cards: no NaN', !bad(fcText));
+  check('city table not loaded while folded', q('#extras').open === false && /Example data/.test(q('#status').textContent));
+
+  // tap a saved place: it moves to the top
+  rows[0].click(); await wait(400);
+  check('tap Auckland: top shows it', q('#gName').textContent === 'Auckland' && /Auckland/.test(q('#fcBox h3').textContent));
+  check('Auckland row marked current', q('#prows .prow[aria-current="true"]').getAttribute('data-id') === 'auckland');
+  // save toggle
+  q('#saveBtn').click();
+  check('unsave Auckland', qa('#prows .prow').length === 1 && q('#saveBtn').textContent === '☆ Save');
+  q('#saveBtn').click();
+  // game keeps the top city
+  q('#extras').open = true; q('#extras').dispatchEvent(new w.Event('toggle')); await wait(800);
+  check('opening the table loads it', /Live/.test(q('#status').textContent), q('#status').textContent);
+  q('#gameBtn').click();
+  check('game: top city stays', q('#gName').textContent === 'Auckland');
+  q('#gameBtn').click();
+  check('game exit: wet bulb back on Auckland', q('#dName').textContent === 'Auckland');
+  // finder
+  const f = q('#find'); f.value = 'hanoi'; f.dispatchEvent(new w.Event('input', { bubbles: true }));
+  q('#findList button').click(); await wait(400);
+  check('finder puts Hanoi at the top', q('#gName').textContent === 'Hanoi');
+  const saved = w.localStorage.getItem('wx-glance');
+  check('figures kept for saved places', saved && JSON.parse(saved).auckland && JSON.parse(saved).london, saved && Object.keys(JSON.parse(saved)).join(','));
+  // other days in the model cards
+  q('#fcBox [data-fcday="2"]').click();
+  check('model cards day 3: no NaN', !bad(q('#fcBox').textContent));
+  const keep = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); keep[k] = w.localStorage.getItem(k); }
+  w.close();
+
+  // 2. offline with no saved figures: no example values anywhere at the top
+  dom = await load('offline', { wbr: JSON.stringify({ city: 'da-nang' }) });
+  d = dom.window.document; q = (s) => d.querySelector(s);
+  check('offline, nothing kept: says so', /Could not reach Open-Meteo/.test(q('#glance').textContent), q('#glance').textContent.replace(/\s+/g, ' ').slice(0, 120));
+  check('offline: no numbers at the top', !q('.gnow'));
+  check('offline: model cards say could not load', /Could not load the models/.test(q('#fcBox').textContent));
+  dom.window.close();
+
+  // 3. offline with saved figures from run 1: shown, with their age
+  dom = await load('offline', keep);
+  d = dom.window.document; q = (s) => d.querySelector(s);
+  check('offline, kept: Hanoi figures shown', /Hanoi/.test(q('#gName').textContent) && !!q('.gnow'));
+  check('offline, kept: marked as old', /Figures from .* ago|just now/.test(q('.gstat').textContent), q('.gstat').textContent);
+  check('offline, kept: saved rows shown faded', d.querySelectorAll('#prows .prow.stale').length === 2);
+  dom.window.close();
+
+  console.log(fails ? fails + ' failed' : 'all passed');
+  process.exit(fails ? 1 : 0);
+})();
