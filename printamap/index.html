@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print a Map</title>
+<meta name="description" content="Make a printable paper street map from OpenStreetMap, with every road named, your own pins, a walking route and a street index.">
+<link rel="icon" href="/geocornsmall.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/lz-string@1.5.0/libs/lz-string.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --masthead:#1e2a4a;--masthead-ink:#fff;--masthead-sub:#c9d2ea;--amber:#f4a629;--amber-ink:#8a5a00;
+  --bg:#f7f6f2;--surface:#fffdf8;--surface-2:#efede6;--line:#e3e0d8;--ink:#1e2a4a;--muted:#5b6680;
+  --tools:#4a1a7a;--ok:#18634f;--ok-soft:#d9eee6;--bad:#8a1c1c;--bad-soft:#f8e1e1;
+}
+html,body{height:100%}
+body{font:15px/1.45 'Atkinson Hyperlegible',-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+header.mast{background:var(--masthead);border-bottom:4px solid var(--amber);color:var(--masthead-ink);display:flex;align-items:center;gap:12px;padding:8px 16px}
+header.mast img{width:44px;height:44px}
+header.mast h1{font:600 24px/1.1 'Fraunces',Georgia,serif;font-variant-numeric:lining-nums}
+header.mast .sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--masthead-sub)}
+header.mast a.home{margin-left:auto;color:#fff;text-decoration:none;font-size:14px}
+#wrap{flex:1;display:flex;min-height:0}
+#panel{width:340px;min-width:300px;border-right:1px solid var(--line);overflow-y:auto;background:var(--surface)}
+#work{flex:1;position:relative;min-width:0;min-height:0;background:#d9d6cd}
+#picker{position:absolute;inset:0}
+#preview{position:absolute;inset:0;overflow:auto;display:none}
+#preview.on{display:block}
+#sheetwrap{margin:24px;display:inline-block;background:#fff;box-shadow:none;outline:1px solid #b9b5aa}
+#sheet{display:block}
+#zoombar{position:absolute;right:14px;top:12px;z-index:600;display:none;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+#zoombar.on{display:flex}
+#zoombar button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:3px 9px;cursor:pointer}
+#zoombar button.on{background:var(--masthead);color:#fff;border-color:var(--masthead)}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--muted);pointer-events:none;display:none;max-width:60%}
+#hint.on{display:block}
+.sec{border-bottom:1px solid var(--line);padding:12px 16px}
+.sec h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.sec p.note{font-size:13px;color:var(--muted);margin-top:6px}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin:5px 0}
+label.f select,label.f input[type=text],label.f input[type=number]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:#fff;color:var(--ink);max-width:190px}
+label.f input[type=number]{width:64px}
+label.c{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0;cursor:pointer}
+input[type=text].wide{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink)}
+.btn{font:inherit;font-size:14px;padding:6px 12px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--masthead);border-color:var(--masthead);color:#fff}
+.btn.primary:hover:not(:disabled){background:#2c3a62}
+.btn.on{background:var(--masthead);border-color:var(--masthead);color:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modes .btn{text-align:left}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#status{font-size:13px;color:var(--muted);min-height:1.2em;margin-top:6px}
+#status.bad{color:var(--bad)}
+#modepanel:empty{display:none}
+#modepanel{margin-top:10px;font-size:14px}
+#modepanel .item{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+#modepanel .item input[type=text]{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+#modepanel .item .x{border:none;background:none;color:var(--bad);cursor:pointer;font-size:16px;padding:0 4px}
+#lmlist{max-height:320px;overflow-y:auto;margin-top:6px}
+#lmlist .item{font-size:13px}
+#lmlist .item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lmlist select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px}
+.glyph{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#333;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;flex:none}
+#calib{display:none;position:absolute;inset:0;z-index:700;background:rgba(247,246,242,.97);padding:24px;overflow:auto}
+#calib.on{display:block}
+#calib .card{width:85.6mm;height:53.98mm;border:2px solid var(--ink);border-radius:3mm;background:#fff;margin:16px 0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:8px}
+#printroot,#indexroot{display:none}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+.screenonly{}
+/* street index (screen preview inside panel is not shown; it is printed) */
+.ix{font-family:'Be Vietnam Pro',sans-serif;color:#111}
+.ix h1{font-size:16pt;font-weight:700;margin-bottom:2mm}
+.ix .meta{font-size:9pt;color:#444;margin-bottom:4mm}
+.ix h2{font-size:11pt;font-weight:700;margin:3mm 0 1.5mm;border-bottom:.3mm solid #000;break-after:avoid}
+.ix .cols{column-count:3;column-gap:6mm}
+.ix .e{font-size:9.5pt;line-height:1.3;display:flex;gap:2mm;break-inside:avoid}
+.ix .e .n{flex:1}
+.ix .e .g{white-space:nowrap;font-weight:600}
+.ix .num{display:inline-block;min-width:6mm;font-weight:700}
+.ix.lp .e{font-size:12.5pt}.ix.lp .cols{column-count:2}.ix.lp h2{font-size:14pt}
+@media (max-width:760px){
+  #wrap{flex-direction:column}
+  #panel{width:auto;max-height:45vh;border-right:none;border-bottom:1px solid var(--line)}
+}
+@media print{
+  header.mast,#wrap,#calib{display:none!important}
+  body{background:#fff;display:block;height:auto}
+  body.pmap #printroot{display:block}
+  body.pindex #indexroot{display:block}
+  .page{break-after:page;overflow:hidden;position:relative}
+  .page:last-child{break-after:auto}
+  .page svg{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <img src="/geocornsmall.png" alt="">
+  <div><h1>Print a Map</h1><div class="sub">Paper street maps from OpenStreetMap</div></div>
+  <a class="home" href="/">unisam.nz</a>
+</header>
+<div id="wrap">
+  <aside id="panel">
+    <div class="sec">
+      <h2>1. Area and paper</h2>
+      <label class="f">Title <input type="text" id="title" placeholder="e.g. Around home"></label>
+      <label class="f">Paper <select id="paper"><option value="A4">A4</option><option value="A3">A3</option><option value="2A3">Two A3 sheets (makes A2)</option></select></label>
+      <label class="f">Orientation <select id="orient"><option value="L">Landscape</option><option value="P">Portrait</option></select></label>
+      <label class="f">Scale <select id="scale">
+        <option value="4000">1:4,000 (very close)</option><option value="5000">1:5,000</option><option value="6000">1:6,000</option>
+        <option value="7500">1:7,500</option><option value="10000">1:10,000</option><option value="12500">1:12,500</option><option value="15000">1:15,000 (wide)</option>
+      </select></label>
+      <p class="note" id="coverage"></p>
+      <div class="row">
+        <button class="btn primary" id="make">Make this map</button>
+        <button class="btn" id="area" style="display:none">Change area</button>
+      </div>
+      <div class="row" id="searchrow">
+        <input type="text" class="wide" id="search" placeholder="Search for a place">
+      </div>
+      <div id="status"></div>
+    </div>
+    <div class="sec" id="looksec">
+      <h2>2. Look</h2>
+      <label class="f">Colour <select id="bw"><option value="0">Colour</option><option value="1">Black and white</option></select></label>
+      <label class="c"><input type="checkbox" id="lp"> Large print</label>
+      <label class="f">Names <select id="ln"><option value="local">Local (Vietnamese)</option><option value="en">English where known</option></select></label>
+      <label class="c"><input type="checkbox" id="ab"> Shorten names (drop "Đường", Street to St)</label>
+      <label class="c"><input type="checkbox" id="gr"> Grid and street index</label>
+      <div class="row" id="grrow"><label class="f">Columns <input type="number" id="grc" min="2" max="26"></label><label class="f">Rows <input type="number" id="grr" min="2" max="30"></label></div>
+      <label class="c"><input type="checkbox" id="ins"> Small inset of the wider area</label>
+      <label class="f" id="icrow">Inset corner <select id="ic"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></label>
+    </div>
+    <div class="sec" id="toolsec">
+      <h2>3. Mark it up</h2>
+      <div class="modes">
+        <button class="btn" data-mode="walk">Walkable roads</button>
+        <button class="btn" data-mode="pins">Pins</button>
+        <button class="btn" data-mode="route">Route</button>
+        <button class="btn" data-mode="lm">Landmarks</button>
+        <button class="btn" data-mode="labels">Move labels</button>
+        <button class="btn" data-mode="">Just look</button>
+      </div>
+      <div id="modepanel"></div>
+    </div>
+    <div class="sec" id="printsec">
+      <h2>4. Print</h2>
+      <div class="row">
+        <button class="btn primary" id="printmap">Print map</button>
+        <button class="btn" id="printindex">Print street index</button>
+        <button class="btn" id="copylink">Copy link</button>
+      </div>
+      <p class="note">Print at 100% ("Actual size"), not "Fit to page". Two-sheet maps print as two pages: trim sheet 1 on the dashed line and lay it over sheet 2. The link saves everything, so you can reprint later.</p>
+    </div>
+  </aside>
+  <main id="work">
+    <div id="picker"></div>
+    <div id="preview"><div id="sheetwrap"><svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+    <div id="zoombar">
+      <button id="zout" title="Zoom out">−</button><button id="zfit">Fit</button><button id="zin" title="Zoom in">+</button>
+      <button id="zreal" title="Show at the size it will print">Real size</button>
+    </div>
+    <div id="hint"></div>
+    <div id="calib">
+      <h2 style="font-family:Fraunces,serif;font-size:22px">Real size check</h2>
+      <p style="max-width:520px;margin-top:6px">Hold a bank card (or any ID card) against the screen. Drag the slider until the box below is exactly the same size as the card. Your browser remembers this.</p>
+      <div class="card">Bank card size<br>85.6 × 54 mm</div>
+      <input type="range" id="calibr" min="0.6" max="1.8" step="0.005" style="width:340px">
+      <div class="row"><button class="btn primary" id="calibok">Done</button><button class="btn" id="calibreset">Reset</button></div>
+    </div>
+  </main>
+</div>
+<svg id="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs id="defsinner"></defs></svg>
+<div id="printroot"></div>
+<div id="indexroot"></div>
+<style id="pagestyle"></style>
+<script src="app.js"></script>
+</body>
+</html>
