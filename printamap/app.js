@@ -24,6 +24,7 @@ const DEF = {
   ren: {},     // street renames: original name -> text
   lab: {},     // label edits: key -> [dx, dy, hidden]
   made: 0,     // 1 once the map has been made (opens straight in the preview)
+  id: '',      // this map's id in My maps (browser storage)
 };
 let S = JSON.parse(JSON.stringify(DEF));
 function loadState() {
@@ -37,10 +38,86 @@ function loadState() {
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (!window.LZString) return;
-    history.replaceState(null, '', location.pathname + location.search + '#s=' + LZString.compressToEncodedURIComponent(JSON.stringify(S)));
-  }, 250);
+  saveTimer = setTimeout(saveNow, 250);
+}
+function saveNow() {
+  clearTimeout(saveTimer);
+  if (window.LZString) history.replaceState(null, '', location.pathname + location.search + '#s=' + LZString.compressToEncodedURIComponent(JSON.stringify(S)));
+  if (S.made) storeMap();
+}
+
+// ---------------------------------------------------------------- My maps (kept in this browser)
+// localStorage 'printamap.maps' = { id: { s: state, t: last saved (ms) } }. Every made map is saved
+// as it changes. Changing paper, orientation or scale on a made map keeps the old one and edits a copy.
+const LS_MAPS = 'printamap.maps';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function readMaps() { try { return JSON.parse(localStorage.getItem(LS_MAPS)) || {}; } catch (e) { return {}; } }
+function writeMaps(m) { try { localStorage.setItem(LS_MAPS, JSON.stringify(m)); return true; } catch (e) { setStatus('This browser would not save the map (storage full or blocked). Use Copy link instead.', true); return false; } }
+function storeMap() {
+  if (!S.id) S.id = newId();
+  const m = readMaps(); m[S.id] = { s: S, t: Date.now() };
+  writeMaps(m); renderMyMaps();
+}
+const PAPER_NAME = { A4: 'A4', A3: 'A3', '2A3': '2 × A3' };
+const describe = s => (PAPER_NAME[s.pp] || s.pp) + ' ' + (s.or === 'P' ? 'portrait' : 'landscape') + ', 1:' + Number(s.sc).toLocaleString('en');
+let delArm = null;
+function renderMyMaps() {
+  const el = $('mymaps'); if (!el) return;
+  const m = readMaps(), ids = Object.keys(m).sort((a, b) => m[b].t - m[a].t);
+  if (!ids.length) { el.innerHTML = '<p class="note">Maps you make are kept here, in this browser.</p>'; return; }
+  const d = t => { const x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+  el.innerHTML = ids.map(id => {
+    const s = m[id].s, cur = id === S.id;
+    return `<div class="mm${cur ? ' cur' : ''}"><div class="mmt"><b>${esc(s.t || 'Street map')}</b>${cur ? ' <span class="tag">editing</span>' : ''}<br><span class="note">${esc(describe(s))} · ${d(m[id].t)}</span></div>` +
+      `<div class="mmb">${cur ? '' : `<button class="btn" data-open="${id}">Open</button>`}<button class="btn" data-copy="${id}">Copy</button><button class="btn" data-del="${id}">${delArm === id ? 'Sure?' : 'Delete'}</button></div></div>`;
+  }).join('');
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openMap(b.dataset.open));
+  el.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const mm = readMaps(), src = mm[b.dataset.copy]; if (!src) return; const s2 = JSON.parse(JSON.stringify(src.s)); s2.id = newId(); s2.t = (s2.t || 'Street map') + ' (copy)'; mm[s2.id] = { s: s2, t: Date.now() }; writeMaps(mm); renderMyMaps(); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const id = b.dataset.del;
+    if (delArm !== id) { delArm = id; renderMyMaps(); setTimeout(() => { if (delArm === id) { delArm = null; renderMyMaps(); } }, 4000); return; }
+    delArm = null; const mm = readMaps(); delete mm[id]; writeMaps(mm);
+    if (id === S.id) { S.id = ''; S.made = 0; saveNow(); showPicker(); }
+    renderMyMaps();
+  });
+}
+function applyState(s) {
+  S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(JSON.stringify(s)));
+  S.lm = Object.assign({}, DEF.lm, S.lm || {});
+  P = null; editKey = null; selPin = null;
+  syncControls(); drawFrame(true);
+}
+function openMap(id) {
+  const m = readMaps(); if (!m[id]) return;
+  saveNow();
+  applyState(m[id].s);
+  saveNow();
+  if (S.made) make(); else showPicker();
+  renderMyMaps();
+}
+function newMap() {
+  saveNow();
+  const c = S.c;
+  applyState(DEF); S.c = c; S.id = '';
+  saveNow(); showPicker(); renderMyMaps();
+}
+// Paper, orientation or scale changed on a made map: keep the old map and edit a copy at the new size.
+// Pins, route, walkable roads, landmarks, renames and hidden labels carry over (they are tied to places).
+// Moved label positions do not, because every label is laid out afresh on the new sheet.
+let afterMsg = '';
+function forkFor(key, value) {
+  if (!S.made) { S[key] = value; return false; }
+  const before = describe(S);
+  saveNow();
+  const s2 = JSON.parse(JSON.stringify(S));
+  s2[key] = value; s2.id = newId();
+  const lab = {}; for (const [k, e] of Object.entries(s2.lab || {})) if (e[2]) lab[k] = [0, 0, 1];
+  s2.lab = lab;
+  S = s2; editKey = null;
+  saveNow();
+  afterMsg = 'Kept the ' + before + ' version in My maps. You are now editing a copy at ' + describe(S) + '.';
+  setStatus(afterMsg);
+  return true;
 }
 
 // ---------------------------------------------------------------- projection helpers
@@ -1147,7 +1224,7 @@ async function make() {
     $('picker').style.display = 'none'; $('preview').classList.add('on'); $('zoombar').classList.add('on');
     $('make').style.display = 'none'; $('area').style.display = ''; $('searchrow').style.display = 'none';
     ['looksec', 'toolsec', 'printsec'].forEach(id => $(id).style.opacity = 1);
-    S.made = 1; save();
+    S.made = 1; saveNow();
     render(); setStatus('');
   } catch (err) { console.error(err); setStatus(err.message, true); }
   $('make').disabled = false;
@@ -1160,26 +1237,43 @@ function setStatus(t, bad) { $('status').textContent = t; $('status').classList.
 function bindControls() {
   const set = (id, key, conv, after) => {
     const el = $(id);
-    if (el.type === 'checkbox') el.checked = !!S[key]; else el.value = S[key];
+    bound.push([el, key]);
     el.addEventListener(el.type === 'text' ? 'input' : 'change', () => {
       S[key] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : conv ? conv(el.value) : el.value;
       save(); after ? after() : rerender();
     });
   };
   const areaChanged = () => { drawFrame(true); if (P) { P = null; refreshArea(); } };
-  set('title', 't', null); set('paper', 'pp', null, areaChanged); set('orient', 'or', null, areaChanged); set('scale', 'sc', Number, areaChanged);
+  set('title', 't', null, () => { rerender(); renderMyMaps(); });
+  for (const [id, key, conv] of [['paper', 'pp', null], ['orient', 'or', null], ['scale', 'sc', Number]]) {
+    $(id).addEventListener('change', () => {
+      const v = conv ? conv($(id).value) : $(id).value;
+      if (v === S[key]) return;
+      const forked = forkFor(key, v);
+      save(); areaChanged();
+      if (forked) renderMyMaps();
+    });
+  }
   set('bw', 'bw', Number); set('lp', 'lp', null, areaChanged); set('ln', 'ln'); set('ab', 'ab');
   set('gr', 'gr', null, areaChanged); set('grc', 'grc', Number); set('grr', 'grr', Number);
   set('ins', 'ins'); set('ic', 'ic');
-  const showRows = () => { $('grrow').style.display = S.gr ? '' : 'none'; $('icrow').style.display = S.ins ? '' : 'none'; };
-  $('gr').addEventListener('change', showRows); $('ins').addEventListener('change', showRows); showRows();
+  $('gr').addEventListener('change', showRows); $('ins').addEventListener('change', showRows);
+  $('newmap').onclick = newMap;
+  syncControls();
+}
+const bound = [];
+function showRows() { $('grrow').style.display = S.gr ? '' : 'none'; $('icrow').style.display = S.ins ? '' : 'none'; }
+function syncControls() {
+  for (const [el, key] of bound) { if (el.type === 'checkbox') el.checked = !!S[key]; else el.value = S[key]; }
+  $('paper').value = S.pp; $('orient').value = S.or; $('scale').value = S.sc;
+  showRows();
 }
 let rrTimer = null;
 function rerender() { clearTimeout(rrTimer); rrTimer = setTimeout(() => { if (P) render(); }, 60); }
 async function refreshArea() {
   // the paper, scale or margins changed: reload for the new frame if the preview is showing
   if ($('preview').classList.contains('on')) {
-    try { await prepare(t => setStatus(t)); render(); setStatus(''); } catch (err) { setStatus(err.message, true); }
+    try { await prepare(t => setStatus(t)); render(); setStatus(afterMsg); afterMsg = ''; } catch (err) { setStatus(err.message, true); }
   }
 }
 
@@ -1415,7 +1509,9 @@ $('copylink').onclick = async () => {
 
 // ---------------------------------------------------------------- start
 loadState();
+if (S.made && !S.id) S.id = newId();
 bindControls();
+renderMyMaps();
 if (S.made) make(); else showPicker();
 if (S.made) initPicker();
 window.__pam = { get S() { return S; }, render, get P() { return P; }, layout, make, setMode, toggleWalk, fromMM, toMM, roadClass };

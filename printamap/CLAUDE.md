@@ -19,6 +19,7 @@ Printable paper street maps from OpenStreetMap. Built 2026-12-13 for Sam's mothe
 - **Route:** walking graph built from the road pieces (noding as in mapic), A* between tapped points, prefers walkable roads (others cost 1.6x). Length and time at 4 km/h in the key.
 - **Grid and index:** columns letters, rows numbers, adjustable, can be turned off. "Print street index" prints A4 pages: places (pins), numbered streets, streets with cells, landmarks.
 - **Inset:** optional, five map widths across, lower-zoom tiles, place names, corner choice.
+- **My maps:** every made map is kept in localStorage `printamap.maps` ({ id: { s, t } }), saved as it changes, with Open, Copy, Delete (second click confirms) and New map. Changing paper, orientation or scale on a made map never edits it in place (Sam, 2026-12-13): `forkFor` keeps the old version and opens a copy at the new size, same centre. Pins, route, walkable roads, landmarks, renames and hidden labels carry over; moved label positions are dropped because the labels are laid out afresh. Large print still changes in place.
 - **State:** everything in the URL hash (`#s=` lz-string JSON, see `DEF`). Labels: `lab[key] = [dx, dy, hidden]`, renames in `ren`. `made: 1` opens straight into the preview.
 - **Printing:** the sheet is cloned into one `.page` per sheet with `@page` set to the paper. Two-sheet maps overlap by 12 mm with a trim line on sheet 1. Print at 100%.
 - **Real size:** zoom button shows the sheet at physical size, after a one-off bank card calibration (`localStorage printamap.calib`).
