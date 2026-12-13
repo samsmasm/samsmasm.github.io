@@ -35,7 +35,9 @@ def parse(text):
 
 
 def last_commit(path):
-    out = subprocess.run(['git', '-C', str(SITE), 'log', '-1', '--format=%cI', '--', path],
+    # Commits that only touch the folder's CLAUDE.md (notes, not work) don't count.
+    out = subprocess.run(['git', '-C', str(SITE), 'log', '-1', '--format=%cI', '--', path,
+                          f':(exclude){path.rstrip("/")}/CLAUDE.md'],
                          capture_output=True, text=True).stdout.strip()
     return out or None
 
