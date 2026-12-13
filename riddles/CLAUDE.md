@@ -90,7 +90,7 @@ Built from the `GROUPS` list in `index.html` (thumbnails in the `THUMB` function
 
 1. `python3 riddles/stamp.py`. unisam.nz caches for 4 hours, so a new page with an old cached `riddles.js` breaks (it blanked "Their average is" on Top of the class).
 2. `riddles/test/run.sh`. Results are random now, so a check that fails once should be rerun; if it fails twice, it is a real bug (that is how the negative tween progress crash was found).
-3. Update the tracker entry and run `python3 tracker/publish.py`.
+3. Update the riddles entry in `tracker/projects.md` in the same commit.
 
 ## Style
 

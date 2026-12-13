@@ -31,7 +31,7 @@ Build the **lowest-numbered unticked step** in the queue below, one step per ses
 6. Add a test like 'minimum wage and PED revenue: ...' for each new topic (labels as agreed, one right line, answers consistent with the diagram, calc answers equal to shaded areas where they match).
 7. Run `mkdir -p <scratchpad>/shots` then `GR_SHOTS=<scratchpad>/shots bash grill/test/run.sh`, and look at the new topics' screenshots (`<kind>-<skill>-0.png`) for clipped or overlapping labels.
 8. Update this file (tick the step, record label decisions with the date) and the Grill line in the root `CLAUDE.md`.
-9. Commit only the Grill files by name (never `git add -A`), `git pull --rebase`, push. Then `python3 tracker/publish.py`, edit the Grill entry in `tracker/projects.md`, and run `publish.py` again.
+9. Commit only the Grill files by name (never `git add -A`), `git pull --rebase`, push. Edit the Grill entry in `tracker/projects.md` in the same commit.
 10. Tell Sam what was built and list anything he should check.
 
 ### Open questions for Sam (raise at the start of the next session)

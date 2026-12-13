@@ -31,7 +31,7 @@ Public site for Henry Deans Dods's diary of a scouting trip to New Zealand, Dece
 
 The scan images (about 13 MB, 79 files) cannot be uploaded from the Mac to the cloud (staging times out). They are committed in Sam's Mac copy and he pushes them himself with `git pull --rebase --autostash` then `git push` (remote is SSH: `git@github.com:samsmasm/samsmasm.github.io.git`). Give him single-line commands with no quotes; pasted curly quotes break zsh.
 
-Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tracker/projects.md` (private, on Sam's Linux machine, not reachable from here) and run `python3 tracker/publish.py`. Not yet done for dods. Claude cannot push `.github/workflows`.
+Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tracker/projects.md` (committed, in this repo) in the same commit. Not yet done for dods. Claude cannot push `.github/workflows`.
 
 ## What is here (status 5 December 2026)
 
@@ -98,5 +98,5 @@ The map draws a coastline layer only from zoom 7 up, to hide the seam at 180 deg
 2. Stage 5, then and now: first pass done for 24 figures (rail, butter, Wellington prices, mortgages, town populations, journeys, wages, ship speed). Known weak spots: fares are July 2024 Metlink; mutton uses roasting lamb; hotel is room-only CBRE average; Whitianga from an aggregator; f56 Auckland to Cambridge 56 miles looks short against the road. Not done: f43 (start point lost), rents, land and sheep prices. Check `data/today.json` sources by hand, then add more cards in `tools/build_ledger.py`.
 3. Stage 6, finishing: phone testing of map and book, accessibility, page titles and link previews, label crowding where stops cluster, spot-check `places.json`, test that the feedback form reaches the inbox, final check of site text against the master, remove noindex when Sam approves, confirm the folder name.
 4. Stage 7, later: Papers Past research on unidentified people (People section keeps the review note).
-5. Add the project to `tracker/projects.md` and run `tracker/publish.py` (Sam's Linux machine).
+5. Add the project to `tracker/projects.md`.
 6. Remake the PDF whenever data changes.

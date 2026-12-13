@@ -6,7 +6,7 @@ Maths practice for Sam's two daughters, written by finger or stylus on a touch s
 
 **Organised by NZ curriculum year.** `CURRICULUM.md` lists the NZ Years 0–6 maths curriculum (October 2025 teaching sequences, re-checked against the PDFs 2026-11-16) with each Sums activity ticked against it, and "Out of step" notes where a game does something in a different year ("quarter to" in Year 2, long division before Year 5). `NZC Maths Activity Alignment.md` is Sam's outside audit with ideas for new activities (Sam's file, untracked). Sam wants skills both **across** (everything for her year) and **down** (one skill through the years), and never to drop an activity because she has moved up. New activities are built "vertically": one activity with a **Year** option for each level (Years 1–4 for every year activity so far).
 
-**Before committing:** run `test/run.sh` (all must pass; questions are random, so run it twice after layout changes). Update `tracker/projects.md` and run `python3 tracker/publish.py` (see the repo CLAUDE.md).
+**Before committing:** run `test/run.sh` (all must pass; questions are random, so run it twice after layout changes). Update the Sums entry in `tracker/projects.md` in the same commit (see the repo CLAUDE.md).
 
 **Sam's look rules.** The sheet stays plain, like a paper printout (he likes it). Pictures are very clean and simple; block colours only where they add value (graph categories as colours a non-reader can match, a flat colour on a shape), never just for prettiness. The front screens can be more designed than the sheet. Not AESTHETIC.md.
 
