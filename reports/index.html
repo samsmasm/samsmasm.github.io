@@ -1944,7 +1944,7 @@ function buildCommentCard(st, preamble){
         </div>
         <div class="row gap-8" style="flex-wrap:wrap;justify-content:flex-end">
           <button class="review-btn ${st.reviewLater?'on':''}" onclick="toggleReview('${st.id}',event)" title="${st.reviewLater?'Remove flag':'Flag for review'}">★</button>
-          ${approved ? `<span class="approved-badge" title="Locked. Unlock on the Students tab.">✓ Approved</span>` : ''}
+          ${(approved || (configured && activeComment)) && !isEditing ? `<button class="approve-btn ${approved?'on':''}" onclick="toggleApproved('${st.id}',event)" title="${approved?'Unlock to make changes':'Lock this comment, ready for copying'}">${approved?'✓ Approved':'Approve'}</button>` : ''}
           ${versionPills}
           <button class="btn btn-ghost btn-sm" onclick="goToStudent('${st.id}')">${approved?'View':'Edit traits'}</button>
           ${overCap && !useEdited && !isEditing && !approved ? `<button class="btn btn-ghost btn-sm" style="color:var(--warning)" onclick="autoShortenComment('${st.id}')">Auto shorten</button>` : ''}
