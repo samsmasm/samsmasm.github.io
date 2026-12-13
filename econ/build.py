@@ -25,8 +25,10 @@ TOOLS = {
     "grill": ("practise", None),
     "graphs": ("practise", ["index.html", "favicon.svg"]),
     "samples": ("practise", None),
+    "exhibita": ("practise", None),
     "econia": ("ia", None),
     "econnews": ("explore", ["index.html", "archives.html"]),   # posts stay live in /econnews
+    "realecon": ("explore", ["index.html", "data.json"]),
     "inflation": ("explore", ["index.html", "app.js", "style.css", "data/hlpi.json"]),
 }
 # quiz is rebuilt every week, so nothing is copied: view.html shows /quiz/ under the bar.

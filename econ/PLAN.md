@@ -9,23 +9,24 @@ Started 2026-12-10. One portal for IB Economics students, built the same way as 
 | Home | Search, six "What do you need right now?" tiles, three review questions beside "Got ten minutes?" (Grill, Birds of a Feather, Definition Drill, EconNews) |
 | Learn | IBEcon notes, Inequality and tax simulation, Central Bank Simulator |
 | Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
-| Practise and write | Grill, ShiftWork, Samples (model answers), IB1 practice questions |
+| Practise and write | Grill, ShiftWork, Samples (model answers), Exhibit A, IB1 practice questions |
 | IA | Goes straight to Econia (no tab page, since it holds one thing). `/econ/#ia` redirects there |
-| Explore | EconNews, Talkonomics quiz, Who's Feeling It? (NZ inflation) |
+| Explore | EconNews, Real Economics (academic articles), Talkonomics quiz, Who's Feeling It? (NZ inflation) |
 
 ## What is in and out
 
-In: ibecon, econia, graphs, grill, definitions (Economics only), birds, samples, econrevision, ibeconinequality, inflation, printergoesbrrr, econnews, quiz.
+In: ibecon, econia, graphs, grill, definitions (Economics only), birds, samples, exhibita, realecon, econrevision, ibeconinequality, inflation, printergoesbrrr, econnews, quiz.
 
 Out:
 
 - supplyanddemand: an early prototype, mouse only, no phone layout; ShiftWork and Grill cover it.
 - `ibecon/today/`: unlisted class board.
-- exhibita, realecon: drafts waiting for approval. Add later.
 - IB and student PDFs in Econia: the portal links to the originals instead of making a second copy.
 - Anything private or personal (see the root CLAUDE.md).
 
 ## Decisions
+
+- exhibita and realecon added 2026-12-13 at Sam's request. The originals are still drafts (unlinked, noindex); the copies are rebuilt from them, so their content grows with the originals.
 
 - Review questions: qreview is Business Management only, so the home page asks for definitions from the Definition Drill bank (`definitions/data/economics.json`), with the answer behind a click. Terms still tagged "subject to review" are left out.
 - Look: sophisticated (navy bar, paper, Fraunces, Atkinson Hyperlegible), Economics green `#145c34` as accent. Grill (barbecue look), ShiftWork (an app toolbar) and the Central Bank Simulator (dark game screen) keep their own looks and get only the bar.

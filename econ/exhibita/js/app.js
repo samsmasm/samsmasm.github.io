@@ -1,0 +1,343 @@
+/* Case Bank app. Vanilla JS, no build step. Reads window.CASEBANK and window.CaseEmbed. */
+(function () {
+  "use strict";
+  var D = window.CASEBANK;
+  var E = window.CaseEmbed;
+  var esc = E.esc;
+  var ROLES = ["success", "limit", "alt"];
+  var KEY = "exhibita.v1";
+
+  /* ---------- saved progress (this browser only) ---------- */
+  var st = load();
+  function load() {
+    var base = { s: {}, level: "HL", big: false };
+    try {
+      var j = JSON.parse(localStorage.getItem(KEY));
+      if (j && j.s) return Object.assign(base, j);
+    } catch (e) {}
+    return base;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function gs(id) { return st.s[id] || 0; } /* 0 not started, 1 read or watched, 2 can use */
+
+  /* ---------- lookups ---------- */
+  var topicById = {}, exById = {}, qById = {};
+  D.topics.forEach(function (t) { topicById[t.id] = t; });
+  D.examples.forEach(function (e) { exById[e.id] = e; });
+  D.questions.forEach(function (q) { qById[q.id] = q; });
+
+  function vis(x) { return x.level !== "HL" || st.level === "HL"; }
+  function visTopics() { return D.topics.filter(vis); }
+  function visExamples() { return D.examples.filter(vis); }
+
+  function items(topicId, role) {
+    var out = [];
+    visExamples().forEach(function (ex) {
+      ex.serves.forEach(function (s) {
+        if (s.topic === topicId && s.role === role) out.push({ ex: ex, angle: s.angle });
+      });
+    });
+    return out;
+  }
+  function roleStatus(topicId, role) {
+    var it = items(topicId, role);
+    if (!it.length) return "none";
+    if (it.some(function (i) { return gs(i.ex.id) === 2; })) return "done";
+    if (it.some(function (i) { return gs(i.ex.id) === 1; })) return "started";
+    return "todo";
+  }
+  function topicSummary(t) {
+    var rs = ROLES.map(function (r) { return roleStatus(t.id, r); });
+    return { rs: rs, done: rs.filter(function (x) { return x === "done"; }).length, complete: rs.every(function (x) { return x === "done"; }) };
+  }
+
+  var STATUS_TEXT = { done: "covered", started: "in progress", todo: "not yet", none: "no example in bank yet" };
+
+  function chip(role, status) {
+    var r = D.roles[role];
+    var mark = status === "done" ? "&#10003; " : status === "started" ? "&#8230; " : "";
+    return '<span class="chip role-' + role + ' st-' + status + '" title="' + esc(r.label + ": " + STATUS_TEXT[status]) + '">' +
+      '<b>' + r.letter + '</b> ' + mark + esc(r.label) + '<span class="sr"> (' + STATUS_TEXT[status] + ')</span></span>';
+  }
+  function chipRow(t) {
+    return '<div class="chips">' + ROLES.map(function (r) { return chip(r, roleStatus(t.id, r)); }).join("") + "</div>";
+  }
+  function tierBadge(n) { return '<span class="badge tier-' + n + '">Tier ' + n + "</span>"; }
+  function hlBadge(x) { return x.level === "HL" ? '<span class="badge hl">HL</span>' : ""; }
+  function bullets(list) { return "<ul>" + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+
+  function stateControl(id) {
+    var v = gs(id);
+    var opts = [[0, "Not started"], [1, "Read or watched"], [2, "I can use this"]];
+    return '<div class="seg" role="group" aria-label="Your progress on this example">' +
+      opts.map(function (o) {
+        return '<button type="button" data-action="set" data-id="' + esc(id) + '" data-v="' + o[0] + '" aria-pressed="' + (v === o[0]) + '" class="seg-' + o[0] + '">' + o[1] + "</button>";
+      }).join("") + "</div>";
+  }
+  function stateDot(id) {
+    var v = gs(id);
+    var txt = ["Not started", "Read or watched", "Can use"][v];
+    return '<span class="dot d' + v + '" title="' + txt + '"><span class="sr">' + txt + "</span></span>";
+  }
+
+  /* ---------- suggestions: which example fills the most gaps ---------- */
+  function suggestions(n) {
+    var list = [];
+    visExamples().forEach(function (e) {
+      if (gs(e.id) === 2) return;
+      var seen = {}, score = 0, gaps = 0;
+      e.serves.forEach(function (s) {
+        var t = topicById[s.topic];
+        if (!t || !vis(t)) return;
+        var k = s.topic + "|" + s.role;
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (roleStatus(s.topic, s.role) !== "done") { score += t.tier === 1 ? 3 : t.tier === 2 ? 2 : 1; gaps++; }
+      });
+      if (e.tier === "anchor") score += 1;
+      if (score > 0) list.push({ e: e, score: score, gaps: gaps });
+    });
+    list.sort(function (a, b) { return b.score - a.score; });
+    return list.slice(0, n);
+  }
+
+  /* ---------- views ---------- */
+  function exCard(e) {
+    var topics = {};
+    e.serves.forEach(function (s) { topics[s.topic] = 1; });
+    return '<a class="card ex-card" href="#ex-' + esc(e.id) + '">' +
+      '<div class="card-top">' + stateDot(e.id) + '<span class="badge ' + e.tier + '">' + (e.tier === "anchor" ? "Anchor" : "Supporting") + "</span>" + hlBadge(e) + "</div>" +
+      "<h3>" + esc(e.title) + "</h3>" +
+      '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
+      '<p class="meta">Serves ' + Object.keys(topics).length + " topics</p></a>";
+  }
+
+  function viewHome() {
+    var ts = visTopics();
+    function cov(tier) {
+      var list = ts.filter(function (t) { return t.tier === tier; });
+      var done = 0, total = list.length * 3;
+      list.forEach(function (t) { done += topicSummary(t).done; });
+      return { done: done, total: total, topics: list.length, full: list.filter(function (t) { return topicSummary(t).complete; }).length };
+    }
+    var c1 = cov(1), c2 = cov(2);
+    var anchors = visExamples().filter(function (e) { return e.tier === "anchor"; });
+    var anchorsDone = anchors.filter(function (e) { return gs(e.id) === 2; }).length;
+    function bar(label, c) {
+      var pct = c.total ? Math.round(100 * c.done / c.total) : 0;
+      return '<div class="meter"><div class="meter-head"><span>' + label + "</span><span>" + c.done + " of " + c.total + " slots &middot; " + c.full + " of " + c.topics + ' topics fully covered</span></div>' +
+        '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    var sug = suggestions(3);
+    var sugHtml = sug.length ? sug.map(function (x) {
+      return '<a class="card task-card" href="#ex-' + esc(x.e.id) + '"><span class="badge ' + x.e.tier + '">' + (x.e.tier === "anchor" ? "Anchor" : "Supporting") + "</span><h3>" + esc(x.e.title) + '</h3><p class="meta">Fills ' + x.gaps + " gap" + (x.gaps === 1 ? "" : "s") + "</p></a>";
+    }).join("") : '<p class="note">Nothing left to suggest. Every slot with an example is covered.</p>';
+
+    var gapTopics = ts.filter(function (t) { return t.tier === 1 && !topicSummary(t).complete; }).slice(0, 8);
+    return '<section class="panel info"><h1>What is this?</h1>' +
+      bullets([
+        "Part (b) questions reward real-world examples that are developed through the answer",
+        "You cannot learn 80 cases, so learn a few that each do several jobs",
+        "Tick an example when you can use it, and the topics it covers fill in automatically",
+        "Each topic needs three kinds of case: one that worked, one that fell short, one alternative"
+      ]) + "</section>" +
+      '<section class="panel"><h2>Your coverage</h2>' + bar("Tier 1 topics (most likely)", c1) + bar("Tier 2 topics (regular)", c2) +
+      '<p class="meta">Anchor examples you can use: ' + anchorsDone + " of " + anchors.length + "</p></section>" +
+      '<section class="panel task"><h2>Learn next</h2><p class="meta">These fill the most gaps in your coverage.</p><div class="grid3">' + sugHtml + "</div></section>" +
+      '<section class="panel"><h2>Tier 1 topics still open</h2>' +
+      (gapTopics.length ? gapTopics.map(function (t) {
+        return '<a class="row" href="#topic-' + esc(t.id) + '"><span>' + esc(t.name) + hlBadge(t) + "</span>" + chipRow(t) + "</a>";
+      }).join("") : '<p class="note">All Tier 1 topics are covered.</p>') + "</section>";
+  }
+
+  function viewExamples() {
+    var anchors = visExamples().filter(function (e) { return e.tier === "anchor"; });
+    var supp = visExamples().filter(function (e) { return e.tier !== "anchor"; });
+    return "<h1>Examples</h1>" +
+      '<section class="panel"><h2>Anchor examples</h2><p class="meta">Learn these properly. Each one serves three or more topics.</p><div class="grid3">' + anchors.map(exCard).join("") + "</div></section>" +
+      '<section class="panel"><h2>Supporting examples</h2><p class="meta">Learn these lightly. Each fills a specific gap, often the failure case or the alternative.</p><div class="grid3">' + supp.map(exCard).join("") + "</div></section>";
+  }
+
+  function resourcesHtml(e) {
+    var list = e.resources && e.resources.length ? e.resources : [];
+    var html = "";
+    if (!list.length) {
+      list = [{ type: "video", url: "" }, { type: "article", url: "" }, { type: "data", url: "" }];
+    }
+    html += '<div class="res-grid">' + list.map(function (r) {
+      return '<article class="res"><header><span class="badge res-' + esc(r.type) + '">' + esc(E.TYPE_LABEL[r.type] || "Read") + "</span> <strong>" + esc(r.title || "") + "</strong>" +
+        (r.note ? ' <span class="meta">' + esc(r.note) + "</span>" : "") + "</header>" + E.render(r) + "</article>";
+    }).join("") + "</div>";
+    return html;
+  }
+
+  function viewExample(id) {
+    var e = exById[id];
+    if (!e) return notFound();
+    var rows = e.serves.map(function (s) {
+      var t = topicById[s.topic];
+      if (!t) return "";
+      var r = D.roles[s.role];
+      return "<tr><td><a href=\"#topic-" + esc(t.id) + "\">" + esc(t.name) + "</a>" + hlBadge(t) + '</td><td><span class="chip role-' + s.role + ' st-todo"><b>' + r.letter + "</b> " + esc(r.label) + "</span></td><td>" + esc(s.angle) + "</td></tr>";
+    }).join("");
+    var unv = e.verified ? "" : '<span class="badge draft" title="Figures need a source before this goes to students">Draft: check figures</span>';
+    return '<a class="back" href="#examples">&larr; All examples</a>' +
+      '<div class="card-top"><span class="badge ' + e.tier + '">' + (e.tier === "anchor" ? "Anchor" : "Supporting") + "</span>" + hlBadge(e) + unv + "</div>" +
+      "<h1>" + esc(e.title) + "</h1>" +
+      '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
+      stateControl(e.id) +
+      '<section class="panel info"><h2>What happened</h2>' + bullets(e.what) + "</section>" +
+      '<section class="panel info"><h2>Key data</h2><ul>' + e.data.map(function (d) {
+        return "<li>" + esc(d.t) + (d.src ? ' <span class="meta">(' + esc(d.src) + ")</span>" : ' <span class="needs-src">needs source</span>') + "</li>";
+      }).join("") + "</ul></section>" +
+      '<section class="panel"><h2>Use it for</h2><p class="meta">The same case argues different things in different questions.</p><div class="table-wrap"><table class="use"><thead><tr><th>Topic</th><th>Role</th><th>Angle</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
+      '<section class="panel task"><h2>Learn it</h2><p class="meta">Watch or read, then try the check below.</p>' + resourcesHtml(e) + "</section>" +
+      '<section class="panel reflect"><h2>Check yourself</h2><p class="q">' + esc(e.check.q) + "</p>" +
+      "<details><summary>Show a model answer</summary><p>" + esc(e.check.a) + "</p></details>" +
+      '<div class="btn-row"><button type="button" class="btn" data-action="set" data-id="' + esc(e.id) + '" data-v="2">I could answer that</button>' +
+      '<button type="button" class="btn ghost" data-action="set" data-id="' + esc(e.id) + '" data-v="1">Not yet</button></div></section>';
+  }
+
+  function roleColumn(t, role) {
+    var it = items(t.id, role);
+    var r = D.roles[role];
+    var body = it.length ? it.map(function (i) {
+      return '<a class="mini" href="#ex-' + esc(i.ex.id) + '">' + stateDot(i.ex.id) + "<span><strong>" + esc(i.ex.title) + "</strong><br><span class=\"meta\">" + esc(i.angle) + "</span></span></a>";
+    }).join("") : '<p class="note">No example in the bank yet.</p>';
+    return '<div class="col"><h3>' + chip(role, roleStatus(t.id, role)) + "</h3>" + body + "</div>";
+  }
+
+  function viewTopics() {
+    var out = "<h1>Topics</h1>";
+    [2, 3, 4].forEach(function (u) {
+      var list = visTopics().filter(function (t) { return t.unit === u; }).sort(function (a, b) { return a.tier - b.tier; });
+      out += '<section class="panel"><h2>' + esc(D.units[u]) + "</h2>" + list.map(function (t) {
+        return '<a class="row" href="#topic-' + esc(t.id) + '"><span>' + tierBadge(t.tier) + " " + esc(t.name) + hlBadge(t) + "</span>" + chipRow(t) + "</a>";
+      }).join("") + "</section>";
+    });
+    return out;
+  }
+
+  function viewTopic(id) {
+    var t = topicById[id];
+    if (!t) return notFound();
+    return '<a class="back" href="#topics">&larr; All topics</a><div class="card-top">' + tierBadge(t.tier) + hlBadge(t) + "</div><h1>" + esc(t.name) + "</h1>" +
+      '<p class="meta">' + esc(D.units[t.unit]) + ". Aim for one case that worked, one that fell short, and one alternative.</p>" +
+      '<div class="cols">' + ROLES.map(function (r) { return roleColumn(t, r); }).join("") + "</div>";
+  }
+
+  function viewGrid() {
+    var topics = visTopics().sort(function (a, b) { return a.unit - b.unit || a.tier - b.tier; });
+    var exs = visExamples().sort(function (a, b) { return (a.tier === "anchor" ? 0 : 1) - (b.tier === "anchor" ? 0 : 1); });
+    var head = '<tr><th class="corner">Example</th>' + topics.map(function (t) {
+      return '<th class="colhead"><a href="#topic-' + esc(t.id) + '"><span>' + esc(t.name) + "</span></a><em>T" + t.tier + "</em></th>";
+    }).join("") + "</tr>";
+    var rows = exs.map(function (e, i) {
+      var cells = topics.map(function (t) {
+        var rs = {};
+        e.serves.forEach(function (s) { if (s.topic === t.id) rs[s.role] = s.angle; });
+        var keys = ROLES.filter(function (r) { return rs[r]; });
+        if (!keys.length) return "<td></td>";
+        var v = gs(e.id);
+        var tip = keys.map(function (r) { return D.roles[r].label + ": " + rs[r]; }).join(" | ");
+        return '<td><a class="cell s' + v + '" href="#ex-' + esc(e.id) + '" title="' + esc(tip) + '">' + keys.map(function (r) { return '<b class="r-' + r + '">' + D.roles[r].letter + "</b>"; }).join("") + "</a></td>";
+      }).join("");
+      var sep = i > 0 && e.tier !== "anchor" && exs[i - 1].tier === "anchor" ? ' class="sep"' : "";
+      return "<tr" + sep + '><th class="rowhead"><a href="#ex-' + esc(e.id) + '">' + stateDot(e.id) + " " + esc(e.title) + "</a></th>" + cells + "</tr>";
+    }).join("");
+    return "<h1>Coverage grid</h1>" +
+      '<p class="meta">S = success case, L = failure or limit, A = alternative or contrast. Solid means you can use it. Outlined means not yet.</p>' +
+      '<div class="grid-wrap"><table class="matrix"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function viewPractise() {
+    var qs = D.questions.filter(vis);
+    return "<h1>Practise</h1>" +
+      '<section class="panel task"><p class="meta">Pick a question. The page shows which topics it touches and whether you have an example ready for each job. These prompts are written in IB style and are not IB originals.</p>' +
+      qs.map(function (q) {
+        return '<a class="row q-row" href="#' + esc(q.id) + '"><span>' + esc(q.text) + "</span></a>";
+      }).join("") + "</section>";
+  }
+
+  function viewQuestion(id) {
+    var q = qById[id];
+    if (!q) return notFound();
+    var body = q.topics.map(function (tid) {
+      var t = topicById[tid];
+      if (!t || !vis(t)) return "";
+      var cols = ROLES.map(function (r) {
+        var it = items(t.id, r);
+        var usable = it.filter(function (i) { return gs(i.ex.id) === 2; });
+        var inner;
+        if (usable.length) {
+          inner = usable.map(function (i) { return '<a class="mini" href="#ex-' + esc(i.ex.id) + '"><span><strong>' + esc(i.ex.title) + '</strong><br><span class="meta">' + esc(i.angle) + "</span></span></a>"; }).join("");
+        } else if (it.length) {
+          var n = it[0];
+          inner = '<p class="gap">You have nothing ready here. Try <a href="#ex-' + esc(n.ex.id) + '">' + esc(n.ex.title) + "</a>.</p>";
+        } else {
+          inner = '<p class="note">No example in the bank yet.</p>';
+        }
+        return '<div class="col"><h3>' + chip(r, roleStatus(t.id, r)) + "</h3>" + inner + "</div>";
+      }).join("");
+      return '<section class="panel"><h2><a href="#topic-' + esc(t.id) + '">' + esc(t.name) + '</a></h2><div class="cols">' + cols + "</div></section>";
+    }).join("");
+    return '<a class="back" href="#practise">&larr; All questions</a>' +
+      '<section class="panel reflect"><p class="q">' + esc(q.text) + '</p><p class="meta">Before you write: choose your examples and decide the angle for each.</p></section>' + body;
+  }
+
+  function notFound() { return '<p class="note">That page does not exist. <a href="#dashboard">Back to the start</a>.</p>'; }
+
+  /* ---------- routing: plain hash names only ---------- */
+  function route() {
+    var h = (location.hash || "").replace(/^#/, "") || "dashboard";
+    var html, tab = "dashboard";
+    if (h === "dashboard") html = viewHome();
+    else if (h === "examples") { html = viewExamples(); tab = "examples"; }
+    else if (h.indexOf("ex-") === 0) { html = viewExample(h.slice(3)); tab = "examples"; }
+    else if (h === "topics") { html = viewTopics(); tab = "topics"; }
+    else if (h.indexOf("topic-") === 0) { html = viewTopic(h.slice(6)); tab = "topics"; }
+    else if (h === "grid") { html = viewGrid(); tab = "grid"; }
+    else if (h === "practise") { html = viewPractise(); tab = "practise"; }
+    else if (h.indexOf("q-") === 0) { html = viewQuestion(h); tab = "practise"; }
+    else html = notFound();
+    document.getElementById("view").innerHTML = html;
+    document.querySelectorAll("nav a").forEach(function (a) {
+      a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false");
+    });
+    document.body.classList.toggle("big", !!st.big);
+    document.getElementById("level").value = st.level;
+    document.getElementById("big").checked = !!st.big;
+  }
+  var lastScroll = 0;
+  function rerender() { lastScroll = window.scrollY; route(); window.scrollTo(0, lastScroll); }
+
+  /* ---------- events ---------- */
+  var resetArmed = false;
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest("[data-action]");
+    if (!el) return;
+    var a = el.dataset.action;
+    if (a === "set") {
+      st.s[el.dataset.id] = parseInt(el.dataset.v, 10);
+      save(); rerender();
+    } else if (a === "load-embed") {
+      var f = document.createElement("iframe");
+      f.src = el.dataset.src; f.title = el.dataset.title || "Embedded resource";
+      f.loading = "lazy"; f.allowFullscreen = true;
+      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      f.setAttribute("allow", "accelerometer; encrypted-media; picture-in-picture; fullscreen");
+      el.replaceWith(f);
+    } else if (a === "reset") {
+      if (!resetArmed) { resetArmed = true; el.textContent = "Click again to clear all progress"; return; }
+      st.s = {}; resetArmed = false; save(); el.textContent = "Reset progress"; rerender();
+    }
+  });
+  document.getElementById("level").addEventListener("change", function (e) { st.level = e.target.value; save(); rerender(); });
+  document.getElementById("big").addEventListener("change", function (e) { st.big = e.target.checked; save(); rerender(); });
+  window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
+
+  document.getElementById("site-title").textContent = D.meta.title;
+  document.getElementById("site-sub").textContent = D.meta.subtitle;
+  document.getElementById("version").textContent = "v" + D.meta.version;
+  route();
+})();
