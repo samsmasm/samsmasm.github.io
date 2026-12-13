@@ -14,7 +14,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 
 // ---------------------------------------------------------------- state (saved in the URL)
 const DEF = {
-  v: 1, c: [10.7295, 106.7215], sc: 7500, pp: 'A3', or: 'L', t: '',
+  v: 1, c: [10.7295, 106.7215], sc: 8000, pp: 'A3', or: 'L', t: '',
   bw: 0, lp: 0, ln: 'local', ab: 1, gr: 1, grc: 8, grr: 6, ins: 0, ic: 'br',
   lm: { m: 'auto', n: 16, k: [], h: [] }, // landmark mode auto|mix|manual, how many auto, keep ids, hide ids
   wk: [],      // walkable: [lat, lon] points on the chosen road pieces
@@ -1263,7 +1263,16 @@ function bindControls() {
 }
 const bound = [];
 function showRows() { $('grrow').style.display = S.gr ? '' : 'none'; $('icrow').style.display = S.ins ? '' : 'none'; }
+// Scale choices: every 1,000 from 1:2,000 to 1:20,000, plus the map's own scale if it is in between
+// (older maps were made at 1:7,500 or 1:12,500).
+function scaleOptions() {
+  const list = []; for (let v = 2000; v <= 20000; v += 1000) list.push(v);
+  if (!list.includes(+S.sc)) list.push(+S.sc);
+  list.sort((a, b) => a - b);
+  $('scale').innerHTML = list.map(v => `<option value="${v}">1:${v.toLocaleString('en')}${v === 2000 ? ' (very close)' : v === 20000 ? ' (wide)' : ''}</option>`).join('');
+}
 function syncControls() {
+  scaleOptions();
   for (const [el, key] of bound) { if (el.type === 'checkbox') el.checked = !!S[key]; else el.value = S[key]; }
   $('paper').value = S.pp; $('orient').value = S.or; $('scale').value = S.sc;
   showRows();

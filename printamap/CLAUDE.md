@@ -9,7 +9,7 @@ Printable paper street maps from OpenStreetMap. Built 2026-12-13 for Sam's mothe
 
 ## How it works
 
-- **Area:** Leaflet picker (CARTO Voyager tiles, key from `mapping/gpsfixer`), a fixed box centred on the map. Paper (A4, A3, two A3 sheets), orientation and scale (1:4,000 to 1:15,000) set the box size.
+- **Area:** Leaflet picker (CARTO Voyager tiles, key from `mapping/gpsfixer`), a fixed box centred on the map. Paper (A4, A3, two A3 sheets), orientation and scale (every 1,000 from 1:2,000 to 1:20,000, default 1:8,000; an older map's in-between scale such as 1:7,500 is added to the list) set the box size.
 - **Data:** OpenFreeMap vector tiles at z14 (OpenMapTiles schema), decoded in the browser (`decodeMVT`, extended from `mapping/mapic`). Layers used: transportation, transportation_name, water, waterway, park, landcover, landuse, poi, place. Not Overpass (see `mapping/CLAUDE.md`). Limit 90 tiles. `?tilejson=` overrides the TileJSON URL (for tests).
 - **Layout is in paper millimetres.** `layout()` gives the sheet (header, grid bands, map frame, footer); the map frame sets the ground area. So the paper size must be chosen first: changing it re-lays the map around the same centre, and text and the key stay the same physical size.
 - **Labels:** names from transportation_name are grouped by name, joined across tiles (`chains`) and placed along the road (SVG textPath, paths kept in the global `#defs` svg so print clones can use them). Candidates from the middle out, rejected if bendy, outside the frame or colliding (`Occ`, a circle index). Repeats every ~100 mm. A name that never fits (even at 86% size) gets a numbered box, listed in the street index. Every named road is either labelled or numbered.
