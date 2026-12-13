@@ -11,11 +11,11 @@ Started 2026-12-10. One portal for IB Economics students, built the same way as 
 | Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
 | Practise and write | Grill, ShiftWork, Samples (model answers), Exhibit A, IB1 practice questions |
 | IA | Goes straight to Econia (no tab page, since it holds one thing). `/econ/#ia` redirects there |
-| Explore | EconNews, Real Economics (academic articles), Talkonomics quiz, Who's Feeling It? (NZ inflation) |
+| Explore | EconNews, Real Economics (academic articles), Has it popped? (AI bubble), Talkonomics quiz, Who's Feeling It? (NZ inflation) |
 
 ## What is in and out
 
-In: ibecon, econia, graphs, grill, definitions (Economics only), birds, samples, exhibita, realecon, econrevision, ibeconinequality, inflation, printergoesbrrr, econnews, quiz.
+In: ibecon, econia, graphs, grill, definitions (Economics only), birds, samples, exhibita, realecon, econrevision, ibeconinequality, inflation, printergoesbrrr, econnews, quiz, hasitpopped.
 
 Out:
 
@@ -31,7 +31,7 @@ Out:
 - Review questions: qreview is Business Management only, so the home page asks for definitions from the Definition Drill bank (`definitions/data/economics.json`), with the answer behind a click. Terms still tagged "subject to review" are left out.
 - Look: sophisticated (navy bar, paper, Fraunces, Atkinson Hyperlegible), Economics green `#145c34` as accent. Grill (barbecue look), ShiftWork (an app toolbar) and the Central Bank Simulator (dark game screen) keep their own looks and get only the bar.
 - Same domain, so copies share saved browser progress and live databases with the originals. Playing or testing in `/econ` is real data.
-- Changing content is never copied: EconNews pages are read from `/econnews/` (only the front page and archive are copied), and the quiz is shown from `/quiz/` under the bar through `view.html`.
+- Changing content is never copied: EconNews pages are read from `/econnews/` (only the front page and archive are copied), and the quiz and Has it popped? (data updated every weekday) are shown from `/quiz/` and `/hasitpopped/` under the bar through `view.html`.
 - Samples keeps its "Not checked by Sam" boxes.
 - econrevision is temporary. When it is retired, remove it from `build.py`, `build_search.py` and `index.html`.
 

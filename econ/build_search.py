@@ -100,6 +100,7 @@ HAND = [
     ["Central Bank Simulator", "/econ/printergoesbrrr/", "learn", "Set the rate and watch lending and money creation", "game simulation interest rate monetary policy banks lending money creation money supply reserves printer"],
     ["Exhibit A: real-world examples", "/econ/exhibita/", "practise", "Real examples for Paper 1 (b), with progress by topic", "real world examples example evidence paper 1 part b 15 mark case country data statistics exhibit a use in essays"],
     ["Real Economics: academic articles", "/econ/realecon/", "explore", "Research papers behind the course, grouped under big questions", "academic articles research papers journal economists study studies reading extended essay ee phillips curve gdp keynesian new classical theory evidence"],
+    ["Has it popped? AI bubble dashboard", "/econ/view.html?p=/hasitpopped/", "explore", "Eight signals and 24 AI stocks, updated every weekday", "ai bubble asset bubble stock market shares speculation financial markets crash nvidia tech stocks real world data dashboard"],
     ["EconNews", "/econ/econnews/", "explore", "This week's economics stories with questions", "news current affairs real world examples articles read ia article"],
     ["Talkonomics weekly quiz", "/econ/view.html?p=/quiz/", "explore", "Ten questions a week", "quiz talkonomics weekly fun general knowledge class"],
     ["Who's feeling it? NZ inflation", "/econ/inflation/", "explore", "Inflation for different households, with data", "inflation cpi cost of living data new zealand household income real world example"],
