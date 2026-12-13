@@ -25,15 +25,15 @@ TOOLS = {
     "grill": ("practise", None),
     "graphs": ("practise", ["index.html", "favicon.svg"]),
     "samples": ("practise", None),
-    "exhibita": ("practise", None),
+    "exhibita": ("realworld", None),
     "econia": ("ia", None),
-    "econnews": ("explore", ["index.html", "archives.html"]),   # posts stay live in /econnews
-    "realecon": ("explore", ["index.html", "data.json"]),
-    "inflation": ("explore", ["index.html", "app.js", "style.css", "data/hlpi.json"]),
+    "econnews": ("realworld", ["index.html", "archives.html"]),   # posts stay live in /econnews
+    "realecon": ("realworld", ["index.html", "data.json"]),
+    "inflation": ("realworld", ["index.html", "app.js", "style.css", "data/hlpi.json"]),
 }
 # quiz is rebuilt every week, so nothing is copied: view.html shows /quiz/ under the bar.
 TABS = [("home", "Home"), ("learn", "Learn"), ("remember", "Remember"),
-        ("practise", "Practise and write"), ("ia", "IA"), ("explore", "Explore")]
+        ("practise", "Practise and write"), ("ia", "IA"), ("realworld", "Real world")]
 TEXT = {".html", ".js", ".css", ".json", ".svg"}
 SKIP_DIRS = {"test", "tests", "content_md", "original files", "originals", "today", "data_src", "src"}
 

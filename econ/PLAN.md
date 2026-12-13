@@ -9,9 +9,9 @@ Started 2026-12-10. One portal for IB Economics students, built the same way as 
 | Home | Search, six "What do you need right now?" tiles, three review questions beside "Got ten minutes?" (Grill, Birds of a Feather, Definition Drill, EconNews) |
 | Learn | IBEcon notes, Inequality and tax simulation, Central Bank Simulator |
 | Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
-| Practise and write | Grill, ShiftWork, Samples (model answers), Exhibit A, IB1 practice questions |
+| Practise and write | Grill, ShiftWork, Samples (model answers), IB1 practice questions |
 | IA | Goes straight to Econia (no tab page, since it holds one thing). `/econ/#ia` redirects there |
-| Explore | EconNews, Real Economics (academic articles), Has it popped? (AI bubble), Talkonomics quiz, Who's Feeling It? (NZ inflation) |
+| Real world | EconNews, Has it popped? (AI bubble), Talkonomics quiz, Exhibit A, Real Economics (academic articles), Who's Feeling It? (NZ inflation). Was "Explore" until 2026-12-13; `/econ/#explore` still lands here |
 
 ## What is in and out
 

@@ -65,7 +65,7 @@ legend{font-weight:700}
 <link rel="stylesheet" href="/econ/bar.css?v=e6ccab5e">
 </head>
 <body>
-<div id="econ-bar"><a class="econ-brand" href="#home"><img src="/geocornsmall.png" alt="">Economics</a><a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="/econ/econia/">IA</a><a href="#explore">Explore</a><a class="econ-site" href="/">unisam.nz</a></div>
+<div id="econ-bar"><a class="econ-brand" href="#home"><img src="/geocornsmall.png" alt="">Economics</a><a href="#home">Home</a><a href="#learn">Learn</a><a href="#remember">Remember</a><a href="#practise">Practise and write</a><a href="/econ/econia/">IA</a><a href="#realworld">Real world</a><a class="econ-site" href="/">unisam.nz</a></div>
 <main class="wrap">
 
 <section id="home">
@@ -123,15 +123,15 @@ legend{font-weight:700}
   <a class="card" href="/econ/grill/"><strong>Grill: diagram drills</strong><span>Draw, label, shade and explain the key diagrams</span></a>
   <a class="card" href="/econ/graphs/"><strong>ShiftWork: graph maker</strong><span>Make clean diagrams for your commentaries and essays</span></a>
   <a class="card" href="/econ/samples/"><strong>Model answers</strong><span>10 and 15 mark answers you build up step by step</span></a>
-  <a class="card" href="/econ/exhibita/"><strong>Exhibit A: real-world examples</strong><span>Examples for Paper 1 (b), ticked off as you learn them</span></a>
   <a class="card" href="/econ/econrevision/practice.html"><strong>Practice questions</strong><span>Define, calculate, draw and explain (IB1 micro)</span></a>
 </section>
 
-<section id="explore" hidden><h2>Explore</h2>
+<section id="realworld" hidden><h2>Real world</h2>
   <a class="card" href="/econ/econnews/"><strong>EconNews</strong><span>This week's economics stories, with questions</span></a>
-  <a class="card" href="/econ/realecon/"><strong>Real Economics</strong><span>Academic articles behind the course, grouped under big questions</span></a>
   <a class="card" href="/econ/view.html?p=/hasitpopped/"><strong>Has it popped?</strong><span>Is the AI stock bubble bursting? Eight signals, checked every weekday</span></a>
   <a class="card" href="/econ/view.html?p=/quiz/"><strong>Talkonomics quiz</strong><span>The weekly economics quiz</span></a>
+  <a class="card" href="/econ/exhibita/"><strong>Exhibit A: real-world examples</strong><span>Examples for Paper 1 (b), ticked off as you learn them</span></a>
+  <a class="card" href="/econ/realecon/"><strong>Real Economics</strong><span>Academic articles behind the course, grouped under big questions</span></a>
   <a class="card" href="/econ/inflation/"><strong>Who's feeling it?</strong><span>Inflation in New Zealand, by type of household</span></a>
 </section>
 
@@ -196,7 +196,7 @@ legend{font-weight:700}
 
 
   /* ---- search: plain keyword matching over econ/search.js, no AI ---- */
-  var DATA = window.ECON_SEARCH || [], LABEL = {learn:"Learn it", remember:"Remember it", practise:"Practise it", ia:"IA", explore:"Explore"};
+  var DATA = window.ECON_SEARCH || [], LABEL = {learn:"Learn it", remember:"Remember it", practise:"Practise it", ia:"IA", realworld:"Real world"};
   var STOP = {the:1,a:1,an:1,of:1,to:1,how:1,do:1,i:1,my:1,for:1,in:1,on:1,what:1,is:1,and:1,about:1,with:1,me:1,can:1,get:1,more:1,ones:1,one:1,some:1,vs:1,versus:1,need:1,want:1,help:1,find:1,make:1,up:1,tell:1,show:1};
   function words(s){ return s.toLowerCase().replace(/\bad\s*[\/\-&]\s*as\b/g,"adas").replace(/&/g," and ").replace(/['’]/g,"").split(/[^a-z0-9.]+/).map(function(w){return w.replace(/^\.+|\.+$/g,"")}).map(single).filter(Boolean); }
   function single(w){ return w.length < 4 ? w : /ies$/.test(w) ? w.slice(0,-3)+"y" : /(x|ch|sh|ss)es$/.test(w) ? w.slice(0,-2) : w.replace(/([^s])s$/,"$1"); }
@@ -274,6 +274,7 @@ legend{font-weight:700}
 
   function route(){
     var id = location.hash.slice(1);
+    if (id === "explore") { id = "realworld"; history.replaceState(null, "", "#realworld"); }   // old name of the tab
     if (id === "ia") { location.replace("/econ/econia/"); return; }   // the IA tab is just Econia
     var ten = id === "ten"; if (ten) { id = "home"; history.replaceState(null, "", "#home"); }
     if (!document.querySelector("section#" + (id || "home").replace(/[^a-z]/g, ""))) id = "home";
