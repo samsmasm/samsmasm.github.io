@@ -57,7 +57,6 @@ async function run(mode) {
   qa('#days button')[1].click();
   res.dayPressed = qa('#days button').map((b) => b.getAttribute('aria-pressed')).join(',');
   res.topRowTomorrow = q('#lrows tr').textContent.replace(/\s+/g, ' ').slice(0, 90);
-  res.midLbl = q('#midLbl').textContent;
 
   // sort by sun
   q('#lhead button[data-k="sw"]').click();
@@ -80,28 +79,8 @@ async function run(mode) {
   res.filterNone = q('#lrows').textContent;
   inp.value = 'da nang'; inp.dispatchEvent(new w.Event('input', { bubbles: true }));
   q('#lrows tr[data-id]').click();
-  res.detail = q('#dName').textContent + ' | wb ' + q('#mid').textContent + ' | range ' + q('#fRange').textContent;
-  res.measures = qa('#mrows tr').map((tr) => Array.from(tr.children).map((td) => td.textContent).join(' / ')).join(' || ');
-  res.srcRows = qa('#rows tr').length;
-  res.chartDots = qa('#chart circle').length;
-
-  // edit input
-  const before = q('#a-ecmwf').textContent;
-  const ti = q('#t-ecmwf'); ti.value = '40'; ti.dispatchEvent(new w.Event('input', { bubbles: true }));
-  res.editAT = before + ' -> ' + q('#a-ecmwf').textContent + ' wb ' + q('#w-ecmwf').textContent;
-
-  // method toggle
-  q('#mFull').click();
-  res.full = q('#w-ecmwf').textContent;
-
-  // game
-  q('#gameBtn').click();
-  res.gameHidden = 'main hidden=' + q('#main').hidden + ' guess shown=' + !q('#guessCard').hidden + ' | ' + q('#guessQ').textContent;
-  q('#revealBtn').click();
-  res.reveal = 'main hidden=' + q('#main').hidden + ' result: ' + q('#resText').textContent.slice(0, 80);
-  res.revealChart = q('#chart').innerHTML.includes('your guess');
-  q('#gameBtn').click();
-  res.exit = 'main hidden=' + q('#main').hidden + ' result hidden=' + q('#resultCard').hidden;
+  res.rowClickTop = q('#gName').textContent;
+  res.wetBulbColumn = /Wet bulb/i.test(q('#lhead').textContent);
   return res;
 }
 

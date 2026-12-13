@@ -60,17 +60,25 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   q('#saveBtn').click();
   check('unsave Auckland', qa('#prows .prow').length === 1 && q('#saveBtn').textContent === '☆ Save');
   q('#saveBtn').click();
-  // game keeps the top city
+  // the city table loads once opened
   q('#extras').open = true; q('#extras').dispatchEvent(new w.Event('toggle')); await wait(800);
   check('opening the table loads it', /Live/.test(q('#status').textContent), q('#status').textContent);
-  q('#gameBtn').click();
-  check('game: top city stays', q('#gName').textContent === 'Auckland');
-  q('#gameBtn').click();
-  check('game exit: wet bulb back on Auckland', q('#dName').textContent === 'Auckland');
+  check('no guessing game, no wet bulb section, no page header text',
+    !q('#gameBtn') && !q('#guessCard') && !q('#detail') && !q('header') && !/Guess|Each model's own forecast is further down/.test(d.body.textContent));
+  check('wet bulb is a fact tile and a table column', /Wet bulb/.test(q('#glance .facts').textContent) && /Wet bulb/i.test(q('#lhead').textContent));
   // finder
   const f = q('#find'); f.value = 'hanoi'; f.dispatchEvent(new w.Event('input', { bubbles: true }));
   q('#findList button').click(); await wait(400);
   check('finder puts Hanoi at the top', q('#gName').textContent === 'Hanoi');
+  // any city: not in the 152, found by name
+  f.value = 'ballarat'; f.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(900);
+  const hit = qa('#findList button').find((b) => /Ballarat/.test(b.textContent));
+  check('search finds a city outside the list', !!hit, q('#findList').textContent);
+  hit.click(); await wait(700);
+  check('searched city goes to the top with live figures', q('#gName').textContent === 'Ballarat' && !!q('.gnow') && !bad(q('#glance').textContent), q('#glance').textContent.replace(/\s+/g, ' ').slice(0, 100));
+  q('#saveBtn').click();
+  check('searched city can be saved', qa('#prows .prow').some((r) => /Ballarat/.test(r.textContent)));
+  check('searched city kept for next visit', /ballarat/i.test(w.localStorage.getItem('wx-custom') || ''));
   const saved = w.localStorage.getItem('wx-glance');
   check('figures kept for saved places', saved && JSON.parse(saved).auckland && JSON.parse(saved).london, saved && Object.keys(JSON.parse(saved)).join(','));
   // other days in the model cards
@@ -90,9 +98,9 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   // 3. offline with saved figures from run 1: shown, with their age
   dom = await load('offline', keep);
   d = dom.window.document; q = (s) => d.querySelector(s);
-  check('offline, kept: Hanoi figures shown', /Hanoi/.test(q('#gName').textContent) && !!q('.gnow'));
+  check('offline, kept: last city shown', /Ballarat/.test(q('#gName').textContent) && !!q('.gnow'));
   check('offline, kept: marked as old', /Figures from .* ago|just now/.test(q('.gstat').textContent), q('.gstat').textContent);
-  check('offline, kept: saved rows shown faded', d.querySelectorAll('#prows .prow.stale').length === 2);
+  check('offline, kept: saved rows shown faded', d.querySelectorAll('#prows .prow.stale').length === 3);
   dom.window.close();
 
   console.log(fails ? fails + ' failed' : 'all passed');

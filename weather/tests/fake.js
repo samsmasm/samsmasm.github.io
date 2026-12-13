@@ -55,6 +55,10 @@ function one(lat, lon, q, ci) {
 }
 function fake(url) {
   const u = new URL(url), q = u.searchParams;
+  if (/geocoding-api/.test(u.host)) {
+    const n = (q.get('name') || '').toLowerCase();
+    return n.startsWith('ballarat') ? { results: [{ id: 2174, name: 'Ballarat', latitude: -37.56, longitude: 143.85, country: 'Australia', admin1: 'Victoria' }] } : {};
+  }
   const la = q.get('latitude').split(',').map(Number), lo = q.get('longitude').split(',').map(Number);
   const out = la.map((lat, i) => one(lat, lo[i], q, Math.round(lat * 10 + lo[i])));
   return out.length === 1 ? out[0] : out;

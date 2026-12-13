@@ -19,7 +19,7 @@ GoatCounter (samsmasm.goatcounter.com, standard snippet before `</body>`) counts
 2. **Your places** (`#prows`, `renderPlaces`): one row per saved city with local time, temperature now, feels like, today's high/low, rain in the next 12 hours and models with 1 mm+. Tap a row to put it at the top. "Find a city" box below.
 3. **Next 7 days** (`#week`, `renderWeek`): bar from average low to average high, thin line from coldest to hottest model, feels-like max, rain total with models with 1 mm+ and the model range. Uses each model's daily figures; fewer models reach the later days (Meteo-France stops early), shown in the "x/n" count.
 4. **Model by model** (`#fcBox`, `renderForecast`): the existing detailed cards for the top city: day summary, rain by model, temperature/feels like/wet bulb, sun, strips (storm energy, gusts, dew point, UV, cloud, air quality). Today, tomorrow, day after.
-5. **Folded away** (`<details id="extras">`, state `xopen` in `wbr`): the 152-city table, the wet bulb section (each source, editable inputs, Stull/full method) and the "Guess first" game. The table's 10 requests only run once this section is opened.
+5. **Folded away** (`<details id="extras">`, state `xopen` in `wbr`): the 152-city table (`#league`), with a day picker. Wet bulb is only a column there, a top fact tile and a line in the model cards' temperature chart. No wet bulb section, no game (both removed 2026-12-13), and no page header text (a visually hidden `<h1 class="sr">` remains). The table's 10 requests only load once the section is opened.
 
 ## Data and refresh
 
@@ -35,17 +35,17 @@ Open-Meteo (free, no key, **non-commercial use only**, CC BY 4.0, keep the attri
 
 - Top figures: average across models at the current local minute (interpolated, `atNow`), with lowest and highest model. Today/tomorrow highs and lows: each model's max/min over the local day, then averaged. Rain: each model's total over the period; "expects rain" = 1 mm or more (`WET`), 0.1 mm in a single hour in the strip.
 - City table: each day at its **hottest hour** (highest median feels like across the 4 models). Changed from the peak wet bulb hour on 2026-12-13.
-- Wet bulb: Stull (2011), or a full psychrometric solve with pressure (toggle in the wet bulb section). Plain wet bulb, not WBGT.
+- Wet bulb: Stull (2011) only. Plain wet bulb, not WBGT.
 - **Rain in the model cards is deliberately not just averaged** (Sam's call): stacked bars show each model's share, plus 6-hour totals, a dot per model and a per-model view. Do not collapse this into one average.
 - Removed 2026-12-13 as verdicts: the "Heat level" strip (thresholds Claude made up), the best/hardest three hours, and the "sources agree / disagree" line.
 
 ## Code map (all in `index.html`)
 
-- `RAW` city list (name, country, search words, lat, lon, example-mode guesses). Only these 152 cities can be chosen. Search is word-prefix.
-- State in `localStorage` key `wbr`: `city` (the top city), `places`, `method`, `sort`, `table`, `xopen`. `topCity()` is the city at the top; the game borrows `state.city`, so during a game the top stays on `state.home`.
+- `RAW` city list (name, country, search words, lat, lon, example-mode guesses): the 152 cities for the table. The finder (`#find`) matches these first, then any place from the Open-Meteo geocoding API (`geocoding-api.open-meteo.com`, debounced, through `getJson`). A place found that way becomes a `custom` city (id `g<geonameId>`, kept in `localStorage` `wx-custom` while it is saved or at the top) and works everywhere except the table.
+- State in `localStorage` key `wbr`: `city` (the top city), `places`, `sort`, `xopen`. `topCity()` is the city at the top. `refreshView()` redraws top, model cards and table.
 - Top: section `/* ---------- top of the page ... */` near the end: `glanceOf`, `glanceFor`, `afterFc`, `strip12`, `renderGlance`, `renderWeek`, `renderTop`, `refreshLive`, `tick`. `renderPlaces` sits with the finder code.
 - Model cards: section `/* ---------- forecast detail for the selected city ---------- */`: `exFc`, `parseFc`, `fcLoad`, `across`/`agg`, `rainSVG`, `tempSVG`, `sunSVG`, `stripsSVG`/`stripRows`, `renderForecast`, `tipFor`. Explanations live in the one "How to read these charts" card (`HOWTO`), not on the charts.
-- City table and wet bulb: `COLS`, `rowStats`, `renderLeague`, `parseDays`, `loadLiveAll`, `calc`, `update`, `chartSVG`, game functions.
+- City table: `COLS`, `rowStats`, `renderLeague`, `parseDays`, `loadLiveAll`, `calc`, `wbOf`.
 - `?demo` in the URL lets the top and model cards use the simulated example forecast (`exFc`), for looking at the layout offline. Without it they never do.
 
 ## Design
@@ -56,7 +56,7 @@ Does **not** follow `AESTHETIC.md`: Barlow Condensed and IBM Plex, pill buttons,
 
 From `tests/`: `npm install jsdom --no-save` (never commit `node_modules`), then:
 - `node top.js`: the top, places, 7 days and model cards with a fake Open-Meteo (`fake.js`, any models, hourly and daily, times from local midnight today), then offline with and without saved figures. Checks no NaN/undefined, no verdict words, no example values, the game keeps the top city. About 20 seconds.
-- `node run.js`: the city table, wet bulb section and game (opens the folded section first).
+- `node run.js`: the city table (rows, sorting, filter, day change, row click puts the city at the top; opens the folded section first).
 - `run2.js` is out of date (looks for `.fcres`/`.fclead`, removed in October).
 To test against the real API in jsdom, give the page a `fetch` that drops the `signal` option. None of this replaces a look at the real page on a phone.
 
@@ -64,5 +64,4 @@ To test against the real API in jsdom, give the page a `fetch` that drops the `s
 
 - Real airport observations (e.g. Tan Son Nhat for HCMC) next to the model "now". Probably needs a small relay (Cloudflare Worker) for METAR; check CORS first.
 - Install to the phone home screen (web app manifest and icon).
-- Any city by search (Open-Meteo geocoding) instead of the fixed 152.
 - Rain column in the city table; weighting models by recent skill; UTCI or WBGT.
