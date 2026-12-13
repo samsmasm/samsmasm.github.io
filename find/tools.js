@@ -27,6 +27,7 @@ window.TOOLS = [
   { name: "Pulse", url: "/pulse", s: "any", desc: "Students plot themselves on your variables and see the class spread in real time.", tags: "poll scatter response" },
   { name: "Flare", url: "/flare", s: "any", desc: "Real-time help signals from students. See at a glance when your class needs support.", tags: "help lost signal alarm" },
   { name: "Birds of a Feather", url: "/birds", s: "any", desc: "Sixteen cards hide four groups. Pick four that belong together, with four lives. Sets for BM, Economics, FMW history and young kids.", tags: "grouping puzzle starter revision vocabulary kids connections categories history fmw" },
+  { name: "Dice", url: "/dice", s: "any", desc: "Full-screen dice roller. One to six big dice, tap anywhere to roll.", tags: "dice roll random board game probability chance" },
   { name: "Picture Reveal", url: "/reveal", s: "any", desc: "Click squares to reveal the hidden image underneath.", tags: "guess image starter tiles" },
   { name: "Argument Mapper", url: "/argmap", s: "any", desc: "Build structured argument maps: claims, reasons, objections, rebuttals, evidence.", tags: "essay plan argument map debate" },
   { name: "Dowser", url: "/dowser", s: "any", desc: "Freeform canvas of moveable post-its, lines, and arrows for brainstorming.", tags: "sticky notes brainstorm board post-it" },

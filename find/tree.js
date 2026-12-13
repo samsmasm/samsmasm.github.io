@@ -19,7 +19,8 @@ window.TREE = {
                 { id: "marked", label: "Question set I can mark", hint: "Multiple choice marks itself, written answers come to you", tools: ["/checkin"] },
                 { id: "times", label: "Times tables", hint: "Quick-fire maths as a team game", tools: ["/griz", "/multiplication-memory-v2.1"] },
                 { id: "guess", label: "Guess the picture", hint: "Reveal an image a square at a time", tools: ["/reveal"] },
-                { id: "groups", label: "Find the hidden groups", hint: "Sixteen cards, four groups: BM, Economics or young kids", tools: ["/birds"] }
+                { id: "groups", label: "Find the hidden groups", hint: "Sixteen cards, four groups: BM, Economics or young kids", tools: ["/birds"] },
+                { id: "dice", label: "Roll dice", hint: "Big dice on the screen for any game", tools: ["/dice"] }
               ] } },
             { id: "responses", label: "Show student responses", hint: "Get what students think up on the screen", next: {
               q: "What kind of response?",
@@ -105,7 +106,7 @@ window.TREE = {
         { id: "play", label: "Maths to play with", tools: ["/mandelbrot-v2", "/chaos", "/flowers", "/joinedpoints", "/funcheatmap-v2", "/cinvert"] },
         { id: "sims", label: "Simulations", hint: "Evolution and randomness", tools: ["/racecar", "/trees", "/stocksimulator"] },
         { id: "outside", label: "Walks, maps and photos", tools: ["/longcut", "/mapping/gpsfixer/", "/mapping/mapic/", "/pinhole", "/photos"] },
-        { id: "fun", label: "Just for fun", tools: ["/isluxonpm", "/anipics", "/sudoku"] }
+        { id: "fun", label: "Just for fun", tools: ["/isluxonpm", "/anipics", "/sudoku", "/dice"] }
       ] } }
   ]
 };

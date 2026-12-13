@@ -152,6 +152,7 @@ Pattern for these sims (racecar and amoeba, 2026-11): pull the rules into a shar
 - `wingeometer/`: NZ parliamentary speech analyser: language patterns by party from Hansard (future/past, positive/negative, fear, we/they).
 
 **General tools**
+- `dice/`: Dice, full-screen dice roller (1 to 6 dice, palettes, animations, Web Audio rattle). Single HTML; master copy in the vault at `Projects/Dice/`. Linked from /tools and /find.
 - `peedeeeffer/`: In-browser PDF split, merge, extract and EPUB tool with a heavy-file mode.
 - `pinhole/`: Pinhole camera design calculator: film format, focal length, optimal pinhole diameter, exposure.
 - `reveal/`: Upload an image, cover it in tiles, click to reveal it bit by bit (classroom guessing game).

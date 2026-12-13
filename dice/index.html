@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6fb1c8">
+<title>Dice Roller</title>
+<style>
+/* VOICE: calm, tactile, one big object per die
+   IDEA: each die is a full panel of the screen, a giant face
+   PICTURE: flat colour fields with huge pips that move on a tap
+   COLOUR and TYPE: three palettes (soft neon, dignified, traditional), coloured by die or by number; system sans
+   LAYOUT: panels fill the viewport, a small pill on top, tiny round buttons at the bottom */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#222;color:#111;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.board{position:fixed;inset:0;display:grid;cursor:pointer;outline:none;touch-action:none}
+.panel{position:relative;container-type:size;display:grid;place-items:center;background:var(--bg);transition:background .3s;perspective:1200px;overflow:hidden}
+.board.busy .panel{transition:background .08s}
+.face{width:68cqmin;height:68cqmin;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);transform-style:preserve-3d}
+.face i{width:72%;aspect-ratio:1;border-radius:50%;place-self:center;background:var(--pip);transition:background .3s}
+.face i.red{background:var(--one,var(--pip))}
+.face span{display:block}
+[data-anim=tumble] .panel.roll .face{animation:tumble var(--t) cubic-bezier(.2,.65,.3,1)}
+[data-anim=shake] .panel.roll .face{animation:shake var(--t) ease-out}
+[data-anim=spin] .panel.roll .face{animation:spin var(--t) cubic-bezier(.25,.8,.3,1)}
+[data-anim=drop] .panel.roll .face{animation:drop var(--t) linear}
+@keyframes tumble{0%{transform:rotateX(0) rotateY(0) scale(1)}35%{transform:rotateX(var(--rx)) rotateY(var(--ry)) scale(.72)}70%{transform:rotateX(calc(var(--rx)*1.9)) rotateY(calc(var(--ry)*1.9)) scale(.9)}88%{transform:rotateX(360deg) rotateY(360deg) scale(1.04)}100%{transform:rotateX(360deg) rotateY(360deg) scale(1)}}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-9cqmin,2cqmin) rotate(-14deg)}20%{transform:translate(8cqmin,-3cqmin) rotate(12deg)}30%{transform:translate(-7cqmin,3cqmin) rotate(-10deg)}42%{transform:translate(6cqmin,-2cqmin) rotate(8deg)}54%{transform:translate(-4cqmin,1cqmin) rotate(-5deg)}66%{transform:translate(3cqmin,0) rotate(3deg)}80%{transform:translate(-1cqmin,0) rotate(-1deg)}}
+@keyframes spin{0%{transform:rotate(0) scale(1)}40%{transform:rotate(calc(var(--dir)*400deg)) scale(.45)}100%{transform:rotate(calc(var(--dir)*720deg)) scale(1)}}
+@keyframes drop{0%{transform:translateY(-110cqh) rotate(calc(var(--dir)*-25deg));animation-timing-function:cubic-bezier(.5,0,1,1)}50%{transform:translateY(0) scaleY(.88);animation-timing-function:cubic-bezier(0,0,.5,1)}66%{transform:translateY(-14cqh) rotate(calc(var(--dir)*6deg));animation-timing-function:cubic-bezier(.5,0,1,1)}80%{transform:translateY(0) scaleY(.95);animation-timing-function:cubic-bezier(0,0,.5,1)}90%{transform:translateY(-4cqh)}100%{transform:none}}
+.board:focus-visible .panel:first-child{box-shadow:inset 0 0 0 4px rgba(255,255,255,.7)}
+</style>
+<div class="board" id="board" tabindex="0" role="button" aria-label="Roll the dice"></div>
+
+<style>
+.pill{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#1a1a1a;border-radius:999px;padding:8px 18px;font-size:17px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.pill b{font-weight:800}
+</style>
+<div class="pill" id="pill" aria-live="polite">Tap anywhere to roll</div>
+
+<style>
+.menu{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:space-between;align-items:center;padding:0 max(4vw,14px);pointer-events:none}
+.grp{display:flex;gap:12px}
+.menu button{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;color:#141414;padding:0;touch-action:manipulation}
+.menu button[aria-expanded=true]{background:rgba(255,255,255,.9)}
+.menu button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.menu button:disabled{opacity:.4;cursor:default}
+.menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pop{position:fixed;left:max(4vw,14px);bottom:calc(env(safe-area-inset-bottom) + 72px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:8px;display:none;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:230px;max-width:calc(100vw - 28px)}
+.pop.open{display:flex}
+.pop h2{font-size:13px;font-weight:600;color:#555;padding:6px 10px 2px}
+.pop hr{border:0;border-top:1px solid rgba(0,0,0,.1);margin:4px 6px}
+.pop button{display:flex;align-items:center;gap:12px;border:0;background:transparent;font:inherit;font-weight:600;color:#1a1a1a;text-align:left;padding:8px 10px;min-height:44px;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.pop button[aria-checked=true]{background:rgba(0,0,0,.09)}
+.pop button:focus-visible{outline:2px solid #333}
+.pop small{display:block;font-weight:400;color:#555;font-size:13px}
+.sw{display:flex;border-radius:6px;overflow:hidden;flex:none}
+.sw s{width:12px;height:22px;text-decoration:none;display:block}
+</style>
+<div class="pop" id="colPop" role="dialog" aria-label="Dice colours"></div>
+<div class="pop" id="animPop" role="dialog" aria-label="Animation" style="left:calc(max(4vw,14px) + 58px)"></div>
+<div class="menu">
+  <div class="grp">
+    <button id="colBtn" aria-label="Dice colours" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.7 0-1 .8-1.6 1.8-1.6h2.1A4.5 4.5 0 0 0 21 10.5C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg></button>
+    <button id="animBtn" aria-label="Animation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 18c3 0 4-12 8-12s5 12 8 12"/><path d="M3 21h18"/></svg></button>
+  </div>
+  <div class="grp">
+    <button id="minus" aria-label="Fewer dice"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="plus" aria-label="More dice"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <button id="snd" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" id="sndIcon"></svg></button>
+</div>
+
+<script>
+{
+const THEMES={
+  neon:{name:"Soft neon",dice:["#6fb1c8","#9acd6b","#f2a65a","#e88a9a","#b49ae0","#efcf5e"].map(c=>({bg:c,pip:`color-mix(in srgb, ${c} 35%, #0d1a1f)`}))},
+  dignified:{name:"Dignified",dice:["#2f4858","#5b2333","#33553c","#7a5c2e","#3f3d63","#5e4b56"].map(c=>({bg:c,pip:"#efe6d2"}))},
+  traditional:{name:"Traditional",dice:[{bg:"#f4efe4",pip:"#151515",one:"#c8102e"},{bg:"#b3121f",pip:"#fbf7ef"},{bg:"#161616",pip:"#fbf7ef"},{bg:"#0f6b3a",pip:"#fbf7ef"},{bg:"#13306b",pip:"#fbf7ef"},{bg:"#e4b52b",pip:"#151515"}]}
+};
+const MODES={die:["Each die its own colour","Colours stay with the die"],num:["Colour by number","Every 1 looks the same, every 2..."]};
+const ANIMS={tumble:["Tumble","Flips over in 3D",900],shake:["Shake","Rattles in place",800],spin:["Spin","Whirls round and shrinks",850],drop:["Drop","Falls in and bounces",950]};
+const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const $=id=>document.getElementById(id);
+const board=$('board'),pill=$('pill'),colPop=$('colPop'),animPop=$('animPop'),colBtn=$('colBtn'),animBtn=$('animBtn'),snd=$('snd'),sndIcon=$('sndIcon'),minus=$('minus'),plus=$('plus');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pick=(k,d,o)=>{const v=store.get(k,d);return o[v]?v:d};
+let n=Math.min(6,Math.max(1,store.get('dice-n',2))),sound=store.get('dice-sound',true);
+let theme=pick('dice-theme','neon',THEMES),mode=pick('dice-mode','die',MODES),anim=pick('dice-anim','tumble',ANIMS);
+let vals=[],panels=[],timers=[],ctx=null;
+
+function layout(){
+  const land=innerWidth>innerHeight*1.15;
+  const shapes={1:[1,1],2:land?[2,1]:[1,2],3:land?[3,1]:[1,3],4:[2,2],5:land?[3,2]:[2,3],6:land?[3,2]:[2,3]};
+  const[c,r]=shapes[n];
+  board.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;
+  board.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;
+  panels.forEach(p=>{p.style.gridColumn=''});
+  if(n===5)panels[4].style.gridColumn=land?'span 2':'1 / -1';
+}
+function colourOf(i){const t=THEMES[theme].dice;return mode==='num'?t[vals[i]-1]:t[i]}
+function draw(i){
+  const p=panels[i],d=colourOf(i),v=vals[i];
+  p.style.setProperty('--bg',d.bg);p.style.setProperty('--pip',d.pip);
+  if(d.one)p.style.setProperty('--one',d.one);else p.style.removeProperty('--one');
+  const red=v===1&&!!d.one;
+  p.firstChild.innerHTML=Array.from({length:9},(_,k)=>PIPS[v].includes(k)?`<i${red?' class="red"':''}></i>`:'<span></span>').join('');
+}
+function build(){
+  board.innerHTML='';panels=[];
+  for(let i=0;i<n;i++){
+    if(vals[i]==null)vals[i]=1+Math.floor(Math.random()*6);
+    const p=document.createElement('div');p.className='panel';p.innerHTML='<div class="face"></div>';
+    board.appendChild(p);panels.push(p);
+  }
+  vals.length=n;
+  panels.forEach((_,i)=>draw(i));
+  layout();
+  minus.disabled=n<=1;plus.disabled=n>=6;
+  document.querySelector('meta[name=theme-color]').content=colourOf(0).bg;
+}
+function showTotal(){
+  const sum=vals.reduce((a,b)=>a+b,0);
+  pill.innerHTML=n===1?`You rolled <b>${sum}</b>`:`Total <b>${sum}</b> &nbsp;·&nbsp; ${vals.join(' + ')}`;
+}
+function rattle(dur){
+  if(!sound)return;
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    const now=ctx.currentTime,hits=7+n*2,end=dur*0.9,drop=anim==='drop';
+    for(let i=0;i<hits;i++){
+      const t=now+(drop?end*0.5+Math.pow(i/hits,1.6)*end*0.5:Math.pow(i/hits,1.4)*end)+Math.random()*0.03;
+      const buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*0.03),ctx.sampleRate),d=buf.getChannelData(0);
+      for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,3);
+      const src=ctx.createBufferSource();src.buffer=buf;
+      const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1700+Math.random()*2300;f.Q.value=2.5;
+      const g=ctx.createGain();g.gain.value=0.9*(1-i/hits*0.6);
+      src.connect(f).connect(g).connect(ctx.destination);src.start(t);
+    }
+    const tt=now+(drop?end*0.5:end),o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(140,tt);o.frequency.exponentialRampToValueAtTime(60,tt+0.15);
+    g.gain.setValueAtTime(0.0001,tt-0.02);g.gain.exponentialRampToValueAtTime(0.5,tt);g.gain.exponentialRampToValueAtTime(0.0001,tt+0.2);
+    o.connect(g).connect(ctx.destination);o.start(tt-0.02);o.stop(tt+0.25);
+  }catch(e){}
+}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function roll(){
+  // a new tap always rolls again, even mid-roll
+  timers.forEach(clearTimeout);timers=[];
+  closePops();
+  const base=ANIMS[anim][2]/1000;
+  const final=vals.map(()=>1+Math.floor(Math.random()*6));
+  rattle(base*1.1);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){vals=final;panels.forEach((_,i)=>draw(i));showTotal();return}
+  board.classList.add('busy');pill.textContent='Rolling...';
+  let longest=0;
+  panels.forEach((p,i)=>{
+    const t=base*(0.9+Math.random()*0.25);longest=Math.max(longest,t);
+    p.style.setProperty('--t',t+'s');
+    p.style.setProperty('--dir',Math.random()<.5?-1:1);
+    p.style.setProperty('--rx',(Math.random()<.5?-1:1)*(140+Math.random()*80)+'deg');
+    p.style.setProperty('--ry',(Math.random()<.5?-1:1)*(100+Math.random()*80)+'deg');
+    p.classList.remove('roll');void p.offsetWidth;p.classList.add('roll');
+    let el=0,step=45;const stop=t*1000*(anim==='drop'?0.45:0.8);
+    const tick=()=>{el+=step;step*=1.22;
+      if(el<stop){vals[i]=1+Math.floor(Math.random()*6);draw(i);later(tick,step)}
+      else{vals[i]=final[i];draw(i)}};
+    later(tick,step);
+  });
+  later(()=>{vals=final;panels.forEach((p,i)=>{draw(i);p.classList.remove('roll')});board.classList.remove('busy');showTotal();document.querySelector('meta[name=theme-color]').content=colourOf(0).bg},longest*1000+30);
+}
+
+/* popovers */
+function closePops(){[colPop,animPop].forEach(p=>p.classList.remove('open'));[colBtn,animBtn].forEach(b=>b.setAttribute('aria-expanded','false'))}
+function toggle(pop,btn){const o=!pop.classList.contains('open');closePops();pop.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)}
+function renderCol(){
+  colPop.innerHTML='<h2>Palette</h2>'+Object.entries(THEMES).map(([k,t])=>`<button role="radio" aria-checked="${k===theme}" data-theme="${k}"><span class="sw">${t.dice.map(d=>`<s style="background:${d.bg}"></s>`).join('')}</span>${t.name}</button>`).join('')
+   +'<hr><h2>Colour</h2>'+Object.entries(MODES).map(([k,[a,b]])=>`<button role="radio" aria-checked="${k===mode}" data-mode="${k}"><span>${a}<small>${b}</small></span></button>`).join('');
+}
+function renderAnim(){
+  animPop.innerHTML='<h2>Animation</h2>'+Object.entries(ANIMS).map(([k,[a,b]])=>`<button role="radio" aria-checked="${k===anim}" data-anim="${k}"><span>${a}<small>${b}</small></span></button>`).join('');
+}
+colPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.theme){theme=b.dataset.theme;store.set('dice-theme',theme)}
+  if(b.dataset.mode){mode=b.dataset.mode;store.set('dice-mode',mode)}
+  renderCol();panels.forEach((_,i)=>draw(i));document.querySelector('meta[name=theme-color]').content=colourOf(0).bg});
+animPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;anim=b.dataset.anim;store.set('dice-anim',anim);board.dataset.anim=anim;renderAnim();closePops();roll()});
+colBtn.addEventListener('click',()=>toggle(colPop,colBtn));
+animBtn.addEventListener('click',()=>toggle(animPop,animBtn));
+
+/* rolling responds the instant a finger touches the screen */
+board.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  if(colPop.classList.contains('open')||animPop.classList.contains('open')){closePops();return}
+  roll();
+});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closePops();
+  if((e.code==='Space'||e.key==='Enter')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();roll()}
+});
+minus.addEventListener('click',()=>{if(n>1){timers.forEach(clearTimeout);timers=[];board.classList.remove('busy');n--;store.set('dice-n',n);build();showTotal()}});
+plus.addEventListener('click',()=>{if(n<6){timers.forEach(clearTimeout);timers=[];board.classList.remove('busy');n++;store.set('dice-n',n);build();showTotal()}});
+function paintSound(){
+  snd.setAttribute('aria-pressed',sound);snd.setAttribute('aria-label',sound?'Sound on':'Sound off');
+  sndIcon.innerHTML='<path d="M4 9v6h4l5 4V5L8 9H4Z"/>'+(sound?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>');
+}
+snd.addEventListener('click',()=>{sound=!sound;store.set('dice-sound',sound);paintSound()});
+const ro=new ResizeObserver(()=>layout());ro.observe(document.documentElement);
+board.dataset.anim=anim;renderCol();renderAnim();paintSound();build();
+}
+</script>
+</body>
+</html>
