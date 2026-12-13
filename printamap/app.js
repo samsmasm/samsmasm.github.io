@@ -1182,7 +1182,7 @@ function initPicker() {
   }).addTo(lmap);
   frameRect = window.L.rectangle([[0, 0], [0, 0]], { color: '#1e2a4a', weight: 2, fillOpacity: .06, interactive: false }).addTo(lmap);
   lmap.on('move', () => { const c = lmap.getCenter(); S.c = [r5(c.lat), r5(c.lng)]; drawFrame(); });
-  lmap.on('moveend', save);
+  lmap.on('moveend', () => { save(); if ($('picker').style.display !== 'none') setView('area'); });
   drawFrame(true);
 }
 function drawFrame(fit) {
@@ -1207,30 +1207,47 @@ $('search').addEventListener('keydown', async e => {
   } catch (err) { setStatus('Search failed: ' + err.message, true); }
 });
 
+// Two views: choosing the area (picker) and editing the map (preview). The tabs at the top of the
+// work area and the buttons in section 1 switch between them. Going back to the map without moving
+// the area reuses the loaded data; a moved area (or new paper or scale) reloads it.
+const areaSig = () => JSON.stringify([S.c, S.sc, S.pp, S.or, S.lp, S.gr]);
+let preparedSig = '';
+function setView(v) {
+  const map = v === 'map';
+  $('picker').style.display = map ? 'none' : '';
+  $('preview').classList.toggle('on', map); $('zoombar').classList.toggle('on', map);
+  $('tabarea').classList.toggle('on', !map); $('tabmap').classList.toggle('on', map);
+  $('tabmap').disabled = !S.made;
+  $('make').style.display = map ? 'none' : '';
+  $('make').textContent = S.made ? (P && preparedSig === areaSig() ? 'Back to the map' : 'Update the map') : 'Make this map';
+  $('area').style.display = map ? '' : 'none';
+  $('searchrow').style.display = map ? 'none' : '';
+  ['looksec', 'toolsec', 'printsec'].forEach(id => $(id).style.opacity = map ? 1 : .5);
+}
 function showPicker() {
-  $('preview').classList.remove('on'); $('zoombar').classList.remove('on'); $('picker').style.display = '';
-  $('make').style.display = ''; $('area').style.display = 'none'; $('searchrow').style.display = '';
-  ['looksec', 'toolsec', 'printsec'].forEach(id => $(id).style.opacity = .5);
   setMode('');
+  setView('area');
   initPicker(); if (lmap) { lmap.invalidateSize(); lmap.setView(S.c, lmap.getZoom()); }
   drawFrame(true);
 }
 async function make() {
+  if (P && preparedSig === areaSig()) { setView('map'); render(); setStatus(''); return; }
   setStatus('Loading map data…');
   $('make').disabled = true;
   try {
     await Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 12px "Be Vietnam Pro"'))).catch(() => { });
     await prepare(t => setStatus(t));
-    $('picker').style.display = 'none'; $('preview').classList.add('on'); $('zoombar').classList.add('on');
-    $('make').style.display = 'none'; $('area').style.display = ''; $('searchrow').style.display = 'none';
-    ['looksec', 'toolsec', 'printsec'].forEach(id => $(id).style.opacity = 1);
+    preparedSig = areaSig();
     S.made = 1; saveNow();
-    render(); setStatus('');
+    setView('map');
+    render(); setStatus(afterMsg); afterMsg = '';
   } catch (err) { console.error(err); setStatus(err.message, true); }
   $('make').disabled = false;
 }
 $('make').onclick = make;
 $('area').onclick = showPicker;
+$('tabarea').onclick = showPicker;
+$('tabmap').onclick = () => { if (S.made) make(); };
 function setStatus(t, bad) { $('status').textContent = t; $('status').classList.toggle('bad', !!bad); }
 
 // ---------------------------------------------------------------- controls
@@ -1243,7 +1260,7 @@ function bindControls() {
       save(); after ? after() : rerender();
     });
   };
-  const areaChanged = () => { drawFrame(true); if (P) { P = null; refreshArea(); } };
+  const areaChanged = () => { drawFrame(true); if ($('preview').classList.contains('on')) { P = null; refreshArea(); } else setView('area'); };
   set('title', 't', null, () => { rerender(); renderMyMaps(); });
   for (const [id, key, conv] of [['paper', 'pp', null], ['orient', 'or', null], ['scale', 'sc', Number]]) {
     $(id).addEventListener('change', () => {
@@ -1282,7 +1299,7 @@ function rerender() { clearTimeout(rrTimer); rrTimer = setTimeout(() => { if (P)
 async function refreshArea() {
   // the paper, scale or margins changed: reload for the new frame if the preview is showing
   if ($('preview').classList.contains('on')) {
-    try { await prepare(t => setStatus(t)); render(); setStatus(afterMsg); afterMsg = ''; } catch (err) { setStatus(err.message, true); }
+    try { await prepare(t => setStatus(t)); preparedSig = areaSig(); render(); setStatus(afterMsg); afterMsg = ''; } catch (err) { setStatus(err.message, true); }
   }
 }
 

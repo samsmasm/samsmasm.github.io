@@ -9,6 +9,7 @@ Printable paper street maps from OpenStreetMap. Built 2026-12-13 for Sam's mothe
 
 ## How it works
 
+- **Two views:** tabs at the top left of the work area ("1. Choose the area", "2. Edit the map") plus Change area / Make this map in section 1. Going back to the map without moving the area reuses the loaded data (`preparedSig`); the button says "Back to the map" or "Update the map" accordingly. `app.js` is loaded as `app.js?v=N`: bump N on every change, because a cached old app.js with a new index.html broke the scale list once (2026-12-13).
 - **Area:** Leaflet picker (CARTO Voyager tiles, key from `mapping/gpsfixer`), a fixed box centred on the map. Paper (A4, A3, two A3 sheets), orientation and scale (every 1,000 from 1:2,000 to 1:20,000, default 1:8,000; an older map's in-between scale such as 1:7,500 is added to the list) set the box size.
 - **Data:** OpenFreeMap vector tiles at z14 (OpenMapTiles schema), decoded in the browser (`decodeMVT`, extended from `mapping/mapic`). Layers used: transportation, transportation_name, water, waterway, park, landcover, landuse, poi, place. Not Overpass (see `mapping/CLAUDE.md`). Limit 90 tiles. `?tilejson=` overrides the TileJSON URL (for tests).
 - **Layout is in paper millimetres.** `layout()` gives the sheet (header, grid bands, map frame, footer); the map frame sets the ground area. So the paper size must be chosen first: changing it re-lays the map around the same centre, and text and the key stay the same physical size.
