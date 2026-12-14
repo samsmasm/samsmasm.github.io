@@ -19,7 +19,9 @@ Public and static since 2026-12-13 (Sam: the list isn't private). Before that it
 4. Every entry has `area: work` or `area: personal`.
 5. Statuses: `needs-work` (not functional yet), `works` (has next steps), `check` (Sam to look at and decide), `idea` (not started).
 
-Sweep 2026-12-13 (site folders, their CLAUDE.md files, the vault's Projects/ and memory): added unfinished work (Exhibit A, Real Economics, MOA26, Report comments v2, Global unit, BM and Econ portals, ShiftWork, MOA stubs, Macro slides, Busia A/B results, FMW textbook, Nescafé) and personal (Dods, Print a Map, Weather, Turtle, Circle inversion map, Auckland traffic); revision sites moved to check. Treated as finished and left off: Dice, Tote, Typurr, Mortgage, Longcut, Griz, Birds, Covers, Stock Shock, WW1 organiser, fmwafrica, wc26, Mapic, Pulse, Spectra, Econia, QReview, Trees, Walker.
+Sweep 2026-12-13 (site folders, their CLAUDE.md files, the vault's Projects/ and memory): added unfinished work (Exhibit A, Real Economics, MOA26, Report comments v2, Global unit, BM and Econ portals, ShiftWork, MOA stubs, Macro slides, Busia A/B results, FMW textbook) and personal (Dods, Print a Map, Weather, Turtle, Circle inversion map, Auckland traffic); revision sites moved to check. Treated as finished and left off: Dice, Tote, Typurr, Mortgage, Longcut, Griz, Birds, Covers, Stock Shock, WW1 organiser, fmwafrica, wc26, Mapic, Pulse, Spectra, Econia, QReview, Trees, Walker.
+
+Nescafé brand study removed 2026-12-14 (Sam: done, it was only for a course); never add it back.
 
 Sam's choices (2026-11-07): You're the Boss and the colouring book pipeline are off the list; Report comments is "check" (paid version undecided); Talkonomics stays as a project; the tracker itself is not on its own list. Exception: "Tracker and Obsidian coordination" (idea) is on the list at Sam's request.
 
