@@ -416,14 +416,6 @@ Order within a status is the order shown.
 - functional: Everything: only a sample lesson so far.
 - features: Find the open history textbook a colleague mentioned; Lesson template from the WWI sample; One unit end to end
 
-## Nescafé brand study
-- status: idea
-- area: work
-- summary: Website presenting a Nescafé brand study (iconic offerings, capabilities, personality, belief) behind a clickable world map of regions.
-- last: 2026-11-26 idea.
-- functional: Everything: not started.
-- features:
-
 ## Tracker and Obsidian coordination
 - status: idea
 - area: personal
