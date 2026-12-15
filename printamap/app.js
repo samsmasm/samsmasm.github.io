@@ -19,6 +19,7 @@ const DEF = {
   lm: { m: 'auto', n: 16, k: [], h: [] }, // landmark mode auto|mix|manual, how many auto, keep ids, hide ids
   wk: [],      // walkable: [lat, lon] points on the chosen road pieces
   wkAll: 0,    // walkable taps mark the whole street
+  nh: [],      // street types whose names are left off (OMT classes, see NAME_TYPES)
   pins: [],    // [lat, lon, text]
   rt: [],      // route waypoints [lat, lon]
   ren: {},     // street renames: original name -> text
@@ -703,6 +704,30 @@ function routeLL() {
 }
 
 // ---------------------------------------------------------------- render
+// Street types for the "Road names to show" list: OpenMapTiles class, then the OSM highway tags it covers
+const NAME_TYPES = [
+  ['motorway', 'Motorways', 'motorway'],
+  ['trunk', 'Trunk roads', 'trunk'],
+  ['primary', 'Primary roads', 'primary'],
+  ['secondary', 'Secondary roads', 'secondary'],
+  ['tertiary', 'Tertiary roads', 'tertiary'],
+  ['minor', 'Residential and minor streets', 'residential, unclassified, living_street, pedestrian'],
+  ['service', 'Service roads and alleys (hẻm)', 'service'],
+  ['track', 'Tracks', 'track'],
+  ['path', 'Footpaths and cycle paths', 'footway, path, cycleway, steps'],
+  ['water', 'Rivers and canals', 'waterway'],
+];
+let nameCounts = {};
+function renderNameTypes() {
+  const el = $('nametypes'); if (!el) return;
+  el.innerHTML = NAME_TYPES.map(([cls, label, osm]) => `<label class="c" title="OSM: ${esc(osm)}"><input type="checkbox" data-nt="${cls}"${S.nh.includes(cls) ? '' : ' checked'}> ${esc(label)} <span class="note">${nameCounts[cls] ? '(' + nameCounts[cls] + ')' : '(none here)'}</span></label>`).join('') +
+    '<p class="note">Unticked types get no names on the map and are left out of the street index. Numbers are named streets on this map.</p>';
+  el.querySelectorAll('[data-nt]').forEach(cb => cb.onchange = () => {
+    const c = cb.dataset.nt;
+    S.nh = S.nh.filter(x => x !== c); if (!cb.checked) S.nh.push(c);
+    save(); rerender();
+  });
+}
 let lastIndex = null; // data for the printed street index
 function render() {
   if (!P) return;
@@ -846,7 +871,7 @@ function render() {
     const nm = nameOf(w.p); if (!nm || groups.has(nm)) continue;
     groups.set(nm, { name: nm, cls: 'water', pieces: w.pieces.slice(), water: true });
   }
-  const glist = [];
+  const glist = []; nameCounts = {};
   for (const g of groups.values()) {
     const ch = chains(g.pieces).map(c => simplifyMM(c.map(q => toMM(q[0], q[1])), .4));
     // keep only chains that touch the map
@@ -854,8 +879,11 @@ function render() {
     if (!inside.length) continue;
     g.chains = inside.map(c => ({ P: c, cum: cumLen(c) })).sort((a, b) => b.cum[b.cum.length - 1] - a.cum[a.cum.length - 1]);
     g.len = g.chains.reduce((s, c) => s + c.cum[c.cum.length - 1], 0);
+    nameCounts[g.cls] = (nameCounts[g.cls] || 0) + 1;
+    if (S.nh.includes(g.cls)) continue; // this street type's names are switched off
     glist.push(g);
   }
+  renderNameTypes();
   glist.sort((a, b) => RANK[a.cls] - RANK[b.cls] || b.len - a.len);
   const placed = [], unplaced = [];
   const tryPlace = (g, fs, maxN) => {
