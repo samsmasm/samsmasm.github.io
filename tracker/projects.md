@@ -113,7 +113,7 @@ Order within a status is the order shown.
 - folder: printamap
 - url: /printamap
 - summary: Printable A4, A3 or two-A3 street maps from OpenStreetMap for Sam's mother: every road named, clear road hierarchy, black and white or colour.
-- last: 2026-12-13 built: street index, pins, walking roads, inset, label editing, real-size check with Save, Reset and Cancel, scales 1:2,000 to 1:20,000, settings in the URL.
+- last: 2026-12-15 added Road names to show (collapsed checklist by OSM street type). Built 2026-12-13: street index, pins, walking roads, inset, label editing, real-size check, My maps in the browser (size changes make a copy), area and map tabs, scales 1:2,000 to 1:20,000, settings in the URL.
 - functional: Only tested on synthetic tiles: make a real map from OpenFreeMap and print it.
 - features: Print one for mum and see what she finds hard; Link it somewhere when ready
 
