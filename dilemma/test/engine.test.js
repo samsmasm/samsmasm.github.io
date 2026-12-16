@@ -223,5 +223,45 @@ await test('readback reads in plain English', () => {
   assert.match(readbackText(K.endGameTitForTat), /it is the final round/);
 });
 
+
+// ---- knockout ----
+import { seedField, playKnockoutGame, QUARTERS } from '../js/tournament.js';
+
+await test('extra time does not change a normal match', () => {
+  const a = playMatch(K.titForTat, K.alwaysDefect, { rounds: 100 });
+  const b = playMatch(K.titForTat, K.alwaysDefect, { rounds: 100, extra: 20, log: true });
+  assert.equal(b.log[99].totalA, a.scoreA);
+  assert.equal(b.log.length, 120);
+});
+
+await test('seedField picks the top 8 in order and is repeatable', async () => {
+  const entries = [K.titForTat, K.alwaysDefect, K.alwaysCooperate, K.grudger, K.titForTat, K.alwaysDefect, K.alwaysCooperate, K.grudger, K.titForTat, K.alwaysDefect]
+    .map((s, i) => ({ id: 'e' + String(i).padStart(2, '0'), name: s.name + i, handle: 'x', strategy: s }));
+  const res = await runTournament(entries, { rounds: 100, seed: 's1' });
+  const f1 = seedField(res), f2 = seedField(res);
+  assert.equal(f1.length, 8);
+  assert.deepEqual(f1.map(t => t.entry.id), f2.map(t => t.entry.id));
+  assert.deepEqual(f1.map(t => t.seed), [1, 2, 3, 4, 5, 6, 7, 8]);
+  const totals = f1.map(t => t.total);
+  assert.deepEqual(totals, [...totals].sort((a, b) => a - b));
+});
+
+await test('identical strategies go to extra time then the higher seed', () => {
+  const mk = (id, seed) => ({ seed, entry: { id, name: id, handle: 'x', strategy: K.titForTat } });
+  const g = playKnockoutGame(mk('a', 3), mk('b', 6), { seed: 's', stage: 'QF1' });
+  assert.equal(g.decided, 'seed');
+  assert.equal(g.winner.entry.id, 'a');
+  assert.equal(g.ended, 120);
+});
+
+await test('a clear result is decided on the 100 rounds', () => {
+  const mk = (id, seed, s) => ({ seed, entry: { id, name: id, handle: 'x', strategy: s } });
+  const g = playKnockoutGame(mk('a', 1, K.alwaysDefect), mk('b', 2, K.alwaysCooperate), { seed: 's', stage: 'F' });
+  assert.equal(g.decided, 'rounds');
+  assert.equal(g.winner.entry.id, 'a');
+  assert.equal(g.ended, 100);
+  assert.deepEqual(QUARTERS, [[1, 8], [4, 5], [2, 7], [3, 6]]);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

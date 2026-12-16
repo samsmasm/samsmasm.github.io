@@ -1,13 +1,14 @@
 // The Long Game - the build page: guided builder, AI route, review, test, send.
 
-import { playMatch, DEFAULTS } from './engine.js?v=20261105-093143';
-import { validate, parsePasted, LIMITS } from './validate.js?v=20261105-093143';
-import { readback, chanceWord, actionPhrase } from './readback.js?v=20261105-093143';
-import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261105-093143';
-import { strategyPrompt, extendPrompt } from './prompt.js?v=20261105-093143';
-import { TEST_OPPONENTS } from './opponents.js?v=20261105-093143';
-import { mountReplay } from './replay.js?v=20261105-093143';
-import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261105-093143';
+import { playMatch, DEFAULTS } from './engine.js?v=20261216-172437';
+import { validate, parsePasted, LIMITS } from './validate.js?v=20261216-172437';
+import { readback, chanceWord, actionPhrase } from './readback.js?v=20261216-172437';
+import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261216-172437';
+import { strategyPrompt, extendPrompt } from './prompt.js?v=20261216-172437';
+import { TEST_OPPONENTS } from './opponents.js?v=20261216-172437';
+import { mountReplay } from './replay.js?v=20261216-172437';
+import { addMine } from './mine.js?v=20261216-172437';
+import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261216-172437';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -432,6 +433,13 @@ async function send(code, btn, where) {
     btn.disabled = false; btn.textContent = label;
   }
 }
+
+$('#s-save-mine').onclick = () => {
+  const v = validate(current);
+  if (!v.ok) { $('#s-save-msg').textContent = 'This strategy has problems. Go back and fix them first.'; return; }
+  addMine(current, { designer: cleanHandle($('#s-handle').value) });
+  $('#s-save-msg').innerHTML = 'Saved. <a href="play.html">Open My strategies</a> to play it against your others or a friend\'s code.';
+};
 
 $('#s-send').onclick = () => {
   const code = cleanCode($('#s-code').value);

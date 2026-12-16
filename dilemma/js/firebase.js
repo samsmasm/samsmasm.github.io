@@ -193,3 +193,101 @@ export function teacherApp() {
   };
   return teacher;
 }
+
+// ---------------------------------------------------------------------------
+// Class rooms and share codes: no sign-in for anyone. Everyone, the teacher
+// page included, is an anonymous account. The teacher password on host.html
+// is only a screen lock, not security (see SETUP.md). Own collections:
+//   dilemmaClass/{CODE}            title, open, createdAt
+//     entries/{uid}                designer, name, schemaVersion, json, createdAt
+//   dilemmaCodes/{CODE6}           designer, name, schemaVersion, json, createdAt
+// ---------------------------------------------------------------------------
+
+const CLASS = 'dilemmaClass';
+const CODES = 'dilemmaCodes';
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const randomCode = n => Array.from({ length: n }, () => ABC[Math.floor(Math.random() * ABC.length)]).join('');
+
+export function cleanDesigner(h) {
+  return String(h || '').replace(/[^A-Za-z0-9 _.'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+}
+
+export const classApi = {
+  async createRoom(title) {
+    const { db, ready } = studentApp();
+    await ready;
+    for (let tries = 0; tries < 6; tries++) {
+      const code = randomCode(5);
+      const ref = doc(db, CLASS, code);
+      if ((await getDoc(ref).catch(() => null))?.exists()) continue;
+      await setDoc(ref, { title: String(title || '').slice(0, 60), open: true, createdAt: serverTimestamp() });
+      return code;
+    }
+    throw new Error('Could not make a room code. Try again.');
+  },
+  async roomInfo(code) {
+    const { db, ready } = studentApp();
+    await ready;
+    const snap = await getDoc(doc(db, CLASS, code));
+    return snap.exists() ? snap.data() : null;
+  },
+  async setOpen(code, open) {
+    const { db, ready } = studentApp();
+    await ready;
+    await updateDoc(doc(db, CLASS, code), { open });
+  },
+  // One entry per device (the document is named by the account), replaceable
+  // until the teacher closes the room.
+  async submit(code, strategy, designer) {
+    const { db, ready } = studentApp();
+    const user = await ready;
+    const json = JSON.stringify(strategy);
+    if (json.length > MAX_JSON) throw new Error('This strategy is too big to send.');
+    await setDoc(doc(db, CLASS, code, 'entries', user.uid), {
+      uid: user.uid, designer: cleanDesigner(designer), name: String(strategy.name).slice(0, 40),
+      schemaVersion: strategy.schemaVersion, json, createdAt: serverTimestamp()
+    });
+  },
+  async myEntry(code) {
+    const { db, ready } = studentApp();
+    const user = await ready;
+    const snap = await getDoc(doc(db, CLASS, code, 'entries', user.uid));
+    return snap.exists() ? snap.data() : null;
+  },
+  async watchEntries(code, cb, onError) {
+    const { db, ready } = studentApp();
+    await ready;
+    return onSnapshot(collection(db, CLASS, code, 'entries'),
+      snap => cb(snap.docs.map(d => ({ id: d.id, handle: d.data().designer, ...d.data() }))), onError);
+  },
+  async removeEntry(code, id) {
+    const { db, ready } = studentApp();
+    await ready;
+    await deleteDoc(doc(db, CLASS, code, 'entries', id));
+  },
+
+  // Share codes: six letters, anyone with the code can play against it.
+  async share(strategy, designer) {
+    const { db, ready } = studentApp();
+    await ready;
+    const json = JSON.stringify(strategy);
+    if (json.length > MAX_JSON) throw new Error('This strategy is too big to share.');
+    for (let tries = 0; tries < 6; tries++) {
+      const code = randomCode(6);
+      const ref = doc(db, CODES, code);
+      if ((await getDoc(ref).catch(() => null))?.exists()) continue;
+      await setDoc(ref, {
+        designer: cleanDesigner(designer), name: String(strategy.name).slice(0, 40),
+        schemaVersion: strategy.schemaVersion, json, createdAt: serverTimestamp()
+      });
+      return code;
+    }
+    throw new Error('Could not make a share code. Try again.');
+  },
+  async fetchShared(code) {
+    const { db, ready } = studentApp();
+    await ready;
+    const snap = await getDoc(doc(db, CODES, code));
+    return snap.exists() ? snap.data() : null;
+  }
+};

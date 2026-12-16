@@ -42,3 +42,38 @@ export async function publicStandings(code) {
 export function teacherApp() {
   return { onAuth: cb => cb(null), signIn: async () => {}, signOut: async () => {} };
 }
+
+// ---- class mode (host.html, play.html) ----
+export function cleanDesigner(h) {
+  return String(h || '').replace(/[^A-Za-z0-9 _.'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+}
+const classRooms = { CLS01: { title: 'Trial', open: true } };
+const classEntries = {
+  CLS01: [...K.all, ...K.all].map((s, i) => ({
+    id: 'c' + String(i).padStart(2, '0'), designer: 'Student ' + i, handle: 'Student ' + i,
+    name: i < K.all.length ? s.name : s.name + ' II', schemaVersion: 1, json: JSON.stringify(s)
+  }))
+};
+const shared = { ABC234: { designer: 'Mia', name: 'Pavlov copy', schemaVersion: 1, json: JSON.stringify(K.pavlov) } };
+window.__class = { sent: [], shared: [], removed: [], watchers: [] };
+
+export const classApi = {
+  async createRoom(title) { classRooms.NEW01 = { title, open: true }; classEntries.NEW01 = []; return 'NEW01'; },
+  async roomInfo(code) { return classRooms[code] || null; },
+  async setOpen(code, open) { classRooms[code].open = open; },
+  async submit(code, strategy, designer) { window.__class.sent.push({ code, name: strategy.name, designer }); },
+  async myEntry() { return null; },
+  async watchEntries(code, cb) {
+    const fire = () => cb((classEntries[code] || []).map(e => ({ ...e })));
+    window.__class.watchers.push(fire);
+    fire();
+    return () => {};
+  },
+  async removeEntry(code, id) {
+    classEntries[code] = classEntries[code].filter(e => e.id !== id);
+    window.__class.removed.push(id);
+    window.__class.watchers.forEach(f => f());
+  },
+  async share(strategy, designer) { window.__class.shared.push({ name: strategy.name, designer }); return 'QRS567'; },
+  async fetchShared(code) { return shared[code] || null; }
+};

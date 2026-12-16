@@ -211,8 +211,11 @@ export function playMatch(a, b, opts = {}) {
   const movesA = [], movesB = [];
   let scoreA = 0, scoreB = 0;
   const log = opts.log ? [] : null;
+  // Extra time (knockout tie-breaks) plays on past `rounds`. Strategies are
+  // still told the game is `rounds` long, so nothing changes for a normal match.
+  const extra = opts.extra ?? 0;
 
-  for (let round = 1; round <= rounds; round++) {
+  for (let round = 1; round <= rounds + extra; round++) {
     const ca = chooseMove(pa, { round, rounds, me: movesA, them: movesB, myScore: scoreA, theirScore: scoreB });
     const cb = chooseMove(pb, { round, rounds, me: movesB, them: movesA, myScore: scoreB, theirScore: scoreA });
     const ptsA = payoffs[ca.move][cb.move];

@@ -72,10 +72,10 @@ Order within a status is the order shown.
 - area: work
 - folder: dilemma
 - url: /dilemma
-- summary: Repeated prisoner's dilemma tournament in years in jail; students build strategies, teachers run round robins and public competitions.
-- last: 2026-11-05 decisions: jail scoring, build test send flow, Spot a pattern twist.
-- functional: Paste checkin/firestore.rules into the Firebase console (marker dilemmaPublic); until then rooms, sending and competitions fail. Then test the real Firebase flows.
-- features: Add to /find and an index (ask first); Clearer grudge readback wording; "Repeat my last move" on "When they defect"; 1% slip step; Look back more than 3 rounds in Spot a pattern
+- summary: Repeated prisoner's dilemma tournament in years in jail; students build strategies, swap share codes, enter one strategy each in a class room, and the teacher runs a round robin then an animated top 8 knockout on the projector.
+- last: 2026-12-16 class mode built for a trial lesson: host.html (password 0987, room, delete entries, round robin, top 8 knockout with tile animation) and play.html (My strategies, share codes, send one entry).
+- functional: Paste checkin/firestore.rules into the Firebase console (markers dilemmaClass and dilemmaPublic); until then rooms, share codes and sending fail. Then test host.html and play.html live with a few devices.
+- features: Add to /find and an index (ask first); animation polish after the first lesson; clearer grudge readback wording; "Repeat my last move" on "When they defect"; 1% slip step; Look back more than 3 rounds in Spot a pattern
 
 ## Lineup
 - status: needs-work

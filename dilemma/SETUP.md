@@ -6,7 +6,7 @@ It uses the **coldwar-d8109** Firebase project, the same as Checkin, aiorus and 
 
 **Paste the rules.** The rules are the `dilemmaRooms` block at the end of `../checkin/firestore.rules` (a project has one ruleset, so every tool's rules live in that one file). Paste the **whole file** into Firebase console > coldwar-d8109 > Firestore Database > Rules > Publish.
 
-To check whether the console is current, search its Rules tab for `dilemmaPublic` (added with public competitions; before that the marker was `dilemmaRooms`). If it is not there, the rules need pasting. Until they are, the teacher page shows "Could not load rooms" and students get "The room would not accept it".
+To check whether the console is current, search its Rules tab for `dilemmaClass` (added with class mode, the host page and share codes; before that `dilemmaPublic`, then `dilemmaRooms`). If it is not there, the rules need pasting. Until they are, the teacher page shows "Could not load rooms" and students get "The room would not accept it".
 
 Everything else is already on for that project: Google sign-in (teachers), Anonymous sign-in (students), and unisam.nz and samsmasm.github.io as authorized domains.
 
@@ -27,3 +27,15 @@ dilemmaRooms/{CODE}            ownerUid, title, open, public, createdAt
 - Only the teacher who made a room can read its strategies, remove them, close it, or save runs.
 - The strategy is stored as a JSON string (max 8000 characters) and validated again when the teacher loads it.
 - Deleting a room in the console does not delete its subcollections; delete those too if tidying up.
+
+## Class mode (host.html and play.html)
+
+No sign-in for anyone, so everything is an anonymous account in the same project. Two more collections, covered by the same pasted rules:
+
+```
+dilemmaClass/{CODE}            title, open, createdAt          (5 letter room code, made on host.html)
+  entries/{uid}                designer, name, schemaVersion, json, createdAt   (one per student device, replaceable while open)
+dilemmaCodes/{CODE6}           designer, name, schemaVersion, json, createdAt   (a share code, written once)
+```
+
+The teacher password (0987, in `js/host.js`) is only a screen lock. The rules let any signed in browser read or delete a class room's entries, because there is no teacher account to check. Fine for a classroom, not for anything private. Share codes and entries hold only a strategy name, a designer name and the strategy rules.

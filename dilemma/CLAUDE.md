@@ -15,9 +15,22 @@ The name is Claude's; Sam may rename it. The original spec is in Sam's vault: `~
 - **Random slips run 0 to 100%**: a slip hands the move to a coin flip, so 100% is a fully random player and about half of slip rounds actually change the move. A round is logged as `slipped` only when the coin changed it.
 - **Spot a pattern** twist (not the same as the **Pattern** twist, which plays a fixed sequence): a Them/You grid over the last 3 rounds, oldest on the left, each box cycling C, D, blank (not looked at), then cooperate or defect with a %. Up to 4 patterns, one rule each, one `recent` condition each. Default is Sam's example: they cooperated last round and you defected two rounds ago, so defect.
 
+## Class mode (2026-12-16, for a trial lesson with up to 40 students)
+
+Decisions Sam made, by voice:
+
+- **Round robin then World Cup knockout.** Everyone plays everyone (100 rounds, no self play), the top 8 are seeded 1 v 8, 4 v 5, 2 v 7, 3 v 6, then two semi-finals, a third place game and a final. No ranking of 5th to 8th.
+- **Level games**: ten more rounds, and if still level ten more (totals are cumulative, strategies are still told the game is 100 rounds long), then the higher seed goes through, and only if seeds were equal a seeded coin flip. Round robin ties on total years: head to head among those tied, then a seeded coin flip (`seedField`).
+- **Animation**: C and D tiles filling in, a running years counter, about 20 seconds a game at 1x (200 ms a round), 2x and 4x, and Skip. The teacher clicks through each game. Teacher's projector only; students do not see the bracket.
+- **No logins at all.** Students and the teacher page are anonymous Firebase accounts. `host.html` has a client side password (0987) that is only a screen lock; the rules let any signed in user read or delete a class room's entries. That is deliberate for a classroom ("not high security"). The teacher can delete any entry on the host page.
+- **One entry per student**, with strategy name and designer (the name field). Entry doc is named by the student's uid, so sending again replaces it, until the host closes the room. Running the round robin closes the room, so entries are frozen.
+- **My strategies** (`play.html`): strategies saved in the browser (`js/mine.js`, `localStorage['longgame.mine']`), tick two to play them head to head, play them all, a six letter share code per strategy (`dilemmaCodes`), type a friend's code to add theirs, then send one entry to the room.
+
+Data: `dilemmaClass/{CODE}/entries/{uid}` and `dilemmaCodes/{CODE6}`, rules at the end of `checkin/firestore.rules` (marker `dilemmaClass`). The old Google sign in `teacher.html` and `dilemmaRooms` still work and are untouched.
+
 ## Open threads
 
-- Sam still needs to paste `checkin/firestore.rules` into the Firebase console (newest marker `dilemmaPublic`). Until then rooms, sending and competitions fail. Real Firebase flows are untested live.
+- Sam still needs to paste `checkin/firestore.rules` into the Firebase console (newest markers `dilemmaClass` and `dilemmaPublic`). Until then rooms, sending and competitions fail. Real Firebase flows are untested live.
 - Not yet in `/find` (tools.js + tree.js) or any index. Ask Sam first.
 - Offered, not done: clearer readback wording for grudge memory ("start a grudge: 2 more rounds of punishment"); "Repeat my last move" on "When they defect"; a 1% slider step for small slips; looking back more than 3 rounds in Spot a pattern.
 
@@ -40,7 +53,9 @@ The name is Claude's; Sam may rename it. The original spec is in Sam's vault: `~
 | `compete.html` + `js/compete.js` | Public competitions, official standings, run everyone / top 20 / sample, your strategy optional |
 | `teacher.html` + `js/teacher.js` | Google sign-in, rooms, open/closed, public/private, strategies, run, saved runs, publish standings |
 | `js/engine.js` | Payoffs, seeded RNG, checks (plus `recent`, `RECENT_MAX` 3), actions, `chooseMove`, `playMatch` |
-| `js/tournament.js` | `FORMATS` (only round robin), `toEntries`, `runTournament`, `playPair` |
+| `js/tournament.js` | `FORMATS` (only round robin), `toEntries`, `runTournament`, `playPair`, plus the knockout: `seedField`, `QUARTERS`, `playKnockoutGame` |
+| `host.html` + `js/host.js` + `host.css` | Class mode teacher/projector page: password, room, entries, round robin, top 8 bracket, tile animation |
+| `play.html` + `js/play.js` + `js/mine.js` | My strategies: saved on the device, head to head, share codes, send one entry |
 | `js/validate.js` | `LIMITS`, `validate` (student-friendly messages), `parsePasted`, `fromStored` |
 | `js/readback.js` | Plain English from JSON |
 | `js/builder.js` | `QUESTIONS` as data, `compile(answers)`, `builderAnswersFor`, `newSpot` |

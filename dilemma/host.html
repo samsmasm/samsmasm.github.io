@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host a class: The Long Game</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/geocornsmall.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261216-172437">
+<link rel="stylesheet" href="host.css?v=20261216-172437">
+</head>
+<body>
+<header class="masthead"><div class="masthead-inner">
+  <a class="brand" href="./"><img src="/geocornsmall.png" alt=""><span><span class="wordmark">The Long Game</span><span class="sub">A prisoner's dilemma tournament</span></span></a>
+  <nav class="tabs">
+    <a href="./">How it works</a>
+    <a href="build.html">Build</a>
+    <a href="play.html">My strategies</a>
+    <a href="compete.html">Compete</a>
+    <a href="host.html" aria-current="page">Host a class</a>
+    <a href="teacher.html">Teacher</a>
+    <a class="home" href="/">unisam.nz</a>
+  </nav>
+</div></header>
+
+<main>
+  <!-- Screen lock -->
+  <section id="gate" class="narrow hidden">
+    <h1 style="font-size:2.2rem">Host a class</h1>
+    <p>Teacher password. This is only a screen lock for the classroom, not real security.</p>
+    <div class="row">
+      <input type="password" id="pw" inputmode="numeric" autocomplete="off" style="max-width:160px">
+      <button class="btn primary" id="pw-go">Open</button>
+    </div>
+    <p id="pw-msg" class="small" style="color:var(--bad);margin-top:8px"></p>
+  </section>
+
+  <!-- Step 1: the room -->
+  <section id="room" class="hidden">
+    <div id="room-none" class="panel narrow" style="margin:0 auto">
+      <h2>Make a room</h2>
+      <p class="small muted">Students send one strategy each to the room code. Nobody signs in.</p>
+      <label class="field">Name for this class<input type="text" id="room-title" maxlength="60" placeholder="e.g. Grade 9 trial"></label>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary big" id="room-make">Make the room</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <input type="text" id="room-old" maxlength="5" placeholder="Old code" style="max-width:130px;text-transform:uppercase">
+        <button class="btn" id="room-reuse">Use an existing room</button>
+      </div>
+      <p id="room-msg" class="small" style="margin-top:10px"></p>
+    </div>
+
+    <div id="room-live" class="hidden">
+      <div class="hostbar">
+        <div>
+          <div class="label">Room code</div>
+          <div class="bigcode" id="code"></div>
+        </div>
+        <div class="hostlink">
+          <div class="label">Students go to</div>
+          <div class="small" id="link"></div>
+          <div class="small muted" id="room-title-show"></div>
+        </div>
+        <div class="row" style="margin-left:auto">
+          <span class="num" style="font-size:1.4rem;font-weight:700" id="count">0</span><span class="muted">in</span>
+          <button class="btn" id="open-toggle">Close the room</button>
+          <button class="btn" id="fs">Full screen</button>
+        </div>
+      </div>
+
+      <div class="panel" id="entries-panel">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Entries</h3><span class="small muted" id="entries-note"></span></div>
+        <div id="entries" class="entries"></div>
+      </div>
+
+      <div class="panel" id="run-panel">
+        <h3>Step 1: the round robin</h3>
+        <p class="small muted">Everyone plays everyone else once, 100 rounds each. Fewest years in jail over all of them wins. The room closes when you start, so entries are frozen.</p>
+        <div class="row">
+          <button class="btn primary big" id="run">Close the room and run the round robin</button>
+          <span class="small muted" id="run-note"></span>
+        </div>
+        <div id="progress" class="hidden" style="margin-top:12px"><div class="progress"><div></div></div><div class="small muted" id="progress-text"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: results and bracket -->
+  <section id="show" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0" id="show-title">Round robin</h2>
+      <div class="row"><button class="btn" id="show-back">Back to the room</button><button class="btn" id="fs2">Full screen</button></div>
+    </div>
+    <div id="board-view">
+      <div class="board-grid" id="board"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn primary big" id="to-bracket">Start the knockout with the top 8</button>
+        <span class="small muted" id="tie-note"></span>
+      </div>
+    </div>
+    <div id="bracket-view" class="hidden">
+      <div class="bracket" id="bracket"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn primary big" id="play-next">Play the next game</button>
+        <button class="btn" id="to-board">Back to the leaderboard</button>
+      </div>
+      <div id="champ" class="champ hidden"></div>
+    </div>
+  </section>
+
+  <!-- A knockout game -->
+  <section id="stage" class="hidden">
+    <div class="stage-head">
+      <div><div class="label" id="st-label"></div><div class="small muted" id="st-sub"></div></div>
+      <div class="stage-round"><span class="label">Round</span> <span class="num" id="st-round">0</span></div>
+      <div class="row">
+        <button class="btn" data-speed="1" aria-pressed="true">1x</button>
+        <button class="btn" data-speed="2" aria-pressed="false">2x</button>
+        <button class="btn" data-speed="4" aria-pressed="false">4x</button>
+        <button class="btn" id="st-skip">Skip to the result</button>
+      </div>
+    </div>
+    <div class="duel">
+      <div class="duel-side" data-side="x"><div class="who"><span class="pname" data-n></span><span class="pby" data-by></span></div><div class="yrs"><span class="num" data-y>0</span><small> years</small></div><div class="tiles" data-tiles></div></div>
+      <div class="duel-side" data-side="y"><div class="who"><span class="pname" data-n></span><span class="pby" data-by></span></div><div class="yrs"><span class="num" data-y>0</span><small> years</small></div><div class="tiles" data-tiles></div></div>
+    </div>
+    <div id="st-banner" class="banner hidden"></div>
+    <div class="row" style="margin-top:16px"><button class="btn primary big hidden" id="st-done">Back to the bracket</button></div>
+  </section>
+</main>
+
+<footer class="site">Built by Sam G · all vibe coded · found a problem? tell Sam.</footer>
+<script type="module" src="js/host.js?v=20261216-172437"></script>
+</body>
+</html>

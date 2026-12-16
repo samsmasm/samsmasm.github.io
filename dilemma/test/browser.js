@@ -15,7 +15,8 @@ const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+// Google Fonts are blocked in some sandboxes; that is not a page error.
+page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL_CONNECTION_FAILED|ERR_NAME_NOT_RESOLVED|ERR_INTERNET_DISCONNECTED/.test(m.text())) errors.push(m.text()); });
 await page.setViewport({ width: 1280, height: 900 });
 
 // Firebase is replaced by test/fake-firebase.js, so sending and the
@@ -177,6 +178,100 @@ await page.waitForFunction(() => !document.querySelector('#run-all').disabled);
 const again = await page.$$eval('[data-pane="board"] tbody tr td:nth-child(2)', t => t.map(x => x.textContent).sort().join());
 ok(first === again, 'compete: the same sample seed picks the same sample');
 if (SHOTS) await page.screenshot({ path: SHOTS + '/compete.png', fullPage: true });
+
+
+// Save to My strategies from the build page
+await page.goto(BASE + 'build.html', { waitUntil: 'networkidle0' });
+await page.$eval('#b-name', e => { e.value = ''; });
+await page.type('#b-name', 'Test Shark');
+await page.click('#b-next');
+await page.waitForSelector('#review:not(.hidden)');
+await page.click('#s-save-mine');
+ok(/Saved/.test(await page.$eval('#s-save-msg', e => e.textContent)), 'mine: save button confirms');
+ok(await page.evaluate(() => JSON.parse(localStorage.getItem('longgame.mine')).length) === 1, 'mine: one strategy saved');
+
+// My strategies page: tick two, play, play all, share, friend's code, send
+await page.evaluate(() => {
+  const l = JSON.parse(localStorage.getItem('longgame.mine'));
+  l.push({ id: 'mx', name: 'Second', designer: '', from: 'me', code: '', savedAt: 1, strategy: { schemaVersion: 1, name: 'Second', firstMove: { do: 'defect' }, rules: [], fallback: { do: 'defect' } } });
+  localStorage.setItem('longgame.mine', JSON.stringify(l));
+});
+await page.goto(BASE + 'play.html?room=cls01', { waitUntil: 'networkidle0' });
+ok(await page.$$eval('#mine details', e => e.length) === 2, 'play: lists saved strategies');
+ok(await page.$eval('#room', e => e.value) === 'CLS01', 'play: room code from the link');
+ok(await page.$eval('#play-two', b => b.disabled), 'play: two button needs two ticks');
+await page.$$eval('[data-tick]', cs => cs.forEach(c => c.click()));
+ok(!(await page.$eval('#play-two', b => b.disabled)), 'play: two ticks enable it');
+await page.click('#play-two');
+ok(await page.$eval('#replay [data-round]', e => e.textContent) === '100 of 100', 'play: head to head replay');
+ok(/years/.test(await page.$eval('#result', e => e.textContent)), 'play: head to head result in years');
+await page.click('#play-all');
+await page.waitForFunction(() => /Everyone plays everyone/.test(document.querySelector('#result-title').textContent));
+ok(await page.$$eval('#result tbody tr', r => r.length) === 2, 'play: round robin table');
+await page.$eval('#designer', e => { e.value = ''; });
+await page.type('#designer', 'Sam 7!');
+await page.click('[data-share]');
+await page.waitForFunction(() => /QRS567/.test(document.querySelector('#mine').textContent));
+ok(await page.evaluate(() => window.__class.shared.length) === 1, 'play: share code made');
+await page.type('#code-in', 'abc234');
+await page.click('#code-get');
+await page.waitForFunction(() => document.querySelectorAll('#mine details').length === 3);
+ok(/Pavlov/.test(await page.$eval('#mine', e => e.textContent)), 'play: friend code added');
+await page.select('#send-pick', await page.$eval('#send-pick option', o => o.value));
+await page.click('#send');
+await page.waitForFunction(() => /Sent|There is no|closed|Could not/.test(document.querySelector('#send-msg').textContent));
+const cs = await page.evaluate(() => window.__class.sent);
+ok(cs.length === 1 && cs[0].code === 'CLS01' && cs[0].designer === 'Sam 7', 'play: entry sent with strategy name and designer', JSON.stringify(cs));
+if (SHOTS) await page.screenshot({ path: SHOTS + '/play.png', fullPage: true });
+
+// Host page: password, room, delete, round robin, knockout
+await page.goto(BASE + 'host.html', { waitUntil: 'networkidle0' });
+await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('longgame.hostRoom'); });
+await page.reload({ waitUntil: 'networkidle0' });
+ok(await page.$eval('#gate', e => !e.classList.contains('hidden')), 'host: asks for the password');
+await page.type('#pw', '1234');
+await page.click('#pw-go');
+ok(/not the password/.test(await page.$eval('#pw-msg', e => e.textContent)), 'host: wrong password refused');
+await page.$eval('#pw', e => { e.value = ''; });
+await page.type('#pw', '0987');
+await page.click('#pw-go');
+await page.waitForSelector('#room-none:not(.hidden)');
+await page.type('#room-old', 'cls01');
+await page.click('#room-reuse');
+await page.waitForSelector('#room-live:not(.hidden)');
+const n0 = await page.$eval('#count', e => +e.textContent);
+ok(n0 >= 9, 'host: entries listed (' + n0 + ')');
+await page.click('[data-remove]'); await page.click('[data-remove]');
+await page.waitForFunction(n => +document.querySelector('#count').textContent === n - 1, {}, n0);
+ok(true, 'host: delete takes two clicks and removes the entry');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/host-room.png', fullPage: true });
+await page.click('#run');
+await page.waitForSelector('#board-view:not(.hidden)', { timeout: 20000 });
+ok(await page.$$eval('.brow.in', r => r.length) === 8, 'host: top 8 marked on the leaderboard');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/host-board.png', fullPage: true });
+await page.click('#to-bracket');
+ok(await page.$$eval('#bracket .game', g => g.length) === 8, 'host: bracket has 8 games');
+await page.click('#play-next');
+await page.waitForSelector('#stage:not(.hidden)');
+await new Promise(r => setTimeout(r, 1500));
+ok(await page.$$eval('[data-side="x"] .tiles i', t => t.length) > 0, 'host: tiles appear one round at a time');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/host-game.png', fullPage: true });
+await page.click('#st-skip');
+await page.waitForSelector('#st-done:not(.hidden)', { timeout: 10000 });
+ok(await page.$$eval('[data-side="x"] .tiles i', t => t.length) >= 100, 'host: skip shows the whole game');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/host-game-end.png' });
+await page.click('#st-done');
+for (let g = 1; g < 8; g++) {
+  await page.click('#play-next');
+  await page.waitForSelector('#stage:not(.hidden)');
+  await page.click('#st-skip');
+  await page.waitForSelector('#st-done:not(.hidden)', { timeout: 10000 });
+  await page.click('#st-done');
+}
+await page.waitForSelector('#champ:not(.hidden)');
+ok(/Champion/.test(await page.$eval('#champ', e => e.textContent)), 'host: a champion is crowned after 8 games');
+ok(/Second:.*Third:/.test(await page.$eval('#champ', e => e.textContent)), 'host: second and third shown');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/host-bracket.png', fullPage: true });
 
 // Teacher page loads to its sign-in
 await page.goto(BASE + 'teacher.html', { waitUntil: 'networkidle0' });

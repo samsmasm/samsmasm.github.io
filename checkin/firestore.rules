@@ -354,6 +354,70 @@ service cloud.firestore {
         allow delete: if dilemmaOwner();
       }
     }
+    // ------------------------------------------------------------------------
+    // The Long Game, class mode (dilemma/host.html and dilemma/play.html).
+    // No sign-in for anyone: every browser is an anonymous account. The teacher
+    // password on the host page is only a screen lock, so anyone signed in can
+    // read or delete a class room's entries. That is deliberate for a
+    // classroom trial. Marker: dilemmaClass.
+    // ------------------------------------------------------------------------
+    match /dilemmaClass/{code} {
+      function classRoom() {
+        return get(/databases/$(database)/documents/dilemmaClass/$(code)).data;
+      }
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title', 'open', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.open is bool
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open is bool;
+      allow delete: if false;
+
+      // One entry per device, named by its uid, replaceable while the room is open.
+      match /entries/{eid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && eid == uid()
+          && classRoom().open == true
+          && request.resource.data.keys().hasOnly(['uid', 'designer', 'name', 'schemaVersion', 'json', 'createdAt'])
+          && request.resource.data.uid == uid()
+          && request.resource.data.designer is string
+          && request.resource.data.designer.size() >= 1
+          && request.resource.data.designer.size() <= 30
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.schemaVersion is int
+          && request.resource.data.json is string
+          && request.resource.data.json.size() <= 8000
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn();
+      }
+    }
+
+    // Share codes: a strategy anyone with the six letters can play against.
+    match /dilemmaCodes/{c} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && c.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['designer', 'name', 'schemaVersion', 'json', 'createdAt'])
+        && request.resource.data.designer is string
+        && request.resource.data.designer.size() <= 30
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 8000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     // ---- Griz (/griz): a teacher's saved question decks, private to the owner.
     match /grizDecks/{id} {
       function grizDeckOk(d) {
