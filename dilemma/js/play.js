@@ -1,13 +1,13 @@
 // The Long Game - My strategies: saved on this device, play them off, share codes, send one entry.
 
-import { loadMine, addMine, removeMine, updateMine } from './mine.js?v=20261216-175958';
-import { classApi, cleanCode, cleanDesigner } from './firebase.js?v=20261216-175958';
-import { validate, parsePasted, fromStored } from './validate.js?v=20261216-175958';
-import { readback } from './readback.js?v=20261216-175958';
-import { playMatch, DEFAULTS } from './engine.js?v=20261216-175958';
-import { runTournament, toEntries } from './tournament.js?v=20261216-175958';
-import { mountReplay } from './replay.js?v=20261216-175958';
-import { recordByContent, backfill } from './library.js?v=20261216-175958';
+import { loadMine, addMine, removeMine, updateMine } from './mine.js?v=20261216-181716';
+import { classApi, cleanCode, cleanDesigner } from './firebase.js?v=20261216-181716';
+import { validate, parsePasted, fromStored } from './validate.js?v=20261216-181716';
+import { readback } from './readback.js?v=20261216-181716';
+import { playMatch, DEFAULTS } from './engine.js?v=20261216-181716';
+import { runTournament, toEntries } from './tournament.js?v=20261216-181716';
+import { mountReplay } from './replay.js?v=20261216-181716';
+import { recordByContent, backfill } from './library.js?v=20261216-181716';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

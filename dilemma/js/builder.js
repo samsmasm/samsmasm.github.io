@@ -6,8 +6,8 @@
 // English readback is made from the compiled JSON, so the two cannot disagree.
 // A V2 option is a new entry here plus a few lines in compile().
 
-import { SCHEMA_VERSION } from './engine.js?v=20261216-175958';
-import { LIMITS, validate } from './validate.js?v=20261216-175958';
+import { SCHEMA_VERSION } from './engine.js?v=20261216-181716';
+import { LIMITS, validate } from './validate.js?v=20261216-181716';
 
 const C = 'cooperate', D = 'defect';
 

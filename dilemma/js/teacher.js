@@ -1,12 +1,12 @@
 // The Long Game - the teacher page: rooms, strategies, running a tournament.
 
-import { teacherApp } from './firebase.js?v=20261216-175958';
-import { validate, parsePasted, fromStored } from './validate.js?v=20261216-175958';
-import { readback } from './readback.js?v=20261216-175958';
-import { runTournament, FORMATS, toEntries } from './tournament.js?v=20261216-175958';
-import { renderResults } from './results.js?v=20261216-175958';
-import { DEFAULTS } from './engine.js?v=20261216-175958';
-import { lock } from './lock.js?v=20261216-175958';
+import { teacherApp } from './firebase.js?v=20261216-181716';
+import { validate, parsePasted, fromStored } from './validate.js?v=20261216-181716';
+import { readback } from './readback.js?v=20261216-181716';
+import { runTournament, FORMATS, toEntries } from './tournament.js?v=20261216-181716';
+import { renderResults } from './results.js?v=20261216-181716';
+import { DEFAULTS } from './engine.js?v=20261216-181716';
+import { lock } from './lock.js?v=20261216-181716';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

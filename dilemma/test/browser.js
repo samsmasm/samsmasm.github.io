@@ -267,6 +267,27 @@ await page.$eval('#pw', e => { e.value = ''; });
 await page.type('#pw', '0987');
 await page.click('#pw-go');
 await page.waitForSelector('#room-none:not(.hidden)');
+
+// Test mode: 24 random strategies, all the way to a champion, with no room
+const hostShows = sel => page.$eval(sel, e => e.getClientRects().length > 0);
+await page.click('#test-run');
+await page.waitForSelector('#board-view:not(.hidden)', { timeout: 20000 });
+const names = await page.$$eval('.brow .nm', r => r.map(x => x.textContent));
+ok(names.length === 24 && new Set(names).size === 24, 'test mode: 24 different strategies', names.join());
+ok(await hostShows('#test-badge'), 'test mode: says it is a test');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/test-board.png', fullPage: true });
+await page.click('#to-bracket');
+for (let g = 0; g < 8; g++) {
+  await page.click('#play-next');
+  await page.click('#st-skip');
+  await page.waitForSelector('#st-done:not(.hidden)', { timeout: 10000 });
+  await page.click('#st-done');
+}
+ok(/Champion/.test(await page.$eval('#champ', e => e.textContent)), 'test mode: plays through to a champion');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/test-champ.png', fullPage: true });
+await page.click('#show-back');
+ok(await hostShows('#room-none') && await page.evaluate(() => !localStorage.getItem('longgame.hostRoom') && !window.__class.sent.length && !Object.keys(window.__recorded).length), 'test mode: nothing made, sent or saved');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/test-button.png', fullPage: true });
 await page.type('#room-old', 'cls01');
 await page.click('#room-reuse');
 await page.waitForSelector('#room-live:not(.hidden)');
@@ -279,6 +300,7 @@ if (SHOTS) await page.screenshot({ path: SHOTS + '/host-room.png', fullPage: tru
 await page.click('#run');
 await page.waitForSelector('#board-view:not(.hidden)', { timeout: 20000 });
 ok(await page.$$eval('.brow.in', r => r.length) === 8, 'host: top 8 marked on the leaderboard');
+ok(!(await hostShows('#test-badge')), 'host: a real run is not called a test');
 if (SHOTS) await page.screenshot({ path: SHOTS + '/host-board.png', fullPage: true });
 await page.click('#to-bracket');
 ok(await page.$$eval('#bracket .game', g => g.length) === 8, 'host: bracket has 8 games');

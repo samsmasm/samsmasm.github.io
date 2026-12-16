@@ -2,9 +2,9 @@
 // "All strategies". Quiet on failure: a student never sees an error, and
 // anything that did not get through is tried again by backfill() next visit.
 
-import { recordStrategy, cleanDesigner } from './firebase.js?v=20261216-175958';
-import { loadMine } from './mine.js?v=20261216-175958';
-import { hashString } from './engine.js?v=20261216-175958';
+import { recordStrategy, cleanDesigner } from './firebase.js?v=20261216-181716';
+import { loadMine } from './mine.js?v=20261216-181716';
+import { hashString } from './engine.js?v=20261216-181716';
 
 const KEY = 'longgame.recorded';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };

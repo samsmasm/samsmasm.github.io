@@ -4,7 +4,7 @@
 // format (knockout, evolutionary) is a new entry in FORMATS returning pairs,
 // with the scoring below left as it is.
 
-import { playMatch, PAYOFFS, DEFAULTS, hashString } from './engine.js?v=20261216-175958';
+import { playMatch, PAYOFFS, DEFAULTS, hashString } from './engine.js?v=20261216-181716';
 
 export const FORMATS = {
   roundRobin: {

@@ -1,11 +1,12 @@
 // The Long Game - host a class: room, round robin, top 8 knockout, animated games.
 // Meant for the teacher's projector. The password is only a screen lock.
 
-import { classApi, cleanCode } from './firebase.js?v=20261216-175958';
-import { fromStored } from './validate.js?v=20261216-175958';
-import { runTournament, toEntries, seedField, playKnockoutGame, QUARTERS } from './tournament.js?v=20261216-175958';
-import { DEFAULTS } from './engine.js?v=20261216-175958';
-import { lock } from './lock.js?v=20261216-175958';
+import { classApi, cleanCode } from './firebase.js?v=20261216-181716';
+import { fromStored } from './validate.js?v=20261216-181716';
+import { runTournament, toEntries, seedField, playKnockoutGame, QUARTERS } from './tournament.js?v=20261216-181716';
+import { DEFAULTS } from './engine.js?v=20261216-181716';
+import { randomAnswers, compile } from './builder.js?v=20261216-181716';
+import { lock } from './lock.js?v=20261216-181716';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -111,21 +112,45 @@ function newSeed() {
 }
 
 $('#run').onclick = async () => {
-  $('#run').disabled = true;
+  $('#run').disabled = $('#test-run').disabled = true;
   try { await classApi.setOpen(code, false); paintOpen(false); } catch { /* still runs on what is here */ }
-  const entries = toEntries(subs.filter(s => !s.errors.length));
-  seedWord = newSeed();
   $('#progress').classList.remove('hidden');
   const bar = $('#progress .progress > div');
-  result = await runTournament(entries, { rounds: DEFAULTS.rounds, seed: seedWord, selfPlay: false }, p => {
+  await roundRobin(subs.filter(s => !s.errors.length), p => {
     bar.style.width = (100 * p.match / p.matches).toFixed(1) + '%';
     $('#progress-text').textContent = `Match ${p.match} of ${p.matches}`;
   });
-  $('#run').disabled = false;
+};
+
+// Test mode: a whole tournament with made-up strategies, so the teacher can
+// see what one looks like. Nothing is sent or saved, and a real room and its
+// entries are left alone.
+const TEST_SIZE = 24;
+$('#test-run').onclick = async () => {
+  $('#run').disabled = $('#test-run').disabled = true;
+  const made = new Map();
+  while (made.size < TEST_SIZE) {
+    const strategy = compile(randomAnswers());
+    if (made.has(strategy.name)) continue;
+    const n = made.size + 1;
+    made.set(strategy.name, { id: `test${String(n).padStart(2, '0')}`, name: strategy.name, handle: `Student ${n}`, strategy });
+  }
+  await roundRobin([...made.values()], p => { $('#test-note').textContent = `Match ${p.match} of ${p.matches}`; }, true);
+  $('#test-note').textContent = 'Press again for 24 new ones. Nothing is saved.';
+};
+
+async function roundRobin(list, onProgress, isTest = false) {
+  const seed = newSeed();
+  const res = await runTournament(toEntries(list), { rounds: DEFAULTS.rounds, seed, selfPlay: false }, onProgress);
+  seedWord = seed;
+  result = res;
   field = seedField(result, seedWord, 8);
   games = {};
+  $('#test-badge').classList.toggle('hidden', !isTest);
+  $('#test-run').disabled = false;
+  paintEntries();
   showBoard();
-};
+}
 
 function showBoard() {
   $('#room').classList.add('hidden'); $('#stage').classList.add('hidden');

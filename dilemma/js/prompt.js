@@ -1,7 +1,7 @@
 // The Long Game - the prompt a student pastes into any AI chat.
 // Bump PROMPT_VERSION whenever the wording changes.
 
-import { LIMITS } from './validate.js?v=20261216-175958';
+import { LIMITS } from './validate.js?v=20261216-181716';
 
 export const PROMPT_VERSION = '1.3';
 

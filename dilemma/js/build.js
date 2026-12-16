@@ -1,15 +1,15 @@
 // The Long Game - the build page: guided builder, AI route, review, test, send.
 
-import { playMatch, DEFAULTS } from './engine.js?v=20261216-175958';
-import { validate, parsePasted, LIMITS } from './validate.js?v=20261216-175958';
-import { readback, chanceWord, actionPhrase } from './readback.js?v=20261216-175958';
-import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, randomAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261216-175958';
-import { strategyPrompt, extendPrompt } from './prompt.js?v=20261216-175958';
-import { TEST_OPPONENTS } from './opponents.js?v=20261216-175958';
-import { mountReplay } from './replay.js?v=20261216-175958';
-import { putMine } from './mine.js?v=20261216-175958';
-import { record, backfill, knownDesigner, hash } from './library.js?v=20261216-175958';
-import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261216-175958';
+import { playMatch, DEFAULTS } from './engine.js?v=20261216-181716';
+import { validate, parsePasted, LIMITS } from './validate.js?v=20261216-181716';
+import { readback, chanceWord, actionPhrase } from './readback.js?v=20261216-181716';
+import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, randomAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261216-181716';
+import { strategyPrompt, extendPrompt } from './prompt.js?v=20261216-181716';
+import { TEST_OPPONENTS } from './opponents.js?v=20261216-181716';
+import { mountReplay } from './replay.js?v=20261216-181716';
+import { putMine } from './mine.js?v=20261216-181716';
+import { record, backfill, knownDesigner, hash } from './library.js?v=20261216-181716';
+import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261216-181716';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
