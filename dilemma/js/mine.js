@@ -37,6 +37,19 @@ export function addMine(strategy, extra = {}) {
   return item;
 }
 
+// Saves under a fixed id, for the builder's autosave: the same id again
+// replaces it. A share code points at the old version, so it is dropped.
+export function putMine(id, strategy, extra = {}) {
+  const list = loadMine();
+  const name = String(strategy.name || 'Unnamed').slice(0, 40);
+  const m = list.find(x => x.id === id);
+  if (m) {
+    if (JSON.stringify(m.strategy) !== JSON.stringify(strategy)) delete m.shareCode;
+    Object.assign(m, { name, strategy, savedAt: Date.now() });
+  } else list.push({ id, name, designer: extra.designer || '', from: 'me', code: '', savedAt: Date.now(), strategy });
+  save(list);
+}
+
 export function updateMine(id, patch) {
   const list = loadMine();
   const m = list.find(x => x.id === id);

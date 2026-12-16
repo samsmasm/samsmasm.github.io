@@ -28,9 +28,17 @@ Decisions Sam made, by voice:
 
 Data: `dilemmaClass/{CODE}/entries/{uid}` and `dilemmaCodes/{CODE6}`, rules at the end of `checkin/firestore.rules` (marker `dilemmaClass`). The old Google sign in `teacher.html` and `dilemmaRooms` still work and are untouched.
 
+## All strategies, autosave and Random (2026-12-16)
+
+- **Autosave** (Sam: "after build, save it automatically, even before testing"): `build.js` saves two seconds after the last change and at once on Next, to My strategies and, through `js/library.js`, as a copy in Firestore `dilemmaLibrary/{uid}_{key}`. Opening the page without touching anything saves nothing. A draft keeps one copy until it is tested; the first change after a test is a new version. The Save button is gone. `backfill()` on the Build and My strategies pages sends anything saved on the device earlier or that failed to send. The Build page tells students that everything saves and the site's teacher can see it.
+- **All strategies** on the Teacher page: every copy in the library, plus the owner's rooms, public competitions, class rooms and share codes, merged so one student's identical strategy shows once. Tick any or all and run them. Runs here are not saved (saved runs belong to a room).
+- **Who can read it**: the first Google account to press "Use this account" owns it (`dilemmaAdmin/library`), enforced by the rules. To change it, delete that document in the console. Other teachers' private rooms are not listed, but strategies sent to them were built here, so a copy is in the library.
+- **Password 0987 on the Teacher page too**, before Google sign-in. Shared `js/lock.js`; unlocking either page unlocks both for that tab.
+- **Random** button in the builder: `randomAnswers()` fills in every answer and a name, up to three twists, always valid. Rolling again replaces the last roll; Undo brings back what the student had.
+
 ## Open threads
 
-- Sam still needs to paste `checkin/firestore.rules` into the Firebase console (newest markers `dilemmaClass` and `dilemmaPublic`). Until then rooms, sending and competitions fail. Real Firebase flows are untested live.
+- Sam still needs to paste `checkin/firestore.rules` into the Firebase console (newest marker `dilemmaLibrary`, then `dilemmaClass` and `dilemmaPublic`), then open Teacher > All strategies and press "Use this account". Until then rooms, sending and competitions fail. Real Firebase flows are untested live.
 - Not yet in `/find` (tools.js + tree.js) or any index. Ask Sam first.
 - Offered, not done: clearer readback wording for grudge memory ("start a grudge: 2 more rounds of punishment"); "Repeat my last move" on "When they defect"; a 1% slider step for small slips; looking back more than 3 rounds in Spot a pattern.
 
@@ -56,6 +64,7 @@ Data: `dilemmaClass/{CODE}/entries/{uid}` and `dilemmaCodes/{CODE6}`, rules at t
 | `js/tournament.js` | `FORMATS` (only round robin), `toEntries`, `runTournament`, `playPair`, plus the knockout: `seedField`, `QUARTERS`, `playKnockoutGame` |
 | `host.html` + `js/host.js` + `host.css` | Class mode teacher/projector page: password, room, entries, round robin, top 8 bracket, tile animation |
 | `play.html` + `js/play.js` + `js/mine.js` | My strategies: saved on the device, head to head, share codes, send one entry |
+| `js/library.js`, `js/lock.js` | Copies of everything built for All strategies; the shared teacher password |
 | `js/validate.js` | `LIMITS`, `validate` (student-friendly messages), `parsePasted`, `fromStored` |
 | `js/readback.js` | Plain English from JSON |
 | `js/builder.js` | `QUESTIONS` as data, `compile(answers)`, `builderAnswersFor`, `newSpot` |

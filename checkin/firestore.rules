@@ -355,6 +355,43 @@ service cloud.firestore {
       }
     }
     // ------------------------------------------------------------------------
+    // The Long Game, every strategy ever built (dilemma/teacher.html, "All
+    // strategies"). The first real account to claim it owns it for good: the
+    // claim can only be undone by deleting dilemmaAdmin/library in the
+    // console. Only that account can read the library, or list class rooms and
+    // share codes. Students write copies under their own uid and can never
+    // read them back. Marker: dilemmaLibrary.
+    // ------------------------------------------------------------------------
+    function dilemmaLibraryOwner() {
+      return realAccount()
+        && get(/databases/$(database)/documents/dilemmaAdmin/library).data.uid == uid();
+    }
+    match /dilemmaAdmin/library {
+      allow get: if realAccount();
+      allow create: if realAccount()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.createdAt == request.time;
+      allow list, update, delete: if false;
+    }
+    match /dilemmaLibrary/{id} {
+      allow read, delete: if dilemmaLibraryOwner();
+      allow create, update: if signedIn()
+        && id.matches(uid() + '_[a-z0-9]{1,40}')
+        && request.resource.data.keys().hasOnly(['uid', 'designer', 'name', 'schemaVersion', 'json', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.designer is string
+        && request.resource.data.designer.size() <= 30
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 8000
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // ------------------------------------------------------------------------
     // The Long Game, class mode (dilemma/host.html and dilemma/play.html).
     // No sign-in for anyone: every browser is an anonymous account. The teacher
     // password on the host page is only a screen lock, so anyone signed in can
@@ -366,7 +403,7 @@ service cloud.firestore {
         return get(/databases/$(database)/documents/dilemmaClass/$(code)).data;
       }
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if dilemmaLibraryOwner();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['title', 'open', 'createdAt'])
         && request.resource.data.title is string
@@ -403,7 +440,7 @@ service cloud.firestore {
     // Share codes: a strategy anyone with the six letters can play against.
     match /dilemmaCodes/{c} {
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if dilemmaLibraryOwner();
       allow create: if signedIn()
         && c.matches('^[A-Z0-9]{6}$')
         && request.resource.data.keys().hasOnly(['designer', 'name', 'schemaVersion', 'json', 'createdAt'])

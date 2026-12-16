@@ -6,8 +6,8 @@
 // English readback is made from the compiled JSON, so the two cannot disagree.
 // A V2 option is a new entry here plus a few lines in compile().
 
-import { SCHEMA_VERSION } from './engine.js?v=20261216-172437';
-import { LIMITS } from './validate.js?v=20261216-172437';
+import { SCHEMA_VERSION } from './engine.js?v=20261216-175958';
+import { LIMITS, validate } from './validate.js?v=20261216-175958';
 
 const C = 'cooperate', D = 'defect';
 
@@ -234,6 +234,63 @@ export function defaultAnswers() {
     name: '', description: ''
   };
 }
+
+// Every answer picked at random, for the Random button. Up to three twists, and
+// always within the rule cap. Extremes that swamp everything else (heavy
+// slips, a pattern that ignores the answers) are kept rare. Not seeded: this
+// only fills in the form, it is not part of a match.
+export function randomAnswers(rand = Math.random) {
+  const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
+  const pick = list => list[int(0, list.length - 1)];
+  const maybe = p => rand() < p;
+  const choice = (id, key) => pick(QUESTIONS.find(q => q.id === id).fields.find(f => f.key === key).choices).value;
+  const chance = () => (maybe(0.3) ? int(1, 19) * 5 : 100);
+  const move = () => pick([C, D]);
+  const moves = (lo, hi) => Array.from({ length: int(lo, hi) }, move);
+  const look = () => pick([C, D, 'any']);
+
+  for (let tries = 0; tries < 200; tries++) {
+    const a = defaultAnswers();
+    a.first = { do: choice('first', 'do'), chance: chance() };
+    a.onCoop = { do: choice('onCoop', 'do'), chance: chance() };
+    a.onDefect = { do: choice('onDefect', 'do'), chance: chance() };
+    a.grudge = { kind: choice('grudge', 'kind'), n: int(3, 10) };
+    a.fallback = { do: choice('fallback', 'do'), chance: chance() };
+
+    a.forgive = { on: false, kind: choice('forgive', 'kind'), chance: int(1, 12) * 5, n: int(1, 4) };
+    a.patience = { on: false, kind: choice('patience', 'kind'), n: int(2, 5) };
+    a.slip = { on: false, chance: maybe(0.1) ? int(5, 20) * 5 : int(1, 4) * 5 };
+    a.testing = { on: false, chance: int(1, 5) * 5, ifRetaliate: choice('testing', 'ifRetaliate'), ifNot: choice('testing', 'ifNot') };
+    a.pattern = { on: false, moves: moves(2, 6), use: maybe(0.2) ? 'alone' : 'fallback' };
+    a.scoreboard = { on: false, when: choice('scoreboard', 'when'), by: int(1, 10) * 5, do: move(), chance: chance() };
+    a.switching = { on: false, kind: choice('switching', 'kind'), n: 0, do: choice('switching', 'do') };
+    a.switching.n = a.switching.kind === 'round' ? int(4, 18) * 5 : int(2, 20);
+    a.reading = { on: false, above: int(4, 16) * 5, do: move(), elseDo: choice('reading', 'elseDo') };
+    a.spot = { on: false, entries: Array.from({ length: int(1, 2) }, () => (
+      { them: [move(), look(), look()], me: [look(), look(), 'any'], do: move(), chance: chance() })) };
+    a.special = { on: false, entries: Array.from({ length: int(1, 2) }, () => {
+      const kind = pick(SPECIAL_KINDS).value;
+      const from = int(2, 90);
+      const n = { round: from, range: from, final: 1, lastN: int(2, 10), every: int(3, 20) }[kind];
+      return { kind, a: n, b: from + int(2, 10), do: move(), chance: chance() };
+    }) };
+    a.startup = { on: false, moves: moves(2, 5) };
+
+    const twists = QUESTIONS.filter(q => q.section === 'twist').map(q => q.id);
+    for (let k = int(0, 3); k > 0; k--) a[twists.splice(int(0, twists.length - 1), 1)[0]].on = true;
+    // These two only mean something with a grudge to end.
+    if (a.forgive.on && !['2', 'n', 'forever'].includes(a.grudge.kind)) a.grudge.kind = pick(['2', 'n', 'forever']);
+
+    a.name = `The ${pick(ADJECTIVES)} ${pick(ANIMALS)}`;
+    if (validate(compile(a)).ok) return a;
+  }
+  return defaultAnswers();
+}
+
+const ADJECTIVES = ['Patient', 'Sneaky', 'Grumpy', 'Loyal', 'Restless', 'Polite', 'Cunning', 'Sleepy', 'Bold', 'Nervous',
+  'Stubborn', 'Cheerful', 'Moody', 'Fair', 'Reckless', 'Quiet', 'Proud', 'Jumpy', 'Gentle', 'Secretive'];
+const ANIMALS = ['Shark', 'Otter', 'Fox', 'Tortoise', 'Crow', 'Badger', 'Gecko', 'Heron', 'Wolf', 'Panda',
+  'Octopus', 'Goat', 'Owl', 'Lynx', 'Penguin', 'Cobra', 'Moose', 'Ferret', 'Buffalo', 'Falcon'];
 
 // A decision from an answer with an optional chance. Pattern never has one.
 function dec(a) {

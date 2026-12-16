@@ -1,12 +1,13 @@
 // The Long Game - My strategies: saved on this device, play them off, share codes, send one entry.
 
-import { loadMine, addMine, removeMine, updateMine } from './mine.js?v=20261216-172437';
-import { classApi, cleanCode, cleanDesigner } from './firebase.js?v=20261216-172437';
-import { validate, parsePasted, fromStored } from './validate.js?v=20261216-172437';
-import { readback } from './readback.js?v=20261216-172437';
-import { playMatch, DEFAULTS } from './engine.js?v=20261216-172437';
-import { runTournament, toEntries } from './tournament.js?v=20261216-172437';
-import { mountReplay } from './replay.js?v=20261216-172437';
+import { loadMine, addMine, removeMine, updateMine } from './mine.js?v=20261216-175958';
+import { classApi, cleanCode, cleanDesigner } from './firebase.js?v=20261216-175958';
+import { validate, parsePasted, fromStored } from './validate.js?v=20261216-175958';
+import { readback } from './readback.js?v=20261216-175958';
+import { playMatch, DEFAULTS } from './engine.js?v=20261216-175958';
+import { runTournament, toEntries } from './tournament.js?v=20261216-175958';
+import { mountReplay } from './replay.js?v=20261216-175958';
+import { recordByContent, backfill } from './library.js?v=20261216-175958';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,7 +33,7 @@ function paint() {
       <div class="small" data-note="${m.id}" style="margin-top:4px">${m.shareCode ? shareText(m.shareCode) : ''}</div>
       <details style="margin-top:4px"><summary class="small">What it does</summary>${readbackSmall(m.strategy)}</details>
     </div>`).join('')
-    : '<p class="muted small">Nothing saved yet. <a href="build.html">Build a strategy</a>, test it, then press "Save to my strategies".</p>';
+    : '<p class="muted small">Nothing saved yet. <a href="build.html">Build a strategy</a> and it saves here by itself.</p>';
   $('#send-pick').innerHTML = list.filter(m => m.from !== 'friend').map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')
     || '<option value="">Nothing of yours is saved yet</option>';
   $('#send').disabled = !list.some(m => m.from !== 'friend');
@@ -142,6 +143,7 @@ $('#paste-add').onclick = () => {
   const v = validate(p.value);
   if (!v.ok) { msg.innerHTML = `<span style="color:var(--bad)">${v.errors.map(esc).join('<br>')}</span>`; return; }
   addMine(p.value, { designer: cleanDesigner($('#designer').value) });
+  recordByContent(p.value, cleanDesigner($('#designer').value));
   $('#paste').value = ''; msg.textContent = 'Added.';
   paint();
 };
@@ -176,3 +178,4 @@ $('#send').onclick = async () => {
 };
 
 paint();
+backfill();

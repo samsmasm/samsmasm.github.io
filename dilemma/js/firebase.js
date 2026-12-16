@@ -189,9 +189,55 @@ export function teacherApp() {
       const snap = await getDocs(query(collection(db, ROOMS, code, 'runs'), orderBy('createdAt', 'desc')));
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     },
-    deleteRun: (code, id) => deleteDoc(doc(db, ROOMS, code, 'runs', id))
+    deleteRun: (code, id) => deleteDoc(doc(db, ROOMS, code, 'runs', id)),
+
+    // "All strategies". One Google account owns the library: the first one to
+    // claim it, after which the rules refuse everyone else.
+    async libraryOwner() {
+      const snap = await getDoc(doc(db, 'dilemmaAdmin', 'library'));
+      return !snap.exists() ? 'nobody' : snap.data().uid === uid() ? 'me' : 'other';
+    },
+    claimLibrary: () => setDoc(doc(db, 'dilemmaAdmin', 'library'), { uid: uid(), createdAt: serverTimestamp() }),
+
+    // Everything built, plus what was sent or shared before copies were kept.
+    // Returns { list, missed }: missed names any source that would not load.
+    async allStrategies() {
+      const list = [], missed = [];
+      const take = (docs, from) => docs.forEach(d => {
+        const x = d.data();
+        list.push({ ...x, id: `${from}:${d.ref.path.split('/').slice(1).join('/')}`, handle: x.handle || x.designer || '' });
+      });
+      const source = async (name, fn) => { try { await fn(); } catch { missed.push(name); } };
+      const rooms = async (q, sub, from) => {
+        const snap = await getDocs(q);
+        const subs = await Promise.all(snap.docs.map(d => getDocs(collection(d.ref, sub))));
+        subs.forEach(s => take(s.docs, from));
+      };
+      await Promise.all([
+        source('strategies built', async () => take((await getDocs(collection(db, LIBRARY))).docs, 'built')),
+        source('your rooms', () => rooms(query(collection(db, ROOMS), where('ownerUid', '==', uid())), 'strategies', 'room')),
+        source('public competitions', () => rooms(query(collection(db, ROOMS), where('public', '==', true)), 'strategies', 'room')),
+        source('class rooms', () => rooms(collection(db, CLASS), 'entries', 'class')),
+        source('share codes', async () => take((await getDocs(collection(db, CODES))).docs, 'code'))
+      ]);
+      return { list, missed };
+    }
   };
   return teacher;
+}
+
+// A copy of a strategy, kept as soon as it is built. Written by the student's
+// anonymous account under its own uid; only the library's owner can read it.
+const LIBRARY = 'dilemmaLibrary';
+export async function recordStrategy(key, strategy, designer) {
+  const { db, ready } = studentApp();
+  const user = await ready;
+  const json = JSON.stringify(strategy);
+  if (json.length > MAX_JSON) throw new Error('This strategy is too big to keep.');
+  await setDoc(doc(db, LIBRARY, `${user.uid}_${key}`), {
+    uid: user.uid, designer: cleanDesigner(designer), name: String(strategy.name).slice(0, 40),
+    schemaVersion: strategy.schemaVersion, json, createdAt: serverTimestamp()
+  });
 }
 
 // ---------------------------------------------------------------------------

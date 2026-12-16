@@ -8,7 +8,7 @@
 <link rel="icon" href="/geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216-172437">
+<link rel="stylesheet" href="style.css?v=20261216-175958">
 </head>
 <body>
 <header class="masthead"><div class="masthead-inner">
@@ -25,19 +25,54 @@
 </div></header>
 
 <main>
+  <section id="gate" class="narrow hidden">
+    <h1 style="font-size:2.2rem">Teacher</h1>
+    <p>Teacher password, the same one as Host a class.</p>
+    <div class="row">
+      <input type="password" id="pw" inputmode="numeric" autocomplete="off" style="max-width:160px">
+      <button class="btn primary" id="pw-go">Open</button>
+    </div>
+    <p id="pw-msg" class="small" style="color:var(--bad);margin-top:8px"></p>
+  </section>
+
+  <div id="unlocked" class="hidden">
   <section id="signed-out" class="narrow hidden">
     <h1 style="font-size:2.2rem">Run a tournament</h1>
-    <p>Sign in to make a room. Students send strategies to its code; only you can see them.</p>
+    <p>Sign in to make a room. Students send strategies to its code; only you and the teacher who runs this site can see them.</p>
     <button class="btn primary big" id="sign-in">Sign in with Google</button>
     <p id="sign-in-msg" class="small" style="margin-top:10px"></p>
   </section>
 
   <section id="signed-in" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div class="rtabs" role="tablist" style="margin:0">
+        <button role="tab" aria-selected="true" data-mode="room">Rooms</button>
+        <button role="tab" aria-selected="false" data-mode="all">All strategies</button>
+      </div>
+      <button class="btn quiet small" id="sign-out">Sign out</button>
+    </div>
     <div class="teacher-grid">
-      <!-- Left: rooms and strategies -->
-      <div>
+      <!-- Left, All strategies: everything ever built -->
+      <div id="all-side" class="hidden">
         <div class="panel">
-          <div class="row" style="justify-content:space-between"><h3 style="margin:0">Rooms</h3><button class="btn quiet small" id="sign-out">Sign out</button></div>
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">All strategies</h3><button class="btn quiet small" id="all-reload">Refresh</button></div>
+          <div id="all-msg" class="small"></div>
+          <div id="all-tools" class="hidden">
+            <input type="text" id="all-find" placeholder="Find a strategy or student" style="width:100%;margin-top:10px">
+            <div class="row small" style="margin-top:10px">
+              <button class="btn small" id="all-tick">Tick all shown</button>
+              <button class="btn small" id="all-clear">Untick all</button>
+              <span class="muted" id="all-count"></span>
+            </div>
+            <div class="sublist" id="all-list" style="max-height:60vh;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left, Rooms: rooms and their strategies -->
+      <div id="room-side">
+        <div class="panel">
+          <h3 style="margin:0">Rooms</h3>
           <select id="room-pick" style="width:100%;margin-top:10px"></select>
           <div class="row" style="margin-top:10px">
             <input type="text" id="room-title" placeholder="New room name, e.g. 10B" maxlength="60" style="flex:1;min-width:0">
@@ -118,9 +153,10 @@
       </div>
     </div>
   </section>
+  </div>
 </main>
 
 <footer class="site">Built by Sam G · all vibe coded · found a problem? tell Sam.</footer>
-<script type="module" src="js/teacher.js?v=20261216-172437"></script>
+<script type="module" src="js/teacher.js?v=20261216-175958"></script>
 </body>
 </html>

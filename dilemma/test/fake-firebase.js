@@ -39,9 +39,33 @@ export async function publicStandings(code) {
     ranking: stored.map((s, k) => ({ id: s.id, name: s.name, handle: s.handle, total: 1000 + k, average: 2 + k / 10, coopRate: 0.5 }))
   };
 }
+// Signed out, unless a test sets fakeTeacher: then signed in with no rooms and
+// a library holding each classic twice over (built, then the same one sent).
+let claimed = false;
 export function teacherApp() {
-  return { onAuth: cb => cb(null), signIn: async () => {}, signOut: async () => {} };
+  const on = localStorage.getItem('fakeTeacher');
+  const at = n => ({ toDate: () => new Date(2026, 11, n) });
+  return {
+    onAuth: cb => { cb(on ? { uid: 't' } : null); }, signIn: async () => {}, signOut: async () => {},
+    async myRooms() { return []; },
+    async libraryOwner() { return claimed ? 'me' : 'nobody'; },
+    async claimLibrary() { claimed = true; },
+    async allStrategies() {
+      const row = (s, i, from, handle) => ({ id: `${from}:${i}`, uid: 'u' + i, handle, name: s.name, schemaVersion: 1, json: JSON.stringify(s), createdAt: at(i + 1) });
+      const v2 = { ...K.titForTat, fallback: { do: 'defect' } };
+      return {
+        list: [...K.all.map((s, i) => row(s, i, 'built', '')), ...K.all.map((s, i) => row(s, i, 'class', 'Student ' + i)),
+          { ...row(K.titForTat, 0, 'code', 'Student 0'), uid: undefined },
+          { ...row(v2, K.all.indexOf(K.titForTat), 'built2', 'Student ' + K.all.indexOf(K.titForTat)), createdAt: at(28) },
+          { id: 'built:bad', uid: 'x', handle: 'Broken', name: 'Broken', json: '{' }],
+        missed: ['share codes']
+      };
+    }
+  };
 }
+
+window.__recorded = {};
+export async function recordStrategy(key, strategy, designer) { window.__recorded[key] = { name: strategy.name, designer }; }
 
 // ---- class mode (host.html, play.html) ----
 export function cleanDesigner(h) {

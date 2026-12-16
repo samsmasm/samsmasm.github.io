@@ -1,14 +1,14 @@
 // The Long Game - host a class: room, round robin, top 8 knockout, animated games.
 // Meant for the teacher's projector. The password is only a screen lock.
 
-import { classApi, cleanCode } from './firebase.js?v=20261216-172437';
-import { fromStored } from './validate.js?v=20261216-172437';
-import { runTournament, toEntries, seedField, playKnockoutGame, QUARTERS } from './tournament.js?v=20261216-172437';
-import { DEFAULTS } from './engine.js?v=20261216-172437';
+import { classApi, cleanCode } from './firebase.js?v=20261216-175958';
+import { fromStored } from './validate.js?v=20261216-175958';
+import { runTournament, toEntries, seedField, playKnockoutGame, QUARTERS } from './tournament.js?v=20261216-175958';
+import { DEFAULTS } from './engine.js?v=20261216-175958';
+import { lock } from './lock.js?v=20261216-175958';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const PASSWORD = '0987';
 const ROOM_KEY = 'longgame.hostRoom';
 
 let code = null;
@@ -30,20 +30,11 @@ const STAGES = [
 // Screen lock
 // ---------------------------------------------------------------------------
 
-function unlock() {
-  $('#gate').classList.add('hidden');
+lock(() => {
   $('#room').classList.remove('hidden');
   const saved = localStorage.getItem(ROOM_KEY);
   if (saved) enterRoom(saved).catch(() => {});
-}
-function tryPassword() {
-  if ($('#pw').value.trim() === PASSWORD) { sessionStorage.setItem('longgame.host', '1'); unlock(); }
-  else $('#pw-msg').textContent = 'That is not the password.';
-}
-$('#pw-go').onclick = tryPassword;
-$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') tryPassword(); });
-if (sessionStorage.getItem('longgame.host') === '1') unlock();
-else { $('#gate').classList.remove('hidden'); $('#pw').focus(); }
+});
 
 // ---------------------------------------------------------------------------
 // The room

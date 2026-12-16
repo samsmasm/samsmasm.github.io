@@ -180,15 +180,45 @@ ok(first === again, 'compete: the same sample seed picks the same sample');
 if (SHOTS) await page.screenshot({ path: SHOTS + '/compete.png', fullPage: true });
 
 
-// Save to My strategies from the build page
+// Autosave on the build page: before any test, to this device and the teacher's copy
+const mine = () => page.evaluate(() => JSON.parse(localStorage.getItem('longgame.mine') || '[]').map(m => m.name));
+const kept = () => page.evaluate(() => Object.entries(window.__recorded).map(([k, v]) => ({ k, ...v })));
+const settle = () => page.waitForFunction(() => /Saved/.test(document.querySelector('#b-saved').textContent), { timeout: 6000 });
+await page.evaluate(() => { ['longgame.mine', 'longgame.draft', 'longgame.recorded', 'longgame.builder.v1'].forEach(k => localStorage.removeItem(k)); });
 await page.goto(BASE + 'build.html', { waitUntil: 'networkidle0' });
-await page.$eval('#b-name', e => { e.value = ''; });
+await new Promise(r => setTimeout(r, 2500));
+ok((await mine()).length === 0, 'autosave: opening the page saves nothing');
 await page.type('#b-name', 'Test Shark');
+await settle();
+ok((await mine()).join() === 'Test Shark', 'autosave: saved with no test', (await mine()).join());
+ok((await kept()).length === 1 && (await kept())[0].name === 'Test Shark', 'autosave: teacher copy kept', JSON.stringify(await kept()));
+await page.click('[data-k="grudge-kind-forever"]');
+await settle();
+ok((await mine()).length === 1 && (await kept()).length === 1, 'autosave: changes before a test replace the same copy');
 await page.click('#b-next');
 await page.waitForSelector('#review:not(.hidden)');
-await page.click('#s-save-mine');
-ok(/Saved/.test(await page.$eval('#s-save-msg', e => e.textContent)), 'mine: save button confirms');
-ok(await page.evaluate(() => JSON.parse(localStorage.getItem('longgame.mine')).length) === 1, 'mine: one strategy saved');
+await page.click('#r-edit');
+await page.click('[data-k="grudge-kind-2"]');
+await settle();
+ok((await mine()).length === 1 && (await kept()).length === 2, 'autosave: a change after a test is a new version for the teacher', JSON.stringify(await kept()));
+
+// Random: a valid strategy each time, rerolls replace each other, Undo restores
+await page.click('#b-random');
+const roll1 = await page.$eval('#b-name', e => e.value);
+ok(/^The \w+ \w+$/.test(roll1), 'random: names it', roll1);
+for (let i = 0; i < 15; i++) await page.click('#b-random');
+ok(!(await page.$eval('#b-next', b => b.disabled)), 'random: ready to test');
+await settle();
+ok((await mine()).length === 2, 'random: rerolls keep only the last one', (await mine()).join());
+if (SHOTS) await page.screenshot({ path: SHOTS + '/random.png', fullPage: true });
+await page.click('#b-undo');
+ok(await page.$eval('#b-name', e => e.value) === 'Test Shark', 'random: undo brings back the old answers');
+ok(await page.$eval('[data-k="grudge-kind-2"]', e => e.getAttribute('aria-pressed')) === 'true', 'random: undo restores every answer');
+await page.evaluate(() => {
+  const l = JSON.parse(localStorage.getItem('longgame.mine')).filter(m => m.name === 'Test Shark');
+  localStorage.setItem('longgame.mine', JSON.stringify(l));
+  localStorage.removeItem('longgame.recorded');
+});
 
 // My strategies page: tick two, play, play all, share, friend's code, send
 await page.evaluate(() => {
@@ -199,6 +229,7 @@ await page.evaluate(() => {
 await page.goto(BASE + 'play.html?room=cls01', { waitUntil: 'networkidle0' });
 ok(await page.$$eval('#mine details', e => e.length) === 2, 'play: lists saved strategies');
 ok(await page.$eval('#room', e => e.value) === 'CLS01', 'play: room code from the link');
+ok((await kept()).length === 2, 'play: strategies saved before copies were kept are sent now', JSON.stringify(await kept()));
 ok(await page.$eval('#play-two', b => b.disabled), 'play: two button needs two ticks');
 await page.$$eval('[data-tick]', cs => cs.forEach(c => c.click()));
 ok(!(await page.$eval('#play-two', b => b.disabled)), 'play: two ticks enable it');
@@ -273,10 +304,51 @@ ok(/Champion/.test(await page.$eval('#champ', e => e.textContent)), 'host: a cha
 ok(/Second:.*Third:/.test(await page.$eval('#champ', e => e.textContent)), 'host: second and third shown');
 if (SHOTS) await page.screenshot({ path: SHOTS + '/host-bracket.png', fullPage: true });
 
-// Teacher page loads to its sign-in
+// Teacher page: password, then sign-in
+const visible = sel => page.$eval(sel, e => e.getClientRects().length > 0);
+await page.evaluate(() => sessionStorage.clear());
 await page.goto(BASE + 'teacher.html', { waitUntil: 'networkidle0' });
-await page.waitForSelector('#signed-out:not(.hidden)', { timeout: 8000 }).catch(() => {});
-ok(await page.$eval('#signed-out', e => !e.classList.contains('hidden')), 'teacher: shows sign in');
+ok(await visible('#gate') && !(await visible('#sign-in')), 'teacher: password before anything else');
+await page.type('#pw', '1111');
+await page.click('#pw-go');
+ok(!(await visible('#sign-in')), 'teacher: wrong password refused');
+await page.$eval('#pw', e => { e.value = ''; });
+await page.type('#pw', '0987');
+await page.keyboard.press('Enter');
+ok(await visible('#sign-in') && !(await visible('#gate')), 'teacher: shows sign in after the password');
+
+// All strategies: claim, list, tick, find, run
+await page.evaluate(() => localStorage.setItem('fakeTeacher', '1'));
+await page.reload({ waitUntil: 'networkidle0' });
+ok(await visible('#room-pick') && !(await visible('#all-side')), 'teacher: opens on rooms');
+await page.click('[data-mode="all"]');
+await page.waitForSelector('#all-claim');
+await page.click('#all-claim');
+await page.waitForSelector('#all-list .pick');
+const classics = await page.evaluate(async () => (await import('/dilemma/test/classics.js')).all.length);
+const rows = await page.$$eval('#all-list .pick', r => r.map(x => x.querySelector('summary').textContent));
+ok(rows.length === classics + 2, 'all: each strategy once, plus the second version and the broken one', rows.join(' | '));
+ok(rows.some(r => /Tit for Tat #2/.test(r)), 'all: versions are numbered');
+ok(!rows.some(r => /no name/.test(r)), 'all: names come from whichever copy has one', rows.join(' | '));
+ok(/share codes/.test(await page.$eval('#all-msg', e => e.textContent)), 'all: says what could not load');
+ok(await page.$eval('#t-run', b => b.disabled), 'all: nothing ticked, cannot run');
+await page.type('#all-find', 'tit for tat');
+await page.click('#all-tick');
+const some = await page.$$eval('#all-list .pick', r => r.length);
+await page.$eval('#all-find', e => { e.value = ''; e.dispatchEvent(new Event('input')); });
+ok(await page.$$eval('[data-pick]:checked', c => c.length) === some, 'all: tick all shown ticks only those found');
+await page.click('#t-run');
+await page.waitForSelector('#results:not(.hidden)');
+ok(await page.$$eval('[data-pane="board"] tbody tr', r => r.length) === some, 'all: a few play each other');
+// Clicked in the page, because it is still scrolling smoothly to the results.
+await page.$eval('#all-tick', b => b.click());
+await page.$eval('#t-run', b => b.click());
+await page.waitForFunction(n => document.querySelectorAll('[data-pane="board"] tbody tr').length === n, { timeout: 20000 }, classics + 1);
+ok(true, 'all: everything plays everything, broken one left out');
+if (SHOTS) await page.screenshot({ path: SHOTS + '/all.png', fullPage: true });
+await page.$eval('[data-mode="room"]', b => b.click());
+ok(!(await visible('#results')) && !(await visible('#all-side')), 'all: back to rooms');
+await page.evaluate(() => localStorage.removeItem('fakeTeacher'));
 
 ok(errors.length === 0, 'no page errors', errors.join('\n'));
 await browser.close();

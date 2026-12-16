@@ -1,14 +1,15 @@
 // The Long Game - the build page: guided builder, AI route, review, test, send.
 
-import { playMatch, DEFAULTS } from './engine.js?v=20261216-172437';
-import { validate, parsePasted, LIMITS } from './validate.js?v=20261216-172437';
-import { readback, chanceWord, actionPhrase } from './readback.js?v=20261216-172437';
-import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261216-172437';
-import { strategyPrompt, extendPrompt } from './prompt.js?v=20261216-172437';
-import { TEST_OPPONENTS } from './opponents.js?v=20261216-172437';
-import { mountReplay } from './replay.js?v=20261216-172437';
-import { addMine } from './mine.js?v=20261216-172437';
-import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261216-172437';
+import { playMatch, DEFAULTS } from './engine.js?v=20261216-175958';
+import { validate, parsePasted, LIMITS } from './validate.js?v=20261216-175958';
+import { readback, chanceWord, actionPhrase } from './readback.js?v=20261216-175958';
+import { QUESTIONS, SPECIAL_KINDS, INVERSE, defaultAnswers, randomAnswers, newSpot, compile, builderAnswersFor } from './builder.js?v=20261216-175958';
+import { strategyPrompt, extendPrompt } from './prompt.js?v=20261216-175958';
+import { TEST_OPPONENTS } from './opponents.js?v=20261216-175958';
+import { mountReplay } from './replay.js?v=20261216-175958';
+import { putMine } from './mine.js?v=20261216-175958';
+import { record, backfill, knownDesigner, hash } from './library.js?v=20261216-175958';
+import { roomInfo, submitStrategy, publicRooms, cleanHandle, cleanCode } from './firebase.js?v=20261216-175958';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,6 +28,56 @@ function loadAnswers() {
   return base;
 }
 const saveAnswers = () => localStorage.setItem(STORE, JSON.stringify(ans));
+
+// ---------------------------------------------------------------------------
+// Autosave. A strategy is saved two seconds after the last change, and at once
+// on "Next", with no test needed: to My strategies on this device, and as a
+// copy for the teacher page's "All strategies".
+//
+// A draft is one strategy being worked on. Until it is tested, changes replace
+// the same copy, so half-built versions do not pile up. After a test, the next
+// change starts a new version of the teacher's copy (and, if it has been
+// renamed, a new strategy in My strategies).
+// ---------------------------------------------------------------------------
+
+const DRAFT = 'longgame.draft';
+const freshDraft = () => ({ id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), v: 1, name: '', tested: false, random: false });
+let draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch { return null; } })() || freshDraft();
+let saveTimer = null;
+let currentKey = '';       // the teacher's copy of the strategy under review
+
+function newDraft() {
+  if (saveTimer) saveDraft();
+  draft = freshDraft();
+  localStorage.setItem(DRAFT, JSON.stringify(draft));
+}
+
+function touched() {
+  draft.random = false;
+  queueSave();
+}
+function queueSave() {
+  clearTimeout(saveTimer);
+  $('#b-saved').textContent = '';
+  saveTimer = setTimeout(saveDraft, 2000);
+}
+
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  const s = compile(ans);
+  if (!validate(s).ok) return;
+  const h = hash(s);
+  if (draft.tested && draft.hash !== h) {
+    if (draft.name !== s.name) draft = freshDraft(); else { draft.v++; draft.tested = false; }
+  }
+  draft.name = s.name;
+  draft.hash = h;
+  localStorage.setItem(DRAFT, JSON.stringify(draft));
+  putMine(draft.id, s, { designer: knownDesigner() });
+  $('#b-saved').innerHTML = 'Saved to <a href="play.html">My strategies</a>.';
+  record(`${draft.id}v${draft.v}`, s);
+}
 
 // ---------------------------------------------------------------------------
 // Routes
@@ -242,6 +293,7 @@ function onBuilderEvent(e) {
     }
   }
 
+  touched();
   if (isInput) {
     // Keep the slider under the finger: update its words, not the whole form.
     const word = t.parentElement.querySelector('.word');
@@ -256,12 +308,42 @@ const builderEl = $('#route-builder');
 builderEl.addEventListener('click', onBuilderEvent);
 builderEl.addEventListener('input', onBuilderEvent);
 builderEl.addEventListener('change', e => { if (e.target.dataset.act === 'sp') onBuilderEvent(e); });
-$('#b-name').addEventListener('input', e => { ans.name = e.target.value; updateReadback(); });
-$('#b-desc').addEventListener('input', e => { ans.description = e.target.value; updateReadback(); });
+$('#b-name').addEventListener('input', e => { ans.name = e.target.value; touched(); updateReadback(); });
+$('#b-desc').addEventListener('input', e => { ans.description = e.target.value; touched(); updateReadback(); });
 
 $('#b-reset').onclick = () => {
   if (!confirmReset()) return;
+  newDraft();
   ans = defaultAnswers();
+  $('#b-undo').classList.add('hidden');
+  $('#b-saved').textContent = '';
+  renderBuilder();
+};
+
+// Random fills in every answer. Rolling again replaces the last roll, but
+// never something the student has worked on: that stays saved, and Undo
+// brings it back.
+let beforeRandom = null;
+$('#b-random').onclick = () => {
+  if (!draft.random) {
+    const was = { ans, draft: { ...draft } };
+    newDraft();
+    beforeRandom = was;
+  }
+  ans = randomAnswers();
+  draft.random = true;
+  $('#b-undo').classList.toggle('hidden', !beforeRandom);
+  renderBuilder();
+  queueSave();
+};
+$('#b-undo').onclick = () => {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  ({ ans, draft } = beforeRandom);
+  beforeRandom = null;
+  localStorage.setItem(DRAFT, JSON.stringify(draft));
+  $('#b-undo').classList.add('hidden');
+  $('#b-saved').textContent = '';
   renderBuilder();
 };
 // A two-click reset instead of a browser dialog.
@@ -276,6 +358,11 @@ function confirmReset() {
 
 $('#b-test').onclick = () => {
   source = 'builder';
+  saveDraft();
+  draft.tested = true;
+  draft.random = false;
+  localStorage.setItem(DRAFT, JSON.stringify(draft));
+  currentKey = `${draft.id}v${draft.v}`;
   openReview(compile(ans));
 };
 
@@ -305,6 +392,9 @@ $('#ai-check').onclick = () => {
   }
   box.innerHTML = '';
   source = 'ai';
+  currentKey = 'h' + hash(p.value);
+  putMine('a' + hash(p.value), p.value, { designer: knownDesigner() });
+  record(currentKey, p.value);
   openReview(p.value);
 };
 
@@ -335,7 +425,7 @@ function openReview(s) {
   $('#r-edit').textContent = canEdit ? 'Change it in the builder' : 'Change it';
   $('#r-edit').onclick = () => {
     if (canEdit) {
-      if (source === 'ai') { ans = { ...defaultAnswers(), ...builderAnswersFor(s) }; renderBuilder(); }
+      if (source === 'ai') { newDraft(); ans = { ...defaultAnswers(), ...builderAnswersFor(s) }; renderBuilder(); }
       showRoute('builder');
     } else {
       $('#ai-paste').value = JSON.stringify(s, null, 2);
@@ -421,6 +511,7 @@ async function send(code, btn, where) {
     await submitStrategy(code, current, handle);
     if (where === 'class') localStorage.setItem('longgame.room', code);
     localStorage.setItem('longgame.handle', handle);
+    record(currentKey, current, handle);   // now we know whose it is
     setStep(3);
     msg.innerHTML = `<div class="good"><strong>Sent.</strong> "${esc(current.name)}" by ${esc(handle)} is in ${where === 'class' ? 'room ' + code : esc(room.title || 'the competition')}. Good luck.
       ${room.public ? `<br><a href="compete.html?c=${code}">See the competition</a>` : ''}</div>`;
@@ -433,13 +524,6 @@ async function send(code, btn, where) {
     btn.disabled = false; btn.textContent = label;
   }
 }
-
-$('#s-save-mine').onclick = () => {
-  const v = validate(current);
-  if (!v.ok) { $('#s-save-msg').textContent = 'This strategy has problems. Go back and fix them first.'; return; }
-  addMine(current, { designer: cleanHandle($('#s-handle').value) });
-  $('#s-save-msg').innerHTML = 'Saved. <a href="play.html">Open My strategies</a> to play it against your others or a friend\'s code.';
-};
 
 $('#s-send').onclick = () => {
   const code = cleanCode($('#s-code').value);
@@ -473,3 +557,4 @@ renderBuilder();
 setStep(1);
 if (params.get('route') === 'ai') showRoute('ai');
 loadPublicList();
+backfill();

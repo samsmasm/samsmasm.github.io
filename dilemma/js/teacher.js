@@ -1,11 +1,12 @@
 // The Long Game - the teacher page: rooms, strategies, running a tournament.
 
-import { teacherApp } from './firebase.js?v=20261216-172437';
-import { validate, parsePasted, fromStored } from './validate.js?v=20261216-172437';
-import { readback } from './readback.js?v=20261216-172437';
-import { runTournament, FORMATS, toEntries } from './tournament.js?v=20261216-172437';
-import { renderResults } from './results.js?v=20261216-172437';
-import { DEFAULTS } from './engine.js?v=20261216-172437';
+import { teacherApp } from './firebase.js?v=20261216-175958';
+import { validate, parsePasted, fromStored } from './validate.js?v=20261216-175958';
+import { readback } from './readback.js?v=20261216-175958';
+import { runTournament, FORMATS, toEntries } from './tournament.js?v=20261216-175958';
+import { renderResults } from './results.js?v=20261216-175958';
+import { DEFAULTS } from './engine.js?v=20261216-175958';
+import { lock } from './lock.js?v=20261216-175958';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,6 +16,12 @@ let rooms = [];
 let room = null;          // the room open now
 let subs = [];            // its strategies, parsed and checked
 let unwatch = null;
+let mode = 'room';        // 'room', or 'all' for every strategy ever built
+let all = null;           // every strategy, once loaded
+const ticked = new Set(); // the ids picked from it
+let running = false;
+
+lock(() => $('#unlocked').classList.remove('hidden'));
 
 // ---------------------------------------------------------------------------
 // Sign in
@@ -29,6 +36,12 @@ fb.onAuth(async user => {
   $('#signed-out').classList.toggle('hidden', !!user);
   $('#signed-in').classList.toggle('hidden', !user);
   if (unwatch) { unwatch(); unwatch = null; }
+  // A different account must never see the last one's strategies.
+  all = null;
+  ticked.clear();
+  $('#all-list').innerHTML = '';
+  $('#results').classList.add('hidden');
+  setMode('room');
   if (!user) return;
   await loadRooms(localStorage.getItem('longgame.teacherRoom'));
 });
@@ -73,7 +86,7 @@ function openRoom(code) {
   $('#room-panel').classList.remove('hidden');
   $('#subs-panel').classList.remove('hidden');
   $('#run-panel').classList.remove('hidden');
-  $('#results').classList.add('hidden');
+  if (mode === 'room') $('#results').classList.add('hidden');
   $('#room-code').textContent = code;
   const link = new URL(`build.html?room=${code}`, location.href).href.replace(/^https?:\/\//, '');
   $('#room-link').textContent = link;
@@ -89,7 +102,7 @@ function paintOpen() {
   $('#room-open').textContent = room.open ? 'Close to new strategies' : 'Open to new strategies';
   $('#room-state').textContent = room.open ? 'Open: students can send.' : 'Closed: nothing new can arrive.';
   $('#room-public').textContent = room.public ? 'Make it private' : 'Make it a public competition';
-  $('#room-public-state').textContent = room.public ? 'Public: listed on the Compete page.' : 'Private: only you can see it.';
+  $('#room-public-state').textContent = room.public ? 'Public: listed on the Compete page.' : 'Private: not listed anywhere.';
 }
 
 // Going public shows every strategy already sent, so it takes two clicks.
@@ -126,8 +139,7 @@ function alertBox(sel, text) { $(sel).textContent = text; }
 function paintSubs() {
   const ok = subs.filter(s => !s.errors.length);
   $('#subs-count').textContent = `${ok.length} ready${subs.length > ok.length ? `, ${subs.length - ok.length} with problems` : ''}`;
-  $('#t-summary').textContent = ok.length < 2 ? 'Needs at least 2 strategies.' : `${ok.length} strategies`;
-  $('#t-run').disabled = ok.length < 2;
+  paintRun();
   const sorted = [...subs].sort((a, b) => (b.at || 0) - (a.at || 0));
   $('#subs').innerHTML = sorted.length ? sorted.map(s => `<details class="item">
       <summary><span>${esc(s.name)}</span> <span class="muted small" style="font-weight:400">by ${esc(s.handle)}</span>${s.errors.length ? ' <span class="small" style="color:var(--bad)">has problems</span>' : ''}</summary>
@@ -166,8 +178,125 @@ $('#add-btn').onclick = async () => {
 };
 
 // ---------------------------------------------------------------------------
+// All strategies: everything ever built, tick any to play.
+// ---------------------------------------------------------------------------
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+  $('#all-side').classList.toggle('hidden', m !== 'all');
+  $('#room-side').classList.toggle('hidden', m !== 'room');
+  $('#runs-box').classList.toggle('hidden', m !== 'room');
+  $('#run-panel').classList.toggle('hidden', m === 'room' ? !room : !all);
+  if (!$('#t-seed').value) $('#t-seed').value = newSeed();
+  paintRun();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  if (running || b.dataset.mode === mode) return;
+  $('#results').classList.add('hidden');
+  $('#t-progress').classList.add('hidden');
+  setMode(b.dataset.mode);
+  if (mode === 'all' && !all) loadAll();
+});
+$('#all-reload').onclick = () => loadAll();
+
+async function loadAll() {
+  const msg = $('#all-msg');
+  msg.textContent = 'Loading...';
+  try {
+    const owner = await fb.libraryOwner();
+    if (owner === 'other') { msg.innerHTML = '<p class="note" style="margin:10px 0 0">All strategies belongs to another Google account. Sign in with that one to see it.</p>'; return; }
+    if (owner === 'nobody') {
+      msg.innerHTML = `<p style="margin:10px 0">Everything students build is kept here, for one Google account only. Choose the account you will always use: it cannot be changed on this page.</p>
+        <button class="btn primary" id="all-claim">Use this account</button>`;
+      $('#all-claim').onclick = async () => {
+        $('#all-claim').disabled = true;
+        try { await fb.claimLibrary(); } catch (e) { msg.textContent = libraryError(e); return; }
+        loadAll();
+      };
+      return;
+    }
+    const { list, missed } = await fb.allStrategies();
+    all = merge(list);
+    for (const id of [...ticked]) if (!all.some(s => s.id === id)) ticked.delete(id);
+    msg.innerHTML = missed.length ? `<p class="errors" style="margin:10px 0 0">Could not load: ${missed.map(esc).join(', ')}. The rest is below.</p>` : '';
+    $('#all-tools').classList.remove('hidden');
+    paintAll();
+    if (mode === 'all') setMode('all');
+  } catch (e) { msg.textContent = libraryError(e); }
+}
+const libraryError = e => e.code === 'permission-denied'
+  ? 'Firebase said no. The new rules (marker dilemmaLibrary) probably need pasting into the Firebase console. See SETUP.md.'
+  : 'Could not load: ' + (e.code || e.message);
+
+// The same strategy can arrive several times: kept when built, then sent to a
+// room, then shared. One student's identical strategy is listed once, with a
+// name if any copy has one. A share code does not say whose it is, so it is
+// dropped when the same strategy is already listed.
+function merge(list) {
+  const found = new Map();
+  const seen = new Set();
+  for (const d of [...list].sort((a, b) => a.id.startsWith('code:') - b.id.startsWith('code:'))) {
+    const s = { ...fromStored(d), handle: d.handle };
+    if (!d.uid && seen.has(d.json)) continue;
+    seen.add(d.json);
+    const key = `${d.uid || d.id}|${d.json}`;
+    const had = found.get(key);
+    if (!had) { found.set(key, s); continue; }
+    had.handle ||= s.handle;
+    if (s.at && (!had.at || s.at < had.at)) had.at = s.at;
+  }
+  const out = [...found.values()].sort((a, b) => (b.at || 0) - (a.at || 0));
+  // Versions of one strategy share a name, so number them, oldest first.
+  const count = {};
+  for (const s of [...out].reverse()) {
+    s.handle ||= 'no name';
+    const k = `${s.name}|${s.handle}`;
+    count[k] = (count[k] || 0) + 1;
+    if (count[k] > 1) s.name += ` #${count[k]}`;
+  }
+  return out;
+}
+
+const shown = () => {
+  const q = $('#all-find').value.trim().toLowerCase();
+  return all.filter(s => !q || `${s.name} ${s.handle}`.toLowerCase().includes(q));
+};
+
+function paintAll() {
+  const list = shown();
+  $('#all-list').innerHTML = list.map(s => `<div class="item pick">
+      <input type="checkbox" data-pick="${esc(s.id)}" aria-label="Play ${esc(s.name)}" ${ticked.has(s.id) ? 'checked' : ''} ${s.errors.length ? 'disabled' : ''}>
+      <details><summary><span>${esc(s.name)}</span> <span class="muted small" style="font-weight:400">by ${esc(s.handle)}${s.at ? ', ' + s.at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</span>${s.errors.length ? ' <span class="small" style="color:var(--bad)">has problems</span>' : ''}</summary>
+      ${s.errors.length ? `<div class="errors small"><ul>${s.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : readbackSmall(s.strategy)}</details>
+    </div>`).join('') || `<p class="muted small">${all.length ? 'Nothing matches.' : 'Nothing built yet.'}</p>`;
+  paintRun();
+}
+$('#all-list').addEventListener('change', e => {
+  const id = e.target.dataset.pick;
+  if (!id) return;
+  if (e.target.checked) ticked.add(id); else ticked.delete(id);
+  paintRun();
+});
+$('#all-find').oninput = paintAll;
+$('#all-tick').onclick = () => { shown().forEach(s => { if (!s.errors.length) ticked.add(s.id); }); paintAll(); };
+$('#all-clear').onclick = () => { ticked.clear(); paintAll(); };
+
+// ---------------------------------------------------------------------------
 // Running a tournament
 // ---------------------------------------------------------------------------
+
+// The strategies a run would use: the room's, or the ticked ones.
+function ready() {
+  return (mode === 'all' ? (all || []).filter(s => ticked.has(s.id)) : subs).filter(s => !s.errors.length);
+}
+
+function paintRun() {
+  const n = ready().length;
+  if (all) $('#all-count').textContent = `${ticked.size} of ${all.length} ticked`;
+  $('#t-summary').textContent = n >= 2 ? `${n} strategies` : mode === 'all' ? 'Tick at least 2 strategies.' : 'Needs at least 2 strategies.';
+  $('#t-run').disabled = running || n < 2;
+}
 
 $('#t-format').innerHTML = Object.entries(FORMATS).map(([k, f]) => `<option value="${k}" title="${esc(f.describe)}">${esc(f.label)}</option>`).join('');
 $('#t-rounds').value = DEFAULTS.rounds;
@@ -188,26 +317,31 @@ function settings() {
 }
 
 async function run(opts, onlyIds) {
-  let pool = subs.filter(s => !s.errors.length);
+  let pool = ready();
   if (onlyIds) pool = pool.filter(s => onlyIds.includes(s.id));
   const entries = toEntries(pool);
   if (entries.length < 2) { $('#t-summary').textContent = 'Needs at least 2 strategies.'; return; }
 
-  $('#t-run').disabled = true;
+  running = true;
+  paintRun();
   $('#t-progress').classList.remove('hidden');
   const bar = $('#t-progress .progress > div');
   const res = await runTournament(entries, opts, p => {
     bar.style.width = (100 * p.match / p.matches).toFixed(1) + '%';
     $('#t-progress-text').textContent = `Match ${p.match} of ${p.matches}, ${p.rounds} rounds each`;
   });
-  $('#t-run').disabled = false;
+  running = false;
+  paintRun();
   showResults(res);
   return res;
 }
 
 $('#t-run').onclick = async () => {
   const res = await run(settings());
-  if (res) saveRunButton(res);
+  if (!res) return;
+  // Saved runs belong to a room. The same ticks and seed repeat this one.
+  if (mode === 'all') $('#t-progress-text').textContent = 'Done.';
+  else saveRunButton(res);
 };
 
 // ---------------------------------------------------------------------------

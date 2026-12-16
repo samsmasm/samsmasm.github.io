@@ -6,7 +6,7 @@ It uses the **coldwar-d8109** Firebase project, the same as Checkin, aiorus and 
 
 **Paste the rules.** The rules are the `dilemmaRooms` block at the end of `../checkin/firestore.rules` (a project has one ruleset, so every tool's rules live in that one file). Paste the **whole file** into Firebase console > coldwar-d8109 > Firestore Database > Rules > Publish.
 
-To check whether the console is current, search its Rules tab for `dilemmaClass` (added with class mode, the host page and share codes; before that `dilemmaPublic`, then `dilemmaRooms`). If it is not there, the rules need pasting. Until they are, the teacher page shows "Could not load rooms" and students get "The room would not accept it".
+To check whether the console is current, search its Rules tab for `dilemmaLibrary` (added with All strategies; before that `dilemmaClass`, with class mode, the host page and share codes, then `dilemmaPublic`, then `dilemmaRooms`). If it is not there, the rules need pasting. Until they are, the teacher page shows "Could not load rooms" and students get "The room would not accept it".
 
 Everything else is already on for that project: Google sign-in (teachers), Anonymous sign-in (students), and unisam.nz and samsmasm.github.io as authorized domains.
 
@@ -38,4 +38,15 @@ dilemmaClass/{CODE}            title, open, createdAt          (5 letter room co
 dilemmaCodes/{CODE6}           designer, name, schemaVersion, json, createdAt   (a share code, written once)
 ```
 
-The teacher password (0987, in `js/host.js`) is only a screen lock. The rules let any signed in browser read or delete a class room's entries, because there is no teacher account to check. Fine for a classroom, not for anything private. Share codes and entries hold only a strategy name, a designer name and the strategy rules.
+## All strategies
+
+```
+dilemmaLibrary/{uid_key}       uid, designer, name, schemaVersion, json, createdAt   (a copy of everything built, saved automatically)
+dilemmaAdmin/library           uid, createdAt   (the one Google account that can read it)
+```
+
+After pasting the rules, open Teacher > All strategies with the Google account that should own it and press "Use this account". Do it straight away: the first real account to press it gets it. To move it to another account, delete `dilemmaAdmin/library` in the console and press it again.
+
+## The password
+
+The teacher password (0987, in `js/lock.js`, for host.html and teacher.html) is only a screen lock. The rules let any signed in browser read or delete a class room's entries, because there is no teacher account to check. Fine for a classroom, not for anything private. Share codes and entries hold only a strategy name, a designer name and the strategy rules.

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { playMatch } from '../js/engine.js';
 import { validate } from '../js/validate.js';
-import { compile, defaultAnswers, builderAnswersFor } from '../js/builder.js';
+import { compile, defaultAnswers, randomAnswers, builderAnswersFor, QUESTIONS } from '../js/builder.js';
 import * as K from './classics.js';
 
 let passed = 0, failed = 0;
@@ -116,6 +116,23 @@ test('builder answers round-trip, and a hand edit is spotted', () => {
   copy.rules[0].do = 'cooperate';
   assert.equal(builderAnswersFor(copy), null);
   assert.equal(builderAnswersFor(K.titForTat), null);
+});
+
+test('random answers are always valid, playable and varied, and use every twist', () => {
+  const twists = QUESTIONS.filter(q => q.section === 'twist').map(q => q.id);
+  const used = new Set(), kinds = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const a = randomAnswers();
+    const s = compile(a);
+    const v = validate(s);
+    assert.ok(v.ok, v.errors.join('; '));
+    assert.ok(a.name, 'has a name');
+    twists.forEach(t => { if (a[t].on) used.add(t); });
+    kinds.add(JSON.stringify({ ...s, name: '', builder: null }));
+    if (i < 100) playMatch(s, K.random, { rounds: 50, seed: 'r' + i });
+  }
+  assert.equal(used.size, twists.length, 'twists seen: ' + [...used]);
+  assert.ok(kinds.size > 1500, kinds.size + ' different');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
