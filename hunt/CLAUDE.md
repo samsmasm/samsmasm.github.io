@@ -15,6 +15,8 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - Each photo has a **hidden word** and a **backup answer: nearest classroom** (2026-12-17), for when students steal the word. The backup question opens only near the end: once a team has `backupAt` or fewer photos left (default 2, set on More). A right classroom reveals the word; a wrong one only says so and locks that photo's backup for 20 seconds. Classrooms ignore everything but letters and numbers ("B 204" = "b204"); commas separate alternatives.
 - **Final sentence** (2026-12-17): once a team has every word, they unscramble word tiles (one per photo word) into the teacher's sentence, then win. Punctuation and capitals ignored. Empty sentence: no unscramble step.
 - **Paper backup** (2026-12-17): "Print A3 sheet" on the Photos tab fills a hidden `#sheet` and calls `window.print()`; print CSS sets A3 portrait, 12 mm margins. `bestGrid` picks the column count that makes photos biggest; over 20 photos it splits evenly across pages. Numbered photos, clue (if any photo has one), a word box under each ("or nearest classroom" where there is a backup), team line, one instruction paragraph, sentence lines if a sentence is set. Words are never printed.
+- **Big screen leaderboard** (2026-12-17): "Show on the big screen" under the leaderboard opens `#big` (class `bigscreen`, not `big`, which is the large-button class) full screen. Navy, big type, rank, name, progress bar, score or a tick, finish time; top 16 teams; clock, or a countdown before the start time. No per-photo dots there.
+- **Start time** (2026-12-17): More tab, `datetime-local` in the teacher phone's local time, stored as `startAt` (epoch ms) on the room. Before it, teams can name themselves but see a countdown; the rules stop them reading photos or adding words (`huntStarted`). "Start now" deletes `startAt`. Times taken count from the later of joining and the start time.
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files
@@ -27,7 +29,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Data
 
-- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`. Readable by anyone signed in.
+- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`, `startAt` (epoch ms, optional). Readable by anyone signed in.
 - `huntRooms/{room}/photos/{pid}`: `img`, `clue`, `hash` = sha256('hunt|room|pid|normalised word'), `n`, `backup`: list of 'iv.ciphertext' (AES-GCM of the word, key = sha256('huntbk|room|pid|classroom'), one per accepted classroom). Students check words by hashing, so the words never reach their phones. A determined student could brute force a dictionary word against the hash; fine for a school game.
 - `huntRooms/{room}/secret/answers`: `answers` (pid -> word), `backups` (pid -> classroom text), `sentence`. Owners only.
 - `huntRooms/{room}/teams/{uid}`: `name`, `words` (pid -> word typed), `backup` (pid -> true if unlocked by classroom), `sentence`, `joinedAt`, `updatedAt`, `doneAt`. A team reads only its own doc; owners read all. The teacher page re-checks every word against the answers, so a faked doc scores nothing.

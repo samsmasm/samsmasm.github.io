@@ -479,7 +479,7 @@ service cloud.firestore {
     // in secret/answers (owners only); each photo carries a hash of its answer
     // so a phone can check a word without seeing it. Teams can only read their
     // own team doc. Backup answers lock the word with the classroom as the key.
-    // Marker: huntRooms (v2: sentenceHash, backup).
+    // Marker: huntRooms (v3: startAt).
     function huntOwner(room) {
       let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
       let k = get(p).data.key;
@@ -495,11 +495,17 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
     }
     function huntRoomOk(d) {
-      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt'])
+      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt', 'startAt'])
+        && d.get('startAt', 0) is int
         && d.title is string && d.title.size() <= 80
         && d.order is list && d.order.size() <= 60
         && d.get('sentenceHash', '') is string && d.get('sentenceHash', '').size() <= 64
         && d.get('backupAt', 2) is int && d.get('backupAt', 2) >= 0 && d.get('backupAt', 2) <= 60;
+    }
+    // Before the start time only the teacher sees the photos, and no team can
+    // add a word.
+    function huntStarted(room) {
+      return get(/databases/$(database)/documents/huntRooms/$(room)).data.get('startAt', 0) <= request.time.toMillis();
     }
     function huntTeamOk(d) {
       return d.keys().hasOnly(['name', 'words', 'backup', 'sentence', 'joinedAt', 'updatedAt', 'doneAt'])
@@ -547,7 +553,7 @@ service cloud.firestore {
       allow delete: if huntOwner(room);
 
       match /photos/{pid} {
-        allow read: if signedIn();
+        allow read: if signedIn() && (huntStarted(room) || huntOwner(room));
         allow create, update: if huntOwner(room)
           && pid.matches('^[A-Za-z0-9]{6,24}$')
           && request.resource.data.keys().hasOnly(['img', 'clue', 'hash', 'n', 'backup'])
@@ -579,6 +585,7 @@ service cloud.firestore {
         allow update: if signedIn() && tid == uid()
           && huntTeamOk(request.resource.data)
           && request.resource.data.joinedAt == resource.data.joinedAt
+          && (request.resource.data.words == resource.data.words || huntStarted(room))
           && (request.resource.data.doneAt == null
               || request.resource.data.doneAt == request.time
               || request.resource.data.doneAt == resource.data.doneAt);

@@ -6,7 +6,7 @@
 import {
   db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261217-144432';
+} from './hunt.js?v=20261217-151708';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
@@ -27,6 +27,7 @@ let unsubs = [];
 let tiles = [];             // unscramble: [{ id, w }]
 let built = [];             // tile ids in the order tapped
 let tilesFor = '';
+let photosUnsub = null;
 
 function show(id) {
   for (const s of SECTIONS) $(s).hidden = s !== id;
@@ -44,6 +45,7 @@ async function start() {
   closeViewer(); $('win').hidden = true; won = false;
   photos.clear(); order = []; info = {}; ok = new Set(); team = null; sentOk = false;
   tiles = []; built = []; tilesFor = '';
+  if (photosUnsub) { photosUnsub(); photosUnsub = null; }
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
   if (!room) {
@@ -90,16 +92,37 @@ function watchRoom() {
   unsubs.push(onSnapshot(doc(db, 'huntRooms', room), s => {
     info = s.exists() ? s.data() : {};
     order = info.order || [];
+    watchPhotos();
     refresh();
   }, fail));
-  unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'photos'), qs => {
+}
+
+// The photos are only readable from the start time on.
+function started() {
+  return !Number.isInteger(info.startAt) || info.startAt <= Date.now();
+}
+function watchPhotos() {
+  if (photosUnsub || !started() || !team) return;
+  photosUnsub = onSnapshot(collection(db, 'huntRooms', room, 'photos'), qs => {
     qs.docChanges().forEach(ch => {
       if (ch.type === 'removed') photos.delete(ch.doc.id);
       else photos.set(ch.doc.id, ch.doc.data());
     });
     refresh();
-  }, fail));
+  }, err => {
+    // Usually this phone's clock is a little ahead of the start time. Try again.
+    console.warn(err);
+    if (photosUnsub) photosUnsub();
+    photosUnsub = null;
+    photos.clear();
+    setTimeout(watchPhotos, 3000);
+  });
 }
+setInterval(() => {
+  if (!team || !room) return;
+  if (!started()) { render(); return; }
+  if (!photosUnsub) { watchPhotos(); render(); }
+}, 1000);
 
 const backupAt = () => (Number.isInteger(info.backupAt) ? info.backupAt : 2);
 
@@ -127,6 +150,21 @@ function visible() {
 }
 
 function render() {
+  const wait = !started();
+  $('waiting').hidden = !wait;
+  for (const id of ['grid', 'howto', 'bar', 'final']) if (wait) $(id).hidden = true;
+  $('grid').hidden = wait; $('bar').hidden = wait;
+  if (wait) {
+    closeViewer();
+    const s = info.startAt - Date.now();
+    const sec = Math.ceil(s / 1000);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    $('waitLeft').textContent = (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+    $('waitAt').textContent = 'The hunt starts at ' + new Date(info.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
+    $('countLabel').textContent = '';
+    $('emptyNote').hidden = true;
+    return;
+  }
   const list = visible();
   const n = list.length;
   const f = list.filter(pid => ok.has(pid)).length;
@@ -350,7 +388,8 @@ async function reveal(e) {
 function showWin() {
   closeViewer();
   const list = visible();
-  const start = team.joinedAt && team.joinedAt.toMillis ? team.joinedAt.toMillis() : null;
+  const joined = team.joinedAt && team.joinedAt.toMillis ? team.joinedAt.toMillis() : 0;
+  const start = Math.max(joined, Number.isInteger(info.startAt) ? info.startAt : 0) || null;
   const end = team.doneAt && team.doneAt.toMillis ? team.doneAt.toMillis() : Date.now();
   $('winTeam').textContent = team.name;
   $('winMeta').textContent = 'All ' + list.length + ' found' + (start ? ' in ' + minutes(end - start) : '');

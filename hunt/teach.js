@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261217-144432';
+} from './hunt.js?v=20261217-151708';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -146,6 +146,7 @@ function enter() {
     if (!s.exists()) return;
     info = s.data();
     order = info.order || [];
+    showStart();
     if (document.activeElement !== $('backupAt')) $('backupAt').value = Number.isInteger(info.backupAt) ? info.backupAt : 2;
     renderPhotos(); renderBoard();
   }));
@@ -498,7 +499,7 @@ function ago(t) {
   return m < 1 ? 'just now' : m + ' min ago';
 }
 
-function renderBoard() {
+function boardRows() {
   const live = livePhotos();
   const n = live.length;
   const rows = [...teams.entries()].map(([id, t]) => {
@@ -523,6 +524,15 @@ function renderBoard() {
     (b.done - a.done) ||
     (a.done && b.done ? a.finish - b.finish : 0) ||
     (a.last - b.last));
+  return { rows, n };
+}
+
+function startMs(t) {
+  return Math.max(ms(t.joinedAt) || 0, Number.isInteger(info.startAt) ? info.startAt : 0) || null;
+}
+
+function renderBoard() {
+  const { rows, n } = boardRows();
 
   $('teamCount').textContent = rows.length ? '(' + rows.length + ')' : '';
   $('boardNote').textContent = rows.length
@@ -530,7 +540,7 @@ function renderBoard() {
     : 'No teams yet. Teams appear here as soon as they name themselves.';
 
   $('board').innerHTML = rows.map((r, i) => {
-    const joined = ms(r.t.joinedAt);
+    const joined = startMs(r.t);
     const when = r.done
       ? `Finished ${clock(new Date(r.finish))}${joined ? ', took ' + minutes(r.finish - joined) : ''}`
       : r.allWords ? 'All words found, unscrambling the sentence'
@@ -545,7 +555,86 @@ function renderBoard() {
       <button class="quiet x" data-team="${esc(r.id)}">Remove</button>
     </li>`;
   }).join('');
+  renderBig();
 }
+
+// ---------- big screen ----------
+function renderBig() {
+  if ($('big').hidden) return;
+  const { rows, n } = boardRows();
+  const start = Number.isInteger(info.startAt) ? info.startAt : 0;
+  const wait = start - Date.now();
+  $('bigSub').textContent = 'unisam.nz/hunt/#' + room;
+  $('bigClock').textContent = wait > 0
+    ? 'Starts in ' + countdown(wait)
+    : clock(new Date());
+  $('bigEmpty').textContent = rows.length ? '' : 'Waiting for teams to join...';
+  const shown = rows.slice(0, 16);
+  $('big').style.setProperty('--rows', Math.max(shown.length, 5));
+  $('bigList').innerHTML = shown.map((r, i) => {
+    const status = r.done
+      ? 'Finished ' + clock(new Date(r.finish))
+      : r.allWords ? 'Unscrambling' : '';
+    return `<li class="${r.done ? 'done ' : ''}${i < 3 && r.got ? 'top' : ''}">
+      <span class="big-rank">${i + 1}</span>
+      <span class="big-name">${esc(r.t.name)}</span>
+      <span class="big-bar"><span style="width:${n ? 100 * r.got / n : 0}%"></span></span>
+      <span class="big-score">${r.done ? '&#10003;' : r.got + '/' + n}</span>
+      <span class="big-status">${status}</span>
+    </li>`;
+  }).join('');
+}
+
+function countdown(ms) {
+  const s = Math.ceil(ms / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+}
+
+$('bigGo').onclick = () => {
+  $('big').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderBig();
+  const el = $('big');
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+};
+function closeBig() {
+  $('big').hidden = true;
+  document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$('bigX').onclick = closeBig;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('big').hidden) closeBig(); });
+setInterval(renderBig, 1000);
+
+// ---------- start time ----------
+function toLocalInput(msVal) {
+  const d = new Date(msVal);
+  const p = x => String(x).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function showStart() {
+  const s = Number.isInteger(info.startAt) ? info.startAt : 0;
+  if (document.activeElement !== $('startAt')) $('startAt').value = s ? toLocalInput(s) : '';
+  $('startState').textContent = !s ? 'No start time: teams can start as soon as they join.'
+    : s > Date.now() ? 'Starts ' + new Date(s).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ', in ' + countdown(s - Date.now())
+    : 'Started at ' + clock(new Date(s)) + '.';
+}
+setInterval(() => { if (!$('room').hidden) showStart(); }, 1000);
+
+$('startAt').addEventListener('change', async () => {
+  const v = $('startAt').value;
+  const msVal = v ? new Date(v).getTime() : 0;
+  try {
+    await updateDoc(roomRef(), { startAt: msVal ? Math.round(msVal) : deleteField() });
+  } catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
+});
+$('startNow').onclick = async () => {
+  $('startAt').value = '';
+  try { await updateDoc(roomRef(), { startAt: deleteField() }); }
+  catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
+};
 setInterval(() => { if (!$('room').hidden) renderBoard(); }, 30000);
 
 $('board').addEventListener('click', async e => {

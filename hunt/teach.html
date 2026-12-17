@@ -9,7 +9,7 @@
 <link rel="icon" href="../geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217-144432">
+<link rel="stylesheet" href="style.css?v=20261217-151708">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -103,9 +103,16 @@
     <div data-pane="board" hidden>
       <p class="small muted" id="boardNote"></p>
       <ol class="board" id="board"></ol>
+      <button class="big" id="bigGo" style="margin-top:.5rem">Show on the big screen</button>
     </div>
 
     <div data-pane="more" hidden>
+      <div class="card stack">
+        <h2>Start time</h2>
+        <p class="muted">Teams can open the link and name themselves early, but see a countdown instead of the photos until this time. Uses this phone's local time.</p>
+        <div class="row"><input type="datetime-local" id="startAt" class="grow"><button class="secondary" id="startNow">Start now</button></div>
+        <div class="state" id="startState"></div>
+      </div>
       <div class="card stack">
         <h2>Backup question</h2>
         <p class="muted">If a hidden word goes missing, teams can answer "Which classroom is this nearest?" for that photo instead. The right classroom reveals the word; a wrong one just says so, then makes them wait 20 seconds. The question only opens once a team has this many photos or fewer left to find.</p>
@@ -139,6 +146,17 @@
 
 <div id="sheet" aria-hidden="true"></div>
 
-<script type="module" src="teach.js?v=20261217-144432"></script>
+<!-- Big screen leaderboard -->
+<div class="bigscreen" id="big" hidden>
+  <div class="big-top">
+    <div><div class="big-title">Hunt</div><div class="big-sub" id="bigSub"></div></div>
+    <div class="big-clock" id="bigClock"></div>
+    <button class="big-x" id="bigX" aria-label="Close">Close</button>
+  </div>
+  <ol class="big-list" id="bigList"></ol>
+  <div class="big-empty" id="bigEmpty"></div>
+</div>
+
+<script type="module" src="teach.js?v=20261217-151708"></script>
 </body>
 </html>
