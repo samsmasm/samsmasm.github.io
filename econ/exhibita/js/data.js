@@ -439,7 +439,7 @@ window.CASEBANK = {
       }
     },
     {
-      id: "google-market-power", tier: "supporting", level: "HL", verified: false,
+      id: "google-market-power", tier: "supporting", level: "HL", verified: true,
       title: "Google and Big Tech: market power",
       place: "United States, European Union", period: "2010s to today",
       what: [
@@ -448,16 +448,31 @@ window.CASEBANK = {
         "Regulators in the US and EU have brought cases against the firm"
       ],
       data: [
-        { t: "US court ruled in August 2024 that Google illegally maintained a search monopoly", src: "" },
-        { t: "Roughly 90% share of global search queries (varies by source and year)", src: "" },
-        { t: "EU fined Google about 4.3 billion euros in 2018 over Android", src: "" }
+        { t: "In August 2024 a US federal judge ruled that Google is a monopolist and broke US antitrust law to keep its monopoly in general search. He found it had 89.2% of US general search queries (94.9% on mobile) and paid more than $26 billion in 2021 to be the default search engine on phones and browsers",
+          src: "US District Court for the District of Columbia, United States v. Google LLC, No. 20-cv-3010, Memorandum Opinion, 5 August 2024 (Document 1033)", url: "https://www.texasattorneygeneral.gov/sites/default/files/images/press/Google%20Search%20Engine%20Monopoly%20Ruling.pdf" },
+        { t: "Worldwide, Google had 91.1% of search engine use in November 2026. Bing was next with 4.7%",
+          src: "StatCounter Global Stats, Search engine market share worldwide, November 2026 (share of page views referred by search engines, not of queries)", url: "https://gs.statcounter.com/search-engine-market-share" },
+        { t: "In September 2025 the court did not make Google sell Chrome or Android. It banned exclusive deals to make Google the default and ordered Google to share some search data with rivals. Google and the US government both appealed, and the appeal court had not ruled by December 2026",
+          src: "US Department of Justice, press release 25-902, 2 September 2025 (remedies); Courthouse News, 29 July 2026 (appeal briefs)", url: "https://www.justice.gov/opa/pr/department-justice-wins-significant-remedies-against-google" },
+        { t: "In 2018 the European Commission fined Google about 4.34 billion euros for abusing its dominance through Android. The EU General Court cut the fine to 4.125 billion euros, and the EU Court of Justice upheld that on 2 July 2026",
+          src: "Court of Justice of the European Union, Press release 93/26, judgment in Case C-738/22 P, Google and Alphabet v Commission, 2 July 2026", url: "https://curia.europa.eu/site/upload/docs/application/pdf/2026-07/cp260093en.pdf" },
+        /* Advertising share = 294,691 / 402,836 = 73.2%. Margin = Google Services operating income 139,404 / Google Services revenue 342,721 = 40.7% (US$ millions). Figures seen in the filing's XBRL tables R32.htm and R42.htm in the same filing folder */
+        { t: "In 2025 Alphabet earned $402.8 billion in revenue, of which $294.7 billion (about 73%) came from advertising. Google Services made an operating profit of $139.4 billion on $342.7 billion of revenue, a margin of about 41%",
+          src: "Alphabet Inc., Form 10-K for the year ended 31 December 2025, revenue by type and segment tables", url: "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm" }
       ],
       serves: [
         { topic: "market-power", role: "success", angle: "Scale, innovation and free services benefit consumers" },
         { topic: "market-power", role: "limit",   angle: "Barriers to entry, abnormal profit and weaker competition" },
-        { topic: "market-power", role: "alt",     angle: "Antitrust action and contestable markets as a check on power" }
+        { topic: "market-power", role: "alt",     angle: "Antitrust action as a check on power, though courts have chosen rules on conduct and fines over breaking the firm up" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "Will The U.S. Break Up Google?", url: "https://www.youtube.com/watch?v=WaEdUjfs4xI",
+          note: "CNBC, 13 min. Start here: how default deals and data built Google's lead, and the case for and against a break up (made October 2024, before the remedies ruling)" },
+        { type: "article", title: "Why we're appealing the DOJ Search distribution case", url: "https://blog.google/company-news/outreach-and-initiatives/public-policy/why-were-appealing-the-doj-search-distribution-case/",
+          note: "Google (Lee-Anne Mulholland, VP Regulatory Affairs), 16 January 2026, about 2 min read. The other side: Google says people choose it because it is better and that the market is competitive. Read it critically, it is the firm's own case" },
+        { type: "data", title: "Search Engine Market Share Worldwide", url: "https://gs.statcounter.com/search-engine-market-share",
+          note: "StatCounter Global Stats, interactive chart. Use it to see Google's share over time and by country (for example, compare with Bing, Baidu and Yandex)" }
+      ],
       check: {
         q: "Why can a firm like Google earn abnormal profit in the long run?",
         a: "Barriers to entry such as network effects, data and default deals stop new firms entering, so the abnormal profit is not competed away."
@@ -466,31 +481,46 @@ window.CASEBANK = {
 
     /* ---------------- SUPPORTING ---------------- */
     {
-      id: "berlin-rent-cap", tier: "supporting", level: "both", verified: false,
+      id: "berlin-rent-cap", tier: "supporting", level: "both", verified: true,
       title: "Berlin: the rent cap",
       place: "Germany", period: "2020 to 2021",
       what: [
-        "State froze rents for about five years from 2020",
+        "Berlin capped rents for five years from February 2020, freezing most at their June 2019 level",
         "Court struck it down in 2021 because the state lacked the power to set rents",
-        "Fewer rental homes were offered while the cap applied",
+        "Far fewer flats were advertised for rent while the cap applied",
         "Some tenants faced back payments after the ruling"
       ],
       data: [
-        { t: "Introduced February 2020; struck down April 2021", src: "" },
-        { t: "Rental listings fell while the cap applied", src: "" }
+        { t: "The cap came into force on 23 February 2020. Rents on flats built before 2014 were frozen at their 18 June 2019 level until the end of 2021, then could rise by up to 1.3% a year. The law was meant to last five years",
+          src: "Federal Constitutional Court, press release 28/2021 (freeze date, start date, new build exemption); Berliner Mieterverein, rules of the rent cap law (end 2021 freeze, 1.3% a year, five years)", url: "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html" },
+        { t: "In the first year, advertised rents on capped flats fell by up to about 11% compared with uncapped flats, but the number of flats advertised for rent more than halved. Only about a quarter of adverts kept to the cap",
+          src: "DIW Berlin, press release 24 February 2021, on Hahn, Kholodilin and Waltl, Discussion Paper 1928 (rental adverts, capped against uncapped flats)", url: "https://diw.de/de/diw_01.c.811428.de/berliner_mietendeckel__sinkende_preise__aber_auch_weniger_angebote.html" },
+        { t: "Adverts for capped flats fell by up to 60% after the cap began and stayed low after it ended. By late 2021 they were about 70% below their mid 2017 level, while the 13 next largest German cities stayed roughly level",
+          src: "ifo Institute, Arlia, Dolls, Fuest et al., ifo Schnelldienst 4/2022, 13 April 2022 (immowelt.de listings)", url: "https://www.ifo.de/DocDL/sd-2022-04-arlia-dolls-etal-mietendeckel-update.pdf" },
+        { t: "The Federal Constitutional Court ruled the law void from the start (order of 25 March 2021, published 15 April 2021), because federal law already sets the rules on rents, leaving no room for a state law",
+          src: "Federal Constitutional Court, press release 28/2021, order 2 BvF 1/20", url: "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html" },
+        { t: "In April 2021 the Berlin Senate set up a 'Sicher-Wohnen-Hilfe' for tenants who could not afford back payments of 100 euros or more. The help had to be paid back within 12 months",
+          src: "Berlin Senate, press release 26 April 2021", url: "https://www.berlin.de/rbmskzl/aktuelles/pressemitteilungen/2021/pressemitteilung.1078953.php" }
       ],
       serves: [
-        { topic: "price-ceilings", role: "success", angle: "Gave tenants short-term security and lower rents" },
-        { topic: "price-ceilings", role: "limit",   angle: "Fewer homes offered for rent and a shadow market" }
+        { topic: "price-ceilings", role: "success", angle: "Cut rents on capped flats, by up to about 11% against uncapped flats, while it lasted" },
+        { topic: "price-ceilings", role: "limit",   angle: "Far fewer flats advertised for rent, and only about a quarter of adverts kept to the cap" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "Price Ceilings: Rent Controls", url: "https://www.youtube.com/watch?v=hMkvmZK3AJ4",
+          note: "Marginal Revolution University, 10 min. The textbook case against rent ceilings: shortages, lower quality, misallocation. Not about Berlin specifically" },
+        { type: "article", title: "Berlin's rent cap, though defeated in court, shows how to cool overheated markets", url: "https://www.theguardian.com/commentisfree/2021/apr/23/berlin-rent-cap-defeated-landlords-empty",
+          note: "The Guardian (opinion, David Madden and Alexander Vasudevan), 23 April 2021, about 5 min read. The other side: a defence of rent regulation, and the back payments tenants faced" },
+        { type: "data", title: "Berliner Mietendeckel: Sinkende Preise, aber auch weniger Angebote", url: "https://diw.de/de/diw_01.c.811428.de/berliner_mietendeckel__sinkende_preise__aber_auch_weniger_angebote.html",
+          note: "DIW Berlin press release, 24 February 2021, short (German; use browser translate). The evidence: rents down, adverts halved, Potsdam rents up" }
+      ],
       check: {
         q: "Who gains and who loses from a rent ceiling in the short run and the long run?",
         a: "Short run: existing tenants gain. Landlords lose income. Long run: supply and quality can fall, new renters face shortages and landlords may sell or switch to other uses."
       }
     },
     {
-      id: "scotland-mup", tier: "supporting", level: "both", verified: false,
+      id: "scotland-mup", tier: "supporting", level: "both", verified: true,
       title: "Scotland: minimum unit pricing for alcohol",
       place: "Scotland", period: "2018 to today",
       what: [
@@ -499,93 +529,163 @@ window.CASEBANK = {
         "An evaluation linked it to fewer alcohol deaths"
       ],
       data: [
-        { t: "50p per unit from May 2018; 65p from September 2024", src: "" },
-        { t: "Public Health Scotland evaluation (2023) estimated about a 13% fall in deaths wholly attributable to alcohol", src: "" }
+        { t: "A minimum price of 50p per unit of alcohol started on 1 May 2018. It rose to 65p per unit on 30 September 2024",
+          src: "Scottish Government, news release 'Minimum Unit Price rises', 30 September 2024; Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024 (1 May 2018 start)", url: "https://www.gov.scot/news/minimum-unit-price-rises/" },
+        { t: "In November 2017 the UK Supreme Court unanimously ruled the policy lawful. It said a tax rise would hit all drinkers, while a minimum price targets cheap alcohol drunk by the heaviest drinkers",
+          src: "UK Supreme Court, Scotch Whisky Association and others v The Lord Advocate [2017] UKSC 76, press summary, 15 November 2017", url: "https://supremecourt.uk/uploads/uksc_2017_0025_press_summary_3ade488937.pdf" },
+        { t: "Alcohol sales per adult fell by about 3% after minimum pricing began, mostly cheap cider and spirits from shops and supermarkets",
+          src: "Public Health Scotland, MUP evaluation final report news release, 27 June 2023", url: "https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health" },
+        { t: "Compared with England, deaths wholly caused by alcohol were an estimated 13.4% lower (about 156 deaths a year) in the first 32 months, May 2018 to December 2020. The biggest falls were in the poorest 40% of areas",
+          src: "Wyper et al., The Lancet, vol. 401, 2023 (Public Health Scotland and University of Glasgow), controlled interrupted time series study", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10154457" },
+        { t: "There was little evidence that people dependent on alcohol drank less. Some on low incomes said they cut spending on food to keep buying alcohol",
+          src: "Public Health Scotland, MUP evaluation final report news release, 27 June 2023; Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024", url: "https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health" },
+        { t: "Before the policy, modelling for the Scottish Government estimated retailers would gain about £125 million a year. A later study for the Institute of Economic Affairs put the gain at about £270 million over four years",
+          src: "Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024, citing Sheffield modelling (2012) and an Institute of Economic Affairs study", url: "https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417/changing-the-unit-price" }
       ],
       serves: [
-        { topic: "price-floors",        role: "success", angle: "Targets cheap strong alcohol and cut harm" },
-        { topic: "price-floors",        role: "limit",   angle: "Hits poorer heavy drinkers hardest; revenue goes to retailers" },
+        { topic: "price-floors",        role: "success", angle: "Targets cheap strong alcohol; a study estimated about 13% fewer alcohol deaths than expected" },
+        { topic: "price-floors",        role: "limit",   angle: "Did little for dependent drinkers, some of whom cut food spending; extra revenue goes to retailers" },
         { topic: "externalities-taxes", role: "alt",     angle: "A minimum price instead of a tax: the revenue goes to retailers, not the state" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "Minimum alcohol unit price increases by 30% in Scotland", url: "https://www.youtube.com/watch?v=No5v1ccBVsM",
+          note: "Sky News, 2 min. Start here: the rise from 50p to 65p and why" },
+        { type: "article", title: "Minimum unit pricing reduces alcohol-related harm to health", url: "https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health",
+          note: "Public Health Scotland, short official summary, June 2023. The evaluation's verdict: fewer deaths and lower sales, but limited effect on dependent drinkers" },
+        { type: "article", title: "Heavy drinkers (The Alcohol (Minimum Pricing) (Scotland) Act 2012 (Continuation) Order 2024, SPICe briefing)", url: "https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417/key-issue--a-targeted-intervention/heavy-drinkers",
+          note: "Scottish Parliament Information Centre, April 2024, one section of a longer briefing. The other side: does a price floor reach the heaviest drinkers? Sets out supporters' and critics' views" }
+      ],
       check: {
         q: "Why is a minimum price on alcohol different from an indirect tax of the same size?",
         a: "With a minimum price the extra revenue goes to sellers. With a tax the government collects it and can use it, for example for health spending."
       }
     },
     {
-      id: "turkey-lira", tier: "supporting", level: "both", verified: false,
+      id: "turkey-lira", tier: "supporting", level: "both", verified: true,
       title: "Turkey: cutting rates during high inflation",
-      place: "Turkey", period: "2021 to 2024",
+      place: "Turkey", period: "2021 to 2026",
       what: [
         "Central bank cut rates in late 2021, against standard advice",
         "Lira fell sharply and imports became dearer",
-        "Inflation peaked in 2022; rates were raised sharply later"
+        "Inflation peaked at 85.5% in October 2022, yet rates were cut further into early 2023",
+        "From June 2023 rates were raised sharply, to 50% by March 2024",
+        "Inflation fell to about 30% by late 2026, still far above the 5% target"
       ],
       data: [
-        { t: "Policy rate cut from 19% to 14% (Sept to Dec 2021)", src: "" },
-        { t: "Annual inflation peaked at about 85% (Oct 2022)", src: "" },
-        { t: "Policy rate raised to 50% by early 2024", src: "" }
+        { t: "The central bank cut its policy rate (one-week repo rate) from 19% to 14% in four steps between 23 September and 16 December 2021. Annual CPI inflation was 19.6% in September 2021 and 36.1% by December 2021",
+          src: "Central Bank of the Republic of Turkey (CBRT), MPC press releases 2021-42 and 2021-59; TurkStat CPI annual change, as published on the CBRT Consumer Prices page", url: "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2021-59" },
+        /* 8.2876 / 17.4731 = 0.474, so one lira bought about 47% as many dollars (a fall of about 53%). The 1 September figure is at https://www.tcmb.gov.tr/kurlar/202109/01092021.xml. The lira partly recovered to 13.33 by 31 December 2021 after a government deposit scheme was announced on 20 December */
+        { t: "The lira fell from 8.29 per US dollar on 1 September 2021 to 17.47 on 20 December 2021, losing about half its dollar value in under four months",
+          src: "CBRT, indicative exchange rates, US dollar forex buying rate, 1 September 2021 and 20 December 2021 bulletins", url: "https://www.tcmb.gov.tr/kurlar/202112/20122021.xml" },
+        { t: "Annual CPI inflation peaked at 85.51% in October 2022. The central bank still cut rates again, from 14% in August 2022 to 8.5% in February 2023",
+          src: "TurkStat, CPI annual change (October 2022 release, via Ministry of Treasury and Finance and the CBRT Consumer Prices page); CBRT MPC press releases 2022-35 and 2023-10", url: "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Inflation+Data" },
+        { t: "After a change of central bank governor, the policy rate was raised from 8.5% to 15% in June 2023 and reached 50% in March 2024. Inflation kept rising at first, peaking at 75.45% in May 2024, then fell to 44.4% by December 2024",
+          src: "CBRT, MPC press releases 2023-22 (22 June 2023) and 2024-14 (21 March 2024); TurkStat CPI annual change, via the CBRT Consumer Prices page", url: "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2023-22" },
+        /* Exchange rates from https://www.tcmb.gov.tr/kurlar/202306/01062023.xml (20.7529) and https://www.tcmb.gov.tr/kurlar/202612/16122026.xml (51.1883) */
+        { t: "By late 2026 the policy rate was 36% (held on 10 December 2026) and annual inflation was 30.1% (November 2026), still six times the 5% target. The lira kept falling more slowly, from 20.75 per dollar on 1 June 2023 to 51.19 on 16 December 2026",
+          src: "CBRT, MPC press release 2026-53; TurkStat CPI annual change via the CBRT Consumer Prices page; CBRT indicative exchange rates, US dollar forex buying rate", url: "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2026-53" }
       ],
       serves: [
         { topic: "monetary-inflation", role: "alt",   angle: "Contrast case: easing during an inflation surge" },
         { topic: "exchange-fall",      role: "limit", angle: "Lira collapse fed imported inflation" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "Why Turkey's Currency Just Collapsed: The Lira Economic Crisis - TLDR News", url: "https://www.youtube.com/watch?v=H7zr5Z-sAdc",
+          note: "TLDR News Global, 9 min, November 2021. Start here: why cutting rates while inflation was high sank the lira" },
+        { type: "article", title: "Turkish lira: What is Erdogan's new economic model for Turkey?", url: "https://www.middleeasteye.net/news/turkey-lira-erdogan-new-economic-model-what",
+          note: "Middle East Eye, Ragip Soylu, 18 December 2021, about 1,000 words. The other side: the government's case that low rates and a cheap lira would boost exports, jobs and the current account, with critics' replies on prices and wages" },
+        { type: "video", title: "Why Turkey’s Economic Crisis is Still Getting Worse", url: "https://www.youtube.com/watch?v=kS-O3IX88s8",
+          note: "TLDR News Global, 9 min, October 2026. What came after: the 2023 U-turn to high rates, and why inflation is still around 30%" }
+      ],
       check: {
         q: "How did a falling lira feed into Turkey's inflation?",
         a: "Imports and imported inputs cost more in lira, so firms raised prices. Higher prices fed wage demands and expectations, which pushed inflation higher still."
       }
     },
     {
-      id: "greece-austerity", tier: "supporting", level: "both", verified: false,
+      id: "greece-austerity", tier: "supporting", level: "both", verified: true,
       title: "Greece: austerity after 2010",
       place: "Greece", period: "2010 to 2018",
       what: [
-        "Bailouts came with large spending cuts and tax rises",
+        "Bailouts from 2010 came with large spending cuts and tax rises",
         "Output fell for years",
         "The debt ratio kept rising even as deficits shrank"
       ],
       data: [
-        { t: "GDP fell by roughly 25% between 2008 and 2016", src: "" },
-        { t: "Unemployment peaked near 27% (2013)", src: "" },
-        { t: "Public debt above 170% of GDP by 2016", src: "" }
+        /* Eurostat API, Greece B1GQ CLV10_MEUR: 2008 = 247,276; 2013 = 180,522 (minus 27.0%); 2016 = 181,479 (minus 26.6%). Fetched Dec 2026 via https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=EL&unit=CLV10_MEUR&na_item=B1GQ&sinceTimePeriod=2007 */
+        { t: "Real GDP in 2013 was about 27% below its 2008 level, and in 2016 it was still about 27% below",
+          src: "Eurostat, GDP at market prices, chain linked volumes (2010), million euro, nama_10_gdp", url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table" },
+        { t: "Unemployment peaked at 27.8% in 2013, up from 9.8% in 2009",
+          src: "Eurostat, unemployment rate, annual, ages 15 to 74, % of labour force, une_rt_a", url: "https://ec.europa.eu/eurostat/databrowser/view/une_rt_a/default/table" },
+        /* Debt dipped in 2012 (164.1%) because private bondholders took a write-down (the PSI restructuring), then rose again. The 2013 deficit (13.6%) was swollen by one-off bank rescue costs. */
+        { t: "The government deficit went from 15.4% of GDP in 2009 to a small surplus of 0.2% in 2016. Over the same years, government debt rose from 128.5% to 183.1% of GDP",
+          src: "Eurostat, government deficit/surplus (B9) and consolidated gross debt (GD), general government, % of GDP, gov_10dd_edpt1", url: "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" },
+        { t: "The IMF later found the 2010 programme assumed a fiscal multiplier of only 0.5; later versions assumed about twice that. Real GDP in 2012 was 17% below 2009, against a projected fall of 5.5%, and unemployment was 25%, against a projection of 15%",
+          src: "IMF, Greece: Ex Post Evaluation of Exceptional Access under the 2010 Stand-By Arrangement, Country Report 13/156, May 2013", url: "https://www.imf.org/external/pubs/ft/scr/2013/cr13156.pdf" },
+        { t: "The same IMF report found the primary deficit was cut by 8 percentage points of GDP in 2010 to 2011, slightly above target, and counted strong fiscal consolidation as a success",
+          src: "IMF, Country Report 13/156, May 2013, paragraph 23 and executive summary", url: "https://www.imf.org/external/pubs/ft/scr/2013/cr13156.pdf" }
       ],
       serves: [
-        { topic: "fiscal",            role: "limit", angle: "Cuts shrank GDP, so the debt ratio rose (fiscal multiplier)" },
+        { topic: "fiscal",            role: "limit", angle: "The IMF admitted it underestimated the multiplier: cuts shrank GDP far more than planned, so the debt ratio rose even as deficits fell" },
         { topic: "growth-objectives", role: "limit", angle: "Deficit reduction conflicted with growth and employment" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "The Greek Debt Crisis Explained in Four Minutes", url: "https://www.youtube.com/watch?v=mEVqeaFHsHE",
+          note: "vlogbrothers (John Green), 4 min, April 2010. Start here: why Greece needed a bailout and what lenders asked for. Made before the cuts, so it shows the setup, not the results" },
+        { type: "article", title: "Greek economy surges after decade of pain", url: "https://swissinfo.ch/eng/greek-economy-surges-after-decade-of-pain/75962213",
+          note: "Reuters (via Swissinfo), 5 min read, April 2024. The other side: growth back and borrowing costs below Italy's, but average pay still 20% lower than 15 years earlier and unemployment above 10%" },
+        { type: "article", title: "Greece: Ex Post Evaluation of Exceptional Access under the 2010 Stand-By Arrangement", url: "https://www.imf.org/external/pubs/ft/scr/2013/cr13156.pdf",
+          note: "IMF, 2013, long PDF: read the executive summary (page 1) and paragraph 41. The lender's own verdict: notable successes and notable failures, including a multiplier set too low" }
+      ],
       check: {
         q: "Why can cutting government spending raise the debt-to-GDP ratio?",
         a: "Cuts reduce aggregate demand and GDP (through the multiplier). If GDP falls faster than debt, the ratio rises."
       }
     },
     {
-      id: "us-rescue-plan", tier: "supporting", level: "both", verified: false,
+      id: "us-rescue-plan", tier: "supporting", level: "both", verified: true,
       title: "United States: the American Rescue Plan",
       place: "United States", period: "2021",
       what: [
-        "Large fiscal package: cash payments, unemployment support, aid to states",
-        "Recovery was quick",
-        "Debate over whether it added to inflation"
+        "Large fiscal package signed in March 2021: cash payments, extra unemployment support, aid to states and local governments",
+        "Recovery in jobs was quick",
+        "Debate over how much it added to the inflation of 2021 to 2022"
       ],
       data: [
-        { t: "Signed March 2021, about $1.9 trillion", src: "" },
-        { t: "Unemployment fell from 6.0% (Mar 2021) to 3.5% (mid 2022)", src: "" }
+        /* CBO table, effect on the deficit: $1,844,112 million for 2021 to 2031; $1,163,526 million for fiscal year 2021. The House passed the Senate version unchanged */
+        { t: "Signed into law on 11 March 2021. The Congressional Budget Office estimated it would add about $1.84 trillion to the federal deficit over 2021 to 2031, about $1.16 trillion of it in the 2021 fiscal year",
+          src: "Congressional Budget Office, Estimated Budgetary Effects of H.R. 1319, American Rescue Plan Act of 2021, as passed by the Senate, 10 March 2021 (signing date: Congressional Research Service, R46680)", url: "https://www.cbo.gov/publication/57056" },
+        { t: "It included payments of $1,400 per eligible person ($2,800 for married couples), plus $1,400 per eligible dependant",
+          src: "Congressional Research Service, The American Rescue Plan Act of 2021 (ARPA; H.R. 1319): Tax Provisions, R46680", url: "https://www.everycrsreport.com/reports/R46680.html" },
+        { t: "The Federal Reserve had cut its policy rate to a range of 0 to 0.25% on 15 March 2020 and kept it there until 16 March 2022",
+          src: "Federal Reserve Board, FOMC statements, 15 March 2020 and 16 March 2022", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm" },
+        /* Current revised monthly values. The rate first published for March 2021 was 6.0%; revisions moved it to 6.1% */
+        { t: "Unemployment was 6.1% in March 2021 and fell to 3.5% by July 2022, back to its February 2020 level (3.5%)",
+          src: "US Bureau of Labor Statistics, unemployment rate, seasonally adjusted (LNS14000000, via FRED UNRATE)", url: "https://fred.stlouisfed.org/series/UNRATE" },
+        { t: "Consumer prices rose 9.1% in the 12 months to June 2022, the largest 12 month rise since November 1981",
+          src: "US Bureau of Labor Statistics, CPI for All Urban Consumers (CPI-U), not seasonally adjusted, The Economics Daily, 18 July 2022", url: "https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm" },
+        { t: "Estimates of the inflation effect differ. San Francisco Fed economists estimated in October 2021 that the Rescue Plan would add about 0.3 percentage points to core inflation in 2021. A later San Francisco Fed study (March 2022) estimated that all US pandemic fiscal support together raised inflation by about 3 percentage points by the end of 2021",
+          src: "Federal Reserve Bank of San Francisco, Economic Letter 2021-27 (Barnichon, Oliveira and Shapiro, core PCE inflation); Economic Letter 2022-07 (Jordà, Liu, Nechio and Rivera-Reyes, core CPI)", url: "https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/03/why-is-us-inflation-higher-than-in-other-countries/" }
       ],
       serves: [
-        { topic: "fiscal",             role: "success", angle: "Fast demand support; unemployment fell quickly" },
+        { topic: "fiscal",             role: "success", angle: "Fast demand support; unemployment fell quickly afterwards, though vaccines and reopening also helped and inflation rose" },
         { topic: "monetary-deflation", role: "alt",     angle: "Fiscal stimulus as an alternative when interest rates are already near zero" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "Stimulus Checks Alone May Not Spur Inflation. Here's What Could | WSJ", url: "https://www.youtube.com/watch?v=xKNf106zqq8",
+          note: "The Wall Street Journal, 7 min, March 2021. Start here: what the stimulus payments were and why some economists thought they would not cause much inflation (made before inflation rose)" },
+        { type: "article", title: "Why Is U.S. Inflation Higher than in Other Countries?", url: "https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/03/why-is-us-inflation-higher-than-in-other-countries/",
+          note: "Federal Reserve Bank of San Francisco, Economic Letter, March 2022, short read. The other side: US fiscal support may have added about 3 percentage points to inflation, with caveats" },
+        { type: "data", title: "Unemployment Rate (UNRATE)", url: "https://fred.stlouisfed.org/series/UNRATE",
+          note: "FRED (St. Louis Fed), BLS data. Interactive chart: see how fast unemployment fell after March 2021" }
+      ],
       check: {
         q: "Why might fiscal policy be preferred to monetary policy when rates are near zero?",
         a: "Cutting rates further has little room to work, while government spending and transfers add to demand directly."
       }
     },
     {
-      id: "south-korea", tier: "supporting", level: "both", verified: false,
+      id: "south-korea", tier: "supporting", level: "both", verified: true,
       title: "South Korea: protection and export-led growth",
       place: "South Korea", period: "1960s to 1980s",
       what: [
@@ -594,39 +694,71 @@ window.CASEBANK = {
         "Export targets were set and rewarded"
       ],
       data: [
-        { t: "One of the poorest economies in the early 1960s", src: "" },
-        { t: "Exports passed US$10 billion in 1977", src: "" }
+        { t: "GDP per head was about US$100 in the early 1960s (US$94 in 1961, US$107 in 1962) and US$36,239 in 2024, in current US dollars",
+          src: "World Bank, GDP per capita (current US$), NY.GDP.PCAP.CD", url: "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=KR" },
+        { t: "Exports of goods and services rose from 3.9% of GDP in 1962 to 27.7% in 1980",
+          src: "World Bank, Exports of goods and services (% of GDP), NE.EXP.GNFS.ZS", url: "https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS?locations=KR" },
+        { t: "Merchandise exports grew from US$33 million in 1960 to US$835 million in 1970 and US$5.1 billion in 1975 (current US dollars)",
+          src: "Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977, Table 7", url: "https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf" },
+        { t: "In the 1960s and 1970s exporters got subsidised credit, a 50% cut in direct tax on export income and tariff-free imported inputs. The government set annual export targets by product, market and firm",
+          src: "Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977", url: "https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf" },
+        { t: "In the Heavy and Chemical Industry Drive (1973 to 1979), exports of targeted industries grew by about 39% a year in dollar terms, against about 25% for other industries, and the US$10 billion annual export goal was reached in 1977. But total factor productivity in targeted industries did not rise relative to other industries",
+          src: "Kim, Lee and Shin, The Plant-Level View of an Industrial Policy: The Korean Heavy Industry Drive of 1973, NBER Working Paper 29252, 2021", url: "https://www.nber.org/system/files/working_papers/w29252/w29252.pdf" }
       ],
       serves: [
         { topic: "protection",   role: "success", angle: "Infant industry protection tied to export discipline" },
         { topic: "dev-govt",     role: "success", angle: "State-directed investment and industrial policy" },
-        { topic: "supply-interv",role: "success", angle: "Targeted investment and education raised productivity" },
+        { topic: "supply-interv",role: "success", angle: "Targeted investment grew chosen industries fast, though evidence on productivity gains is mixed" },
         { topic: "supply-market",role: "alt",     angle: "Interventionist strategy as the contrast to market-based reform" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "South Korea and Industrial Policy", url: "https://www.youtube.com/watch?v=xr1TAvLqLI0",
+          note: "Marginal Revolution University, 7 min. Start here: how export-led industrial policy worked, and why South overtook North" },
+        { type: "video", title: "The Economy of South Korea", url: "https://www.youtube.com/watch?v=jRzysFhyZ8Y",
+          note: "Economics Explained, 16 min (very popular, 2020). The whole story from war to chaebol, with today's problems" },
+        { type: "article", title: "Industrial Policy: Did it work in Korea 50 years ago?", url: "https://keia.org/analysis/industrial-policy-did-it-work-in-korea-50-years-ago",
+          note: "Korea Economic Institute of America, 4 min read (Munseob Lee, May 2023). The other side: the 1973 drive grew chosen industries but raised concentration and did not raise productivity" }
+      ],
       check: {
         q: "What is the infant industry argument, and why did Korea's version avoid its usual weakness?",
         a: "New industries need temporary protection to reach scale. The usual weakness is that firms stay protected and inefficient. Korea made support depend on export performance."
       }
     },
     {
-      id: "us-china-tariffs", tier: "supporting", level: "both", verified: false,
+      id: "us-china-tariffs", tier: "supporting", level: "both", verified: true,
       title: "US and China: the tariff war",
       place: "United States, China", period: "2018 to 2020",
       what: [
-        "US raised tariffs on a wide range of Chinese goods",
+        "US raised tariffs on a wide range of Chinese goods in 2018 and 2019",
         "China retaliated, for example on soybeans",
-        "US paid compensation to farmers"
+        "US paid compensation to farmers",
+        "Tariffs on China rose again from 2025; the 2018 tariffs of about 25% were still in place in late 2026"
       ],
       data: [
-        { t: "Tariffs of 10 to 25% on hundreds of billions of dollars of imports", src: "" },
-        { t: "About $28 billion of US farm aid (2018 and 2019)", src: "" }
+        { t: "Under the Phase One deal of December 2019, the US kept 25% tariffs on about $250 billion of Chinese imports a year and 7.5% tariffs on about $120 billion",
+          src: "Office of the US Trade Representative, press release 'United States and China Reach Phase One Trade Agreement', 13 December 2019", url: "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/united-states-and-china-reach" },
+        { t: "US soybean exports to China fell from $12.2 billion in 2017 to $3.1 billion in 2018, the year China put tariffs on US soybeans. They were $8.0 billion in 2019",
+          src: "US Department of Agriculture, Foreign Agricultural Service, Soybeans 2019 Export Highlights", url: "https://www.fas.usda.gov/soybeans-2019-export-highlights" },
+        { t: "The US Department of Agriculture paid farmers about $23 billion under its Market Facilitation Program for 2018 and 2019, to offset lost export sales caused by trade disruptions",
+          src: "US Government Accountability Office, GAO-22-104259, USDA Market Facilitation Program, 2022", url: "https://gao.gov/products/gao-22-104259" },
+        { t: "Prices of imports hit by the 2018 US tariffs did not fall, so US buyers paid the full tariff. Losses to US consumers and firms that buy imports were about $51 billion (0.27% of GDP). After counting tariff revenue and gains to US producers, the net loss was about $7.2 billion (0.04% of GDP)",
+          src: "Fajgelbaum, Goldberg, Kennedy and Khandelwal, 'The Return to Protectionism', Quarterly Journal of Economics 135(1), 2020 (NBER Working Paper 25638)", url: "https://www.nber.org/papers/w25638" },
+        /* Read off annual totals. China: 2018 -418,232.9, 2025 -202,674.1 ($ million, not seasonally adjusted). World goods (https://www.census.gov/foreign-trade/balance/c0004.html): 2018 -870,358.4, 2025 -1,234,619.1 (seasonally adjusted). Current account (https://apps.bea.gov/scb/issues/2026/07-july/0726-annual-international-economic-accounts.htm): 2018 -419.4bn, 2025 -1,177.1bn (revised July 2026) */
+        { t: "The US goods trade deficit with China fell from $418 billion in 2018 to $203 billion in 2025. Over the same years the total US goods deficit grew from $870 billion to $1,235 billion, and the current account deficit from $419 billion to $1,177 billion",
+          src: "US Census Bureau, Trade in Goods with China (c5700) and with World (c0004); BEA, 2026 Annual Update of the US International Economic Accounts, Table A, balance on current account", url: "https://www.census.gov/foreign-trade/balance/c5700.html" }
       ],
       serves: [
-        { topic: "protection", role: "limit", angle: "Retaliation hurt exporters; consumers and firms paid higher prices" },
-        { topic: "ca-deficit", role: "alt",   angle: "Tariffs as a tool to cut a deficit, with limited results" }
+        { topic: "protection", role: "limit", angle: "Studies found US buyers paid almost all of the tariff, and China's retaliation cut US farm exports" },
+        { topic: "ca-deficit", role: "alt",   angle: "The goods deficit with China shrank, but the overall US goods and current account deficits kept growing" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "America v China: why the trade war won't end soon", url: "https://www.youtube.com/watch?v=ErwIlvQ_RVk",
+          note: "The Economist, 9 min. Start here: why the 2018 to 2019 trade war began and why a deal would not end it" },
+        { type: "video", title: "What Economists Got Wrong on Tariffs", url: "https://www.youtube.com/watch?v=dn7sWfDo3go",
+          note: "Bloomberg Originals, 9 min, November 2025. The other side: the 2025 tariffs did less damage than most economists predicted, and why" },
+        { type: "data", title: "Trade in Goods with China", url: "https://www.census.gov/foreign-trade/balance/c5700.html",
+          note: "US Census Bureau, official data. Yearly US exports, imports and balance with China since 1985: see the deficit fall after 2018 and again in 2025" }
+      ],
       check: {
         q: "Who gains and who loses from a tariff, and why does retaliation matter?",
         a: "Domestic producers and the government gain. Consumers and importing firms lose. Retaliation cuts export sales, so the net effect on the economy can be negative."

@@ -129,3 +129,121 @@ The overviews avoid figures, but these background claims in them are not in the 
 69. (bangladesh-garments) Grameen Bank made small loans to poor borrowers, and Bangladesh is seen as the home of microfinance.
 70. (botswana-nigeria) At independence Botswana was one of the poorest countries in Africa; it is now classed as upper-middle income by the World Bank.
 71. (botswana-nigeria) Nigeria's income per person has grown far more slowly than Botswana's.
+72. (bangladesh-garments) The Rana Plaza factory collapse in 2013 "killed more than a thousand workers" (wording in the overview; see item 41 for the ILO source).
+
+## South Korea: protection and export-led growth (supporting, sourced 2026-12-17)
+
+Watch: the US$10 billion export goal reached in 1977 is from the NBER paper, not Bank of Korea trade data.
+
+73. GDP per head was about US$100 in the early 1960s (US$94 in 1961, US$107 in 1962) and US$36,239 in 2024, in current US dollars. Source: World Bank, GDP per capita (current US$), NY.GDP.PCAP.CD. https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=KR
+74. Exports of goods and services rose from 3.9% of GDP in 1962 to 27.7% in 1980. Source: World Bank, Exports of goods and services (% of GDP), NE.EXP.GNFS.ZS. https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS?locations=KR
+75. Merchandise exports grew from US$33 million in 1960 to US$835 million in 1970 and US$5.1 billion in 1975 (current US dollars). Source: Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977, Table 7. https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf
+76. In the 1960s and 1970s exporters got subsidised credit, a 50% cut in direct tax on export income and tariff-free imported inputs. The government set annual export targets by product, market and firm. Source: Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977. https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf
+77. In the Heavy and Chemical Industry Drive (1973 to 1979), exports of targeted industries grew by about 39% a year in dollar terms, against about 25% for other industries, and the US$10 billion annual export goal was reached in 1977. But total factor productivity in targeted industries did not rise relative to other industries. Source: Kim, Lee and Shin, The Plant-Level View of an Industrial Policy: The Korean Heavy Industry Drive of 1973, NBER Working Paper 29252, 2021. https://www.nber.org/system/files/working_papers/w29252/w29252.pdf
+
+Resource facts to check too:
+
+78. Marginal Revolution University, "South Korea and Industrial Policy", 6 min 51 s, about 10,206 views. https://www.youtube.com/watch?v=xr1TAvLqLI0
+79. Economics Explained, "The Economy of South Korea", 16 min 4 s, about 766,029 views. https://www.youtube.com/watch?v=jRzysFhyZ8Y
+
+## Scotland: minimum unit pricing for alcohol (supporting, sourced 2026-12-17)
+
+Watch: the 13.4% fall is a modelled estimate against England. The retailer gains (about £125 million a year, about £270 million over four years) come via a Scottish Parliament briefing; the £270 million study was for the Institute of Economic Affairs.
+
+80. A minimum price of 50p per unit of alcohol started on 1 May 2018. It rose to 65p per unit on 30 September 2024. Source: Scottish Government, news release 'Minimum Unit Price rises', 30 September 2024; Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024 (1 May 2018 start). https://www.gov.scot/news/minimum-unit-price-rises/
+81. In November 2017 the UK Supreme Court unanimously ruled the policy lawful. It said a tax rise would hit all drinkers, while a minimum price targets cheap alcohol drunk by the heaviest drinkers. Source: UK Supreme Court, Scotch Whisky Association and others v The Lord Advocate [2017] UKSC 76, press summary, 15 November 2017. https://supremecourt.uk/uploads/uksc_2017_0025_press_summary_3ade488937.pdf
+82. Alcohol sales per adult fell by about 3% after minimum pricing began, mostly cheap cider and spirits from shops and supermarkets. Source: Public Health Scotland, MUP evaluation final report news release, 27 June 2023. https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health
+83. Compared with England, deaths wholly caused by alcohol were an estimated 13.4% lower (about 156 deaths a year) in the first 32 months, May 2018 to December 2020. The biggest falls were in the poorest 40% of areas. Source: Wyper et al., The Lancet, vol. 401, 2023 (Public Health Scotland and University of Glasgow), controlled interrupted time series study. https://pmc.ncbi.nlm.nih.gov/articles/PMC10154457
+84. There was little evidence that people dependent on alcohol drank less. Some on low incomes said they cut spending on food to keep buying alcohol. Source: Public Health Scotland, MUP evaluation final report news release, 27 June 2023; Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024. https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health
+85. Before the policy, modelling for the Scottish Government estimated retailers would gain about £125 million a year. A later study for the Institute of Economic Affairs put the gain at about £270 million over four years. Source: Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024, citing Sheffield modelling (2012) and an Institute of Economic Affairs study. https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417/changing-the-unit-price
+
+Resource facts to check too:
+
+86. Sky News, "Minimum alcohol unit price increases by 30% in Scotland", 2 min 5 s, about 32,301 views. https://www.youtube.com/watch?v=No5v1ccBVsM
+
+## Greece: austerity after 2010 (supporting, sourced 2026-12-17)
+
+Watch: Eurostat revises these series, so older versions show slightly different values (for example 27.5% unemployment or about 181% debt). The debt dip in 2012 was due to the private bondholder write-down.
+
+87. Real GDP in 2013 was about 27% below its 2008 level, and in 2016 it was still about 27% below. Source: Eurostat, GDP at market prices, chain linked volumes (2010), million euro, nama_10_gdp. Method: Eurostat API, Greece B1GQ CLV10_MEUR: 2008 = 247,276; 2013 = 180,522 (minus 27.0%); 2016 = 181,479 (minus 26.6%). Fetched Dec 2026 via https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=EL&unit=CLV10_MEUR&na_item=B1GQ&sinceTimePeriod=2007. https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table
+88. Unemployment peaked at 27.8% in 2013, up from 9.8% in 2009. Source: Eurostat, unemployment rate, annual, ages 15 to 74, % of labour force, une_rt_a. https://ec.europa.eu/eurostat/databrowser/view/une_rt_a/default/table
+89. The government deficit went from 15.4% of GDP in 2009 to a small surplus of 0.2% in 2016. Over the same years, government debt rose from 128.5% to 183.1% of GDP. Source: Eurostat, government deficit/surplus (B9) and consolidated gross debt (GD), general government, % of GDP, gov_10dd_edpt1. Method: Debt dipped in 2012 (164.1%) because private bondholders took a write-down (the PSI restructuring), then rose again. The 2013 deficit (13.6%) was swollen by one-off bank rescue costs.. https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table
+90. The IMF later found the 2010 programme assumed a fiscal multiplier of only 0.5; later versions assumed about twice that. Real GDP in 2012 was 17% below 2009, against a projected fall of 5.5%, and unemployment was 25%, against a projection of 15%. Source: IMF, Greece: Ex Post Evaluation of Exceptional Access under the 2010 Stand-By Arrangement, Country Report 13/156, May 2013. https://www.imf.org/external/pubs/ft/scr/2013/cr13156.pdf
+91. The same IMF report found the primary deficit was cut by 8 percentage points of GDP in 2010 to 2011, slightly above target, and counted strong fiscal consolidation as a success. Source: IMF, Country Report 13/156, May 2013, paragraph 23 and executive summary. https://www.imf.org/external/pubs/ft/scr/2013/cr13156.pdf
+
+Resource facts to check too:
+
+92. vlogbrothers (John Green), "The Greek Debt Crisis Explained in Four Minutes", 3 min 49 s, about 1,245,692 views. https://www.youtube.com/watch?v=mEVqeaFHsHE
+
+## Berlin: the rent cap (supporting, sourced 2026-12-17)
+
+Watch: the 1.3% a year rise and five-year length come from the Berlin tenants association, not the law text. Fewer adverts does not prove fewer homes.
+
+93. The cap came into force on 23 February 2020. Rents on flats built before 2014 were frozen at their 18 June 2019 level until the end of 2021, then could rise by up to 1.3% a year. The law was meant to last five years. Source: Federal Constitutional Court, press release 28/2021 (freeze date, start date, new build exemption); Berliner Mieterverein, rules of the rent cap law (end 2021 freeze, 1.3% a year, five years). https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html
+94. In the first year, advertised rents on capped flats fell by up to about 11% compared with uncapped flats, but the number of flats advertised for rent more than halved. Only about a quarter of adverts kept to the cap. Source: DIW Berlin, press release 24 February 2021, on Hahn, Kholodilin and Waltl, Discussion Paper 1928 (rental adverts, capped against uncapped flats). https://diw.de/de/diw_01.c.811428.de/berliner_mietendeckel__sinkende_preise__aber_auch_weniger_angebote.html
+95. Adverts for capped flats fell by up to 60% after the cap began and stayed low after it ended. By late 2021 they were about 70% below their mid 2017 level, while the 13 next largest German cities stayed roughly level. Source: ifo Institute, Arlia, Dolls, Fuest et al., ifo Schnelldienst 4/2022, 13 April 2022 (immowelt.de listings). https://www.ifo.de/DocDL/sd-2022-04-arlia-dolls-etal-mietendeckel-update.pdf
+96. The Federal Constitutional Court ruled the law void from the start (order of 25 March 2021, published 15 April 2021), because federal law already sets the rules on rents, leaving no room for a state law. Source: Federal Constitutional Court, press release 28/2021, order 2 BvF 1/20. https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html
+97. In April 2021 the Berlin Senate set up a 'Sicher-Wohnen-Hilfe' for tenants who could not afford back payments of 100 euros or more. The help had to be paid back within 12 months. Source: Berlin Senate, press release 26 April 2021. https://www.berlin.de/rbmskzl/aktuelles/pressemitteilungen/2021/pressemitteilung.1078953.php
+
+Resource facts to check too:
+
+98. Marginal Revolution University, "Price Ceilings: Rent Controls", 9 min 43 s, about 187,344 views. https://www.youtube.com/watch?v=hMkvmZK3AJ4
+
+## Google and Big Tech: market power (supporting, sourced 2026-12-17)
+
+Watch: the appeal in the US search case was undecided at December 2026 (one report says a hearing in January 2027). StatCounter counts page views, not queries.
+
+99. In August 2024 a US federal judge ruled that Google is a monopolist and broke US antitrust law to keep its monopoly in general search. He found it had 89.2% of US general search queries (94.9% on mobile) and paid more than $26 billion in 2021 to be the default search engine on phones and browsers. Source: US District Court for the District of Columbia, United States v. Google LLC, No. 20-cv-3010, Memorandum Opinion, 5 August 2024 (Document 1033). https://www.texasattorneygeneral.gov/sites/default/files/images/press/Google%20Search%20Engine%20Monopoly%20Ruling.pdf
+100. Worldwide, Google had 91.1% of search engine use in November 2026. Bing was next with 4.7%. Source: StatCounter Global Stats, Search engine market share worldwide, November 2026 (share of page views referred by search engines, not of queries). https://gs.statcounter.com/search-engine-market-share
+101. In September 2025 the court did not make Google sell Chrome or Android. It banned exclusive deals to make Google the default and ordered Google to share some search data with rivals. Google and the US government both appealed, and the appeal court had not ruled by December 2026. Source: US Department of Justice, press release 25-902, 2 September 2025 (remedies); Courthouse News, 29 July 2026 (appeal briefs). https://www.justice.gov/opa/pr/department-justice-wins-significant-remedies-against-google
+102. In 2018 the European Commission fined Google about 4.34 billion euros for abusing its dominance through Android. The EU General Court cut the fine to 4.125 billion euros, and the EU Court of Justice upheld that on 2 July 2026. Source: Court of Justice of the European Union, Press release 93/26, judgment in Case C-738/22 P, Google and Alphabet v Commission, 2 July 2026. https://curia.europa.eu/site/upload/docs/application/pdf/2026-07/cp260093en.pdf
+103. In 2025 Alphabet earned $402.8 billion in revenue, of which $294.7 billion (about 73%) came from advertising. Google Services made an operating profit of $139.4 billion on $342.7 billion of revenue, a margin of about 41%. Source: Alphabet Inc., Form 10-K for the year ended 31 December 2025, revenue by type and segment tables. Method: Advertising share = 294,691 / 402,836 = 73.2%. Margin = Google Services operating income 139,404 / Google Services revenue 342,721 = 40.7% (US$ millions). Figures seen in the filing's XBRL tables R32.htm and R42.htm in the same filing folder. https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+
+Resource facts to check too:
+
+104. CNBC, "Will The U.S. Break Up Google?", 13 min 8 s, about 640,832 views. https://www.youtube.com/watch?v=WaEdUjfs4xI
+
+## Turkey: cutting rates during high inflation (supporting, sourced 2026-12-17)
+
+Watch: 17.47 per dollar was near the low point; the lira recovered to about 13.3 by the end of December 2021. Some economists dispute TurkStat inflation figures.
+
+105. The central bank cut its policy rate (one-week repo rate) from 19% to 14% in four steps between 23 September and 16 December 2021. Annual CPI inflation was 19.6% in September 2021 and 36.1% by December 2021. Source: Central Bank of the Republic of Turkey (CBRT), MPC press releases 2021-42 and 2021-59; TurkStat CPI annual change, as published on the CBRT Consumer Prices page. https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2021-59
+106. The lira fell from 8.29 per US dollar on 1 September 2021 to 17.47 on 20 December 2021, losing about half its dollar value in under four months. Source: CBRT, indicative exchange rates, US dollar forex buying rate, 1 September 2021 and 20 December 2021 bulletins. Method: 8.2876 / 17.4731 = 0.474, so one lira bought about 47% as many dollars (a fall of about 53%). The 1 September figure is at https://www.tcmb.gov.tr/kurlar/202109/01092021.xml. The lira partly recovered to 13.33 by 31 December 2021 after a government deposit scheme was announced on 20 December. https://www.tcmb.gov.tr/kurlar/202112/20122021.xml
+107. Annual CPI inflation peaked at 85.51% in October 2022. The central bank still cut rates again, from 14% in August 2022 to 8.5% in February 2023. Source: TurkStat, CPI annual change (October 2022 release, via Ministry of Treasury and Finance and the CBRT Consumer Prices page); CBRT MPC press releases 2022-35 and 2023-10. https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Inflation+Data
+108. After a change of central bank governor, the policy rate was raised from 8.5% to 15% in June 2023 and reached 50% in March 2024. Inflation kept rising at first, peaking at 75.45% in May 2024, then fell to 44.4% by December 2024. Source: CBRT, MPC press releases 2023-22 (22 June 2023) and 2024-14 (21 March 2024); TurkStat CPI annual change, via the CBRT Consumer Prices page. https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2023-22
+109. By late 2026 the policy rate was 36% (held on 10 December 2026) and annual inflation was 30.1% (November 2026), still six times the 5% target. The lira kept falling more slowly, from 20.75 per dollar on 1 June 2023 to 51.19 on 16 December 2026. Source: CBRT, MPC press release 2026-53; TurkStat CPI annual change via the CBRT Consumer Prices page; CBRT indicative exchange rates, US dollar forex buying rate. Method: Exchange rates from https://www.tcmb.gov.tr/kurlar/202306/01062023.xml (20.7529) and https://www.tcmb.gov.tr/kurlar/202612/16122026.xml (51.1883). https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2026-53
+
+Resource facts to check too:
+
+110. TLDR News Global, "Why Turkey's Currency Just Collapsed: The Lira Economic Crisis - TLDR News", 8 min 54 s, about 801,880 views. https://www.youtube.com/watch?v=H7zr5Z-sAdc
+111. TLDR News Global, "Why Turkey’s Economic Crisis is Still Getting Worse", 8 min 51 s, about 1,000,285 views. https://www.youtube.com/watch?v=kS-O3IX88s8
+
+## United States: the American Rescue Plan (supporting, sourced 2026-12-17)
+
+Watch: $1.84 trillion is the CBO deficit estimate, not the popular $1.9 trillion. March 2021 unemployment was first published as 6.0% and revised to 6.1%. The 0.3 and 3 point inflation estimates measure different things.
+
+112. Signed into law on 11 March 2021. The Congressional Budget Office estimated it would add about $1.84 trillion to the federal deficit over 2021 to 2031, about $1.16 trillion of it in the 2021 fiscal year. Source: Congressional Budget Office, Estimated Budgetary Effects of H.R. 1319, American Rescue Plan Act of 2021, as passed by the Senate, 10 March 2021 (signing date: Congressional Research Service, R46680). Method: CBO table, effect on the deficit: $1,844,112 million for 2021 to 2031; $1,163,526 million for fiscal year 2021. The House passed the Senate version unchanged. https://www.cbo.gov/publication/57056
+113. It included payments of $1,400 per eligible person ($2,800 for married couples), plus $1,400 per eligible dependant. Source: Congressional Research Service, The American Rescue Plan Act of 2021 (ARPA; H.R. 1319): Tax Provisions, R46680. https://www.everycrsreport.com/reports/R46680.html
+114. The Federal Reserve had cut its policy rate to a range of 0 to 0.25% on 15 March 2020 and kept it there until 16 March 2022. Source: Federal Reserve Board, FOMC statements, 15 March 2020 and 16 March 2022. https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm
+115. Unemployment was 6.1% in March 2021 and fell to 3.5% by July 2022, back to its February 2020 level (3.5%). Source: US Bureau of Labor Statistics, unemployment rate, seasonally adjusted (LNS14000000, via FRED UNRATE). Method: Current revised monthly values. The rate first published for March 2021 was 6.0%; revisions moved it to 6.1%. https://fred.stlouisfed.org/series/UNRATE
+116. Consumer prices rose 9.1% in the 12 months to June 2022, the largest 12 month rise since November 1981. Source: US Bureau of Labor Statistics, CPI for All Urban Consumers (CPI-U), not seasonally adjusted, The Economics Daily, 18 July 2022. https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm
+117. Estimates of the inflation effect differ. San Francisco Fed economists estimated in October 2021 that the Rescue Plan would add about 0.3 percentage points to core inflation in 2021. A later San Francisco Fed study (March 2022) estimated that all US pandemic fiscal support together raised inflation by about 3 percentage points by the end of 2021. Source: Federal Reserve Bank of San Francisco, Economic Letter 2021-27 (Barnichon, Oliveira and Shapiro, core PCE inflation); Economic Letter 2022-07 (Jordà, Liu, Nechio and Rivera-Reyes, core CPI). https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/03/why-is-us-inflation-higher-than-in-other-countries/
+
+Resource facts to check too:
+
+118. The Wall Street Journal, "Stimulus Checks Alone May Not Spur Inflation. Here's What Could | WSJ", 6 min 52 s, about 94,677 views. https://www.youtube.com/watch?v=xKNf106zqq8
+
+## US and China: the tariff war (supporting, sourced 2026-12-17)
+
+Watch: the 2025 to 2026 tariff timeline is fast moving and is not in the figures; the case covers 2018 to 2020 plus deficits to 2025. The Fajgelbaum study covers all 2018 US tariffs, not only those on China.
+
+119. Under the Phase One deal of December 2019, the US kept 25% tariffs on about $250 billion of Chinese imports a year and 7.5% tariffs on about $120 billion. Source: Office of the US Trade Representative, press release 'United States and China Reach Phase One Trade Agreement', 13 December 2019. https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/united-states-and-china-reach
+120. US soybean exports to China fell from $12.2 billion in 2017 to $3.1 billion in 2018, the year China put tariffs on US soybeans. They were $8.0 billion in 2019. Source: US Department of Agriculture, Foreign Agricultural Service, Soybeans 2019 Export Highlights. https://www.fas.usda.gov/soybeans-2019-export-highlights
+121. The US Department of Agriculture paid farmers about $23 billion under its Market Facilitation Program for 2018 and 2019, to offset lost export sales caused by trade disruptions. Source: US Government Accountability Office, GAO-22-104259, USDA Market Facilitation Program, 2022. https://gao.gov/products/gao-22-104259
+122. Prices of imports hit by the 2018 US tariffs did not fall, so US buyers paid the full tariff. Losses to US consumers and firms that buy imports were about $51 billion (0.27% of GDP). After counting tariff revenue and gains to US producers, the net loss was about $7.2 billion (0.04% of GDP). Source: Fajgelbaum, Goldberg, Kennedy and Khandelwal, 'The Return to Protectionism', Quarterly Journal of Economics 135(1), 2020 (NBER Working Paper 25638). https://www.nber.org/papers/w25638
+123. The US goods trade deficit with China fell from $418 billion in 2018 to $203 billion in 2025. Over the same years the total US goods deficit grew from $870 billion to $1,235 billion, and the current account deficit from $419 billion to $1,177 billion. Source: US Census Bureau, Trade in Goods with China (c5700) and with World (c0004); BEA, 2026 Annual Update of the US International Economic Accounts, Table A, balance on current account. Method: Read off annual totals. China: 2018 -418,232.9, 2025 -202,674.1 ($ million, not seasonally adjusted). World goods (https://www.census.gov/foreign-trade/balance/c0004.html): 2018 -870,358.4, 2025 -1,234,619.1 (seasonally adjusted). Current account (https://apps.bea.gov/scb/issues/2026/07-july/0726-annual-international-economic-accounts.htm): 2018 -419.4bn, 2025 -1,177.1bn (revised July 2026). https://www.census.gov/foreign-trade/balance/c5700.html
+
+Resource facts to check too:
+
+124. The Economist, "America v China: why the trade war won't end soon", 9 min 18 s, about 1,809,410 views. https://www.youtube.com/watch?v=ErwIlvQ_RVk
+125. Bloomberg Originals, "What Economists Got Wrong on Tariffs", 8 min 46 s, about 356,266 views. https://www.youtube.com/watch?v=dn7sWfDo3go
