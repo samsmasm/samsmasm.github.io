@@ -77,6 +77,16 @@ Order within a status is the order shown.
 - functional: Paste checkin/firestore.rules into the Firebase console (newest marker dilemmaLibrary); until then rooms, share codes, sending and All strategies fail. Then open Teacher > All strategies and press "Use this account", and test host.html and play.html live with a few devices.
 - features: Add to /find and an index (ask first); animation polish after the first lesson; clearer grudge readback wording; "Repeat my last move" on "When they defect"; 1% slip step; Look back more than 3 rounds in Spot a pattern
 
+## Hunt
+- status: needs-work
+- area: work
+- folder: hunt
+- url: /hunt/teach.html
+- summary: Photo scavenger hunt: upload photos with hidden words and clues, teams find each spot and type the word, live leaderboard.
+- last: 2026-12-17 built: teacher page (room + PIN, photo upload with on-phone shrinking, words, clues, leaderboard, QR), student page (team name, grid, check words, win screen).
+- functional: Paste checkin/firestore.rules into the coldwar-d8109 Firebase console (newest marker huntRooms); until then creating a room fails.
+- features: Try it with a class; hints that unlock after a while; photos in a set order or random per team
+
 ## Lineup
 - status: needs-work
 - area: work

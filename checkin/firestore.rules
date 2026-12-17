@@ -471,5 +471,112 @@ service cloud.firestore {
         && grizDeckOk(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
     }
+
+    // ---- Hunt (/hunt): photo scavenger hunt. Everyone is an anonymous account.
+    // A room's teacher proves the PIN by naming its key (sha256 of room and PIN),
+    // which exists only as a huntKeys doc nobody can read or list. Naming it
+    // writes huntOwners/{room}__{uid}, and owners may edit the room. Answers sit
+    // in secret/answers (owners only); each photo carries a hash of its answer
+    // so a phone can check a word without seeing it. Teams can only read their
+    // own team doc. Marker: huntRooms.
+    function huntOwner(room) {
+      let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
+      let k = get(p).data.key;
+      return signedIn() && exists(p)
+        && exists(/databases/$(database)/documents/huntKeys/$(k))
+        && get(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
+    }
+    function huntOwnerAfter(room) {
+      let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
+      let k = getAfter(p).data.key;
+      return signedIn() && existsAfter(p)
+        && existsAfter(/databases/$(database)/documents/huntKeys/$(k))
+        && getAfter(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
+    }
+    function huntRoomOk(d) {
+      return d.keys().hasOnly(['title', 'order', 'createdAt'])
+        && d.title is string && d.title.size() <= 80
+        && d.order is list && d.order.size() <= 60;
+    }
+    function huntTeamOk(d) {
+      return d.keys().hasOnly(['name', 'words', 'joinedAt', 'updatedAt', 'doneAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 30
+        && d.words is map && d.words.size() <= 60
+        && d.updatedAt == request.time;
+    }
+
+    match /huntKeys/{key} {
+      allow read: if false;
+      allow create: if signedIn()
+        && key.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['room', 'createdAt'])
+        && request.resource.data.room is string
+        && request.resource.data.room.matches('^[a-z0-9-]{2,40}$')
+        && !exists(/databases/$(database)/documents/huntRooms/$(request.resource.data.room))
+        && existsAfter(/databases/$(database)/documents/huntRooms/$(request.resource.data.room));
+      allow update: if false;
+      allow delete: if huntOwner(resource.data.room);
+    }
+
+    match /huntOwners/{id} {
+      allow get: if signedIn() && resource.data.uid == uid();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['room', 'uid', 'key'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.room is string
+        && id == request.resource.data.room + '__' + uid()
+        && request.resource.data.key is string
+        && request.resource.data.key.matches('^[0-9a-f]{64}$')
+        && existsAfter(/databases/$(database)/documents/huntKeys/$(request.resource.data.key))
+        && getAfter(/databases/$(database)/documents/huntKeys/$(request.resource.data.key)).data.room == request.resource.data.room;
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+
+    match /huntRooms/{room} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if room.matches('^[a-z0-9-]{2,40}$')
+        && huntOwnerAfter(room) && huntRoomOk(request.resource.data);
+      allow update: if huntOwner(room) && huntRoomOk(request.resource.data);
+      allow delete: if huntOwner(room);
+
+      match /photos/{pid} {
+        allow read: if signedIn();
+        allow create, update: if huntOwner(room)
+          && pid.matches('^[A-Za-z0-9]{6,24}$')
+          && request.resource.data.keys().hasOnly(['img', 'clue', 'hash', 'n'])
+          && request.resource.data.img is string
+          && request.resource.data.img.size() <= 950000
+          && request.resource.data.clue is string
+          && request.resource.data.clue.size() <= 600
+          && request.resource.data.hash is string
+          && request.resource.data.hash.size() <= 64;
+        allow delete: if huntOwner(room);
+      }
+
+      match /secret/{sid} {
+        allow read, delete: if huntOwner(room);
+        allow create: if sid == 'answers' && huntOwnerAfter(room);
+        allow update: if sid == 'answers' && huntOwner(room);
+      }
+
+      match /teams/{tid} {
+        allow get: if signedIn() && (tid == uid() || huntOwner(room));
+        allow list: if huntOwner(room);
+        allow create: if signedIn() && tid == uid()
+          && exists(/databases/$(database)/documents/huntRooms/$(room))
+          && huntTeamOk(request.resource.data)
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.doneAt == null;
+        allow update: if signedIn() && tid == uid()
+          && huntTeamOk(request.resource.data)
+          && request.resource.data.joinedAt == resource.data.joinedAt
+          && (request.resource.data.doneAt == null
+              || request.resource.data.doneAt == request.time
+              || request.resource.data.doneAt == resource.data.doneAt);
+        allow delete: if signedIn() && (tid == uid() || huntOwner(room));
+      }
+    }
   }
 }

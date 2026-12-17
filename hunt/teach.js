@@ -1,0 +1,470 @@
+// Hunt - the teacher page. teach.html#room opens a room.
+import {
+  db, ready, norm, cleanRoom, answerHash, pinKey, esc, randomId, studentLink, minutes, clock,
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
+  serverTimestamp, arrayUnion, arrayRemove, deleteField
+} from './hunt.js?v=20261217-142145';
+
+const $ = id => document.getElementById(id);
+const SECTIONS = ['loading', 'gate', 'pin', 'room'];
+const MAX_PHOTOS = 60;
+const RECENT = 'hunt-rooms';
+
+let room = '';
+let user = null;
+let pinMode = 'open';
+let answers = {};            // pid -> word (owner only)
+let order = [];
+const photos = new Map();    // pid -> photo doc
+const teams = new Map();     // uid -> team doc
+const cards = new Map();     // pid -> card element
+const timers = {};
+const saved = new Set();     // pids saved since this page opened
+let unsubs = [];
+
+const roomRef = () => doc(db, 'huntRooms', room);
+const photoRef = pid => doc(db, 'huntRooms', room, 'photos', pid);
+const secretRef = () => doc(db, 'huntRooms', room, 'secret', 'answers');
+const ownerRef = () => doc(db, 'huntOwners', room + '__' + user.uid);
+
+function show(id) {
+  for (const s of SECTIONS) $(s).hidden = s !== id;
+  $('otherRoom').hidden = id !== 'room';
+}
+
+function recent() {
+  try { return JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch { return []; }
+}
+function remember(r, keep = true) {
+  try {
+    const list = recent().filter(x => x !== r);
+    if (keep) list.unshift(r);
+    localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 8)));
+  } catch { /* private mode */ }
+}
+
+// ---------- getting in ----------
+async function start() {
+  unsubs.forEach(u => u()); unsubs = [];
+  photos.clear(); teams.clear(); cards.clear(); answers = {}; order = [];
+  $('phList').innerHTML = ''; $('board').innerHTML = ''; $('progress').innerHTML = '';
+
+  room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
+  if (!room) {
+    $('roomSub').textContent = 'Teacher';
+    const r = recent();
+    $('recent').innerHTML = r.length
+      ? '<span class="label">Your hunts on this phone</span><div class="row">' +
+        r.map(x => `<a class="btn secondary" href="#${esc(x)}">${esc(x)}</a>`).join('') + '</div>'
+      : '';
+    show('gate');
+    return;
+  }
+  $('roomSub').textContent = 'Teacher: ' + room;
+  document.title = 'Hunt teacher: ' + room;
+  show('loading');
+
+  try {
+    user = await ready;
+    const snap = await getDoc(roomRef());
+    if (!snap.exists()) { pinMode = 'create'; showPin(); return; }
+    // Owners are the only ones who can read the answers.
+    const sec = await getDoc(secretRef()).catch(() => null);
+    if (sec && sec.exists()) { answers = sec.data().answers || {}; enter(); return; }
+    pinMode = 'open'; showPin();
+  } catch (e) {
+    console.error(e);
+    $('loading').hidden = false;
+    $('loading').innerHTML = '<div class="msg bad">Could not reach the hunt. Check the wifi and reload.</div>';
+  }
+}
+
+function showPin() {
+  const create = pinMode === 'create';
+  $('pinTitle').textContent = (create ? 'Create ' : 'Open ') + '"' + room + '"';
+  $('pinHelp').textContent = create
+    ? 'Choose a PIN of at least 4 characters. You need it to open this hunt on another phone. Students never see it.'
+    : 'This hunt already exists. Type its PIN to open it on this phone.';
+  $('pinGo').textContent = create ? 'Create hunt' : 'Open hunt';
+  $('pinInput').value = '';
+  $('pinMsg').innerHTML = '';
+  show('pin');
+  $('pinInput').focus();
+}
+
+async function pinSubmit() {
+  const pin = $('pinInput').value.trim();
+  if (pin.length < 4) { $('pinMsg').innerHTML = '<div class="msg bad">Use at least 4 characters.</div>'; return; }
+  $('pinGo').disabled = true;
+  $('pinMsg').innerHTML = '';
+  const key = await pinKey(room, pin);
+  try {
+    if (pinMode === 'create') {
+      const b = writeBatch(db);
+      b.set(doc(db, 'huntKeys', key), { room, createdAt: serverTimestamp() });
+      b.set(ownerRef(), { room, uid: user.uid, key });
+      b.set(roomRef(), { title: room, order: [], createdAt: serverTimestamp() });
+      b.set(secretRef(), { answers: {} });
+      await b.commit();
+      answers = {};
+    } else {
+      await setDoc(ownerRef(), { room, uid: user.uid, key });
+      const sec = await getDoc(secretRef());
+      answers = (sec.exists() && sec.data().answers) || {};
+    }
+    enter();
+  } catch (e) {
+    console.error(e);
+    $('pinMsg').innerHTML = pinMode === 'create'
+      ? '<div class="msg bad">Could not create it. Someone may have just taken that name. Go back and try again.</div>'
+      : '<div class="msg bad">Wrong PIN.</div>';
+  }
+  $('pinGo').disabled = false;
+}
+
+// ---------- the room ----------
+function enter() {
+  remember(room);
+  show('room');
+  const url = studentLink(room);
+  $('link').textContent = url.replace(/^https?:\/\//, '');
+  $('openLink').href = url;
+  $('shareLink').hidden = !navigator.share;
+  drawQr($('qr'), url);
+
+  unsubs.push(onSnapshot(roomRef(), s => {
+    if (!s.exists()) return;
+    order = s.data().order || [];
+    renderPhotos(); renderBoard();
+  }));
+  unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'photos'), qs => {
+    qs.docChanges().forEach(ch => {
+      if (ch.type === 'removed') photos.delete(ch.doc.id);
+      else photos.set(ch.doc.id, ch.doc.data());
+    });
+    renderPhotos(); renderBoard();
+  }));
+  unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'teams'), qs => {
+    qs.docChanges().forEach(ch => {
+      if (ch.type === 'removed') teams.delete(ch.doc.id);
+      else teams.set(ch.doc.id, ch.doc.data());
+    });
+    renderBoard();
+  }));
+}
+
+function drawQr(el, url) {
+  if (!window.qrcode) { el.hidden = true; return; }
+  const q = window.qrcode(0, 'M');
+  q.addData(url); q.make();
+  el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+
+function livePhotos() {
+  return order.filter(pid => photos.has(pid));
+}
+
+// ---------- photos ----------
+function makeCard(pid) {
+  const el = document.createElement('div');
+  el.className = 'ph';
+  el.dataset.pid = pid;
+  el.innerHTML = `
+    <div class="thumb">
+      <img alt="">
+      <span class="num"></span>
+      <div class="tools">
+        <button class="secondary" data-act="up" aria-label="Move up">&uarr;</button>
+        <button class="secondary" data-act="down" aria-label="Move down">&darr;</button>
+      </div>
+      <div class="tools"><button class="danger" data-act="del">Delete</button></div>
+    </div>
+    <div class="fields">
+      <div>
+        <label class="label">Hidden word</label>
+        <input class="w" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="The word they must find">
+      </div>
+      <div>
+        <label class="label">Clue or instruction (optional)</label>
+        <textarea class="c" rows="2" maxlength="600" placeholder="e.g. Look at the sign above this spot. What is its third word?"></textarea>
+      </div>
+      <div class="state"></div>
+    </div>`;
+  el.querySelector('.w').value = answers[pid] || '';
+  el.querySelector('.c').value = (photos.get(pid) || {}).clue || '';
+  el.querySelector('.w').addEventListener('input', () => queueSave(pid));
+  el.querySelector('.c').addEventListener('input', () => queueSave(pid));
+  return el;
+}
+
+function renderPhotos() {
+  const list = livePhotos();
+  const box = $('phList');
+  for (const [pid, el] of cards) if (!list.includes(pid)) { el.remove(); cards.delete(pid); }
+  list.forEach((pid, i) => {
+    let el = cards.get(pid);
+    if (!el) { el = makeCard(pid); cards.set(pid, el); }
+    const img = el.querySelector('img');
+    if (img.getAttribute('src') !== photos.get(pid).img) img.src = photos.get(pid).img;
+    el.querySelector('.num').textContent = i + 1;
+    el.querySelector('[data-act=up]').disabled = i === 0;
+    el.querySelector('[data-act=down]').disabled = i === list.length - 1;
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    markCard(pid);
+  });
+  $('photoCount').textContent = list.length ? '(' + list.length + ')' : '';
+  const missing = list.filter(pid => !norm(answers[pid])).length;
+  $('warn').innerHTML = missing
+    ? `<div class="msg bad">${missing === 1 ? '1 photo has' : missing + ' photos have'} no hidden word yet. Teams cannot finish until every photo has one.</div>`
+    : '';
+}
+
+function markCard(pid, text) {
+  const el = cards.get(pid);
+  if (!el) return;
+  const st = el.querySelector('.state');
+  const hasWord = !!norm(el.querySelector('.w').value);
+  el.classList.toggle('missing', !hasWord);
+  if (text) { st.textContent = text; st.className = 'state'; return; }
+  if (timers[pid]) return;
+  st.textContent = hasWord ? (saved.has(pid) ? 'Saved' : '') : 'Needs a hidden word';
+  st.className = 'state' + (hasWord ? '' : ' warn');
+}
+
+function queueSave(pid) {
+  clearTimeout(timers[pid]);
+  markCard(pid, 'Saving...');
+  timers[pid] = setTimeout(() => save(pid), 700);
+}
+
+async function save(pid) {
+  const el = cards.get(pid);
+  if (!el) return;
+  const word = el.querySelector('.w').value.replace(/\s+/g, ' ').trim();
+  const clue = el.querySelector('.c').value.slice(0, 600);
+  try {
+    const hash = norm(word) ? await answerHash(room, pid, word) : '';
+    await updateDoc(photoRef(pid), { clue, hash });
+    await updateDoc(secretRef(), { ['answers.' + pid]: word });
+    answers[pid] = word;
+    delete timers[pid];
+    saved.add(pid);
+    renderPhotos(); renderBoard();
+  } catch (e) {
+    console.error(e);
+    delete timers[pid];
+    markCard(pid, 'Not saved. Check the wifi and type again.');
+  }
+}
+
+$('phList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const pid = b.closest('.ph').dataset.pid;
+  const list = livePhotos();
+  const i = list.indexOf(pid);
+  if (b.dataset.act === 'up' || b.dataset.act === 'down') {
+    const j = b.dataset.act === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    order = list; renderPhotos();
+    await updateDoc(roomRef(), { order: list }).catch(console.error);
+  }
+  if (b.dataset.act === 'del') {
+    if (!confirm('Delete photo ' + (i + 1) + '?')) return;
+    try {
+      await updateDoc(roomRef(), { order: arrayRemove(pid) });
+      await deleteDoc(photoRef(pid));
+      await updateDoc(secretRef(), { ['answers.' + pid]: deleteField() });
+      delete answers[pid];
+    } catch (err) { console.error(err); alert('Could not delete it. Check the wifi.'); }
+  }
+});
+
+// Shrink a photo on the phone: at most 1280px on the long side, JPEG, under ~650 KB.
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    let max = 1280, q = 0.72, data = '';
+    for (let tries = 0; tries < 8; tries++) {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      data = c.toDataURL('image/jpeg', q);
+      if (data.length < 650000) return data;
+      if (q > 0.55) q -= 0.08; else max = Math.round(max * 0.8);
+    }
+    if (data.length < 900000) return data;
+    throw new Error('Photo still too big after shrinking');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function addFiles(files) {
+  const list = [...files].filter(f => !f.type || f.type.startsWith('image/'));
+  if (!list.length) return;
+  const room0 = room;
+  let added = 0, failed = 0;
+  for (let k = 0; k < list.length; k++) {
+    if (room !== room0) return;
+    if (livePhotos().length >= MAX_PHOTOS) { failed += list.length - k; break; }
+    $('progress').innerHTML = `<div class="msg ok">Adding photo ${k + 1} of ${list.length}...</div>`;
+    try {
+      const img = await shrink(list[k]);
+      const pid = randomId(10);
+      await setDoc(photoRef(pid), { img, clue: '', hash: '', n: Date.now() });
+      await updateDoc(roomRef(), { order: arrayUnion(pid) });
+      added++;
+    } catch (e) {
+      console.error(e);
+      failed++;
+    }
+  }
+  $('progress').innerHTML =
+    (added ? `<div class="msg ok">Added ${added} photo${added === 1 ? '' : 's'}. Now type the hidden word for each one.</div>` : '') +
+    (failed ? `<div class="msg bad">${failed} photo${failed === 1 ? '' : 's'} could not be added${livePhotos().length >= MAX_PHOTOS ? ` (the limit is ${MAX_PHOTOS})` : ''}. Try again, or use a different photo.</div>` : '');
+}
+
+$('files').addEventListener('change', e => {
+  addFiles(e.target.files);
+  e.target.value = '';
+});
+
+// ---------- leaderboard ----------
+function ms(ts) { return ts && ts.toMillis ? ts.toMillis() : null; }
+
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m + ' min ago';
+}
+
+function renderBoard() {
+  const live = livePhotos();
+  const n = live.length;
+  const rows = [...teams.entries()].map(([id, t]) => {
+    const words = t.words || {};
+    const marks = live.map(pid => {
+      const w = norm(words[pid]);
+      const a = norm(answers[pid]);
+      return w && a && w === a ? 'y' : (w ? 'w' : '');
+    });
+    const got = marks.filter(m => m === 'y').length;
+    const done = n > 0 && got === n;
+    const last = ms(t.updatedAt) || ms(t.joinedAt) || Date.now();
+    const finish = done ? (ms(t.doneAt) || last) : null;
+    return { id, t, marks, got, done, last, finish };
+  });
+  rows.sort((a, b) =>
+    (b.got - a.got) ||
+    (a.done && b.done ? a.finish - b.finish : 0) ||
+    (a.last - b.last));
+
+  $('teamCount').textContent = rows.length ? '(' + rows.length + ')' : '';
+  $('boardNote').textContent = rows.length
+    ? 'Live. Teams are ranked by words found, then by who got there first.'
+    : 'No teams yet. Teams appear here as soon as they name themselves.';
+
+  $('board').innerHTML = rows.map((r, i) => {
+    const joined = ms(r.t.joinedAt);
+    const when = r.done
+      ? `Finished ${clock(new Date(r.finish))}${joined ? ', took ' + minutes(r.finish - joined) : ''}`
+      : (r.got ? 'Last find ' + ago(r.last) : (joined ? 'Joined ' + clock(new Date(joined)) : ''));
+    return `<li class="${i === 0 && r.got ? 'first ' : ''}${r.done ? 'done' : ''}">
+      <span class="rank">${i + 1}</span>
+      <span class="tname">${r.done ? '&#10003; ' : ''}${esc(r.t.name)}</span>
+      <span class="score">${r.got} / ${n}</span>
+      <div class="bar${r.done ? ' done' : ''}"><span style="width:${n ? 100 * r.got / n : 0}%"></span></div>
+      <div class="dots">${r.marks.map((m, k) => `<i class="${m}" title="Photo ${k + 1}">${k + 1}</i>`).join('')}</div>
+      <span class="when">${when}</span>
+      <button class="quiet x" data-team="${esc(r.id)}">Remove</button>
+    </li>`;
+  }).join('');
+}
+setInterval(() => { if (!$('room').hidden) renderBoard(); }, 30000);
+
+$('board').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-team]');
+  if (!b) return;
+  const t = teams.get(b.dataset.team);
+  if (!confirm('Remove team "' + (t ? t.name : '') + '"? Their progress is lost.')) return;
+  await deleteDoc(doc(db, 'huntRooms', room, 'teams', b.dataset.team)).catch(console.error);
+});
+
+// ---------- more ----------
+$('clearTeams').onclick = async () => {
+  if (!confirm('Clear all ' + teams.size + ' teams and their progress?')) return;
+  try {
+    const qs = await getDocs(collection(db, 'huntRooms', room, 'teams'));
+    await Promise.all(qs.docs.map(d => deleteDoc(d.ref)));
+  } catch (e) { console.error(e); alert('Could not clear them all. Check the wifi and try again.'); }
+};
+
+$('deleteRoom').onclick = async () => {
+  const typed = prompt('This deletes the hunt for good. Type the room name to confirm: ' + room);
+  if (cleanRoom(typed) !== room) return;
+  const r = room;
+  try {
+    unsubs.forEach(u => u()); unsubs = [];
+    const own = await getDoc(ownerRef());
+    const key = own.exists() ? own.data().key : null;
+    for (const sub of ['photos', 'teams']) {
+      const qs = await getDocs(collection(db, 'huntRooms', r, sub));
+      for (const d of qs.docs) await deleteDoc(d.ref);
+    }
+    await deleteDoc(secretRef());
+    await deleteDoc(roomRef());
+    if (key) await deleteDoc(doc(db, 'huntKeys', key));
+    await deleteDoc(ownerRef());
+    remember(r, false);
+    location.hash = '';
+  } catch (e) {
+    console.error(e);
+    alert('Could not delete everything. Reload and try again.');
+  }
+};
+
+// ---------- events ----------
+$('gateRoom').addEventListener('input', () => {
+  const r = cleanRoom($('gateRoom').value);
+  $('gatePreview').textContent = r ? 'Student link: unisam.nz/hunt/#' + r : '';
+});
+$('gateGo').onclick = () => {
+  const r = cleanRoom($('gateRoom').value);
+  if (r.length < 2) { $('gateRoom').focus(); return; }
+  location.hash = r;
+};
+$('gateRoom').addEventListener('keydown', e => { if (e.key === 'Enter') $('gateGo').click(); });
+$('pinGo').onclick = pinSubmit;
+$('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') pinSubmit(); });
+$('pinBack').onclick = () => { location.hash = ''; };
+
+$('copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText(studentLink(room)); $('copyLink').textContent = 'Copied'; }
+  catch { prompt('Copy this link', studentLink(room)); }
+  setTimeout(() => { $('copyLink').textContent = 'Copy'; }, 1500);
+};
+$('shareLink').onclick = () => navigator.share({ title: 'Hunt', url: studentLink(room) }).catch(() => {});
+$('qr').onclick = () => {
+  drawQr($('qrBigCode'), studentLink(room));
+  $('qrBigLink').textContent = 'unisam.nz/hunt/#' + room;
+  $('qrBig').hidden = false;
+};
+$('qrBig').onclick = () => { $('qrBig').hidden = true; };
+
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+});
+
+addEventListener('hashchange', start);
+start();

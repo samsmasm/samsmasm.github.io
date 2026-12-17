@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hunt</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e2a4a">
+<link rel="icon" href="../geocornsmall.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261217-142145">
+</head>
+<body>
+<header class="mast">
+  <img src="../geocornsmall.png" alt="">
+  <div>
+    <div class="word">Hunt</div>
+    <div class="sub" id="roomSub">Photo scavenger hunt</div>
+  </div>
+</header>
+
+<main>
+  <div id="loading" class="muted">Loading...</div>
+
+  <!-- No room in the link -->
+  <section id="join" hidden>
+    <div class="card stack">
+      <h2>Join a hunt</h2>
+      <p class="muted">Type the room name your teacher gave you.</p>
+      <input id="joinRoom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Room name">
+      <button class="big" id="joinGo">Join</button>
+    </div>
+    <p class="small muted">Teacher? <a href="teach.html">Make or open a hunt</a></p>
+  </section>
+
+  <!-- Room not found -->
+  <section id="nope" hidden>
+    <div class="card">
+      <h2>No hunt called <span id="nopeName"></span></h2>
+      <p class="muted">Check the link or the spelling with your teacher.</p>
+      <button class="secondary" id="nopeBack">Try another name</button>
+    </div>
+  </section>
+
+  <!-- Team name -->
+  <section id="naming" hidden>
+    <div class="card stack">
+      <h2>Name your team</h2>
+      <p class="muted">Your teacher will see this name on the leaderboard. Use one phone per team.</p>
+      <input id="teamName" maxlength="30" autocomplete="off" placeholder="Team name">
+      <div id="nameMsg"></div>
+      <button class="big" id="teamGo">Start hunting</button>
+    </div>
+  </section>
+
+  <!-- The hunt -->
+  <section id="game" hidden>
+    <div class="teamhead"><span class="name" id="teamLabel"></span><span class="count" id="countLabel"></span></div>
+    <div class="bar" id="bar"><span style="width:0"></span></div>
+    <p class="small muted" style="margin-top:.6rem">Tap a photo. Find that spot in school, look for the hidden word, and type it in.</p>
+    <div class="grid" id="grid"></div>
+    <p class="small muted" id="emptyNote" hidden style="margin-top:1rem">No photos yet. Wait for your teacher to add them.</p>
+  </section>
+</main>
+
+<!-- One photo -->
+<div class="viewer" id="viewer" hidden>
+  <div class="top">
+    <button id="vBack" aria-label="Back to all photos">Back</button>
+    <span class="t" id="vTitle"></span>
+    <button id="vPrev" aria-label="Previous photo">&lsaquo;</button>
+    <button id="vNext" aria-label="Next photo">&rsaquo;</button>
+  </div>
+  <div class="photo" id="vPhoto"><img id="vImg" alt=""></div>
+  <div class="body">
+    <div class="clue" id="vClue" hidden></div>
+    <div id="vAsk">
+      <label class="label" for="vWord">The hidden word</label>
+      <form class="row" id="vForm" autocomplete="off">
+        <input class="grow" id="vWord" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word">
+        <button id="vCheck">Check</button>
+      </form>
+    </div>
+    <div id="vMsg"></div>
+    <p class="small muted">Tap the photo to see it bigger.</p>
+  </div>
+</div>
+
+<!-- Winner -->
+<div class="win" id="win" hidden>
+  <canvas id="confetti"></canvas>
+  <h1>You win!</h1>
+  <div class="team" id="winTeam"></div>
+  <div class="meta" id="winMeta"></div>
+  <div class="words" id="winWords"></div>
+  <div class="show">Show this screen to your teacher</div>
+  <button id="winBack">Back to the photos</button>
+</div>
+
+<script type="module" src="student.js?v=20261217-142145"></script>
+</body>
+</html>

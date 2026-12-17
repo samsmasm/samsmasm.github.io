@@ -51,6 +51,9 @@ The GitHub Pages repo for **unisam.nz** — a teacher-built site for IB students
   dilemma/                ← The Long Game: repeated prisoner's dilemma tournament (Grade 9+). Strategies are JSON read by a
                              fixed interpreter (builder or copy-paste AI prompt), round robin, replay, CSV. Firestore dilemmaRooms in
                              coldwar-d8109; rules at the end of checkin/firestore.rules. Class mode (host.html projector page with top 8 knockout, play.html My strategies + share codes) needs no sign-in. Read its CLAUDE.md; run test/run.sh + stamp.py.
+  hunt/                   ← Hunt: photo scavenger hunt. Teacher uploads photos (shrunk on the phone) with hidden words and clues,
+                             teams play at /hunt/#room, live leaderboard on teach.html. Firestore huntRooms in coldwar-d8109;
+                             rules at the end of checkin/firestore.rules. Read its CLAUDE.md; run stamp.py before committing.
   bmgrind/                ← bmgrind (was ibgrind): IB BM exam practice (class code + name). Public: index.html, app.html, css/, js/ only.
                              The case bank, tools, specs and Worker are PRIVATE (excluded + blocked by hooks); bank is served
                              by the Cloudflare Worker ibgrind-api at /bmgrind/api/*. Read bmgrind/CLAUDE.md first (local only).

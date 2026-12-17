@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hunt: teacher</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e2a4a">
+<link rel="icon" href="../geocornsmall.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261217-142145">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<header class="mast">
+  <img src="../geocornsmall.png" alt="">
+  <div>
+    <div class="word">Hunt</div>
+    <div class="sub" id="roomSub">Teacher</div>
+  </div>
+  <div class="right"><a href="teach.html" id="otherRoom" hidden>Other room</a></div>
+</header>
+
+<main>
+  <div id="loading" class="muted" hidden>Loading...</div>
+
+  <!-- Pick a room -->
+  <section id="gate" hidden>
+    <div class="card stack">
+      <h2>Make or open a hunt</h2>
+      <p class="muted">Pick a room name. Students join at unisam.nz/hunt/#name, so keep it short.</p>
+      <input id="gateRoom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. g9-hunt">
+      <div class="small muted" id="gatePreview"></div>
+      <button class="big" id="gateGo">Continue</button>
+    </div>
+    <div id="recent"></div>
+  </section>
+
+  <!-- PIN -->
+  <section id="pin" hidden>
+    <div class="card stack">
+      <h2 id="pinTitle"></h2>
+      <p class="muted" id="pinHelp"></p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <div id="pinMsg"></div>
+      <button class="big" id="pinGo"></button>
+      <button class="quiet" id="pinBack">Pick a different name</button>
+    </div>
+  </section>
+
+  <!-- The room -->
+  <section id="room" hidden>
+    <div class="card share">
+      <div>
+        <span class="label">Student link</span>
+        <div class="link" id="link"></div>
+        <div class="row" style="margin-top:.6rem">
+          <button class="secondary" id="copyLink">Copy</button>
+          <button class="secondary" id="shareLink" hidden>Share</button>
+          <a class="btn secondary" id="openLink" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+      <button class="qr" id="qr" aria-label="Show the QR code large" style="padding:4px"></button>
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="photos" class="on">Photos <span id="photoCount"></span></button>
+      <button data-tab="board">Leaderboard <span id="teamCount"></span></button>
+      <button data-tab="more">More</button>
+    </nav>
+
+    <div data-pane="photos">
+      <label class="addbox">
+        <input type="file" id="files" accept="image/*" multiple>
+        + Add photos
+        <span class="small muted">Choose as many as you like. They are shrunk on this phone before uploading.</span>
+      </label>
+      <div id="progress"></div>
+      <div id="warn"></div>
+      <div id="phList"></div>
+    </div>
+
+    <div data-pane="board" hidden>
+      <p class="small muted" id="boardNote"></p>
+      <ol class="board" id="board"></ol>
+    </div>
+
+    <div data-pane="more" hidden>
+      <div class="card stack">
+        <h2>Run it again</h2>
+        <p class="muted">Clears every team and their progress. The photos and words stay.</p>
+        <button class="danger" id="clearTeams">Clear all teams</button>
+      </div>
+      <div class="card stack">
+        <h2>Delete this hunt</h2>
+        <p class="muted">Removes the photos, words and teams for good, and frees the room name.</p>
+        <button class="danger" id="deleteRoom">Delete hunt</button>
+      </div>
+      <div class="card stack">
+        <h2>This phone</h2>
+        <p class="muted">This phone opens the room without the PIN. On another phone, open teach.html and type the room name and PIN.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Big QR -->
+<div class="viewer" id="qrBig" hidden style="align-items:center;justify-content:center;background:#fff;cursor:pointer">
+  <div id="qrBigCode" style="width:min(80vw,80vh)"></div>
+  <div class="link" id="qrBigLink" style="font-family:var(--head);font-size:1.6rem;margin-top:1rem;text-align:center"></div>
+  <p class="muted">Tap to close</p>
+</div>
+
+<script type="module" src="teach.js?v=20261217-142145"></script>
+</body>
+</html>
