@@ -165,20 +165,22 @@ window.CASEBANK = {
         "Faster growth followed and poverty fell, but gains were uneven"
       ],
       data: [
-        { t: "Foreign exchange reserves fell to about $1.1 billion by June 1991, enough for only about two weeks of imports",
-          src: "Central Bank of Sri Lanka, Lessons from India, 2024", url: "https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/statistics/otherpub/information_series_note_20240419_economioc_reforms_lessons_from_india_e.pdf" },
-        { t: "India pledged 47 tonnes of gold to the Bank of England and Bank of Japan to borrow about $600 million",
-          src: "Central Bank of Sri Lanka, Lessons from India, 2024", url: "https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/statistics/otherpub/information_series_note_20240419_economioc_reforms_lessons_from_india_e.pdf" },
-        { t: "Rupee devalued in two steps on 1 and 3 July 1991, about 18% in total against the US dollar",
+        { t: "By the end of December 1990, foreign exchange reserves covered only about 3 weeks of imports",
+          src: "Reserve Bank of India, Report on Foreign Exchange Reserves, 2008", url: "https://rbi.org.in/scripts/PublicationsView.aspx?id=10286" },
+        { t: "In July 1991 the Reserve Bank of India pledged 46.91 tonnes of gold with the Bank of England and the Bank of Japan for a loan of $405 million, repaid by November 1991",
+          src: "Ministry of Finance, Rajya Sabha answer 858, July 2021", url: "https://sansad.in/getFile/annex/254/AU858.pdf?source=pqars" },
+        { t: "Rupee devalued in two steps on 1 and 3 July 1991. By the RBI's measure the rupee lost about 18% of its value against the US dollar",
           src: "Reserve Bank of India, history 1991 to 2000", url: "https://www.rbi.org.in/History/Brief_Chro1991to2000.html" },
         { t: "Top import tariff was 355% in 1990 to 1991, cut to 85% by 1993 to 1994 and 50% by 1995 to 1996",
           src: "Panagariya, India's Trade Reform, India Policy Forum 2004", url: "https://www.brookings.edu/wp-content/uploads/2016/07/2004_panagariya.pdf" },
-        { t: "Real GDP growth averaged about 6.4% a year from 1992 to 2019, up from about 5.7% in the 1980s. It was 1.1% in 1991",
-          src: "World Bank, GDP growth (annual %)", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=IN" },
-        { t: "Share of people living on under $3 a day fell from 47.5% in 1993 to 27.1% in 2011",
-          src: "World Bank, poverty headcount at $3.00 a day (2021 PPP)", url: "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=IN" },
-        { t: "Top 1% share of national income was 6.1% in 1982 and 10.5% in 1990, then rose to 22.6% in 2022",
-          src: "World Inequality Lab, Bharti, Chancel, Piketty and Somanchi 2024", url: "https://wid.world/document/income-and-wealth-inequality-in-india-1922-2023-the-rise-of-the-billionaire-raj-world-inequality-lab-working-paper-2024-09/" }
+        /* Simple means of the World Bank yearly series: 1980 to 1990 inclusive (11 years) and 1992 to 2019 inclusive (28 years),
+           stopping before the 2020 Covid fall. Calendar years, so they differ slightly from RBI's fiscal-year figures (5.6% for 1980-81 to 1990-91). */
+        { t: "Real GDP growth averaged about 6.4% a year from 1992 to 2019, against about 5.7% from 1980 to 1990. It was 1.1% in 1991",
+          src: "World Bank, GDP growth (annual %), indicator NY.GDP.MKTP.KD.ZG", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=IN" },
+        { t: "Share of people below the World Bank poverty line ($3.00 a day at 2021 PPP prices) fell from 47.5% in 1993 to 27.1% in 2011",
+          src: "World Bank, poverty headcount ratio at $3.00 a day (2021 PPP), indicator SI.POV.DDAY", url: "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=IN" },
+        { t: "Top 1% share of pre-tax income was 6.1% in 1982, 10.5% in 1990 and 22.6% in 2022. The rise started before 1991",
+          src: "World Inequality Lab working paper 2024/09, Bharti, Chancel, Piketty and Somanchi", url: "https://wid.world/document/income-and-wealth-inequality-in-india-1922-2023-the-rise-of-the-billionaire-raj-world-inequality-lab-working-paper-2024-09/" }
       ],
       serves: [
         { topic: "supply-market",     role: "success", angle: "Delicensing and openness lifted growth and productivity" },
@@ -192,7 +194,7 @@ window.CASEBANK = {
         { topic: "ca-deficit",        role: "limit",   angle: "A large external deficit and low reserves forced a crisis" },
         { topic: "exchange-fall",     role: "success", angle: "Devaluation helped restore external balance alongside reform" },
         { topic: "inequality",        role: "limit",   angle: "High growth did not reduce inequality evenly" },
-        { topic: "growth-objectives", role: "limit",   angle: "Rapid growth coincided with widening inequality" }
+        { topic: "growth-objectives", role: "limit",   angle: "Rapid growth came with a rising top income share, a trend that began in the 1980s" }
       ],
       resources: [
         { type: "video", title: "From Licence Raj to liberalisation", url: "https://www.youtube.com/watch?v=cn1dgR1qqhE",

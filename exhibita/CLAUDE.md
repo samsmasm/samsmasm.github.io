@@ -23,6 +23,8 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 ## Content rules
 
 - Every figure needs a source before `verified` can be true: `{ t, src, url }`, where src is a short citation ("World Bank, GDP growth (annual %)") and url links to it. Prefer official sources (central banks, World Bank, IMF, government). Figures on unverified cases were written from general knowledge and are unchecked
+- Cite the primary source where one exists (RBI, government, World Bank), not a secondary report of it. Name the series and its basis (PPP year, income concept), and record how any figure you calculate was worked out in a comment next to it
+- Correlation is not cause: word figures so they do not claim a policy caused a trend unless the source says so
 - Fix a figure to what the source says, even if it weakens the case (India's growth was already about 5.7% in the 1980s, and inequality was rising before 1991)
 - Short plain student-facing bullets, no em or en dashes
 - Practice questions are IB style, never pasted IB paper text
