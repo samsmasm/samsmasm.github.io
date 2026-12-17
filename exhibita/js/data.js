@@ -11,7 +11,7 @@ window.CASEBANK = {
     title: "Exhibit A",
     subtitle: "Real-world examples for Paper 1 part (b)",
     version: "0.1-draft",
-    updated: "2026-11-13"
+    updated: "2026-12-17"
   },
 
   roles: {
@@ -154,21 +154,31 @@ window.CASEBANK = {
       }
     },
     {
-      id: "india-1991", tier: "anchor", level: "both", verified: false,
+      id: "india-1991", tier: "anchor", level: "both", verified: true,
       title: "India: the 1991 crisis and liberalisation",
       place: "India", period: "1991 to today",
       what: [
         "Closed, licence-heavy economy with high import barriers before 1991",
-        "Balance of payments crisis in 1991: reserves almost gone, IMF support",
+        "Balance of payments crisis in 1991: reserves almost gone, gold pledged abroad, IMF support",
         "Rupee devalued and industrial licensing largely abolished",
         "Tariffs and foreign investment rules loosened",
-        "Faster growth followed, but gains were uneven"
+        "Faster growth followed and poverty fell, but gains were uneven"
       ],
       data: [
-        { t: "Foreign exchange reserves covered only a few weeks of imports in 1991", src: "" },
-        { t: "Rupee devalued by about 18 to 19% in July 1991", src: "" },
-        { t: "Peak import tariffs were above 300% before reform and fell sharply in the 1990s", src: "" },
-        { t: "GDP growth averaged roughly 6% or more in the decades after", src: "" }
+        { t: "Foreign exchange reserves fell to about $1.1 billion by June 1991, enough for only about two weeks of imports",
+          src: "Central Bank of Sri Lanka, Lessons from India, 2024", url: "https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/statistics/otherpub/information_series_note_20240419_economioc_reforms_lessons_from_india_e.pdf" },
+        { t: "India pledged 47 tonnes of gold to the Bank of England and Bank of Japan to borrow about $600 million",
+          src: "Central Bank of Sri Lanka, Lessons from India, 2024", url: "https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/statistics/otherpub/information_series_note_20240419_economioc_reforms_lessons_from_india_e.pdf" },
+        { t: "Rupee devalued in two steps on 1 and 3 July 1991, about 18% in total against the US dollar",
+          src: "Reserve Bank of India, history 1991 to 2000", url: "https://www.rbi.org.in/History/Brief_Chro1991to2000.html" },
+        { t: "Top import tariff was 355% in 1990 to 1991, cut to 85% by 1993 to 1994 and 50% by 1995 to 1996",
+          src: "Panagariya, India's Trade Reform, India Policy Forum 2004", url: "https://www.brookings.edu/wp-content/uploads/2016/07/2004_panagariya.pdf" },
+        { t: "Real GDP growth averaged about 6.4% a year from 1992 to 2019, up from about 5.7% in the 1980s. It was 1.1% in 1991",
+          src: "World Bank, GDP growth (annual %)", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=IN" },
+        { t: "Share of people living on under $3 a day fell from 47.5% in 1993 to 27.1% in 2011",
+          src: "World Bank, poverty headcount at $3.00 a day (2021 PPP)", url: "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=IN" },
+        { t: "Top 1% share of national income was 6.1% in 1982 and 10.5% in 1990, then rose to 22.6% in 2022",
+          src: "World Inequality Lab, Bharti, Chancel, Piketty and Somanchi 2024", url: "https://wid.world/document/income-and-wealth-inequality-in-india-1922-2023-the-rise-of-the-billionaire-raj-world-inequality-lab-working-paper-2024-09/" }
       ],
       serves: [
         { topic: "supply-market",     role: "success", angle: "Delicensing and openness lifted growth and productivity" },
@@ -184,7 +194,20 @@ window.CASEBANK = {
         { topic: "inequality",        role: "limit",   angle: "High growth did not reduce inequality evenly" },
         { topic: "growth-objectives", role: "limit",   angle: "Rapid growth coincided with widening inequality" }
       ],
-      resources: [],
+      resources: [
+        { type: "video", title: "From Licence Raj to liberalisation", url: "https://www.youtube.com/watch?v=cn1dgR1qqhE",
+          note: "CNBC International, 3 min. Start here: life under the licence system and what changed in 1991" },
+        { type: "video", title: "India's reforms of the 1990s", url: "https://www.youtube.com/watch?v=4yrX7kXrVLA",
+          note: "Marginal Revolution University, 5 min. What exactly was reformed and what the payoff was" },
+        { type: "video", title: "India: The Next Economic Superpower", url: "https://www.youtube.com/watch?v=P0O8jrbB6xg",
+          note: "Economics Explained, 15 min. Longer and very popular: India's growth story before and after 1991" },
+        { type: "article", title: "How India averted crisis and liberalized its economy", url: "https://artsandculture.google.com/story/how-india-averted-crisis-and-liberalized-its-economy/2gURxpnXavp7Xg",
+          note: "Google Arts and Culture, 5 min read. Illustrated story of the crisis and reforms. It is mostly the success side" },
+        { type: "article", title: "Is Modi's India more unequal than under British rule?", url: "https://www.aljazeera.com/economy/2024/4/29/is-modis-india-more-unequal-than-under-british-rule",
+          note: "Al Jazeera, 2024. The other side: how the gains were shared. Use it for evaluation" },
+        { type: "data", title: "India GDP growth since 1961", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=IN",
+          note: "World Bank. Find the 1991 dip, then compare growth before and after" }
+      ],
       check: {
         q: "What caused the 1991 crisis, and how did the response mix short-run and long-run measures?",
         a: "A large current account deficit and falling reserves. Short run: devaluation and an IMF loan. Long run: liberalising trade, licensing and investment rules."
