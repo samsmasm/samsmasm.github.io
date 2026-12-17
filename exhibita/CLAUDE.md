@@ -2,7 +2,7 @@
 
 Real-world examples for IB Economics Paper 1 part (b). Students tick off examples and topic coverage fills in. Static, no build step.
 
-Status (2026-12-17): provisional draft. Unlinked and noindex until Sam approves. India 1991 is the sourced pilot (verified, resources added, awaiting Sam's review); the other 13 cases are unchecked.
+Status (2026-12-17): provisional draft. Unlinked and noindex until Sam approves. All six anchor cases are sourced and verified (India 1991 was the pilot Sam approved; the other five follow it). The 8 supporting cases are unchecked.
 
 ## Files
 
@@ -35,9 +35,9 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 
 Work case by case: one round of research sources the figures and finds the resources.
 
-1. Pilot India 1991 end to end. Done, awaiting Sam's review
-2. Sam reviews the pilot (pitch, number of resources, page). Fix the template before repeating it
-3. Source the other five anchors the same way: Japan deflation, UK/US 2022 inflation, Singapore, Bangladesh garments, Botswana vs Nigeria
+1. Pilot India 1991 end to end. Done
+2. Sam reviews the pilot. Done: sources and the 15 min video approved
+3. Source the other five anchors the same way. Done 2026-12-17, awaiting Sam's review
 4. Write a short `overview` (one or two paragraphs) for each anchor, after it is sourced. Deliberately middle band: what happened and the core idea, no evaluation or specific figures. End by naming what a top-band answer would add and which resource to go to. Add the rules here before writing them
 5. Source the 8 supporting cases (lighter resource lists, often 1 or 2 items)
 6. Fill gaps: a case for common access resources, a success case for monetary policy against deflation or recession, maybe a second market power case
