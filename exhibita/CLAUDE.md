@@ -2,7 +2,7 @@
 
 Real-world examples for IB Economics Paper 1 part (b). Students tick off examples and topic coverage fills in. Static, no build step.
 
-Status (2026-12-17): provisional draft. Unlinked and noindex until Sam approves. All 14 cases are sourced and verified (India 1991 was the pilot; anchors have about 6 resources, supporting cases 3). Anchors have overviews; supporting cases do not yet.
+Status (2026-12-17): provisional draft. Unlinked and noindex until Sam approves. All 17 cases are sourced and verified (14 original plus 3 gap fillers: fishing quotas, the Fed after 2008, NZ supermarkets) (India 1991 was the pilot; anchors have about 6 resources, supporting cases 3). Anchors have overviews; supporting cases do not yet.
 
 ## Files
 
@@ -50,7 +50,7 @@ Work case by case: one round of research sources the figures and finds the resou
 3. Source the other five anchors the same way. Done 2026-12-17, awaiting Sam's review
 4. Write a short `overview` for each anchor (rules above). Done 2026-12-17 for all six, awaiting Sam's review
 5. Source the 8 supporting cases (lighter resource lists). Done 2026-12-17, awaiting Sam's review
-6. Fill gaps: a case for common access resources, a success case for monetary policy against deflation or recession, maybe a second market power case
+6. Fill gaps. Done 2026-12-17: fisheries-quotas (common access resources), fed-2008-qe (monetary policy success), nz-supermarkets (HL market power). Every topic now has a case
 7. Housekeeping: data.js says 22 topics but there are 20; keep this status line current
 8. Sam's final read, then remove noindex, link from /econ and push
 

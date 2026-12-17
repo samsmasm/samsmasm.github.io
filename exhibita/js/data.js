@@ -763,6 +763,152 @@ window.CASEBANK = {
         q: "Who gains and who loses from a tariff, and why does retaliation matter?",
         a: "Domestic producers and the government gain. Consumers and importing firms lose. Retaliation cuts export sales, so the net effect on the economy can be negative."
       }
+    },
+    /* ---------------- GAP FILLERS (added 2026-12-17) ---------------- */
+    {
+      id: "fisheries-quotas", tier: "supporting", level: "both", verified: true,
+      title: "Fisheries: the Newfoundland cod collapse and New Zealand's fishing quotas",
+      place: "Canada (Newfoundland and Labrador) and New Zealand", period: "1986 to 2025",
+      what: [
+        "Northern cod off Newfoundland was overfished for decades; catch limits were set too high on over-optimistic stock estimates",
+        "In July 1992 Canada banned northern cod fishing; tens of thousands lost work and the ban lasted 32 years",
+        "In 1986 New Zealand set a total catch limit for each fish stock and gave fishers tradable shares of it (individual transferable quotas)",
+        "Most assessed New Zealand stocks are now above official limits, but quota has become concentrated in a few large owners",
+        "A 2016 study estimated far more fish were caught than reported, partly through dumping; the government and industry disputed it"
+      ],
+      data: [
+        { t: "On 2 July 1992 Canada announced a two year moratorium on northern cod fishing. About 19,000 fishers and fish plant workers were directly affected",
+          src: "Library of Parliament (Canada), Background Paper BP-313E 'The Northern Cod Crisis', October 1992", url: "https://publications.gc.ca/Collection-R/LoPBdP/BP/bp313-e.htm" },
+        { t: "The spawning stock of northern cod fell from about 1.6 million tonnes in the early 1960s to between 72,000 and 110,000 tonnes in 1992. Causes given include catch limits set above sustainable levels, weak stock estimates and foreign overfishing, as well as cold water",
+          src: "Library of Parliament (Canada), Background Paper BP-313E 'The Northern Cod Crisis', October 1992", url: "https://publications.gc.ca/Collection-R/LoPBdP/BP/bp313-e.htm" },
+        { t: "Overall about 30,000 people in Newfoundland and Labrador lost their work, about 12% of the province's labour force. The province's population fell by about 10% in the ten years after the moratorium",
+          src: "Newfoundland and Labrador Heritage Web Site (Memorial University), 'Economic Impacts of the Cod Moratorium'", url: "https://www.heritage.nf.ca/articles/economy/moratorium-impacts.php" },
+        { t: "New Zealand's Quota Management System began in 1986. It now covers 98 species or species groups split into 642 stocks. Each stock has a yearly catch limit, and quota owners get a matching yearly right to catch, which they can trade",
+          src: "Ministry for Primary Industries (Fisheries New Zealand), 'Quota Management System'", url: "https://www.mpi.govt.nz/fishing-aquaculture/fisheries-management/quota-management-system" },
+        { t: "In 2025, 130 of the 149 stocks with a known status (87.2%) were above the soft limit, the level below which a stock counts as overfished. These stocks gave 97.0% of the landings of assessed stocks by weight. Most of the 642 stocks have no formal assessment",
+          src: "Ministry for Primary Industries (Fisheries New Zealand), 'How we assess fish stocks', 2025 stock status update", url: "https://www.mpi.govt.nz/fishing-aquaculture/fisheries-management/fish-stock-status/" },
+        { t: "The number of inshore quota owners fell from 1,749 at the first allocation to 963 by 1998. In 1998 the ten largest owners held about 90% of mid-depth quota and 92% of deep-water quota",
+          src: "FAO, Connor, 'Changes in fleet capacity and ownership of harvesting rights in New Zealand fisheries', in Case Studies on the Effects of Transferable Fishing Rights (Table 6)", url: "https://www.fao.org/4/y2498e/y2498e0e.htm" },
+        { t: "In the 1992 Treaty of Waitangi fisheries settlement the Crown paid NZ$150 million, used to buy half of the fishing company Sealords, and promised Maori 20% of quota for any new species added to the system. In return Maori commercial fishing claims were ended",
+          src: "New Zealand Government, Fisheries Deed of Settlement, 23 September 1992 (clauses 1.1.17, 2.1.3, 3.2, 5.1)", url: "https://www.govt.nz/assets/Documents/OTS/Fisheries-settlement/Fisheries-Deed-of-Settlement-23-Sept-1992.pdf" },
+        { t: "A 2016 University of Auckland and Sea Around Us study estimated New Zealand's total marine catch from 1950 to 2010 at 38.1 million tonnes, about 2.7 times the 14 million tonnes reported. Since 1986 it put the catch at about 2.1 times reported, mostly unreported commercial catch and dumped fish. The Ministry, NIWA and the industry said its methods were flawed",
+          src: "Simmons et al., 'Reconstruction of marine fisheries catches for New Zealand (1950 to 2010)', University of Auckland / Sea Around Us working paper, 2016; criticism reported by the Science Media Centre NZ, 24 May 2016", url: "https://researchspace.auckland.ac.nz/handle/2292/29190" }
+      ],
+      serves: [
+        { topic: "cars", role: "limit", angle: "Canada's northern cod: catch limits set too high on a shared stock, collapse and a 32 year ban" },
+        { topic: "cars", role: "success", angle: "New Zealand's tradable quotas: a catch cap with ownership; most assessed stocks above limits" },
+        { topic: "cars", role: "limit", angle: "Quotas concentrated ownership and may encourage dumping and misreporting; many stocks unassessed" }
+      ],
+      resources: [
+        { type: "video", title: "The Tragedy of the Commons", url: "https://www.youtube.com/watch?v=bs2P0wRod8U",
+          note: "Marginal Revolution University, 11 min. Start here: why open fisheries get overfished and how tradable quotas (ITQs) give fishers a reason to conserve" },
+        { type: "video", title: "How N.L. lost much more than a fishing industry: Reflecting on the cod moratorium, 30 years later", url: "https://www.youtube.com/watch?v=M9VYRnB7mdg",
+          note: "CBC News NL, 4 min. The human cost of the 1992 cod collapse, told by people who lived through it" },
+        { type: "article", title: "New Zealand Fishery Catch Estimated at 2.7 times More Than Reported", url: "https://ecomagazine.com/news/policy/new-zealand-fishery-catch-estimated-at-2-7-times-more-than-reported/",
+          note: "Environmental Coastal and Offshore (ECO) magazine, May 2016, short read. The other side: the study arguing New Zealand's quota system encourages dumping and misreporting" },
+        { type: "data", title: "How we assess fish stocks", url: "https://www.mpi.govt.nz/fishing-aquaculture/fisheries-management/fish-stock-status/",
+          note: "Fisheries New Zealand (Ministry for Primary Industries). Official yearly stock status: share of assessed stocks above and below the limits" }
+      ],
+      check: {
+        q: "Using a real-world example, evaluate the use of tradable quotas to prevent the overuse of common access resources. [15]",
+        a: "Fish in open seas are rivalrous and non-excludable, so each fisher overfishes, as when Canada's northern cod collapsed and a 1992 ban left about 30,000 people out of work. New Zealand's 1986 quota system caps the total catch and gives owners a tradable, lasting share, so they gain from conserving the stock, and in 2025 about 87% of stocks with a known status were above the overfished limit. But quotas only work if the cap is set well and catches are monitored: ownership has concentrated in a few large firms, many stocks are unassessed, and a 2016 study (disputed by the government) suggested heavy dumping and misreporting."
+      }
+    },
+    {
+      id: "fed-2008-qe", tier: "supporting", level: "both", verified: true,
+      title: "US Federal Reserve after 2008: zero rates and quantitative easing",
+      place: "United States", period: "2008 to 2015",
+      what: [
+        "After the 2008 financial crisis the Federal Reserve cut its policy rate to a range of 0 to 0.25% in December 2008",
+        "With rates unable to fall further, it bought trillions of dollars of government bonds and mortgage-backed securities (quantitative easing, QE) in three main rounds",
+        "Consumer prices fell for several months in 2009, but the US avoided lasting deflation",
+        "Unemployment peaked at 10% in October 2009 and fell slowly; rates stayed near zero until December 2015",
+        "Critics argue QE pushed up share and house prices, which mostly benefit wealthier households"
+      ],
+      data: [
+        { t: "On 16 December 2008 the Federal Reserve set a target range for the federal funds rate of 0 to 0.25%. It first raised it, to 0.25 to 0.5%, on 16 December 2015",
+          src: "Federal Reserve Board, FOMC statements, 16 December 2008 and 16 December 2015", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081216b.htm" },
+        { t: "QE came in rounds: up to $1.25 trillion of mortgage-backed securities and $300 billion of Treasury bonds announced in March 2009; a further $600 billion of Treasury bonds in November 2010; $40 billion a month of mortgage-backed securities from September 2012. Purchases ended in October 2014",
+          src: "Federal Reserve Board, FOMC statements, 18 March 2009, 3 November 2010, 13 September 2012 and 29 October 2014", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20101103a.htm" },
+        /* Last weekly value of each quarter: $892.7 billion (end June 2008), $4,497.7 billion (end December 2014). Part of the early jump (to $2.2 trillion by end 2008) was emergency lending, not QE */
+        { t: "The Federal Reserve's total assets grew from about $0.9 trillion in June 2008 to about $4.5 trillion at the end of 2014",
+          src: "Federal Reserve Board, H.4.1 Factors Affecting Reserve Balances, total assets (WALCL, via FRED)", url: "https://fred.stlouisfed.org/series/WALCL" },
+        /* Return above zero: CPIAUCSL November 2009 (217.234) against November 2008 (213.153), about +1.9%; October 2009 was about -0.2% */
+        { t: "Consumer prices fell 2.1% in the 12 months to July 2009, as energy prices fell 28.1% from their July 2008 peak. Prices excluding food and energy still rose 1.5%. The 12 month rate was back above zero by November 2009",
+          src: "US Bureau of Labor Statistics, Consumer Price Index news release, July 2009 (CPI-U, not seasonally adjusted); return above zero from CPI-U seasonally adjusted (CPIAUCSL, via FRED)", url: "https://stats.bls.gov/news.release/archives/cpi_08142009.htm" },
+        { t: "Unemployment peaked at 10.0% in October 2009, was still 9.0% or above throughout 2010 and most of 2011, and fell to 5.0% by December 2015",
+          src: "US Bureau of Labor Statistics, unemployment rate, seasonally adjusted (LNS14000000, via FRED UNRATE)", url: "https://fred.stlouisfed.org/series/UNRATE" },
+        { t: "New York Fed economists found the purchases led to meaningful and long-lasting falls in longer-term interest rates, including on bonds the Fed did not buy",
+          src: "Gagnon, Raskin, Remache and Sack, Large-Scale Asset Purchases by the Federal Reserve: Did They Work?, Federal Reserve Bank of New York Staff Report 441, March 2010", url: "https://www.newyorkfed.org/research/staff_reports/sr441.html" },
+        { t: "A New York Fed model study of 2009 to 2015 found QE and forward guidance gave gains to households across the wealth distribution: the poorest gained mainly through lower unemployment, while higher profits and share prices benefited the richest most",
+          src: "Donggyu Lee, Quantitative Easing and Inequality, Federal Reserve Bank of New York Staff Report 1108", url: "https://www.newyorkfed.org/research/staff_reports/sr1108" }
+      ],
+      serves: [
+        { topic: "monetary-deflation", role: "success", angle: "Zero rates and QE lowered long-term interest rates; prices fell only briefly in 2009 and lasting deflation was avoided" },
+        { topic: "monetary-deflation", role: "limit", angle: "Recovery was slow: unemployment stayed above 9% into late 2011, rates sat at zero for seven years and inflation ran below the 2% target" },
+        { topic: "inequality", role: "limit", angle: "QE works partly by raising share and house prices, which mostly benefit wealthier households; researchers disagree on the overall effect" }
+      ],
+      resources: [
+        { type: "video", title: "How the Federal Reserve Works: After the Great Recession", url: "https://www.youtube.com/watch?v=dTivWJvGYtI",
+          note: "Marginal Revolution University, 7 min, 2018. Start here: what QE and the Fed's other new tools after 2008 were and how they work" },
+        { type: "video", title: "Kevin Warsh, Don Kohn on quantitative easing and inequality", url: "https://www.youtube.com/watch?v=AggsvII90eQ",
+          note: "Brookings Institution, 3 min, 2015. Two former Fed officials disagree on whether QE widened inequality" },
+        { type: "article", title: "Monetary policy and inequality", url: "https://www.brookings.edu/articles/monetary-policy-and-inequality/",
+          note: "Brookings, Ben Bernanke, June 2015, 8 min read. The Fed chair who ran QE sets out the inequality critique and answers it: use it to weigh both sides" },
+        { type: "data", title: "Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level (WALCL)", url: "https://fred.stlouisfed.org/series/WALCL",
+          note: "FRED (St. Louis Fed), Federal Reserve H.4.1 data. Interactive chart: see the balance sheet jump in 2008 and climb through each QE round" }
+      ],
+      check: {
+        q: "Using a real-world example, evaluate the effectiveness of monetary policy in preventing deflation during a recession.",
+        a: "After 2008 the Federal Reserve cut rates to 0 to 0.25% and used QE, growing its balance sheet from about $0.9 trillion to $4.5 trillion, which lowered long-term interest rates. Prices fell only briefly in 2009 and the US avoided lasting deflation, unlike Japan. However, recovery was slow, with unemployment above 9% into late 2011 and inflation below target for years, and higher asset prices may have benefited wealthier households most."
+      }
+    },
+    {
+      id: "nz-supermarkets", tier: "supporting", level: "HL", verified: true,
+      title: "New Zealand supermarkets: a duopoly",
+      place: "New Zealand", period: "2020 to today",
+      what: [
+        "Two firms, Woolworths NZ and Foodstuffs (Pak'nSave, New World, Four Square), sell most of the country's groceries",
+        "In 2022 the Commerce Commission found competition was not working well: profits looked high and rivals struggled to find sites and wholesale supply",
+        "The government banned restrictive land covenants, passed the Grocery Industry Competition Act 2023, appointed a Grocery Commissioner and made big stores show unit prices",
+        "By 2026 the big two still had over 80% of the market, no big new chain had arrived, and splitting Foodstuffs became an election promise"
+      ],
+      data: [
+        { t: "The Commerce Commission's 2022 market study found that most yearly estimates of the two major retailers' combined share of grocery sales were between 80% and 90%",
+          src: "MBIE, Regulatory Impact Statement on the Commerce Commission's grocery market study recommendations, May 2022, para 40 (reporting the Commission's final report of 8 March 2022)", url: "https://www.regulation.govt.nz/assets/RIS-Documents/ria-mbie-grcc-may22.pdf" },
+        /* Per day figure: $365m / 365 days = $1.0m; $430m / 365 = $1.18m */
+        { t: "From 2015 to 2019 the three major grocery retailers earned returns on capital of about 12.7% to 13.1% a year, against a normal return of about 5.5%. With normal returns, their profits would have been $365 million to $430 million a year lower (roughly $1 million a day)",
+          src: "MBIE, Regulatory Impact Statement, May 2022, paras 19 and 21 (Commerce Commission estimates of return on average capital employed and WACC)", url: "https://www.regulation.govt.nz/assets/RIS-Documents/ria-mbie-grcc-may22.pdf" },
+        { t: "The Commission found about 90 restrictive land covenants and over 100 lease exclusivity covenants that kept rival supermarkets off sites. A law in force from 30 June 2022 treats such covenants held by the big retailers as anti-competitive, and by August 2023 93 land and 26 lease covenants had been removed",
+          src: "MBIE, Regulatory Impact Statement, May 2022, para 79; Commerce (Grocery Sector Covenants) Amendment Act 2022, s 28A; Commerce Commission, Annual Grocery Report 2024, Executive Summary, 4 September 2024", url: "https://legislation.govt.nz/act/public/2022/35/en/latest/" },
+        { t: "The Grocery Industry Competition Act 2023 (assent 26 June 2023) aims to promote competition 'for the long-term benefit of consumers'. Pierre van Heerden became the first Grocery Commissioner on 13 July 2023, and stores of 1,000 square metres or more had to show unit prices from 31 August 2024",
+          src: "Grocery Industry Competition Act 2023, s 3; Commerce Commission, Grocery regulation page; Consumer Information Standards (Unit Pricing for Grocery Products) Regulations 2023", url: "https://legislation.govt.nz/act/public/2023/31/en/latest/" },
+        { t: "Food prices were 12.5% higher in April 2023 than a year earlier",
+          src: "Stats NZ, Food price index, April 2023 (annual change)", url: "https://www.stats.govt.nz/news/annual-food-prices-increase-12-5-percent/" },
+        { t: "In October 2024 the Commerce Commission refused to let Foodstuffs North Island and Foodstuffs South Island merge, as it could not rule out a substantial lessening of competition",
+          src: "Commerce Commission, media release, 1 October 2024", url: "https://www.comcom.govt.nz/news-and-media/news-and-events/2024/commerce-commission-declines-clearance-for-the-proposed-foodstuffs-merger/" },
+        { t: "In 2025 the major retailers still had 82% of grocery sales and the national HHI was 3,585. The Commission said competition 'remains weak, with only very early signs of potential change'",
+          src: "Commerce Commission, Annual Grocery Report 2025, 2 June 2026 (HHI = Herfindahl-Hirschman Index of market concentration)", url: "https://www.comcom.govt.nz/assets/Uploads/Annual-Grocery-Report-2025-2-June-2026.pdf" }
+      ],
+      serves: [
+        { topic: "market-power", role: "success", angle: "Regulators can chip away at barriers: covenant ban, supply code, unit pricing and a blocked merger" },
+        { topic: "market-power", role: "limit", angle: "Duopoly with high barriers (land, wholesale supply) keeps abnormal profit; reforms slow to bite" },
+        { topic: "market-power", role: "alt", angle: "Break up Foodstuffs? Possible lower prices against lost economies of scale" }
+      ],
+      resources: [
+        { type: "video", title: "The Commerce Commission releases long-awaited report addressing supermarket 'duopoly' | Newshub", url: "https://www.youtube.com/watch?v=ZCQC5R3kWzI",
+          note: "Newshub, 4 min. Start here: what the 2022 market study found and recommended" },
+        { type: "video", title: "Supermarket boss hits back at 'populist' grocery break-up policies", url: "https://www.youtube.com/watch?v=PMqrrSPzMXw",
+          note: "TVNZ Q+A with Jack Tame, 15 min, October 2026. The other side: a supermarket boss argues against breaking up the big chains" },
+        { type: "article", title: "Why New Zealand can't get a third supermarket chain", url: "https://thespinoff.co.nz/politics/28-04-2026/why-new-zealand-cant-get-a-third-supermarket-chain",
+          note: "The Spinoff (Joel MacManus), 28 April 2026, about 5 min read. Why no big rival has entered: land and zoning as a barrier to entry, and why a break up may cost more than it saves" },
+        { type: "data", title: "ComCom releases state of grocery competition report", url: "https://www.comcom.govt.nz/news-and-media/news-and-events/2026/comcom-releases-state-of-grocery-competition-report/",
+          note: "Commerce Commission, 2 June 2026. The Grocery Commissioner's yearly check on market share, margins and new entry, with a link to the full Annual Grocery Report 2025" }
+      ],
+      check: {
+        q: "Using the example of New Zealand supermarkets, explain why abnormal profits in an oligopoly may not be competed away in the long run.",
+        a: "Two firms hold over 80% of the market, and the Commerce Commission estimated returns of about 13% against a normal 5.5%. High barriers to entry, such as a shortage of sites (made worse by restrictive land covenants) and difficulty getting wholesale supply, stop new firms entering. So the abnormal profit is not competed away, which is why the government has tried to lower barriers and is debating breaking up Foodstuffs."
+      }
     }
   ],
 
