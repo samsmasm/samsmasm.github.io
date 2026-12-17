@@ -19,6 +19,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - **Start time** (2026-12-17): More tab, `datetime-local` in the teacher phone's local time, stored as `startAt` (epoch ms) on the room. Before it, teams can name themselves but see a countdown; the rules stop them reading photos or adding words (`huntStarted`). "Start now" deletes `startAt`. Times taken count from the later of joining and the start time.
 - **Prizes** (2026-12-18): Prizes tab on teach.html (camera or gallery, up to 12, editable label defaulting to "1st place", "2nd place"..., reorder swaps `n`). Stored in `huntRooms/{room}/prizes/{id}`: `img`, `label`, `n`; readable by anyone signed in, even before the start time. Students see them under the team-name box and under the countdown, not once the hunt is running.
 - **Backup wait** (2026-12-18): `backupWait` seconds on the room (default 20, 0 to 600), set on More beside `backupAt`.
+- **Preview** (2026-12-18): "Preview as a student" on teach.html opens `index.html#room/preview`. Same screens (prizes, team name, countdown with a Skip button, photos, backup, unscramble, win) but no team doc is written, so nothing reaches the leaderboard. Works before the start time because the teacher's phone is the room's owner.
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files

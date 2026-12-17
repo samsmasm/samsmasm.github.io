@@ -6,7 +6,7 @@
 import {
   db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261218-064752';
+} from './hunt.js?v=20261218-065429';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
@@ -28,6 +28,8 @@ let tiles = [];             // unscramble: [{ id, w }]
 let built = [];             // tile ids in the order tapped
 let tilesFor = '';
 let photosUnsub = null;
+let preview = false;         // #room/preview: the teacher's look, nothing saved
+let skipWait = false;
 const prizes = new Map();
 
 let shown = '';
@@ -64,7 +66,11 @@ async function start() {
   if (photosUnsub) { photosUnsub(); photosUnsub = null; }
   prizes.clear(); $('prizeGrid').innerHTML = ''; $('prizes').hidden = true;
 
-  room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
+  const [rawRoom, flag] = decodeURIComponent(location.hash.slice(1)).split('/');
+  room = cleanRoom(rawRoom);
+  preview = flag === 'preview';
+  skipWait = false;
+  $('previewBar').hidden = !preview || !room;
   if (!room) {
     $('roomSub').textContent = 'Photo scavenger hunt';
     show('join');
@@ -88,6 +94,7 @@ async function start() {
     renderPrizes();
   }, err => console.warn(err)));
 
+  if (preview) { tref = null; show('naming'); return; }
   tref = doc(db, 'huntRooms', room, 'teams', user.uid);
   let first = true;
   unsubs.push(onSnapshot(tref, s => {
@@ -124,6 +131,7 @@ function watchRoom() {
 
 // The photos are only readable from the start time on.
 function started() {
+  if (skipWait) return true;
   return !Number.isInteger(info.startAt) || info.startAt <= Date.now();
 }
 function watchPhotos() {
@@ -180,6 +188,7 @@ function render() {
   $('waiting').hidden = !wait;
   for (const id of ['grid', 'howto', 'bar', 'final']) if (wait) $(id).hidden = true;
   $('grid').hidden = wait; $('bar').hidden = wait;
+  $('previewSkip').hidden = !(preview && wait);
   if (wait) {
     closeViewer();
     const s = info.startAt - Date.now();
@@ -267,7 +276,7 @@ async function checkSentence() {
   }
   team.sentence = s;
   sentOk = true;
-  updateDoc(tref, { sentence: s, updatedAt: serverTimestamp(), doneAt: serverTimestamp() })
+  if (tref) updateDoc(tref, { sentence: s, updatedAt: serverTimestamp(), doneAt: serverTimestamp() })
     .catch(err => {
       console.error(err);
       $('fMsg').innerHTML = '<div class="msg bad">Right, but it did not save. Check the wifi and press Check again.</div>';
@@ -363,7 +372,7 @@ function record(pid, w, viaBackup) {
     doneAt: finished ? (team.doneAt || serverTimestamp()) : null
   };
   if (viaBackup) change['backup.' + pid] = true;
-  updateDoc(tref, change).catch(err => {
+  if (tref) updateDoc(tref, change).catch(err => {
     console.error(err);
     $('vMsg').innerHTML = '<div class="msg bad">Right, but it did not save. Check the wifi and try again.</div>';
   });
@@ -471,6 +480,14 @@ $('nopeBack').onclick = () => { location.hash = ''; };
 $('teamGo').onclick = async () => {
   const name = $('teamName').value.replace(/\s+/g, ' ').trim().slice(0, 30);
   if (!name) { $('teamName').focus(); return; }
+  if (preview) {
+    team = { name, words: {}, backup: {}, sentence: '', joinedAt: null, doneAt: null };
+    $('teamLabel').textContent = name;
+    watchRoom();
+    show('game');
+    refresh();
+    return;
+  }
   $('teamGo').disabled = true;
   $('nameMsg').innerHTML = '';
   try {
@@ -511,5 +528,6 @@ $('vForm').addEventListener('submit', check);
 $('bForm').addEventListener('submit', reveal);
 $('winBack').onclick = () => { $('win').hidden = true; };
 
+$('previewSkip').onclick = () => { skipWait = true; watchPhotos(); render(); };
 addEventListener('hashchange', start);
 start();

@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261218-064752';
+} from './hunt.js?v=20261218-065429';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -141,6 +141,7 @@ function enter() {
   const url = studentLink(room);
   $('link').textContent = url.replace(/^https?:\/\//, '');
   $('openLink').href = url;
+  $('previewLink').href = url + '/preview';
   $('shareLink').hidden = !navigator.share;
   drawQr($('qr'), url);
 
