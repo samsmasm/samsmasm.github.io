@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261218-061838';
+} from './hunt.js?v=20261218-064752';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -314,6 +314,18 @@ $('phList').addEventListener('click', async e => {
   }
 });
 
+// Say why an upload failed, in plain words.
+function whyFailed(e) {
+  if (e && e.code === 'permission-denied') {
+    return 'The database refused it: the rules in the Firebase console are older than this page. Paste in the latest checkin/firestore.rules and press Publish.';
+  }
+  if (e && /decode|load|EncodingError/i.test(String(e.name) + ' ' + String(e.message))) {
+    return 'This phone could not open that photo. Try taking it again, or choose a JPEG.';
+  }
+  if (e && /too big/i.test(String(e.message))) return 'That photo is too big even after shrinking.';
+  return 'Check the wifi and try again. (' + esc((e && (e.code || e.message)) || 'unknown error') + ')';
+}
+
 // Shrink a photo on the phone: at most 1280px on the long side, JPEG, under ~650 KB.
 async function shrink(file) {
   const url = URL.createObjectURL(file);
@@ -345,7 +357,7 @@ async function addFiles(files) {
   const list = [...files].filter(f => !f.type || f.type.startsWith('image/'));
   if (!list.length) return;
   const room0 = room;
-  let added = 0, failed = 0, lastAdded = null;
+  let added = 0, failed = 0, lastAdded = null, why = '';
   for (let k = 0; k < list.length; k++) {
     if (room !== room0) return;
     if (livePhotos().length >= MAX_PHOTOS) { failed += list.length - k; break; }
@@ -360,11 +372,12 @@ async function addFiles(files) {
     } catch (e) {
       console.error(e);
       failed++;
+      why = whyFailed(e);
     }
   }
   $('progress').innerHTML =
     (added ? `<div class="msg ok">Added ${added} photo${added === 1 ? '' : 's'}. Now type the hidden word for each one.</div>` : '') +
-    (failed ? `<div class="msg bad">${failed} photo${failed === 1 ? '' : 's'} could not be added${livePhotos().length >= MAX_PHOTOS ? ` (the limit is ${MAX_PHOTOS})` : ''}. Try again, or use a different photo.</div>` : '');
+    (failed ? `<div class="msg bad">${failed} photo${failed === 1 ? '' : 's'} could not be added${livePhotos().length >= MAX_PHOTOS ? ` (the limit is ${MAX_PHOTOS})` : ''}. ${why || 'Try again, or use a different photo.'}</div>` : '');
   return lastAdded;
 }
 
@@ -511,7 +524,7 @@ $('prizeList').addEventListener('click', async e => {
 
 async function addPrizes(files) {
   const list = [...files].filter(f => !f.type || f.type.startsWith('image/'));
-  let added = 0, failed = 0;
+  let added = 0, failed = 0, why = '';
   for (let k = 0; k < list.length; k++) {
     if (prizes.size >= 12) { failed += list.length - k; break; }
     $('prizeProgress').innerHTML = `<div class="msg ok">Adding prize ${k + 1} of ${list.length}...</div>`;
@@ -520,11 +533,11 @@ async function addPrizes(files) {
       const id = randomId(10);
       await setDoc(doc(db, 'huntRooms', room, 'prizes', id), { img, label: placeName(prizes.size), n: Date.now() });
       added++;
-    } catch (e) { console.error(e); failed++; }
+    } catch (e) { console.error(e); failed++; why = whyFailed(e); }
   }
   $('prizeProgress').innerHTML =
     (added ? `<div class="msg ok">Added ${added} prize${added === 1 ? '' : 's'}. Change the wording if you like, e.g. "1st place: a giant chocolate bar".</div>` : '') +
-    (failed ? `<div class="msg bad">${failed} could not be added${prizes.size >= 12 ? ' (the limit is 12)' : ''}.</div>` : '');
+    (failed ? `<div class="msg bad">${failed} could not be added${prizes.size >= 12 ? ' (the limit is 12)' : ''}. ${why}</div>` : '');
 }
 $('prizeFiles').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addPrizes(f); });
 $('prizeCamera').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addPrizes(f); });
