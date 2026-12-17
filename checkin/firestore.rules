@@ -479,7 +479,7 @@ service cloud.firestore {
     // in secret/answers (owners only); each photo carries a hash of its answer
     // so a phone can check a word without seeing it. Teams can only read their
     // own team doc. Backup answers lock the word with the classroom as the key.
-    // Marker: huntRooms (v3: startAt).
+    // Marker: huntRooms (v4: prizes).
     function huntOwner(room) {
       let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
       let k = get(p).data.key;
@@ -495,7 +495,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
     }
     function huntRoomOk(d) {
-      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt', 'startAt'])
+      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt', 'startAt', 'backupWait'])
+        && d.get('backupWait', 20) is int && d.get('backupWait', 20) >= 0 && d.get('backupWait', 20) <= 600
         && d.get('startAt', 0) is int
         && d.title is string && d.title.size() <= 80
         && d.order is list && d.order.size() <= 60
@@ -565,6 +566,18 @@ service cloud.firestore {
           && request.resource.data.clue.size() <= 600
           && request.resource.data.hash is string
           && request.resource.data.hash.size() <= 64;
+        allow delete: if huntOwner(room);
+      }
+
+      match /prizes/{prizeId} {
+        allow read: if signedIn();
+        allow create, update: if huntOwner(room)
+          && prizeId.matches('^[A-Za-z0-9]{6,24}$')
+          && request.resource.data.keys().hasOnly(['img', 'label', 'n'])
+          && request.resource.data.img is string
+          && request.resource.data.img.size() <= 950000
+          && request.resource.data.label is string
+          && request.resource.data.label.size() <= 120;
         allow delete: if huntOwner(room);
       }
 

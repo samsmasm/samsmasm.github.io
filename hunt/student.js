@@ -6,11 +6,11 @@
 import {
   db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261217-151708';
+} from './hunt.js?v=20261218-061838';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
-const WAIT = 20000;          // after a wrong classroom
+const waitMs = () => 1000 * (Number.isInteger(info.backupWait) ? info.backupWait : 20);
 
 let room = '';
 let user = null;
@@ -28,9 +28,25 @@ let tiles = [];             // unscramble: [{ id, w }]
 let built = [];             // tile ids in the order tapped
 let tilesFor = '';
 let photosUnsub = null;
+const prizes = new Map();
 
+let shown = '';
 function show(id) {
+  shown = id;
   for (const s of SECTIONS) $(s).hidden = s !== id;
+  renderPrizes();
+}
+
+// Prizes show before the hunt: while naming the team and during the countdown.
+function renderPrizes() {
+  const list = [...prizes.values()].sort((a, b) => a.n - b.n);
+  const before = shown === 'naming' || (shown === 'game' && !started());
+  $('prizes').hidden = !list.length || !before;
+  if ($('prizes').hidden) return;
+  $('prizeGrid').innerHTML = list.map(p => `<figure class="prize">
+      <img src="${p.img}" alt="">
+      <figcaption>${esc(p.label || '')}</figcaption>
+    </figure>`).join('');
 }
 
 function fail(e) {
@@ -46,6 +62,7 @@ async function start() {
   photos.clear(); order = []; info = {}; ok = new Set(); team = null; sentOk = false;
   tiles = []; built = []; tilesFor = '';
   if (photosUnsub) { photosUnsub(); photosUnsub = null; }
+  prizes.clear(); $('prizeGrid').innerHTML = ''; $('prizes').hidden = true;
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
   if (!room) {
@@ -62,6 +79,14 @@ async function start() {
     const snap = await getDoc(doc(db, 'huntRooms', room));
     if (!snap.exists()) { $('nopeName').textContent = room; show('nope'); return; }
   } catch (e) { fail(e); return; }
+
+  unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'prizes'), qs => {
+    qs.docChanges().forEach(ch => {
+      if (ch.type === 'removed') prizes.delete(ch.doc.id);
+      else prizes.set(ch.doc.id, ch.doc.data());
+    });
+    renderPrizes();
+  }, err => console.warn(err)));
 
   tref = doc(db, 'huntRooms', room, 'teams', user.uid);
   let first = true;
@@ -151,6 +176,7 @@ function visible() {
 
 function render() {
   const wait = !started();
+  renderPrizes();
   $('waiting').hidden = !wait;
   for (const id of ['grid', 'howto', 'bar', 'final']) if (wait) $(id).hidden = true;
   $('grid').hidden = wait; $('bar').hidden = wait;
@@ -373,7 +399,7 @@ async function reveal(e) {
   if (!place.trim() || lockLeft(pid)) return;
   const word = await openBackup(room, pid, place, p.backup);
   if (!word) {
-    try { sessionStorage.setItem('huntlock:' + room + ':' + pid, String(Date.now() + WAIT)); } catch { /* */ }
+    try { sessionStorage.setItem('huntlock:' + room + ':' + pid, String(Date.now() + waitMs())); } catch { /* */ }
     $('bMsg').innerHTML = '<div class="msg bad">That is not the nearest classroom.</div>';
     fillViewer();
     return;

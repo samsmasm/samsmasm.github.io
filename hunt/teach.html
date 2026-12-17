@@ -9,7 +9,7 @@
 <link rel="icon" href="../geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217-151708">
+<link rel="stylesheet" href="style.css?v=20261218-061838">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -66,7 +66,8 @@
 
     <nav class="tabs">
       <button data-tab="photos" class="on">Photos <span id="photoCount"></span></button>
-      <button data-tab="board">Leaderboard <span id="teamCount"></span></button>
+      <button data-tab="board">Board <span id="teamCount"></span></button>
+      <button data-tab="prizes">Prizes <span id="prizeCount"></span></button>
       <button data-tab="more">More</button>
     </nav>
 
@@ -106,6 +107,24 @@
       <button class="big" id="bigGo" style="margin-top:.5rem">Show on the big screen</button>
     </div>
 
+    <div data-pane="prizes" hidden>
+      <p class="small muted">Teams see these as soon as they open the room link, before they name their team. Add as many as you like, in prize order.</p>
+      <div class="addrow">
+        <label class="addbox">
+          <input type="file" id="prizeCamera" accept="image/*" capture="environment">
+          Take a photo
+          <span class="small muted">Opens the camera.</span>
+        </label>
+        <label class="addbox">
+          <input type="file" id="prizeFiles" accept="image/*" multiple>
+          + Add prizes
+          <span class="small muted">From your gallery.</span>
+        </label>
+      </div>
+      <div id="prizeProgress"></div>
+      <div id="prizeList"></div>
+    </div>
+
     <div data-pane="more" hidden>
       <div class="card stack">
         <h2>Start time</h2>
@@ -115,8 +134,9 @@
       </div>
       <div class="card stack">
         <h2>Backup question</h2>
-        <p class="muted">If a hidden word goes missing, teams can answer "Which classroom is this nearest?" for that photo instead. The right classroom reveals the word; a wrong one just says so, then makes them wait 20 seconds. The question only opens once a team has this many photos or fewer left to find.</p>
+        <p class="muted">If a hidden word goes missing, teams can answer "Which classroom is this nearest?" for that photo instead. The right classroom reveals the word; a wrong one just says so, then makes that team wait before trying that photo again. Set when the question opens (photos left to find) and how long the wait is.</p>
         <div class="row"><input type="number" id="backupAt" min="0" max="60" step="1"><span class="muted">photos left</span></div>
+        <div class="row"><input type="number" id="backupWait" min="0" max="600" step="1"><span class="muted">seconds to wait after a wrong classroom</span></div>
         <div class="state" id="backupAtState"></div>
       </div>
       <div class="card stack">
@@ -157,6 +177,6 @@
   <div class="big-empty" id="bigEmpty"></div>
 </div>
 
-<script type="module" src="teach.js?v=20261217-151708"></script>
+<script type="module" src="teach.js?v=20261218-061838"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261217-151708';
+} from './hunt.js?v=20261218-061838';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -21,6 +21,8 @@ let order = [];
 const photos = new Map();    // pid -> photo doc
 const teams = new Map();     // uid -> team doc
 const cards = new Map();     // pid -> card element
+const prizes = new Map();    // prize id -> { img, label, n }
+const prizeCards = new Map();
 const timers = {};
 const saved = new Set();     // pids saved since this page opened
 let unsubs = [];
@@ -49,7 +51,7 @@ function remember(r, keep = true) {
 // ---------- getting in ----------
 async function start() {
   unsubs.forEach(u => u()); unsubs = [];
-  photos.clear(); teams.clear(); cards.clear(); answers = {}; backups = {}; sentence = ''; info = {}; order = [];
+  photos.clear(); teams.clear(); cards.clear(); prizes.clear(); prizeCards.clear(); $('prizeList').innerHTML = ''; answers = {}; backups = {}; sentence = ''; info = {}; order = [];
   $('phList').innerHTML = ''; $('board').innerHTML = ''; $('progress').innerHTML = '';
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
@@ -147,6 +149,7 @@ function enter() {
     info = s.data();
     order = info.order || [];
     showStart();
+    if (document.activeElement !== $('backupWait')) $('backupWait').value = Number.isInteger(info.backupWait) ? info.backupWait : 20;
     if (document.activeElement !== $('backupAt')) $('backupAt').value = Number.isInteger(info.backupAt) ? info.backupAt : 2;
     renderPhotos(); renderBoard();
   }));
@@ -156,6 +159,13 @@ function enter() {
       else photos.set(ch.doc.id, ch.doc.data());
     });
     renderPhotos(); renderBoard();
+  }));
+  unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'prizes'), qs => {
+    qs.docChanges().forEach(ch => {
+      if (ch.type === 'removed') prizes.delete(ch.doc.id);
+      else prizes.set(ch.doc.id, ch.doc.data());
+    });
+    renderPrizes();
   }));
   unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'teams'), qs => {
     qs.docChanges().forEach(ch => {
@@ -417,6 +427,115 @@ $('backupAt').addEventListener('change', async () => {
   catch (err) { console.error(err); $('backupAtState').textContent = 'Not saved. Check the wifi.'; }
 });
 
+// ---------- prizes ----------
+const placeName = i => (['1st', '2nd', '3rd'][i] || (i + 1) + 'th') + ' place';
+function prizeList() {
+  return [...prizes.entries()].sort((a, b) => a[1].n - b[1].n).map(([id]) => id);
+}
+
+function renderPrizes() {
+  const list = prizeList();
+  const box = $('prizeList');
+  for (const [id, el] of prizeCards) if (!prizes.has(id)) { el.remove(); prizeCards.delete(id); }
+  list.forEach((id, i) => {
+    let el = prizeCards.get(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'ph';
+      el.dataset.prize = id;
+      el.innerHTML = `
+        <div class="thumb">
+          <img alt="">
+          <div class="tools">
+            <button class="secondary" data-pact="up" aria-label="Move up">&uarr;</button>
+            <button class="secondary" data-pact="down" aria-label="Move down">&darr;</button>
+          </div>
+          <div class="tools"><button class="danger" data-pact="del">Delete</button></div>
+        </div>
+        <div class="fields">
+          <div>
+            <label class="label">What students see</label>
+            <input class="pl" maxlength="120" autocomplete="off">
+          </div>
+          <div class="state"></div>
+        </div>`;
+      el.querySelector('.pl').value = prizes.get(id).label || '';
+      el.querySelector('.pl').addEventListener('input', () => queuePrize(id));
+      prizeCards.set(id, el);
+    }
+    const img = el.querySelector('img');
+    if (img.getAttribute('src') !== prizes.get(id).img) img.src = prizes.get(id).img;
+    el.querySelector('[data-pact=up]').disabled = i === 0;
+    el.querySelector('[data-pact=down]').disabled = i === list.length - 1;
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+  });
+  $('prizeCount').textContent = list.length ? '(' + list.length + ')' : '';
+}
+
+const prizeTimers = {};
+function queuePrize(id) {
+  const el = prizeCards.get(id);
+  el.querySelector('.state').textContent = 'Saving...';
+  clearTimeout(prizeTimers[id]);
+  prizeTimers[id] = setTimeout(async () => {
+    try {
+      await updateDoc(doc(db, 'huntRooms', room, 'prizes', id), { label: el.querySelector('.pl').value.trim().slice(0, 120) });
+      el.querySelector('.state').textContent = 'Saved';
+    } catch (e) { console.error(e); el.querySelector('.state').textContent = 'Not saved. Check the wifi and type again.'; }
+  }, 700);
+}
+
+$('prizeList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-pact]');
+  if (!b) return;
+  const id = b.closest('.ph').dataset.prize;
+  const list = prizeList();
+  const i = list.indexOf(id);
+  try {
+    if (b.dataset.pact === 'del') {
+      if (!confirm('Delete this prize?')) return;
+      await deleteDoc(doc(db, 'huntRooms', room, 'prizes', id));
+      return;
+    }
+    const j = b.dataset.pact === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length) return;
+    // Swap places and relabel default place names to match.
+    const a = prizes.get(list[i]), c = prizes.get(list[j]);
+    const relabel = (p, from, to) => p.label === placeName(from) ? placeName(to) : p.label;
+    await updateDoc(doc(db, 'huntRooms', room, 'prizes', list[i]), { n: c.n, label: relabel(a, i, j) });
+    await updateDoc(doc(db, 'huntRooms', room, 'prizes', list[j]), { n: a.n, label: relabel(c, j, i) });
+    for (const k of [list[i], list[j]]) { const el = prizeCards.get(k); if (el) { el.remove(); prizeCards.delete(k); } }
+    renderPrizes();
+  } catch (err) { console.error(err); alert('Could not change it. Check the wifi.'); }
+});
+
+async function addPrizes(files) {
+  const list = [...files].filter(f => !f.type || f.type.startsWith('image/'));
+  let added = 0, failed = 0;
+  for (let k = 0; k < list.length; k++) {
+    if (prizes.size >= 12) { failed += list.length - k; break; }
+    $('prizeProgress').innerHTML = `<div class="msg ok">Adding prize ${k + 1} of ${list.length}...</div>`;
+    try {
+      const img = await shrink(list[k]);
+      const id = randomId(10);
+      await setDoc(doc(db, 'huntRooms', room, 'prizes', id), { img, label: placeName(prizes.size), n: Date.now() });
+      added++;
+    } catch (e) { console.error(e); failed++; }
+  }
+  $('prizeProgress').innerHTML =
+    (added ? `<div class="msg ok">Added ${added} prize${added === 1 ? '' : 's'}. Change the wording if you like, e.g. "1st place: a giant chocolate bar".</div>` : '') +
+    (failed ? `<div class="msg bad">${failed} could not be added${prizes.size >= 12 ? ' (the limit is 12)' : ''}.</div>` : '');
+}
+$('prizeFiles').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addPrizes(f); });
+$('prizeCamera').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addPrizes(f); });
+
+$('backupWait').addEventListener('change', async () => {
+  const v = Math.max(0, Math.min(600, Math.round(+$('backupWait').value || 0)));
+  $('backupWait').value = v;
+  try { await updateDoc(roomRef(), { backupWait: v }); $('backupAtState').textContent = 'Saved'; }
+  catch (err) { console.error(err); $('backupAtState').textContent = 'Not saved. Check the wifi.'; }
+});
+
 // ---------- A3 paper backup ----------
 // Content area of A3 portrait with 12 mm margins: 273 x 396 mm.
 const SHEET_W = 273, SHEET_H = 396, GAP = 4, PER_PAGE = 20;
@@ -662,7 +781,7 @@ $('deleteRoom').onclick = async () => {
     unsubs.forEach(u => u()); unsubs = [];
     const own = await getDoc(ownerRef());
     const key = own.exists() ? own.data().key : null;
-    for (const sub of ['photos', 'teams']) {
+    for (const sub of ['photos', 'teams', 'prizes']) {
       const qs = await getDocs(collection(db, 'huntRooms', r, sub));
       for (const d of qs.docs) await deleteDoc(d.ref);
     }
