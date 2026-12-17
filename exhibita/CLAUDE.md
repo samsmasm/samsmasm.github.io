@@ -9,6 +9,7 @@ Status (2026-12-17): provisional draft. Unlinked and noindex until Sam approves.
 - `js/data.js`: single source of truth (topics, examples, practice questions)
 - `js/app.js`: views and progress (browser localStorage only, key `exhibita.v1`)
 - `js/embed.js`: turns resource links into click to load players or link cards
+- `FACTCHECK.md`: log of every sourced claim, for Sam to check with other LLMs in one run at the end
 
 ## Adding resources
 
@@ -24,6 +25,7 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 
 - Every figure needs a source before `verified` can be true: `{ t, src, url }`, where src is a short citation ("World Bank, GDP growth (annual %)") and url links to it. Prefer official sources (central banks, World Bank, IMF, government). Figures on unverified cases were written from general knowledge and are unchecked
 - Cite the primary source where one exists (RBI, government, World Bank), not a secondary report of it. Name the series and its basis (PPP year, income concept), and record how any figure you calculate was worked out in a comment next to it
+- When a case is sourced, add each figure (same wording as data.js, with its source and link) and the video lengths to `FACTCHECK.md`, numbered on from the last entry
 - Correlation is not cause: word figures so they do not claim a policy caused a trend unless the source says so
 - Fix a figure to what the source says, even if it weakens the case (India's growth was already about 5.7% in the 1980s, and inequality was rising before 1991)
 - Short plain student-facing bullets, no em or en dashes
