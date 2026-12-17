@@ -6,7 +6,7 @@
 import {
   db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261218-065429';
+} from './hunt.js?v=20261218-065624';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
@@ -28,6 +28,7 @@ let tiles = [];             // unscramble: [{ id, w }]
 let built = [];             // tile ids in the order tapped
 let tilesFor = '';
 let photosUnsub = null;
+let board = null;            // the public leaderboard
 let preview = false;         // #room/preview: the teacher's look, nothing saved
 let skipWait = false;
 const prizes = new Map();
@@ -121,6 +122,10 @@ async function start() {
 }
 
 function watchRoom() {
+  unsubs.push(onSnapshot(doc(db, 'huntRooms', room, 'public', 'board'), s => {
+    board = s.exists() ? s.data() : null;
+    renderBoard();
+  }, err => console.warn(err)));
   unsubs.push(onSnapshot(doc(db, 'huntRooms', room), s => {
     info = s.exists() ? s.data() : {};
     order = info.order || [];
@@ -468,6 +473,43 @@ function confetti() {
     else ctx.clearRect(0, 0, innerWidth, innerHeight);
   })(t0);
 }
+
+// ---------- leaderboard (names and scores only, published by the teacher's page) ----------
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? 'just now' : m === 1 ? '1 minute ago' : m + ' minutes ago';
+}
+function renderBoard() {
+  if ($('paneBoard').hidden) return;
+  const rows = (board && board.rows) || [];
+  const n = (board && board.n) || 0;
+  const me = user && user.uid;
+  $('sBoardNote').textContent = !board ? 'The leaderboard appears once your teacher opens it.'
+    : !rows.length ? 'No teams yet.'
+    : 'Updated ' + ago(board.updatedAt && board.updatedAt.toMillis ? board.updatedAt.toMillis() : Date.now()) + '.';
+  $('sBoard').innerHTML = rows.map((r, i) => {
+    const mine = !preview && r.id === me;
+    const status = r.done ? 'Finished' + (r.finish ? ' at ' + new Date(r.finish).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '')
+      : r.unscrambling ? 'Unscrambling the sentence' : '';
+    return `<li class="${i === 0 && r.got ? 'first ' : ''}${r.done ? 'done ' : ''}${mine ? 'mine' : ''}">
+      <span class="rank">${i + 1}</span>
+      <span class="tname">${r.done ? '&#10003; ' : ''}${esc(r.name)}${mine ? ' (you)' : ''}</span>
+      <span class="score">${r.got} / ${n}</span>
+      <div class="bar${r.done ? ' done' : ''}"><span style="width:${n ? 100 * r.got / n : 0}%"></span></div>
+      ${status ? `<span class="when">${status}</span>` : ''}
+    </li>`;
+  }).join('');
+}
+setInterval(renderBoard, 30000);
+
+document.querySelector('.stabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-stab]');
+  if (!b) return;
+  document.querySelectorAll('.stabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('paneHunt').hidden = b.dataset.stab !== 'hunt';
+  $('paneBoard').hidden = b.dataset.stab !== 'board';
+  renderBoard();
+});
 
 // ---------- events ----------
 $('joinGo').onclick = () => {

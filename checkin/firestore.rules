@@ -479,7 +479,7 @@ service cloud.firestore {
     // in secret/answers (owners only); each photo carries a hash of its answer
     // so a phone can check a word without seeing it. Teams can only read their
     // own team doc. Backup answers lock the word with the classroom as the key.
-    // Marker: huntRooms (v4: prizes).
+    // Marker: huntRooms (v5: public board).
     function huntOwner(room) {
       let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
       let k = get(p).data.key;
@@ -579,6 +579,17 @@ service cloud.firestore {
           && request.resource.data.label is string
           && request.resource.data.label.size() <= 120;
         allow delete: if huntOwner(room);
+      }
+
+      // The leaderboard students see, written by the teacher's page from the
+      // checked results: names, scores and times only, never words.
+      match /public/{pubId} {
+        allow read: if signedIn();
+        allow delete: if huntOwner(room);
+        allow create, update: if huntOwner(room) && pubId == 'board'
+          && request.resource.data.keys().hasOnly(['rows', 'n', 'updatedAt'])
+          && request.resource.data.rows is list
+          && request.resource.data.rows.size() <= 100;
       }
 
       match /secret/{sid} {

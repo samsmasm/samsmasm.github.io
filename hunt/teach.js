@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261218-065429';
+} from './hunt.js?v=20261218-065624';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -51,7 +51,7 @@ function remember(r, keep = true) {
 // ---------- getting in ----------
 async function start() {
   unsubs.forEach(u => u()); unsubs = [];
-  photos.clear(); teams.clear(); cards.clear(); prizes.clear(); prizeCards.clear(); $('prizeList').innerHTML = ''; answers = {}; backups = {}; sentence = ''; info = {}; order = [];
+  lastPublished = ''; photos.clear(); teams.clear(); cards.clear(); prizes.clear(); prizeCards.clear(); $('prizeList').innerHTML = ''; answers = {}; backups = {}; sentence = ''; info = {}; order = [];
   $('phList').innerHTML = ''; $('board').innerHTML = ''; $('progress').innerHTML = '';
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
@@ -689,6 +689,26 @@ function renderBoard() {
     </li>`;
   }).join('');
   renderBig();
+  publishBoard(rows, n);
+}
+
+// Publish names and scores (never words) for the students' Leaderboard tab.
+let lastPublished = '';
+let publishTimer = null;
+function publishBoard(rows, n) {
+  const pub = rows.map(r => ({
+    id: r.id, name: r.t.name, got: r.got, done: r.done,
+    unscrambling: r.allWords && !r.done, finish: r.done ? Math.round(r.finish) : 0
+  }));
+  const key = JSON.stringify([pub, n]);
+  if (key === lastPublished) return;
+  clearTimeout(publishTimer);
+  publishTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, 'huntRooms', room, 'public', 'board'), { rows: pub, n, updatedAt: serverTimestamp() });
+      lastPublished = key;
+    } catch (e) { console.warn('board not published', e); }
+  }, 1500);
 }
 
 // ---------- big screen ----------
@@ -795,7 +815,7 @@ $('deleteRoom').onclick = async () => {
     unsubs.forEach(u => u()); unsubs = [];
     const own = await getDoc(ownerRef());
     const key = own.exists() ? own.data().key : null;
-    for (const sub of ['photos', 'teams', 'prizes']) {
+    for (const sub of ['photos', 'teams', 'prizes', 'public']) {
       const qs = await getDocs(collection(db, 'huntRooms', r, sub));
       for (const d of qs.docs) await deleteDoc(d.ref);
     }
