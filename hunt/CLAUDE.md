@@ -14,6 +14,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - **Take a photo** button (camera, `capture=environment`) as well as Add photos; after a camera shot the word box is focused.
 - Each photo has a **hidden word** and a **backup answer: nearest classroom** (2026-12-17), for when students steal the word. The backup question opens only near the end: once a team has `backupAt` or fewer photos left (default 2, set on More). A right classroom reveals the word; a wrong one only says so and locks that photo's backup for 20 seconds. Classrooms ignore everything but letters and numbers ("B 204" = "b204"); commas separate alternatives.
 - **Final sentence** (2026-12-17): once a team has every word, they unscramble word tiles (one per photo word) into the teacher's sentence, then win. Punctuation and capitals ignored. Empty sentence: no unscramble step.
+- **Paper backup** (2026-12-17): "Print A3 sheet" on the Photos tab fills a hidden `#sheet` and calls `window.print()`; print CSS sets A3 portrait, 12 mm margins. `bestGrid` picks the column count that makes photos biggest; over 20 photos it splits evenly across pages. Numbered photos, clue (if any photo has one), a word box under each ("or nearest classroom" where there is a backup), team line, one instruction paragraph, sentence lines if a sentence is set. Words are never printed.
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files

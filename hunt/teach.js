@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261217-143858';
+} from './hunt.js?v=20261217-144432';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -415,6 +415,80 @@ $('backupAt').addEventListener('change', async () => {
   try { await updateDoc(roomRef(), { backupAt: v }); $('backupAtState').textContent = 'Saved'; }
   catch (err) { console.error(err); $('backupAtState').textContent = 'Not saved. Check the wifi.'; }
 });
+
+// ---------- A3 paper backup ----------
+// Content area of A3 portrait with 12 mm margins: 273 x 396 mm.
+const SHEET_W = 273, SHEET_H = 396, GAP = 4, PER_PAGE = 20;
+
+// Choose the column count that makes the photos biggest.
+function bestGrid(n, gridH, aspect, clueRows) {
+  let best = { cols: 1, size: 0 };
+  for (let cols = 1; cols <= Math.min(n, 6); cols++) {
+    const rows = Math.ceil(n / cols);
+    const cw = (SHEET_W - GAP * (cols - 1)) / cols;
+    const ch = (gridH - GAP * (rows - 1)) / rows;
+    const imgH = ch - 4 - 12.5 - clueRows * 4.2;   // padding, word box, clue lines
+    const imgW = cw - 4;
+    if (imgH <= 10) continue;
+    const w = Math.min(imgW, imgH * aspect);
+    const area = w * (w / aspect);
+    if (area > best.size) best = { cols, rows, size: area };
+  }
+  return best;
+}
+
+async function printSheet() {
+  const list = livePhotos();
+  if (!list.length) { alert('Add some photos first.'); return; }
+  const hasSentence = !!normSentence(sentence);
+  const imgs = list.map(pid => photos.get(pid).img);
+  const aspects = await Promise.all(imgs.map(src => new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(im.naturalWidth / im.naturalHeight || 4 / 3);
+    im.onerror = () => res(4 / 3);
+    im.src = src;
+  })));
+  const aspect = aspects.reduce((a, b) => a + b, 0) / aspects.length;
+  const anyClue = list.some(pid => (photos.get(pid).clue || '').trim());
+  const anyBackup = list.some(pid => (photos.get(pid).backup || []).length);
+
+  const pages = [];
+  const nPages = Math.ceil(list.length / PER_PAGE);
+  const per = Math.ceil(list.length / nPages);
+  for (let k = 0; k < list.length; k += per) pages.push(list.slice(k, k + per).map(pid => list.indexOf(pid)));
+
+  const how = 'Find each place in the school. Under each photo, write the hidden word you find there.' +
+    (anyClue ? ' Some photos have a clue: follow it.' : '') +
+    (anyBackup ? ' If a word has gone, write the classroom it is nearest instead and ask your teacher.' : '') +
+    (hasSentence ? ' When you have every word, unscramble them into the sentence at the bottom.' : '') +
+    ' Bring the sheet back to your teacher.';
+
+  $('sheet').innerHTML = pages.map((idx, pi) => {
+    const last = pi === pages.length - 1;
+    const headH = pi === 0 ? 46 : 22;
+    const sentH = last && hasSentence ? 44 : 0;
+    const g = bestGrid(idx.length, SHEET_H - headH - sentH, aspect, anyClue ? 2 : 0);
+    const cells = idx.map(i => {
+      const p = photos.get(list[i]);
+      return `<div class="sheet-cell">
+        <div class="sheet-img"><img src="${p.img}" alt=""><span class="sheet-num">${i + 1}</span></div>
+        ${anyClue ? `<div class="sheet-clue">${esc(p.clue || '')}</div>` : ''}
+        <div class="sheet-word">Word ${i + 1}${(p.backup || []).length ? '<span class="backup">or nearest classroom</span>' : ''}</div>
+      </div>`;
+    }).join('');
+    return `<section class="sheet-page">
+      <div class="sheet-head"><h1>Hunt${pages.length > 1 ? ` <small style="font-size:6mm">page ${pi + 1} of ${pages.length}</small>` : ''}</h1>
+        <div class="team">Team: <span></span></div></div>
+      ${pi === 0 ? `<p class="sheet-how">${esc(how)}</p>` : ''}
+      <div class="sheet-grid" style="grid-template-columns:repeat(${g.cols},1fr);grid-template-rows:repeat(${g.rows},1fr)">${cells}</div>
+      ${last && hasSentence ? '<div class="sheet-sentence"><strong>The sentence</strong><div class="line"></div><div class="line"></div></div>' : ''}
+    </section>`;
+  }).join('');
+
+  await Promise.all([...$('sheet').querySelectorAll('img')].map(im => im.decode().catch(() => {})));
+  window.print();
+}
+$('printA3').onclick = printSheet;
 
 // ---------- leaderboard ----------
 function ms(ts) { return ts && ts.toMillis ? ts.toMillis() : null; }

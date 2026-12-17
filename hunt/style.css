@@ -222,3 +222,29 @@ footer a { color: var(--muted); }
 .addrow .addbox { margin: 0; }
 input[type=number] { font: inherit; font-size: 18px; border: 1px solid #cfcab9; border-radius: 10px; padding: .6rem .7rem; width: 6rem; background: #fff; color: var(--ink); }
 .dots i.b { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+
+/* ---------- A3 paper backup ---------- */
+#sheet { display: none; }
+@media print {
+  @page { size: A3 portrait; margin: 12mm; }
+  body { background: #fff; padding: 0; }
+  body > *:not(#sheet) { display: none !important; }
+  #sheet { display: block; color: #000; font-family: var(--body); }
+  .sheet-page { width: 273mm; height: 396mm; display: flex; flex-direction: column; break-after: page; overflow: hidden; }
+  .sheet-page:last-child { break-after: auto; }
+  .sheet-head { display: flex; align-items: flex-end; gap: 8mm; border-bottom: 1.2mm solid #000; padding-bottom: 3mm; margin-bottom: 4mm; }
+  .sheet-head h1 { font-family: var(--head); font-size: 15mm; margin: 0; line-height: 1; }
+  .sheet-head .team { margin-left: auto; font-size: 5mm; white-space: nowrap; }
+  .sheet-head .team span { display: inline-block; width: 70mm; border-bottom: .4mm solid #000; }
+  .sheet-how { font-size: 4.6mm; line-height: 1.35; margin: 0 0 4mm; }
+  .sheet-grid { flex: 1; display: grid; gap: 4mm; align-content: start; }
+  .sheet-cell { display: flex; flex-direction: column; border: .35mm solid #000; border-radius: 2mm; padding: 2mm; overflow: hidden; }
+  .sheet-img { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+  .sheet-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .sheet-num { position: absolute; top: 0; left: 0; background: #000; color: #fff; font-weight: 700; font-size: 5mm; padding: .5mm 2.2mm; border-radius: 1.5mm; }
+  .sheet-clue { font-size: 3.3mm; line-height: 1.25; margin-top: 1.5mm; }
+  .sheet-word { margin-top: 1.5mm; height: 11mm; border: .35mm solid #000; border-radius: 1.5mm; font-size: 3mm; padding: .8mm 1.5mm; color: #444; flex: none; }
+  .sheet-word .backup { float: right; }
+  .sheet-sentence { margin-top: 4mm; border-top: .6mm solid #000; padding-top: 3mm; font-size: 4.6mm; flex: none; }
+  .sheet-sentence .line { border-bottom: .4mm solid #000; height: 11mm; }
+}
