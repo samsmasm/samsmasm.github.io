@@ -1,9 +1,9 @@
 // Hunt - the teacher page. teach.html#room opens a room.
 import {
-  db, ready, norm, cleanRoom, answerHash, pinKey, esc, randomId, studentLink, minutes, clock,
+  db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261217-142145';
+} from './hunt.js?v=20261217-143858';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -14,6 +14,9 @@ let room = '';
 let user = null;
 let pinMode = 'open';
 let answers = {};            // pid -> word (owner only)
+let backups = {};            // pid -> classroom text as typed (owner only)
+let sentence = '';           // final sentence (owner only)
+let info = {};               // the room doc
 let order = [];
 const photos = new Map();    // pid -> photo doc
 const teams = new Map();     // uid -> team doc
@@ -46,7 +49,7 @@ function remember(r, keep = true) {
 // ---------- getting in ----------
 async function start() {
   unsubs.forEach(u => u()); unsubs = [];
-  photos.clear(); teams.clear(); cards.clear(); answers = {}; order = [];
+  photos.clear(); teams.clear(); cards.clear(); answers = {}; backups = {}; sentence = ''; info = {}; order = [];
   $('phList').innerHTML = ''; $('board').innerHTML = ''; $('progress').innerHTML = '';
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
@@ -70,7 +73,7 @@ async function start() {
     if (!snap.exists()) { pinMode = 'create'; showPin(); return; }
     // Owners are the only ones who can read the answers.
     const sec = await getDoc(secretRef()).catch(() => null);
-    if (sec && sec.exists()) { answers = sec.data().answers || {}; enter(); return; }
+    if (sec && sec.exists()) { loadSecret(sec.data()); enter(); return; }
     pinMode = 'open'; showPin();
   } catch (e) {
     console.error(e);
@@ -104,13 +107,13 @@ async function pinSubmit() {
       b.set(doc(db, 'huntKeys', key), { room, createdAt: serverTimestamp() });
       b.set(ownerRef(), { room, uid: user.uid, key });
       b.set(roomRef(), { title: room, order: [], createdAt: serverTimestamp() });
-      b.set(secretRef(), { answers: {} });
+      b.set(secretRef(), { answers: {}, backups: {}, sentence: '' });
       await b.commit();
-      answers = {};
+      loadSecret({});
     } else {
       await setDoc(ownerRef(), { room, uid: user.uid, key });
       const sec = await getDoc(secretRef());
-      answers = (sec.exists() && sec.data().answers) || {};
+      loadSecret(sec.exists() ? sec.data() : {});
     }
     enter();
   } catch (e) {
@@ -123,6 +126,13 @@ async function pinSubmit() {
 }
 
 // ---------- the room ----------
+function loadSecret(d) {
+  answers = d.answers || {};
+  backups = d.backups || {};
+  sentence = d.sentence || '';
+  $('sentence').value = sentence;
+}
+
 function enter() {
   remember(room);
   show('room');
@@ -134,7 +144,9 @@ function enter() {
 
   unsubs.push(onSnapshot(roomRef(), s => {
     if (!s.exists()) return;
-    order = s.data().order || [];
+    info = s.data();
+    order = info.order || [];
+    if (document.activeElement !== $('backupAt')) $('backupAt').value = Number.isInteger(info.backupAt) ? info.backupAt : 2;
     renderPhotos(); renderBoard();
   }));
   unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'photos'), qs => {
@@ -185,6 +197,10 @@ function makeCard(pid) {
         <input class="w" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="The word they must find">
       </div>
       <div>
+        <label class="label">Backup: nearest classroom</label>
+        <input class="b" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120" placeholder="e.g. B204 (add others with commas)">
+      </div>
+      <div>
         <label class="label">Clue or instruction (optional)</label>
         <textarea class="c" rows="2" maxlength="600" placeholder="e.g. Look at the sign above this spot. What is its third word?"></textarea>
       </div>
@@ -192,6 +208,8 @@ function makeCard(pid) {
     </div>`;
   el.querySelector('.w').value = answers[pid] || '';
   el.querySelector('.c').value = (photos.get(pid) || {}).clue || '';
+  el.querySelector('.b').value = backups[pid] || '';
+  el.querySelector('.b').addEventListener('input', () => queueSave(pid));
   el.querySelector('.w').addEventListener('input', () => queueSave(pid));
   el.querySelector('.c').addEventListener('input', () => queueSave(pid));
   return el;
@@ -213,6 +231,7 @@ function renderPhotos() {
     markCard(pid);
   });
   $('photoCount').textContent = list.length ? '(' + list.length + ')' : '';
+  sentenceCheck();
   const missing = list.filter(pid => !norm(answers[pid])).length;
   $('warn').innerHTML = missing
     ? `<div class="msg bad">${missing === 1 ? '1 photo has' : missing + ' photos have'} no hidden word yet. Teams cannot finish until every photo has one.</div>`
@@ -242,11 +261,14 @@ async function save(pid) {
   if (!el) return;
   const word = el.querySelector('.w').value.replace(/\s+/g, ' ').trim();
   const clue = el.querySelector('.c').value.slice(0, 600);
+  const place = el.querySelector('.b').value.trim().slice(0, 120);
   try {
     const hash = norm(word) ? await answerHash(room, pid, word) : '';
-    await updateDoc(photoRef(pid), { clue, hash });
-    await updateDoc(secretRef(), { ['answers.' + pid]: word });
+    const backup = await sealBackup(room, pid, place, word);
+    await updateDoc(photoRef(pid), { clue, hash, backup });
+    await updateDoc(secretRef(), { ['answers.' + pid]: word, ['backups.' + pid]: place });
     answers[pid] = word;
+    backups[pid] = place;
     delete timers[pid];
     saved.add(pid);
     renderPhotos(); renderBoard();
@@ -275,8 +297,8 @@ $('phList').addEventListener('click', async e => {
     try {
       await updateDoc(roomRef(), { order: arrayRemove(pid) });
       await deleteDoc(photoRef(pid));
-      await updateDoc(secretRef(), { ['answers.' + pid]: deleteField() });
-      delete answers[pid];
+      await updateDoc(secretRef(), { ['answers.' + pid]: deleteField(), ['backups.' + pid]: deleteField() });
+      delete answers[pid]; delete backups[pid];
     } catch (err) { console.error(err); alert('Could not delete it. Check the wifi.'); }
   }
 });
@@ -312,7 +334,7 @@ async function addFiles(files) {
   const list = [...files].filter(f => !f.type || f.type.startsWith('image/'));
   if (!list.length) return;
   const room0 = room;
-  let added = 0, failed = 0;
+  let added = 0, failed = 0, lastAdded = null;
   for (let k = 0; k < list.length; k++) {
     if (room !== room0) return;
     if (livePhotos().length >= MAX_PHOTOS) { failed += list.length - k; break; }
@@ -320,9 +342,10 @@ async function addFiles(files) {
     try {
       const img = await shrink(list[k]);
       const pid = randomId(10);
-      await setDoc(photoRef(pid), { img, clue: '', hash: '', n: Date.now() });
+      await setDoc(photoRef(pid), { img, clue: '', hash: '', n: Date.now(), backup: [] });
       await updateDoc(roomRef(), { order: arrayUnion(pid) });
       added++;
+      lastAdded = pid;
     } catch (e) {
       console.error(e);
       failed++;
@@ -331,11 +354,66 @@ async function addFiles(files) {
   $('progress').innerHTML =
     (added ? `<div class="msg ok">Added ${added} photo${added === 1 ? '' : 's'}. Now type the hidden word for each one.</div>` : '') +
     (failed ? `<div class="msg bad">${failed} photo${failed === 1 ? '' : 's'} could not be added${livePhotos().length >= MAX_PHOTOS ? ` (the limit is ${MAX_PHOTOS})` : ''}. Try again, or use a different photo.</div>` : '');
+  return lastAdded;
 }
 
 $('files').addEventListener('change', e => {
   addFiles(e.target.files);
   e.target.value = '';
+});
+
+// Camera: one photo, then straight to its word box.
+$('camera').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  const pid = await addFiles(files);
+  if (!pid) return;
+  for (let tries = 0; tries < 20 && !cards.get(pid); tries++) await new Promise(r => setTimeout(r, 150));
+  const el = cards.get(pid);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.querySelector('.w').focus(); }
+});
+
+// ---------- final sentence ----------
+function sentenceCheck() {
+  const words = livePhotos().map(pid => normSentence(answers[pid])).filter(Boolean)
+    .join(' ').split(' ').filter(Boolean);
+  const said = normSentence($('sentence').value).split(' ').filter(Boolean);
+  if (!said.length) { $('sentenceWarn').innerHTML = ''; return; }
+  const left = [...said];
+  const missing = [];
+  for (const w of words) { const i = left.indexOf(w); if (i < 0) missing.push(w); else left.splice(i, 1); }
+  const parts = [];
+  if (missing.length) parts.push('Hidden words not in the sentence: <strong>' + esc(missing.join(', ')) + '</strong>.');
+  if (left.length) parts.push('Not hidden words: <strong>' + esc(left.join(', ')) + '</strong>. Teams only get tiles for hidden words, so they could never make it.');
+  $('sentenceWarn').innerHTML = parts.length ? '<div class="msg bad">' + parts.join(' ') + '</div>' : '<div class="msg ok">Uses every hidden word once.</div>';
+}
+
+let sentenceTimer = null;
+$('sentence').addEventListener('input', () => {
+  $('sentenceState').textContent = 'Saving...';
+  sentenceCheck();
+  clearTimeout(sentenceTimer);
+  sentenceTimer = setTimeout(async () => {
+    const s = $('sentence').value.trim().slice(0, 600);
+    try {
+      const h = normSentence(s) ? await sentenceHash(room, s) : '';
+      await updateDoc(secretRef(), { sentence: s });
+      await updateDoc(roomRef(), { sentenceHash: h });
+      sentence = s;
+      $('sentenceState').textContent = 'Saved';
+      renderBoard();
+    } catch (err) {
+      console.error(err);
+      $('sentenceState').textContent = 'Not saved. Check the wifi and type again.';
+    }
+  }, 700);
+});
+
+$('backupAt').addEventListener('change', async () => {
+  const v = Math.max(0, Math.min(60, Math.round(+$('backupAt').value || 0)));
+  $('backupAt').value = v;
+  try { await updateDoc(roomRef(), { backupAt: v }); $('backupAtState').textContent = 'Saved'; }
+  catch (err) { console.error(err); $('backupAtState').textContent = 'Not saved. Check the wifi.'; }
 });
 
 // ---------- leaderboard ----------
@@ -354,28 +432,34 @@ function renderBoard() {
     const marks = live.map(pid => {
       const w = norm(words[pid]);
       const a = norm(answers[pid]);
-      return w && a && w === a ? 'y' : (w ? 'w' : '');
+      if (w && a && w === a) return (t.backup || {})[pid] ? 'b' : 'y';
+      return w ? 'w' : '';
     });
-    const got = marks.filter(m => m === 'y').length;
-    const done = n > 0 && got === n;
+    const got = marks.filter(m => m === 'y' || m === 'b').length;
+    const allWords = n > 0 && got === n;
+    const needSentence = !!normSentence(sentence);
+    const solved = !needSentence || normSentence(t.sentence) === normSentence(sentence);
+    const done = allWords && solved;
     const last = ms(t.updatedAt) || ms(t.joinedAt) || Date.now();
     const finish = done ? (ms(t.doneAt) || last) : null;
-    return { id, t, marks, got, done, last, finish };
+    return { id, t, marks, got, done, last, finish, allWords };
   });
   rows.sort((a, b) =>
     (b.got - a.got) ||
+    (b.done - a.done) ||
     (a.done && b.done ? a.finish - b.finish : 0) ||
     (a.last - b.last));
 
   $('teamCount').textContent = rows.length ? '(' + rows.length + ')' : '';
   $('boardNote').textContent = rows.length
-    ? 'Live. Teams are ranked by words found, then by who got there first.'
+    ? 'Live. Ranked by words found, then who finished first. Green: found. Amber: unlocked with the classroom. Pink: a wrong word.'
     : 'No teams yet. Teams appear here as soon as they name themselves.';
 
   $('board').innerHTML = rows.map((r, i) => {
     const joined = ms(r.t.joinedAt);
     const when = r.done
       ? `Finished ${clock(new Date(r.finish))}${joined ? ', took ' + minutes(r.finish - joined) : ''}`
+      : r.allWords ? 'All words found, unscrambling the sentence'
       : (r.got ? 'Last find ' + ago(r.last) : (joined ? 'Joined ' + clock(new Date(joined)) : ''));
     return `<li class="${i === 0 && r.got ? 'first ' : ''}${r.done ? 'done' : ''}">
       <span class="rank">${i + 1}</span>

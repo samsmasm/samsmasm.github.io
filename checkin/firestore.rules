@@ -478,7 +478,8 @@ service cloud.firestore {
     // writes huntOwners/{room}__{uid}, and owners may edit the room. Answers sit
     // in secret/answers (owners only); each photo carries a hash of its answer
     // so a phone can check a word without seeing it. Teams can only read their
-    // own team doc. Marker: huntRooms.
+    // own team doc. Backup answers lock the word with the classroom as the key.
+    // Marker: huntRooms (v2: sentenceHash, backup).
     function huntOwner(room) {
       let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
       let k = get(p).data.key;
@@ -494,14 +495,18 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
     }
     function huntRoomOk(d) {
-      return d.keys().hasOnly(['title', 'order', 'createdAt'])
+      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt'])
         && d.title is string && d.title.size() <= 80
-        && d.order is list && d.order.size() <= 60;
+        && d.order is list && d.order.size() <= 60
+        && d.get('sentenceHash', '') is string && d.get('sentenceHash', '').size() <= 64
+        && d.get('backupAt', 2) is int && d.get('backupAt', 2) >= 0 && d.get('backupAt', 2) <= 60;
     }
     function huntTeamOk(d) {
-      return d.keys().hasOnly(['name', 'words', 'joinedAt', 'updatedAt', 'doneAt'])
+      return d.keys().hasOnly(['name', 'words', 'backup', 'sentence', 'joinedAt', 'updatedAt', 'doneAt'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 30
         && d.words is map && d.words.size() <= 60
+        && d.get('backup', {}) is map && d.get('backup', {}).size() <= 60
+        && d.get('sentence', '') is string && d.get('sentence', '').size() <= 600
         && d.updatedAt == request.time;
     }
 
@@ -545,7 +550,9 @@ service cloud.firestore {
         allow read: if signedIn();
         allow create, update: if huntOwner(room)
           && pid.matches('^[A-Za-z0-9]{6,24}$')
-          && request.resource.data.keys().hasOnly(['img', 'clue', 'hash', 'n'])
+          && request.resource.data.keys().hasOnly(['img', 'clue', 'hash', 'n', 'backup'])
+          && request.resource.data.get('backup', []) is list
+          && request.resource.data.get('backup', []).size() <= 6
           && request.resource.data.img is string
           && request.resource.data.img.size() <= 950000
           && request.resource.data.clue is string

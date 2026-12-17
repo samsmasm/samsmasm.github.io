@@ -11,6 +11,9 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - Student link is **unisam.nz/hunt/#room**.
 - Leaderboard: live progress (words found out of total), finish time breaks ties. Teacher only: students never see other teams.
 - Word checking ignores capitals and extra spaces (`norm` in hunt.js). Nothing else is forgiven.
+- **Take a photo** button (camera, `capture=environment`) as well as Add photos; after a camera shot the word box is focused.
+- Each photo has a **hidden word** and a **backup answer: nearest classroom** (2026-12-17), for when students steal the word. The backup question opens only near the end: once a team has `backupAt` or fewer photos left (default 2, set on More). A right classroom reveals the word; a wrong one only says so and locks that photo's backup for 20 seconds. Classrooms ignore everything but letters and numbers ("B 204" = "b204"); commas separate alternatives.
+- **Final sentence** (2026-12-17): once a team has every word, they unscramble word tiles (one per photo word) into the teacher's sentence, then win. Punctuation and capitals ignored. Empty sentence: no unscramble step.
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files
@@ -23,10 +26,10 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Data
 
-- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`. Readable by anyone signed in.
-- `huntRooms/{room}/photos/{pid}`: `img`, `clue`, `hash` = sha256('hunt|room|pid|normalised word'), `n`. Students check words by hashing, so the words never reach their phones. A determined student could brute force a dictionary word against the hash; fine for a school game.
-- `huntRooms/{room}/secret/answers`: `answers` map pid -> word. Owners only.
-- `huntRooms/{room}/teams/{uid}`: `name`, `words` (pid -> word typed), `joinedAt`, `updatedAt`, `doneAt`. A team reads only its own doc; owners read all. The teacher page re-checks every word against the answers, so a faked doc scores nothing.
+- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`. Readable by anyone signed in.
+- `huntRooms/{room}/photos/{pid}`: `img`, `clue`, `hash` = sha256('hunt|room|pid|normalised word'), `n`, `backup`: list of 'iv.ciphertext' (AES-GCM of the word, key = sha256('huntbk|room|pid|classroom'), one per accepted classroom). Students check words by hashing, so the words never reach their phones. A determined student could brute force a dictionary word against the hash; fine for a school game.
+- `huntRooms/{room}/secret/answers`: `answers` (pid -> word), `backups` (pid -> classroom text), `sentence`. Owners only.
+- `huntRooms/{room}/teams/{uid}`: `name`, `words` (pid -> word typed), `backup` (pid -> true if unlocked by classroom), `sentence`, `joinedAt`, `updatedAt`, `doneAt`. A team reads only its own doc; owners read all. The teacher page re-checks every word against the answers, so a faked doc scores nothing.
 - `huntKeys/{sha256('huntpin|room|pin')}`: `room`. Nobody can read or list these. Only creatable in the same batch that creates the room.
 - `huntOwners/{room}__{uid}`: `room`, `uid`, `key`. Writing it with the right key is how a PIN opens a room on a new phone; the rules check the key doc exists and names the room.
 
@@ -34,4 +37,4 @@ Rules: the "Hunt" block (marker `huntRooms`) near the end of `../checkin/firesto
 
 ## Testing
 
-No test suite. It was checked with Playwright against an in-memory stand-in for Firestore (create room, upload 3 photos incl. a 12 MB one, words and clue, wrong and right answers, a photo with no word yet, win screen, leaderboard).
+No test suite. It was checked with Playwright against an in-memory stand-in for Firestore (create room, upload 3 photos incl. a 12 MB one, words and clue, wrong and right answers, a photo with no word yet, win screen, leaderboard). Again for v2: camera button, backup words (locked, wrong, unlocked), sentence warnings, unscramble wrong then right, leaderboard amber dot.

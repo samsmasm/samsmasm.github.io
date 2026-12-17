@@ -80,3 +80,54 @@ export function minutes(ms) {
 export function clock(d) {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
+
+// Backup answers (classrooms): letters and numbers only, so "B 204" = "b204".
+export function normPlace(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+export function splitPlaces(s) {
+  const seen = new Set();
+  return String(s || '').split(/[,;\n]/).map(x => x.trim())
+    .filter(x => normPlace(x) && !seen.has(normPlace(x)) && seen.add(normPlace(x))).slice(0, 6);
+}
+
+// Sentences: words only, punctuation ignored.
+export function normSentence(s) {
+  return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+export function sentenceHash(room, s) {
+  return sha('huntsent|' + room + '|' + normSentence(s));
+}
+
+// The word is locked with each accepted classroom as the key, so only the
+// right classroom unlocks it, and the phone never holds the word otherwise.
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function placeKey(room, pid, place) {
+  const raw = await crypto.subtle.digest('SHA-256',
+    new TextEncoder().encode('huntbk|' + room + '|' + pid + '|' + normPlace(place)));
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+export async function sealBackup(room, pid, placesText, word) {
+  const out = [];
+  if (!norm(word)) return out;
+  for (const p of splitPlaces(placesText)) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv },
+      await placeKey(room, pid, p), new TextEncoder().encode(word));
+    out.push(b64(iv) + '.' + b64(ct));
+  }
+  return out;
+}
+export async function openBackup(room, pid, place, sealed) {
+  if (!normPlace(place)) return null;
+  const key = await placeKey(room, pid, place);
+  for (const s of sealed || []) {
+    const [iv, ct] = s.split('.');
+    try {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct));
+      return new TextDecoder().decode(pt);
+    } catch { /* not this one */ }
+  }
+  return null;
+}

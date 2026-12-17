@@ -9,7 +9,7 @@
 <link rel="icon" href="../geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217-142145">
+<link rel="stylesheet" href="style.css?v=20261217-143858">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -71,14 +71,28 @@
     </nav>
 
     <div data-pane="photos">
-      <label class="addbox">
-        <input type="file" id="files" accept="image/*" multiple>
-        + Add photos
-        <span class="small muted">Choose as many as you like. They are shrunk on this phone before uploading.</span>
-      </label>
+      <div class="addrow">
+        <label class="addbox">
+          <input type="file" id="camera" accept="image/*" capture="environment">
+          Take a photo
+          <span class="small muted">Opens the camera. Type the word straight after.</span>
+        </label>
+        <label class="addbox">
+          <input type="file" id="files" accept="image/*" multiple>
+          + Add photos
+          <span class="small muted">From your gallery, as many as you like.</span>
+        </label>
+      </div>
       <div id="progress"></div>
       <div id="warn"></div>
       <div id="phList"></div>
+      <div class="card stack" id="sentenceCard">
+        <h2>Final sentence</h2>
+        <p class="muted small">Once a team has every word, they unscramble the words into this sentence to win. Use each hidden word once, in the right order. Punctuation and capitals don't matter. Leave it empty to skip this step.</p>
+        <textarea id="sentence" rows="2" maxlength="600" placeholder="e.g. The library opens early on Friday"></textarea>
+        <div class="state" id="sentenceState"></div>
+        <div id="sentenceWarn"></div>
+      </div>
     </div>
 
     <div data-pane="board" hidden>
@@ -87,6 +101,12 @@
     </div>
 
     <div data-pane="more" hidden>
+      <div class="card stack">
+        <h2>Backup question</h2>
+        <p class="muted">If a hidden word goes missing, teams can answer "Which classroom is this nearest?" for that photo instead. The right classroom reveals the word; a wrong one just says so, then makes them wait 20 seconds. The question only opens once a team has this many photos or fewer left to find.</p>
+        <div class="row"><input type="number" id="backupAt" min="0" max="60" step="1"><span class="muted">photos left</span></div>
+        <div class="state" id="backupAtState"></div>
+      </div>
       <div class="card stack">
         <h2>Run it again</h2>
         <p class="muted">Clears every team and their progress. The photos and words stay.</p>
@@ -112,6 +132,6 @@
   <p class="muted">Tap to close</p>
 </div>
 
-<script type="module" src="teach.js?v=20261217-142145"></script>
+<script type="module" src="teach.js?v=20261217-143858"></script>
 </body>
 </html>

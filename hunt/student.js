@@ -1,22 +1,32 @@
 // Hunt - the student page. index.html#room joins a room.
+//
+// Flow: name the team, find every photo's hidden word (or, near the end, unlock
+// a missing one by naming its nearest classroom), then unscramble the words into
+// the teacher's sentence. Then the win screen.
 import {
-  db, ready, norm, cleanRoom, answerHash, esc, minutes,
+  db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261217-142145';
+} from './hunt.js?v=20261217-143858';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
+const WAIT = 20000;          // after a wrong classroom
 
 let room = '';
 let user = null;
 let tref = null;
 let team = null;            // this phone's team doc
-let order = [];             // photo ids in the teacher's order
-const photos = new Map();   // pid -> { img, clue, hash }
-let ok = new Set();         // pids this team has the right word for
-let current = -1;           // index in order of the open photo
+let info = {};              // the room doc: order, sentenceHash, backupAt
+let order = [];
+const photos = new Map();   // pid -> { img, clue, hash, backup }
+let ok = new Set();         // pids with the right word
+let sentOk = false;         // sentence solved (or none set)
+let current = -1;
 let won = false;
 let unsubs = [];
+let tiles = [];             // unscramble: [{ id, w }]
+let built = [];             // tile ids in the order tapped
+let tilesFor = '';
 
 function show(id) {
   for (const s of SECTIONS) $(s).hidden = s !== id;
@@ -32,7 +42,8 @@ function fail(e) {
 async function start() {
   unsubs.forEach(u => u()); unsubs = [];
   closeViewer(); $('win').hidden = true; won = false;
-  photos.clear(); order = []; ok = new Set(); team = null;
+  photos.clear(); order = []; info = {}; ok = new Set(); team = null; sentOk = false;
+  tiles = []; built = []; tilesFor = '';
 
   room = cleanRoom(decodeURIComponent(location.hash.slice(1)));
   if (!room) {
@@ -54,16 +65,20 @@ async function start() {
   let first = true;
   unsubs.push(onSnapshot(tref, s => {
     if (!s.exists()) {
-      // New team, or the teacher cleared the teams.
       team = null; won = false;
       $('win').hidden = true; closeViewer();
       show('naming');
       return;
     }
     const fresh = s.data();
-    // Keep words this phone found but has not heard back about yet.
     const pending = team ? team.words : {};
-    team = { ...fresh, words: { ...pending, ...fresh.words } };
+    const pendingB = team ? (team.backup || {}) : {};
+    team = {
+      ...fresh,
+      words: { ...pending, ...fresh.words },
+      backup: { ...pendingB, ...(fresh.backup || {}) },
+      sentence: (team && team.sentence) || fresh.sentence || ''
+    };
     if (first) { first = false; watchRoom(); }
     $('teamLabel').textContent = team.name;
     refresh();
@@ -73,7 +88,8 @@ async function start() {
 
 function watchRoom() {
   unsubs.push(onSnapshot(doc(db, 'huntRooms', room), s => {
-    order = s.exists() ? (s.data().order || []) : [];
+    info = s.exists() ? s.data() : {};
+    order = info.order || [];
     refresh();
   }, fail));
   unsubs.push(onSnapshot(collection(db, 'huntRooms', room, 'photos'), qs => {
@@ -85,7 +101,9 @@ function watchRoom() {
   }, fail));
 }
 
-// Which found words still match (the teacher can change a word mid-hunt).
+const backupAt = () => (Number.isInteger(info.backupAt) ? info.backupAt : 2);
+
+// Re-check words and sentence (the teacher can change them mid-hunt).
 let checking = 0;
 async function refresh() {
   if (!team) return;
@@ -96,8 +114,11 @@ async function refresh() {
     const w = team.words && team.words[pid];
     if (p && w && p.hash && await answerHash(room, pid, w) === p.hash) next.add(pid);
   }
+  const sent = !info.sentenceHash ||
+    (!!team.sentence && await sentenceHash(room, team.sentence) === info.sentenceHash);
   if (mine !== checking) return;
   ok = next;
+  sentOk = sent;
   render();
 }
 
@@ -109,11 +130,13 @@ function render() {
   const list = visible();
   const n = list.length;
   const f = list.filter(pid => ok.has(pid)).length;
-  $('countLabel').textContent = f + ' of ' + n + ' found';
+  const allWords = n > 0 && f === n;
+  $('countLabel').textContent = allWords && !sentOk ? 'All words found' : f + ' of ' + n + ' found';
   const bar = $('bar');
   bar.firstElementChild.style.width = (n ? (100 * f / n) : 0) + '%';
-  bar.classList.toggle('done', n > 0 && f === n);
+  bar.classList.toggle('done', allWords);
   $('emptyNote').hidden = n > 0;
+  $('howto').hidden = allWords;
 
   $('grid').innerHTML = list.map((pid, i) => {
     const p = photos.get(pid);
@@ -128,9 +151,64 @@ function render() {
 
   if (!$('viewer').hidden) fillViewer();
 
-  const allDone = n > 0 && f === n;
-  if (allDone && !won) { won = true; showWin(); }
-  if (!allDone) { won = false; $('win').hidden = true; }
+  // Final step.
+  const unscramble = allWords && !sentOk;
+  $('final').hidden = !unscramble;
+  if (unscramble) {
+    const key = list.map(pid => pid + '=' + team.words[pid]).join('|');
+    if (key !== tilesFor) {
+      tilesFor = key;
+      tiles = shuffle(list.map((pid, i) => ({ id: i, w: norm(team.words[pid]) })));
+      built = [];
+      $('fMsg').innerHTML = '';
+      setTimeout(() => $('final').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+    drawTiles();
+  }
+
+  const done = allWords && sentOk;
+  if (done && !won) { won = true; showWin(); }
+  if (!done) { won = false; $('win').hidden = true; }
+}
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function drawTiles() {
+  const byId = new Map(tiles.map(t => [t.id, t]));
+  $('built').innerHTML = built.map(id =>
+    `<button class="wt" data-out="${id}">${esc(byId.get(id).w)}</button>`).join('');
+  $('pool').innerHTML = tiles.filter(t => !built.includes(t.id)).map(t =>
+    `<button class="wt" data-in="${t.id}">${esc(t.w)}</button>`).join('');
+}
+
+async function checkSentence() {
+  if (built.length < tiles.length) {
+    $('fMsg').innerHTML = '<div class="msg bad">Use every word.</div>';
+    return;
+  }
+  const byId = new Map(tiles.map(t => [t.id, t]));
+  const s = built.map(id => byId.get(id).w).join(' ');
+  if (await sentenceHash(room, s) !== info.sentenceHash) {
+    $('fMsg').innerHTML = '<div class="msg bad">Not quite. Try another order.</div>';
+    const b = $('built');
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    return;
+  }
+  team.sentence = s;
+  sentOk = true;
+  updateDoc(tref, { sentence: s, updatedAt: serverTimestamp(), doneAt: serverTimestamp() })
+    .catch(err => {
+      console.error(err);
+      $('fMsg').innerHTML = '<div class="msg bad">Right, but it did not save. Check the wifi and press Check again.</div>';
+    });
+  render();
 }
 
 // ---------- one photo ----------
@@ -139,12 +217,21 @@ function openViewer(i) {
   $('viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   $('vMsg').innerHTML = '';
+  $('bMsg').innerHTML = '';
   $('vWord').value = '';
+  $('bPlace').value = '';
   $('vPhoto').classList.remove('full');
   fillViewer();
   $('viewer').scrollTop = 0;
 }
 
+function lockLeft(pid) {
+  let until = 0;
+  try { until = +sessionStorage.getItem('huntlock:' + room + ':' + pid) || 0; } catch { /* */ }
+  return Math.max(0, until - Date.now());
+}
+
+let lockTimer = null;
 function fillViewer() {
   const list = visible();
   if (!list.length) { closeViewer(); return; }
@@ -157,13 +244,39 @@ function fillViewer() {
   $('vClue').textContent = p.clue || '';
   const found = ok.has(pid);
   $('vAsk').hidden = found;
-  if (found) $('vMsg').innerHTML = `<div class="msg ok">&#10003; Found: <strong>${esc(team.words[pid])}</strong></div>`;
+  if (found) {
+    $('vMsg').innerHTML = `<div class="msg ok">&#10003; Found: <strong>${esc(team.words[pid])}</strong>` +
+      (team.backup && team.backup[pid] ? ' (from the classroom)' : '') + '</div>';
+  }
+
+  // Backup: only near the end, and only if this photo has one.
+  const left = list.length - list.filter(x => ok.has(x)).length;
+  const hasBackup = !found && p.backup && p.backup.length;
+  const open = hasBackup && left <= backupAt();
+  $('vBackup').hidden = !open;
+  $('vLater').hidden = !(hasBackup && !open);
+  if (hasBackup && !open) {
+    $('vLater').textContent = 'Word gone missing? When you have ' + backupAt() +
+      ' or fewer photos left to find, a backup question opens here.';
+  }
+  clearInterval(lockTimer);
+  if (open) {
+    const tickLock = () => {
+      const ms = lockLeft(pid);
+      $('bGo').disabled = ms > 0;
+      if (ms > 0) $('bGo').textContent = 'Wait ' + Math.ceil(ms / 1000) + 's';
+      else { $('bGo').textContent = 'Reveal'; clearInterval(lockTimer); }
+    };
+    tickLock();
+    if (lockLeft(pid)) lockTimer = setInterval(tickLock, 500);
+  }
 }
 
 function closeViewer() {
   $('viewer').hidden = true;
   document.body.style.overflow = '';
   current = -1;
+  clearInterval(lockTimer);
 }
 
 function step(d) {
@@ -172,10 +285,30 @@ function step(d) {
   openViewer((current + d + n) % n);
 }
 
+// A word is right: show it now, then tell Firestore.
+function record(pid, w, viaBackup) {
+  const list = visible();
+  team.words = { ...team.words, [pid]: w };
+  if (viaBackup) team.backup = { ...(team.backup || {}), [pid]: true };
+  ok.add(pid);
+  const allWords = list.every(x => ok.has(x));
+  const finished = allWords && !info.sentenceHash;
+  const change = {
+    ['words.' + pid]: w,
+    updatedAt: serverTimestamp(),
+    doneAt: finished ? (team.doneAt || serverTimestamp()) : null
+  };
+  if (viaBackup) change['backup.' + pid] = true;
+  updateDoc(tref, change).catch(err => {
+    console.error(err);
+    $('vMsg').innerHTML = '<div class="msg bad">Right, but it did not save. Check the wifi and try again.</div>';
+  });
+  setTimeout(() => { if (current >= 0 && visible()[current] === pid) closeViewer(); render(); }, viaBackup ? 2200 : 900);
+}
+
 async function check(e) {
   e.preventDefault();
-  const list = visible();
-  const pid = list[current];
+  const pid = visible()[current];
   const p = photos.get(pid);
   const w = norm($('vWord').value);
   if (!w) { $('vWord').focus(); return; }
@@ -189,22 +322,28 @@ async function check(e) {
     f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
     return;
   }
-
-  // Right. Show it straight away, then tell Firestore.
-  team.words = { ...team.words, [pid]: w };
-  ok.add(pid);
-  const allDone = list.every(x => ok.has(x));
   $('vWord').blur();
   $('vMsg').innerHTML = '<div class="msg ok"><strong>Found it!</strong></div>';
-  updateDoc(tref, {
-    ['words.' + pid]: w,
-    updatedAt: serverTimestamp(),
-    doneAt: allDone ? (team.doneAt || serverTimestamp()) : null
-  }).catch(err => {
-    console.error(err);
-    $('vMsg').innerHTML = '<div class="msg bad">Right word, but it did not save. Check the wifi and try again.</div>';
-  });
-  setTimeout(() => { if (current >= 0 && visible()[current] === pid) closeViewer(); render(); }, 900);
+  record(pid, w, false);
+}
+
+async function reveal(e) {
+  e.preventDefault();
+  const pid = visible()[current];
+  const p = photos.get(pid);
+  const place = $('bPlace').value;
+  if (!place.trim() || lockLeft(pid)) return;
+  const word = await openBackup(room, pid, place, p.backup);
+  if (!word) {
+    try { sessionStorage.setItem('huntlock:' + room + ':' + pid, String(Date.now() + WAIT)); } catch { /* */ }
+    $('bMsg').innerHTML = '<div class="msg bad">That is not the nearest classroom.</div>';
+    fillViewer();
+    return;
+  }
+  $('bPlace').blur();
+  $('bMsg').innerHTML = '';
+  $('vMsg').innerHTML = `<div class="msg ok">Right classroom. The word is <strong>${esc(norm(word))}</strong></div>`;
+  record(pid, norm(word), true);
 }
 
 // ---------- win ----------
@@ -215,7 +354,14 @@ function showWin() {
   const end = team.doneAt && team.doneAt.toMillis ? team.doneAt.toMillis() : Date.now();
   $('winTeam').textContent = team.name;
   $('winMeta').textContent = 'All ' + list.length + ' found' + (start ? ' in ' + minutes(end - start) : '');
-  $('winWords').innerHTML = list.map(pid => `<span>${esc(team.words[pid])}</span>`).join('');
+  if (info.sentenceHash && team.sentence) {
+    $('winSentence').hidden = false;
+    $('winSentence').textContent = '"' + normSentence(team.sentence) + '"';
+    $('winWords').innerHTML = '';
+  } else {
+    $('winSentence').hidden = true;
+    $('winWords').innerHTML = list.map(pid => `<span>${esc(team.words[pid])}</span>`).join('');
+  }
   $('win').hidden = false;
   confetti();
 }
@@ -225,7 +371,7 @@ function confetti() {
   const ctx = c.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
   c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cols = ['#f4a629', '#ffffff', '#d9eee6', '#c9d2ea', '#ffcf73'];
   const bits = Array.from({ length: 140 }, () => ({
     x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6,
@@ -264,7 +410,8 @@ $('teamGo').onclick = async () => {
   $('nameMsg').innerHTML = '';
   try {
     await setDoc(tref, {
-      name, words: {}, joinedAt: serverTimestamp(), updatedAt: serverTimestamp(), doneAt: null
+      name, words: {}, backup: {}, sentence: '',
+      joinedAt: serverTimestamp(), updatedAt: serverTimestamp(), doneAt: null
     });
   } catch (e) {
     console.error(e);
@@ -278,11 +425,25 @@ $('grid').addEventListener('click', e => {
   const t = e.target.closest('.tile');
   if (t) openViewer(+t.dataset.i);
 });
+$('pool').addEventListener('click', e => {
+  const b = e.target.closest('[data-in]');
+  if (!b) return;
+  built.push(+b.dataset.in); $('fMsg').innerHTML = ''; drawTiles();
+});
+$('built').addEventListener('click', e => {
+  const b = e.target.closest('[data-out]');
+  if (!b) return;
+  built = built.filter(id => id !== +b.dataset.out); $('fMsg').innerHTML = ''; drawTiles();
+});
+$('fClear').onclick = () => { built = []; $('fMsg').innerHTML = ''; drawTiles(); };
+$('fCheck').onclick = checkSentence;
+
 $('vBack').onclick = closeViewer;
 $('vPrev').onclick = () => step(-1);
 $('vNext').onclick = () => step(1);
 $('vPhoto').onclick = () => $('vPhoto').classList.toggle('full');
 $('vForm').addEventListener('submit', check);
+$('bForm').addEventListener('submit', reveal);
 $('winBack').onclick = () => { $('win').hidden = true; };
 
 addEventListener('hashchange', start);
