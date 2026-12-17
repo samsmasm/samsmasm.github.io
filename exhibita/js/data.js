@@ -63,6 +63,13 @@ window.CASEBANK = {
       id: "japan-deflation", tier: "anchor", level: "both", verified: true,
       title: "Japan: deflation and the lost decades",
       place: "Japan", period: "1990 to 2024",
+      overview: {
+        text: [
+          "Japan had a huge stock market and property bubble in the late 1980s. When it burst around 1990, banks were left with bad loans, firms and households cut back, and the economy entered a long period of weak growth. Prices fell in many years, which is deflation.",
+          "The Bank of Japan cut interest rates to zero, then tried quantitative easing and later a negative interest rate. The government spent heavily on stimulus, much of it public works, and government debt rose a long way. The core idea is that when people expect prices to keep falling, they delay spending, so real interest rates stay high even when the nominal rate is zero. Monetary policy loses much of its power in this situation."
+        ],
+        further: "Add data on rates, prices and debt, explain why expectations made easing weak, and weigh the costs of the weak yen against its benefits. Start with the Bloomberg video, then the IMF blog on Abenomics."
+      },
       what: [
         "Asset bubble burst around 1990, then weak growth and falling prices on and off for decades",
         "Bank of Japan cut rates to near zero, then tried quantitative easing (2001) and negative rates (2016)",
@@ -120,6 +127,13 @@ window.CASEBANK = {
       id: "uk-us-inflation", tier: "anchor", level: "both", verified: true,
       title: "UK and US: the 2022 inflation surge",
       place: "United Kingdom, United States", period: "2021 to 2024",
+      overview: {
+        text: [
+          "After Covid, demand recovered fast while supply chains were still tangled. Then the invasion of Ukraine in 2022 pushed energy and food prices up sharply. Inflation in the UK and the US rose to its highest level in about 40 years.",
+          "Both central banks raised interest rates quickly from close to zero. Higher rates make borrowing more expensive, which reduces consumption and investment and so lowers aggregate demand. In the UK, the September 2022 mini-budget promised unfunded tax cuts while the Bank of England was tightening, and the pound and government bonds fell sharply. Inflation fell back during 2023, but people with mortgages faced much higher payments."
+        ],
+        further: "Separate demand-pull from cost-push causes, use the inflation and interest rate data, and judge how much of the fall was due to rate rises. Start with The Economist video, then read the Brookings article for the other side."
+      },
       what: [
         "Energy and supply shocks after Covid and the invasion of Ukraine pushed prices up",
         "Central banks raised rates quickly from near zero",
@@ -170,6 +184,13 @@ window.CASEBANK = {
       id: "singapore-model", tier: "anchor", level: "both", verified: true,
       title: "Singapore: a state-led open economy",
       place: "Singapore", period: "1965 to today",
+      overview: {
+        text: [
+          "Singapore became independent in 1965 as a small port with no natural resources. It grew into one of the richest countries in the world by combining open markets with a very active government.",
+          "On the market side, it keeps trade open, sets a low corporate tax and courts multinational firms through the Economic Development Board. On the government side, it builds and sells public housing at scale, funds training through SkillsFuture, charges drivers for congestion with electronic road pricing, and sets wage ladders for low-paid jobs in place of a minimum wage. The core idea is that a government can use planning and markets together, rather than choosing one or the other."
+        ],
+        further: "Use data on trade, investment and housing, and ask whether the model works only because Singapore is small and well run. Start with the Bloomberg video on how Singapore got rich, then the article on the Progressive Wage Model."
+      },
       what: [
         "Government plans infrastructure, skills and housing, but keeps trade and investment open",
         "Economic Development Board courts multinational firms",
@@ -226,6 +247,13 @@ window.CASEBANK = {
       id: "india-1991", tier: "anchor", level: "both", verified: true,
       title: "India: the 1991 crisis and liberalisation",
       place: "India", period: "1991 to today",
+      overview: {
+        text: [
+          "Before 1991, India had a closed economy. Firms needed government licences to produce or expand (the Licence Raj), and high tariffs protected industry from imports. In 1991 India ran short of foreign currency to pay for imports and faced a balance of payments crisis.",
+          "The government devalued the rupee, borrowed from the IMF and pledged gold to raise loans. It then cut tariffs, abolished most industrial licensing and opened up to foreign investment. These are market-based supply-side policies. Growth was faster in the following decades and poverty fell, but the gains were not shared evenly."
+        ],
+        further: "Use data on reserves, tariffs, growth and poverty, and ask how much of the growth came from the reforms, given growth was already rising in the 1980s. Start with the CNBC video, then the Al Jazeera article on inequality."
+      },
       what: [
         "Closed, licence-heavy economy with high import barriers before 1991",
         "Balance of payments crisis in 1991: reserves almost gone, gold pledged abroad, IMF support",
@@ -288,6 +316,13 @@ window.CASEBANK = {
       id: "bangladesh-garments", tier: "anchor", level: "both", verified: true,
       title: "Bangladesh: garments, wages and microfinance",
       place: "Bangladesh", period: "1990s to today",
+      overview: {
+        text: [
+          "Bangladesh built its growth on making ready-made clothes for export. Garment factories gave millions of low-skilled workers, many of them women, a cash wage, and clothing became by far the country's largest export. Poverty fell sharply over the same decades.",
+          "The industry also shows the costs. The Rana Plaza factory collapse in 2013 killed more than a thousand workers and exposed weak safety standards. Wages are low, and the minimum wage was raised in 2023 after strikes and protests. Bangladesh is also the home of microfinance: Grameen Bank made small loans to poor borrowers. The core idea is export-led growth using a country's comparative advantage in cheap labour."
+        ],
+        further: "Use export, wage and poverty data, and weigh the jobs against the dependence on one industry and the working conditions. Start with the Al Jazeera video, then the Bloomberg video on Rana Plaza ten years on."
+      },
       what: [
         "Export-led growth built on ready-made garments",
         "Rana Plaza collapse in 2013 exposed safety and labour standards problems",
@@ -345,6 +380,13 @@ window.CASEBANK = {
       id: "botswana-nigeria", tier: "anchor", level: "both", verified: true,
       title: "Botswana and Nigeria: two resource economies",
       place: "Botswana, Nigeria", period: "1966 to today",
+      overview: {
+        text: [
+          "Botswana and Nigeria both have a valuable natural resource: diamonds in Botswana and oil in Nigeria. Their results have been very different.",
+          "Botswana runs its diamond mines through an equal partnership with De Beers, so a large share of the income stays with the government, and it saves part of its earnings in the Pula Fund. It has grown from one of the poorest countries in Africa to an upper-middle-income one. Nigeria depends on oil for almost all of its goods exports, so its earnings rise and fall with the oil price, and incomes per person have grown far more slowly. The core idea is the resource curse: natural resources can help or hold back development, depending on institutions and how the income is used."
+        ],
+        further: "Compare income data for both countries, explain why institutions matter, and note Botswana's own risk of depending on diamonds. Start with the VisualEconomik video, then the Al Jazeera video on Nigeria's oil money."
+      },
       what: [
         "Both rely on a natural resource (diamonds, oil)",
         "Botswana: stable institutions, a savings fund, a 50/50 mining partnership with De Beers",

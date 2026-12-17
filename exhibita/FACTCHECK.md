@@ -112,3 +112,20 @@ Resource facts to check too:
 57. VisualEconomik EN, "Why Is BOTSWANA the Most Prosperous Country in AFRICA? @visualeconomiken", 12 min 31 s, about 159,520 views. https://www.youtube.com/watch?v=LGdfHVNRP78
 58. Al Jazeera English, "Nigerian Oil and the Disappearing Money | Start Here", 7 min 31 s, about 833,974 views. https://www.youtube.com/watch?v=SnqLPSCWads
 59. Bloomberg Television, "Diamond Demand Slump Threatens Botswana's Economy", 2 min 42 s, about 12,535 views. https://www.youtube.com/watch?v=gHag7LrSQiw
+
+## Overviews for the six anchors (written 2026-12-17)
+
+The overviews avoid figures, but these background claims in them are not in the sourced data above:
+
+60. (india-1991) Before 1991, Indian firms needed government licences to produce or expand (the Licence Raj), and high tariffs protected industry.
+61. (india-1991) In 1991 India borrowed from the IMF as well as devaluing the rupee and pledging gold.
+62. (japan-deflation) Japan's stock market and property bubble burst around 1990, leaving banks with bad loans.
+63. (japan-deflation) Much of Japan's 1990s fiscal stimulus went on public works.
+64. (uk-us-inflation) UK and US inflation in 2022 reached its highest level in about 40 years.
+65. (uk-us-inflation) The September 2022 mini-budget promised unfunded tax cuts while the Bank of England was raising rates, and the pound and government bonds fell sharply.
+66. (singapore-model) Singapore became independent in 1965 as a small port with no natural resources and is now one of the richest countries in the world.
+67. (singapore-model) The Economic Development Board courts multinational firms.
+68. (bangladesh-garments) Garment factories employ millions of low-skilled Bangladeshi workers, many of them women, and clothing is by far the largest export.
+69. (bangladesh-garments) Grameen Bank made small loans to poor borrowers, and Bangladesh is seen as the home of microfinance.
+70. (botswana-nigeria) At independence Botswana was one of the poorest countries in Africa; it is now classed as upper-middle income by the World Bank.
+71. (botswana-nigeria) Nigeria's income per person has grown far more slowly than Botswana's.

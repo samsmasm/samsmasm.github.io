@@ -186,6 +186,8 @@
       "<h1>" + esc(e.title) + "</h1>" +
       '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
       stateControl(e.id) +
+      (e.overview ? '<section class="panel overview"><h2>The short version</h2>' + e.overview.text.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
+        '<p class="further"><strong>For a top-band answer:</strong> ' + esc(e.overview.further) + "</p></section>" : "") +
       '<section class="panel info"><h2>What happened</h2>' + bullets(e.what) + "</section>" +
       '<section class="panel info"><h2>Key data</h2><ul>' + e.data.map(function (d) {
         return "<li>" + esc(d.t) + (d.src ? ' <span class="meta">(' + (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.src) + "</a>" : esc(d.src)) + ")</span>" : ' <span class="needs-src">needs source</span>') + "</li>";

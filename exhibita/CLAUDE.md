@@ -31,6 +31,16 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 - Short plain student-facing bullets, no em or en dashes
 - Practice questions are IB style, never pasted IB paper text
 
+## Overviews
+
+Each anchor has `overview: { text: [one or two paragraphs], further: "..." }`, shown as "The short version" at the top of the case page.
+
+- Deliberately middle band: enough for an okay mark, not a great one. Say what happened and give the core economic idea, in plain words
+- No evaluation and no specific data (years and named policies are fine). The figures, the evaluation and the counter-arguments are what students must get from the resources
+- `further` says what a top-band answer would add (data, evaluation, the other side) and names the resource to start with, by publisher, as it appears in the resources list
+- Only write one after the case is sourced, keep every claim consistent with its sourced data, and add its factual claims to `FACTCHECK.md`
+- Short sentences, UK spelling, no em or en dashes
+
 ## To do (plan agreed with Sam 2026-12-17)
 
 Work case by case: one round of research sources the figures and finds the resources.
@@ -38,7 +48,7 @@ Work case by case: one round of research sources the figures and finds the resou
 1. Pilot India 1991 end to end. Done
 2. Sam reviews the pilot. Done: sources and the 15 min video approved
 3. Source the other five anchors the same way. Done 2026-12-17, awaiting Sam's review
-4. Write a short `overview` (one or two paragraphs) for each anchor, after it is sourced. Deliberately middle band: what happened and the core idea, no evaluation or specific figures. End by naming what a top-band answer would add and which resource to go to. Add the rules here before writing them
+4. Write a short `overview` for each anchor (rules above). Done 2026-12-17 for all six, awaiting Sam's review
 5. Source the 8 supporting cases (lighter resource lists, often 1 or 2 items)
 6. Fill gaps: a case for common access resources, a success case for monetary policy against deflation or recession, maybe a second market power case
 7. Housekeeping: data.js says 22 topics but there are 20; keep this status line current

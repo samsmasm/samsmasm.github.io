@@ -21,7 +21,7 @@ Order within a status is the order shown.
 - folder: exhibita
 - url: /exhibita
 - summary: Real-world examples for IB Econ Paper 1 (b): students tick off examples and their topic coverage fills in.
-- last: 2026-12-17 all six anchor cases sourced (figures with links, about 6 resources each, fact-check log started); India pilot approved; 2026-12-10 provisional draft built (unlinked, noindex); 2026-12-13 added to /econ.
+- last: 2026-12-17 all six anchor cases sourced and given short middle-band overviews (figures with links, about 6 resources each, fact-check log started); India pilot approved; 2026-12-10 provisional draft built (unlinked, noindex); 2026-12-13 added to /econ.
 - functional: The 8 supporting cases still have unchecked figures from general knowledge: source them before students rely on them.
 - features: Vet and add videos and articles for the six anchor cases; Fill the gaps: a monetary policy success, deflation, common access resources, more HL market power; Test the embedded players live; Remove noindex once approved
 
