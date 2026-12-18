@@ -1087,6 +1087,10 @@ function startFinish() {
   finishX = container.clientWidth + 40;
   finishEl.style.transform = `translateX(${finishX}px)`;
   container.appendChild(finishEl);
+  // fish only belong before the flag: drop any that would sit beside or past it
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (items[i].x >= finishX - 80) { items[i].el.remove(); items.splice(i, 1); }
+  }
 }
 
 function clearFinish() {
@@ -1543,7 +1547,7 @@ function frame(now) {
 
     // spawn fish
     fishTimer += dt / 60;
-    if (fishTimer >= nextFishIn) {
+    if (fishTimer >= nextFishIn && !finishing) {
       spawnFish();
       fishTimer = 0;
       nextFishIn = 3 + Math.random() * 3;
