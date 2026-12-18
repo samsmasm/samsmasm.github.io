@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Henry Dods's journal: a visit to New Zealand, 1884 to 1885</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The journal of Henry Dods">
+<meta property="og:title" content="Henry Dods's journal: a visit to New Zealand, 1884 to 1885">
+<meta property="og:description" content="Henry Dods's diary of a scouting trip to New Zealand and back, December 1884 to May 1885, transcribed by his family: a map of the journey and the full text.">
+<meta property="og:url" content="https://unisam.nz/dods/">
+<meta property="og:image" content="https://unisam.nz/dods/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/dods/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Henry Dods's diary of a scouting trip to New Zealand and back, December 1884 to May 1885, transcribed by his family: a map of the journey and the full text.">
 <link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
@@ -58,7 +66,7 @@
     <a href="./" aria-current="page">Map</a><a href="book.html">Book</a><a href="people.html">People</a><a href="ledger.html">Then and now</a>
   </nav>
 </header>
-<div class="wrap">
+<main class="wrap">
   <div id="map" role="region" aria-label="Map of the journey. The same places are listed in order in the panel."></div>
   <div class="key" aria-hidden="true">
     <div><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#A3412F" stroke-width="2"/></svg>route as described</div>
@@ -66,7 +74,7 @@
     <div><svg width="34" height="10"><circle cx="17" cy="5" r="3.5" fill="#F4F3EF" stroke="#A3412F" stroke-width="1.5"/></svg>place he wrote about</div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
-</div>
+</main>
 <footer class="footer">
   <span><img src="/geocornsmall.png" alt="">unisam.nz</span>
   <div id="feedback"></div>
@@ -142,7 +150,7 @@ const stopIds = Object.keys(firstSeen).filter(id => P[id] && (byPlace[id] || rou
 const homeward = new Set(['cape-horn', 'rio-de-janeiro', 'fogo', 'tenerife']);
 const lonOf = id => P[id].lon + (homeward.has(id) ? 360 : 0);
 const stops = { type: 'FeatureCollection', features: stopIds.map((id, i) => ({ type: 'Feature', id: i,
-  properties: { id, label: short(P[id].name), hasText: !!byPlace[id] }, geometry: { type: 'Point', coordinates: [lonOf(id), P[id].lat] } })) };
+  properties: { id, label: short(P[id].name), hasText: !!byPlace[id], rank: (['town', 'port', 'island', 'city'].includes(P[id].kind) ? 0 : 1) + (byPlace[id] ? 0 : 0.5) }, geometry: { type: 'Point', coordinates: [lonOf(id), P[id].lat] } })) };
 route.features.forEach((f, i) => { f.id = i; });
 
 let route_ready = false, pending = null;
@@ -157,7 +165,7 @@ function initLayers() {
   map.addLayer({ id: 'stops', type: 'circle', source: 'stops', minzoom: 2.5,
     paint: { 'circle-radius': ['case', ['boolean', ['feature-state', 'sel'], false], 5, 3.5], 'circle-color': ['case', ['boolean', ['feature-state', 'sel'], false], C.red, C.paper], 'circle-stroke-color': C.red, 'circle-stroke-width': 1.5 } });
   map.addLayer({ id: 'stop-names', type: 'symbol', source: 'stops', minzoom: 4.5,
-    layout: { 'text-field': ['get', 'label'], 'text-font': ['Source Serif 4 Medium'], 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-optional': true, 'text-padding': 3 },
+    layout: { 'text-field': ['get', 'label'], 'text-font': ['Source Serif 4 Medium'], 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-optional': true, 'text-padding': 3, 'symbol-sort-key': ['get', 'rank'] },
     paint: { 'text-color': C.ink, 'text-halo-color': C.paper, 'text-halo-width': 1.5 } });
   for (const L of ['stops', 'route-hit']) {
     map.on('mouseenter', L, () => map.getCanvas().style.cursor = 'pointer');
