@@ -195,6 +195,12 @@ function show(html) {
   panel.classList.remove('enter'); void panel.offsetWidth; panel.classList.add('enter');
 }
 
+const stopDates = (id, ds, de) => {
+  const vs = P[id] && P[id].visits;
+  if (vs && vs.length > 1) { const a = vs.map(v => { const [x, y] = v.split('/'); return fmt(x, y).replace(/ 188[45]$/, ''); });
+    return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; }
+  return ds.length ? fmt(ds[0], de[de.length - 1]) : '';
+};
 function openJourney() {
   whenReady(clearSel);
   userPicked = false;
@@ -202,7 +208,7 @@ function openJourney() {
   const rows = stopIds.map(id => {
     const es = byPlace[id] || [];
     const ds = es.map(e => e.date_start).filter(Boolean).sort(), de = es.map(e => e.date_end || e.date_start).filter(Boolean).sort();
-    const dates = ds.length ? fmt(ds[0], de[de.length - 1]) : fmt(firstSeen[id].d);
+    const dates = stopDates(id, ds, de) || fmt(firstSeen[id].d);
     const sec = (ds[0] || firstSeen[id].d || '') < '1885-01-19' ? 'Outward' : (ds[0] || firstSeen[id].d || '') < '1885-04-12' ? 'New Zealand' : 'Homeward';
     const head = sec !== lastSec ? `<li class="sec">${sec}</li>` : ''; lastSec = sec;
     return `${head}<li><button type="button" data-id="${id}"><span class="nm">${short(P[id].name)}</span><span class="dt">${dates.replace(/ 188[45]$/, '')}</span></button></li>`;
@@ -237,7 +243,7 @@ function openStop(id, { fly = true } = {}) {
   const p = P[id], es = byPlace[id] || [];
   const ds = es.map(e => e.date_start).filter(Boolean).sort(), de = es.map(e => e.date_end || e.date_start).filter(Boolean).sort();
   const names = (p.diary_names || []).filter(n => short(n) !== short(p.name));
-  show(`<div class="bar"><span class="date">${ds.length ? fmt(ds[0], de[de.length - 1]) : ''}</span><button class="btn" type="button" data-back>All places</button></div>
+  show(`<div class="bar"><span class="date">${stopDates(id, ds, de)}</span><button class="btn" type="button" data-back>All places</button></div>
     <h2>${p.name}</h2>
     <p class="region">${p.region}${names.length ? ` · <em>${names[0]}</em> in the diary` : ''}${p.visited === false ? ' · seen, not visited' : ''}</p>
     <div class="ex"></div>

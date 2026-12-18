@@ -51,7 +51,7 @@ Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tr
 | `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. All 81 are on GitHub and live (checked 18 Dec 2026) | Done |
 | `data/diary.json` | 247 blocks, 79 entries (ISO dates), footnotes, pages with scan index, People mention anchors | Done |
 | `data/intro.json`, `people.json` | Sam's intro; 39 People entries as html from the docx | Done |
-| `data/places.json` | 119 places: coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Bounds and duplicates checked; coordinates not yet checked against a gazetteer |
+| `data/places.json` | 119 places (eight with a `visits` list, "start/end" ISO dates, that the journey list shows as separate visits): coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Bounds and duplicates checked; coordinates not yet checked against a gazetteer |
 | `data/rail_waypoints.json`, `rail_traces.json` | 1885 station waypoints; rail legs traced on OSM railways (incl. closed lines) via Overpass | Done; England still station to station; Hornby to Lincoln bridged straight |
 | `data/route.geojson` | 40 legs: mode, confidence (described solid, reconstructed dashed), vessel, pages, note. Longitudes run past 180 for the homeward voyage so the loop draws unbroken | Done |
 | `data/excerpts.json` | 91 excerpts for 33 stops, up to about 100 words, each checked against diary.json | For Sam to review |
