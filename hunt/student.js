@@ -4,9 +4,9 @@
 // a missing one by naming its nearest classroom), then unscramble the words into
 // the teacher's sentence. Then the win screen.
 import {
-  db, ready, norm, cleanRoom, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
+  db, ready, norm, cleanRoom, endOf, countdown, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261218-065624';
+} from './hunt.js?v=20261218-073309';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
@@ -28,6 +28,7 @@ let tiles = [];             // unscramble: [{ id, w }]
 let built = [];             // tile ids in the order tapped
 let tilesFor = '';
 let photosUnsub = null;
+let wasOver = false;
 let board = null;            // the public leaderboard
 let preview = false;         // #room/preview: the teacher's look, nothing saved
 let skipWait = false;
@@ -135,6 +136,19 @@ function watchRoom() {
 }
 
 // The photos are only readable from the start time on.
+function tickClock() {
+  const end = endOf(info);
+  if (!end) return;
+  const over = ended();
+  const left = end - Date.now();
+  $('timeLeft').textContent = over ? "Time's up" : countdown(left) + ' left';
+  $('timeLeft').classList.toggle('soon', !over && left < 5 * 60000);
+  $('timeLeft').classList.toggle('done', over);
+}
+function ended() {
+  const end = endOf(info);
+  return !!end && end <= Date.now();
+}
 function started() {
   if (skipWait) return true;
   return !Number.isInteger(info.startAt) || info.startAt <= Date.now();
@@ -159,6 +173,11 @@ function watchPhotos() {
 setInterval(() => {
   if (!team || !room) return;
   if (!started()) { render(); return; }
+  if (endOf(info)) {
+    const over = ended();
+    if (over !== wasOver) { wasOver = over; render(); }
+    else tickClock();
+  }
   if (!photosUnsub) { watchPhotos(); render(); }
 }, 1000);
 
@@ -200,7 +219,11 @@ function render() {
     const sec = Math.ceil(s / 1000);
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
     $('waitLeft').textContent = (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
-    $('waitAt').textContent = 'The hunt starts at ' + new Date(info.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
+    const len = Number.isInteger(info.lengthMin) ? info.lengthMin : 0;
+    const end = endOf(info);
+    $('waitAt').textContent = 'The hunt starts at ' + new Date(info.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+      (len ? ' and lasts ' + len + ' minutes.' : end ? ' and ends at ' + new Date(end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : '.');
+    $('timeLeft').hidden = true; $('over').hidden = true;
     $('countLabel').textContent = '';
     $('emptyNote').hidden = true;
     return;
@@ -230,7 +253,17 @@ function render() {
   if (!$('viewer').hidden) fillViewer();
 
   // Final step.
-  const unscramble = allWords && !sentOk;
+  // Time left, and the end.
+  const end = endOf(info);
+  const over = ended();
+  $('timeLeft').hidden = !end || (allWords && sentOk);
+  wasOver = over;
+  tickClock();
+  $('over').hidden = !over || (allWords && sentOk);
+  if (over) $('overText').textContent = 'Your team found ' + f + ' of ' + n + ' words.';
+  $('howto').hidden = allWords || over;
+
+  const unscramble = allWords && !sentOk && !over;
   $('final').hidden = !unscramble;
   if (unscramble) {
     const key = list.map(pid => pid + '=' + team.words[pid]).join('|');
@@ -267,6 +300,7 @@ function drawTiles() {
 }
 
 async function checkSentence() {
+  if (ended()) { render(); return; }
   if (built.length < tiles.length) {
     $('fMsg').innerHTML = '<div class="msg bad">Use every word.</div>';
     return;
@@ -321,7 +355,7 @@ function fillViewer() {
   $('vClue').hidden = !p.clue;
   $('vClue').textContent = p.clue || '';
   const found = ok.has(pid);
-  $('vAsk').hidden = found;
+  $('vAsk').hidden = found || ended();
   if (found) {
     $('vMsg').innerHTML = `<div class="msg ok">&#10003; Found: <strong>${esc(team.words[pid])}</strong>` +
       (team.backup && team.backup[pid] ? ' (from the classroom)' : '') + '</div>';
@@ -330,7 +364,7 @@ function fillViewer() {
   // Backup: only near the end, and only if this photo has one.
   const left = list.length - list.filter(x => ok.has(x)).length;
   const hasBackup = !found && p.backup && p.backup.length;
-  const open = hasBackup && left <= backupAt();
+  const open = hasBackup && left <= backupAt() && !ended();
   $('vBackup').hidden = !open;
   $('vLater').hidden = !(hasBackup && !open);
   if (hasBackup && !open) {
@@ -386,6 +420,7 @@ function record(pid, w, viaBackup) {
 
 async function check(e) {
   e.preventDefault();
+  if (ended()) { $('vMsg').innerHTML = '<div class="msg bad">Time\'s up. No more words.</div>'; return; }
   const pid = visible()[current];
   const p = photos.get(pid);
   const w = norm($('vWord').value);
@@ -407,6 +442,7 @@ async function check(e) {
 
 async function reveal(e) {
   e.preventDefault();
+  if (ended()) { $('bMsg').innerHTML = '<div class="msg bad">Time\'s up. No more words.</div>'; return; }
   const pid = visible()[current];
   const p = photos.get(pid);
   const place = $('bPlace').value;

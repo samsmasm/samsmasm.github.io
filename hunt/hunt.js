@@ -131,3 +131,17 @@ export async function openBackup(room, pid, place, sealed) {
   }
   return null;
 }
+
+// When the hunt ends (epoch ms), or 0 for no end. With a start time the
+// teacher gives a length in minutes; without one, an end time.
+export function endOf(info) {
+  const start = Number.isInteger(info.startAt) ? info.startAt : 0;
+  const len = Number.isInteger(info.lengthMin) ? info.lengthMin : 0;
+  if (start && len > 0) return start + len * 60000;
+  return Number.isInteger(info.endAt) ? info.endAt : 0;
+}
+export function countdown(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+}

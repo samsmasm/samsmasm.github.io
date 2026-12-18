@@ -83,8 +83,8 @@ Order within a status is the order shown.
 - folder: hunt
 - url: /hunt/teach.html
 - summary: Photo scavenger hunt: photos with hidden words, backup "nearest classroom" answers for stolen words, an unscramble-the-sentence finish and a live leaderboard.
-- last: 2026-12-17 built, then the same day: Take a photo button, backup classroom answers (open near the end, 20 s wait after a wrong one), final sentence unscramble; Print A3 sheet paper backup; big screen leaderboard; start time with student countdown. 2026-12-18: prizes with photos on the entry screen; adjustable wait after a wrong classroom; Preview as a student; upload errors say why; students' Leaderboard tab.
-- functional: Paste checkin/firestore.rules into the coldwar-d8109 Firebase console (newest marker "huntRooms (v5"); until then creating a room fails.
+- last: 2026-12-17 built, then the same day: Take a photo button, backup classroom answers (open near the end, 20 s wait after a wrong one), final sentence unscramble; Print A3 sheet paper backup; big screen leaderboard; start time with student countdown. 2026-12-18: prizes with photos on the entry screen; adjustable wait after a wrong classroom; Preview as a student; upload errors say why; students' Leaderboard tab; end time (game length when there is a start time).
+- functional: Paste checkin/firestore.rules into the coldwar-d8109 Firebase console (newest marker "huntRooms (v6"); until then creating a room fails.
 - features: Try it with a class; hints that unlock after a while
 
 ## Lineup

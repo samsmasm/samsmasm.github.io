@@ -479,7 +479,7 @@ service cloud.firestore {
     // in secret/answers (owners only); each photo carries a hash of its answer
     // so a phone can check a word without seeing it. Teams can only read their
     // own team doc. Backup answers lock the word with the classroom as the key.
-    // Marker: huntRooms (v5: public board).
+    // Marker: huntRooms (v6: end time).
     function huntOwner(room) {
       let p = /databases/$(database)/documents/huntOwners/$(room + '__' + uid());
       let k = get(p).data.key;
@@ -495,7 +495,9 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/huntKeys/$(k)).data.room == room;
     }
     function huntRoomOk(d) {
-      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt', 'startAt', 'backupWait'])
+      return d.keys().hasOnly(['title', 'order', 'createdAt', 'sentenceHash', 'backupAt', 'startAt', 'backupWait', 'endAt', 'lengthMin'])
+        && d.get('endAt', 0) is int
+        && d.get('lengthMin', 0) is int && d.get('lengthMin', 0) >= 0 && d.get('lengthMin', 0) <= 1440
         && d.get('backupWait', 20) is int && d.get('backupWait', 20) >= 0 && d.get('backupWait', 20) <= 600
         && d.get('startAt', 0) is int
         && d.title is string && d.title.size() <= 80
@@ -507,6 +509,16 @@ service cloud.firestore {
     // add a word.
     function huntStarted(room) {
       return get(/databases/$(database)/documents/huntRooms/$(room)).data.get('startAt', 0) <= request.time.toMillis();
+    }
+    // Between the start and the end (with a minute's grace for phone clocks),
+    // teams can add words and the sentence.
+    function huntOpen(room) {
+      let r = get(/databases/$(database)/documents/huntRooms/$(room)).data;
+      let now = request.time.toMillis();
+      let start = r.get('startAt', 0);
+      let len = r.get('lengthMin', 0);
+      let end = (start > 0 && len > 0) ? start + len * 60000 : r.get('endAt', 0);
+      return start <= now && (end == 0 || now <= end + 60000);
     }
     function huntTeamOk(d) {
       return d.keys().hasOnly(['name', 'words', 'backup', 'sentence', 'joinedAt', 'updatedAt', 'doneAt'])
@@ -609,7 +621,9 @@ service cloud.firestore {
         allow update: if signedIn() && tid == uid()
           && huntTeamOk(request.resource.data)
           && request.resource.data.joinedAt == resource.data.joinedAt
-          && (request.resource.data.words == resource.data.words || huntStarted(room))
+          && ((request.resource.data.words == resource.data.words
+               && request.resource.data.get('sentence', '') == resource.data.get('sentence', ''))
+              || huntOpen(room))
           && (request.resource.data.doneAt == null
               || request.resource.data.doneAt == request.time
               || request.resource.data.doneAt == resource.data.doneAt);

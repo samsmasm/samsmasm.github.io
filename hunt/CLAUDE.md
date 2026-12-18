@@ -21,6 +21,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - **Backup wait** (2026-12-18): `backupWait` seconds on the room (default 20, 0 to 600), set on More beside `backupAt`.
 - **Preview** (2026-12-18): "Preview as a student" on teach.html opens `index.html#room/preview`. Same screens (prizes, team name, countdown with a Skip button, photos, backup, unscramble, win) but no team doc is written, so nothing reaches the leaderboard. Works before the start time because the teacher's phone is the room's owner.
 - **Student leaderboard** (2026-12-18): students get Photos / Leaderboard tabs. Team docs hold typed words, so students can't read each other's; instead the teacher page (any owner device with the room open) publishes `huntRooms/{room}/public/board` (`rows`: id, name, got, done, unscrambling, finish; `n`; `updatedAt`) from its own checked results, 1.5 s after a change. If no teacher page is open, the board goes stale and shows "Updated N minutes ago". Own team outlined and marked (you).
+- **End time** (2026-12-18): with a start time the teacher sets a length (`lengthMin`, "The game lasts 50 minutes"); without one, an end time (`endAt`). `endOf(info)` in hunt.js works out the end. Students see "mm:ss left" (amber under 5 minutes), then "Time's up" with their score; word, classroom and sentence entry stop. Rules `huntOpen` enforce it (one minute's grace for phone clocks). "Start now" sets `startAt` to now so a length counts from then. Big screen shows time left, then "Time's up".
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files
@@ -33,7 +34,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Data
 
-- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`, `startAt` (epoch ms, optional). Readable by anyone signed in.
+- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`, `startAt` (epoch ms, optional), `lengthMin` or `endAt`, `backupWait`. Readable by anyone signed in.
 - `huntRooms/{room}/photos/{pid}`: `img`, `clue`, `hash` = sha256('hunt|room|pid|normalised word'), `n`, `backup`: list of 'iv.ciphertext' (AES-GCM of the word, key = sha256('huntbk|room|pid|classroom'), one per accepted classroom). Students check words by hashing, so the words never reach their phones. A determined student could brute force a dictionary word against the hash; fine for a school game.
 - `huntRooms/{room}/secret/answers`: `answers` (pid -> word), `backups` (pid -> classroom text), `sentence`. Owners only.
 - `huntRooms/{room}/teams/{uid}`: `name`, `words` (pid -> word typed), `backup` (pid -> true if unlocked by classroom), `sentence`, `joinedAt`, `updatedAt`, `doneAt`. A team reads only its own doc; owners read all. The teacher page re-checks every word against the answers, so a faked doc scores nothing.

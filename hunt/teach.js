@@ -1,9 +1,9 @@
 // Hunt - the teacher page. teach.html#room opens a room.
 import {
-  db, ready, norm, cleanRoom, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
+  db, ready, norm, cleanRoom, endOf, countdown, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261218-065624';
+} from './hunt.js?v=20261218-073309';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -718,8 +718,10 @@ function renderBig() {
   const start = Number.isInteger(info.startAt) ? info.startAt : 0;
   const wait = start - Date.now();
   $('bigSub').textContent = 'unisam.nz/hunt/#' + room;
-  $('bigClock').textContent = wait > 0
-    ? 'Starts in ' + countdown(wait)
+  const end = endOf(info);
+  $('bigClock').textContent = wait > 0 ? 'Starts in ' + countdown(wait)
+    : end && end <= Date.now() ? "Time's up"
+    : end ? countdown(end - Date.now()) + ' left'
     : clock(new Date());
   $('bigEmpty').textContent = rows.length ? '' : 'Waiting for teams to join...';
   const shown = rows.slice(0, 16);
@@ -738,11 +740,6 @@ function renderBig() {
   }).join('');
 }
 
-function countdown(ms) {
-  const s = Math.ceil(ms / 1000);
-  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
-}
 
 $('bigGo').onclick = () => {
   $('big').hidden = false;
@@ -773,6 +770,17 @@ function showStart() {
   $('startState').textContent = !s ? 'No start time: teams can start as soon as they join.'
     : s > Date.now() ? 'Starts ' + new Date(s).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ', in ' + countdown(s - Date.now())
     : 'Started at ' + clock(new Date(s)) + '.';
+  // With a start time: a length in minutes. Without: an end time.
+  $('lengthRow').hidden = !s;
+  $('endRow').hidden = !!s;
+  const len = Number.isInteger(info.lengthMin) ? info.lengthMin : 0;
+  if (document.activeElement !== $('lengthMin')) $('lengthMin').value = s && len ? len : '';
+  const e = Number.isInteger(info.endAt) ? info.endAt : 0;
+  if (document.activeElement !== $('endAt')) $('endAt').value = !s && e ? toLocalInput(e) : '';
+  const end = endOf(info);
+  $('endState').textContent = !end ? 'No end time: the hunt runs until you stop it.'
+    : end > Date.now() ? 'Ends at ' + clock(new Date(end)) + (end - Date.now() < 86400000 ? ', in ' + countdown(end - Date.now()) : '') + '.'
+    : 'Ended at ' + clock(new Date(end)) + '. Teams can no longer enter words.';
 }
 setInterval(() => { if (!$('room').hidden) showStart(); }, 1000);
 
@@ -783,9 +791,24 @@ $('startAt').addEventListener('change', async () => {
     await updateDoc(roomRef(), { startAt: msVal ? Math.round(msVal) : deleteField() });
   } catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
 });
+$('lengthMin').addEventListener('change', async () => {
+  const v = Math.max(0, Math.min(1440, Math.round(+$('lengthMin').value || 0)));
+  try { await updateDoc(roomRef(), { lengthMin: v ? v : deleteField(), endAt: deleteField() }); }
+  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+});
+$('endAt').addEventListener('change', async () => {
+  const v = $('endAt').value;
+  const msVal = v ? Math.round(new Date(v).getTime()) : 0;
+  try { await updateDoc(roomRef(), { endAt: msVal ? msVal : deleteField(), lengthMin: deleteField() }); }
+  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+});
+$('noEnd').onclick = async () => {
+  try { await updateDoc(roomRef(), { endAt: deleteField(), lengthMin: deleteField() }); }
+  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+};
 $('startNow').onclick = async () => {
-  $('startAt').value = '';
-  try { await updateDoc(roomRef(), { startAt: deleteField() }); }
+  // A real start time, so a length in minutes counts from now.
+  try { await updateDoc(roomRef(), { startAt: Date.now() }); }
   catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
 };
 setInterval(() => { if (!$('room').hidden) renderBoard(); }, 30000);
