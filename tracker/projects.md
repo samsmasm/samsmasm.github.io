@@ -77,16 +77,6 @@ Order within a status is the order shown.
 - functional: Paste checkin/firestore.rules into the Firebase console (newest marker dilemmaLibrary); until then rooms, share codes, sending and All strategies fail. Then open Teacher > All strategies and press "Use this account", and test host.html and play.html live with a few devices.
 - features: Add to /find and an index (ask first); animation polish after the first lesson; clearer grudge readback wording; "Repeat my last move" on "When they defect"; 1% slip step; Look back more than 3 rounds in Spot a pattern
 
-## Hunt
-- status: needs-work
-- area: work
-- folder: hunt
-- url: /hunt/teach.html
-- summary: Photo scavenger hunt: photos with hidden words, backup "nearest classroom" answers for stolen words, an unscramble-the-sentence finish and a live leaderboard.
-- last: 2026-12-17 built, then the same day: Take a photo button, backup classroom answers (open near the end, 20 s wait after a wrong one), final sentence unscramble; Print A3 sheet paper backup; big screen leaderboard; start time with student countdown. 2026-12-18: prizes with photos on the entry screen; adjustable wait after a wrong classroom; Preview as a student; upload errors say why; students' Leaderboard tab; end time (game length when there is a start time); start/end save errors now stay on screen.
-- functional: Paste checkin/firestore.rules into the coldwar-d8109 Firebase console (newest marker "huntRooms (v6"); until then creating a room fails.
-- features: Try it with a class; hints that unlock after a while
-
 ## Lineup
 - status: needs-work
 - area: work
@@ -116,6 +106,16 @@ Order within a status is the order shown.
 - last: 2026-12-18 scans live (all 81 pages); 2026-12-06 then and now in 2026 money (20 figures, no distances), outward voyage solid, no page-break bars in map quotes.
 - functional: Stage 6 finishing: phone tests, accessibility, page titles, check the site text against the master; then remove noindex and confirm the folder name.
 - features: Check today.json sources by hand and fix the weak rows (fares 2024, lamb for mutton, room-only hotel); Papers Past research on unidentified people; Label crowding on the map where stops cluster
+
+## Family tree
+- status: needs-work
+- area: personal
+- folder: tree
+- url: /tree
+- summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
+- functional: Sam to say what it needs.
+- features:
+- added: 2026-12-18
 
 ## Print a Map
 - status: needs-work

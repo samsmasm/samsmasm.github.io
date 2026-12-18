@@ -6,7 +6,7 @@ The GitHub Pages repo for **unisam.nz** — a teacher-built site for IB students
 
 ## Always: update the project tracker
 
-**Whenever you make or change anything in this repo**, update that project's entry in `tracker/projects.md` in the same commit (the "Tracker" Action rebuilds the page data on push, so `git pull` before the next push). New project: add an entry. See `tracker/CLAUDE.md` for the format. This is how Sam keeps track of what is underway at unisam.nz/tracker.
+**Whenever you make or change anything in this repo**, update that project's entry in `tracker/projects.md` in the same commit (the "Tracker" Action rebuilds the page data on push, so `git pull` before the next push). New project: add an entry. See `tracker/CLAUDE.md` for the format, and its "Sam's manual overrides" list, which wins: never re-add or re-status a project listed there. This is how Sam keeps track of what is underway at unisam.nz/tracker.
 
 ---
 

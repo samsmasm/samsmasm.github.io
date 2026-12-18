@@ -2,6 +2,8 @@
 
 Photo scavenger hunt, built 2026-12-17. Sam uploads photos of spots around school, each with a hidden word (and an optional clue or instruction, e.g. "What is the third word on the sign above this?"). Teams open the room link on one phone, tap a photo, find the spot, and type the word. When every word is right they get a full-screen win screen to show Sam. The teacher page has a live leaderboard.
 
+Not on the tracker: Sam called Hunt finished on 2026-12-18 and removed it. Don't add it back to `tracker/projects.md`.
+
 Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Decisions Sam made
