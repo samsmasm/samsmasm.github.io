@@ -113,9 +113,9 @@ Order within a status is the order shown.
 - folder: dods
 - url: /dods
 - summary: Henry Dods's 1884 to 1885 New Zealand journal: route map, the journal with page turns and margin notes, people, then and now.
-- last: 2026-12-06 then and now ledger: 24 figures in 2026 money with sources; outward voyage solid. Map, book and people pages built by 5 December.
+- last: 2026-12-18 scans live (all 81 pages); 2026-12-06 then and now in 2026 money (20 figures, no distances), outward voyage solid, no page-break bars in map quotes.
 - functional: Stage 6 finishing: phone tests, accessibility, page titles, check the site text against the master; then remove noindex and confirm the folder name.
-- features: Push the scans from the Mac and check Show the originals; More then-and-now cards (rents, land, sheep prices) and check today.json sources by hand
+- features: Check today.json sources by hand and fix the weak rows (fares 2024, lamb for mutton, room-only hotel); Papers Past research on unidentified people; Label crowding on the map where stops cluster
 
 ## Print a Map
 - status: needs-work

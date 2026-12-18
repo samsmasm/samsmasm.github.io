@@ -33,7 +33,7 @@ The scan images (about 13 MB, 79 files) cannot be uploaded from the Mac to the c
 
 Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tracker/projects.md` (committed, in this repo) in the same commit. Not yet done for dods. Claude cannot push `.github/workflows`.
 
-## What is here (status 5 December 2026)
+## What is here (status 18 December 2026)
 
 | Path | What | State |
 |---|---|---|
@@ -48,7 +48,7 @@ Repo-wide (root CLAUDE.md): after any change, update this project's entry in `tr
 | `print.html`, `Henry-Dods-journal-1884-1885.pdf` | Print version and the PDF from it (headless Chrome, A4, 60 pages, notes under each page, People at the end). Remake the PDF after any change to the data | Stage 4 |
 | `ledger.html` | Then and now: 9 cards (20 figures, no distances), each money figure also shown in 2026 dollars (RBNZ inflation calculator, general CPI, £1 in 1885 Q1 = $255.08 in 2026 Q3) built by `tools/build_ledger.py` from `data/figures.json` and `data/today.json`; quotes pulled live from diary.json. Do not hand-edit between the cards markers | Stage 5, first pass; today's figures gathered 6 Dec 2026 by Sonnet subagents, not yet checked by a person |
 | `data/today.json` | Today's figures with value, unit, as-of date, source URL, method and comparability note (merged from three research runs) | Needs a human check |
-| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. On GitHub: p042 and p043 only until Sam pushes the rest | Stage 4, push pending |
+| `scans/`, `data/scans.json` | One image per diary page (81), cut from the 25 PDFs by `~/scanwork/render.py` on Sam's Mac. Pages 5 to 37 mapped by order and checked on eight pages. All 81 are on GitHub and live (checked 18 Dec 2026) | Done |
 | `data/diary.json` | 247 blocks, 79 entries (ISO dates), footnotes, pages with scan index, People mention anchors | Done |
 | `data/intro.json`, `people.json` | Sam's intro; 39 People entries as html from the docx | Done |
 | `data/places.json` | 119 places: coordinates, diary spellings, precision, visited flag, 1885 notes (Sonnet subagent, checked loosely) | Needs a spot check |
@@ -94,9 +94,9 @@ The map draws a coastline layer only from zoom 7 up, to hide the seam at 180 deg
 
 ## Next steps
 
-1. Sam pushes the scans from his Mac (`git push` in `~/samsmasm.github.io`); then check "Show the originals" at unisam.nz/dods/book.html.
-2. Stage 5, then and now: first pass done for 24 figures (rail, butter, Wellington prices, mortgages, town populations, journeys, wages, ship speed). Known weak spots: fares are July 2024 Metlink; mutton uses roasting lamb; hotel is room-only CBRE average; Whitianga from an aggregator; f56 Auckland to Cambridge 56 miles looks short against the road. Not done: f43 (start point lost), rents, land and sheep prices. Check `data/today.json` sources by hand, then add more cards in `tools/build_ledger.py`.
+1. Scans: done and live. (Pushes from Sam's Mac need his GitHub no-reply address as `user.email`, `196134439+samsmasm@users.noreply.github.com`, or GitHub rejects them with GH007.)
+2. Stage 5, then and now: first pass done for 20 figures (rail times and fares, butter, Wellington prices, mortgages, town populations, journey times, wages, ship speed); distances were removed at Sam's request and money rows also show 2026 dollars. Known weak spots: fares are July 2024 Metlink; mutton uses roasting lamb; hotel is room-only CBRE average; Whitianga from an aggregator; f56 Auckland to Cambridge 56 miles looks short against the road. Not done: rents, land and sheep prices (left out on purpose). Check `data/today.json` sources by hand, then add more cards in `tools/build_ledger.py`.
 3. Stage 6, finishing: phone testing of map and book, accessibility, page titles and link previews, label crowding where stops cluster, spot-check `places.json`, test that the feedback form reaches the inbox, final check of site text against the master, remove noindex when Sam approves, confirm the folder name.
 4. Stage 7, later: Papers Past research on unidentified people (People section keeps the review note).
-5. Add the project to `tracker/projects.md`.
+5. Tracker: entry exists in `tracker/projects.md`; update it after each change (the Action rebuilds the page).
 6. Remake the PDF whenever data changes.
