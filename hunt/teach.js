@@ -3,7 +3,7 @@ import {
   db, ready, norm, cleanRoom, endOf, countdown, answerHash, pinKey, sealBackup, splitPlaces, sentenceHash, normSentence, esc, randomId, studentLink, minutes, clock,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch,
   serverTimestamp, arrayUnion, arrayRemove, deleteField
-} from './hunt.js?v=20261218-073309';
+} from './hunt.js?v=20261218-081716';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'gate', 'pin', 'room'];
@@ -764,12 +764,25 @@ function toLocalInput(msVal) {
   const p = x => String(x).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
+// A failed save stays on screen (the status lines refresh every second).
+const errorUntil = {};
+function timeError(id, err) {
+  console.error(err);
+  errorUntil[id] = Date.now() + 30000;
+  $(id).innerHTML = '<div class="msg bad">Not saved. ' + whyFailed(err) + '</div>';
+  showStart();
+}
+function setState(id, text) {
+  if ((errorUntil[id] || 0) > Date.now()) return;
+  $(id).textContent = text;
+}
+
 function showStart() {
   const s = Number.isInteger(info.startAt) ? info.startAt : 0;
   if (document.activeElement !== $('startAt')) $('startAt').value = s ? toLocalInput(s) : '';
-  $('startState').textContent = !s ? 'No start time: teams can start as soon as they join.'
+  setState('startState', !s ? 'No start time: teams can start as soon as they join.'
     : s > Date.now() ? 'Starts ' + new Date(s).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ', in ' + countdown(s - Date.now())
-    : 'Started at ' + clock(new Date(s)) + '.';
+    : 'Started at ' + clock(new Date(s)) + '.');
   // With a start time: a length in minutes. Without: an end time.
   $('lengthRow').hidden = !s;
   $('endRow').hidden = !!s;
@@ -778,9 +791,9 @@ function showStart() {
   const e = Number.isInteger(info.endAt) ? info.endAt : 0;
   if (document.activeElement !== $('endAt')) $('endAt').value = !s && e ? toLocalInput(e) : '';
   const end = endOf(info);
-  $('endState').textContent = !end ? 'No end time: the hunt runs until you stop it.'
+  setState('endState', !end ? 'No end time: the hunt runs until you stop it.'
     : end > Date.now() ? 'Ends at ' + clock(new Date(end)) + (end - Date.now() < 86400000 ? ', in ' + countdown(end - Date.now()) : '') + '.'
-    : 'Ended at ' + clock(new Date(end)) + '. Teams can no longer enter words.';
+    : 'Ended at ' + clock(new Date(end)) + '. Teams can no longer enter words.');
 }
 setInterval(() => { if (!$('room').hidden) showStart(); }, 1000);
 
@@ -789,27 +802,27 @@ $('startAt').addEventListener('change', async () => {
   const msVal = v ? new Date(v).getTime() : 0;
   try {
     await updateDoc(roomRef(), { startAt: msVal ? Math.round(msVal) : deleteField() });
-  } catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
+  } catch (err) { timeError('startState', err); }
 });
 $('lengthMin').addEventListener('change', async () => {
   const v = Math.max(0, Math.min(1440, Math.round(+$('lengthMin').value || 0)));
-  try { await updateDoc(roomRef(), { lengthMin: v ? v : deleteField(), endAt: deleteField() }); }
-  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+  try { await updateDoc(roomRef(), { lengthMin: v ? v : deleteField(), endAt: deleteField() }); errorUntil.endState = 0; }
+  catch (err) { timeError('endState', err); }
 });
 $('endAt').addEventListener('change', async () => {
   const v = $('endAt').value;
   const msVal = v ? Math.round(new Date(v).getTime()) : 0;
-  try { await updateDoc(roomRef(), { endAt: msVal ? msVal : deleteField(), lengthMin: deleteField() }); }
-  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+  try { await updateDoc(roomRef(), { endAt: msVal ? msVal : deleteField(), lengthMin: deleteField() }); errorUntil.endState = 0; }
+  catch (err) { timeError('endState', err); }
 });
 $('noEnd').onclick = async () => {
   try { await updateDoc(roomRef(), { endAt: deleteField(), lengthMin: deleteField() }); }
-  catch (err) { console.error(err); $('endState').textContent = 'Not saved. Check the wifi.'; }
+  catch (err) { timeError('endState', err); }
 };
 $('startNow').onclick = async () => {
   // A real start time, so a length in minutes counts from now.
   try { await updateDoc(roomRef(), { startAt: Date.now() }); }
-  catch (err) { console.error(err); $('startState').textContent = 'Not saved. Check the wifi.'; }
+  catch (err) { timeError('startState', err); }
 };
 setInterval(() => { if (!$('room').hidden) renderBoard(); }, 30000);
 

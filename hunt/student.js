@@ -6,7 +6,7 @@
 import {
   db, ready, norm, cleanRoom, endOf, countdown, answerHash, sentenceHash, normSentence, openBackup, esc, minutes,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
-} from './hunt.js?v=20261218-073309';
+} from './hunt.js?v=20261218-081716';
 
 const $ = id => document.getElementById(id);
 const SECTIONS = ['loading', 'join', 'nope', 'naming', 'game'];
