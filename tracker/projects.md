@@ -143,8 +143,8 @@ Order within a status is the order shown.
 - folder: bm
 - url: /bm
 - summary: One-stop IB BM site organised by what the student is doing (Learn, Remember, Practise and write, RatIBro, IA, Explore). Unlinked, noindex.
-- last: 2026-12-08 home: search box, need tiles, ten-minute buttons, IB2 revision linked. 2026-12-04 shell and tool copies under a shared portal bar.
-- functional: nothing
+- last: 2026-12-20 Reading tab added (topic-filtered articles fed from the Obsidian vault; shared /reading/reading.js; econ/reading.json is generated). 2026-12-08 home: search box, need tiles, ten-minute buttons, IB2 revision linked. 2026-12-04 shell and tool copies under a shared portal bar.
+- functional: Reading tab stays empty until the SITE_PUSH_TOKEN secret is added to samsmasm/notes and notes are flagged publish: true
 - features: Stage 3 real integration: IBBM and Busia content, a page per toolkit tool, a permanent toolkit grid, search; Stage 4 review question answers, drafted then checked by Sam; Link from the homepage when Sam says
 
 ## Definition Drill
@@ -374,8 +374,8 @@ Order within a status is the order shown.
 - folder: econ
 - url: /econ
 - summary: One-stop IB Econ site built like /bm: Learn, Remember, Practise and write, IA, Real world. Unlinked, noindex.
-- last: 2026-12-13 Explore became Real world (EconNews, Has it popped?, quiz, Exhibit A, Real Economics, NZ inflation). 2026-12-10 stages 1 to 5 built.
-- functional: nothing
+- last: 2026-12-20 Reading tab added (topic-filtered articles fed from the Obsidian vault; shared /reading/reading.js; econ/reading.json is generated). 2026-12-13 Explore became Real world (EconNews, Has it popped?, quiz, Exhibit A, Real Economics, NZ inflation). 2026-12-10 stages 1 to 5 built.
+- functional: Reading tab stays empty until the SITE_PUSH_TOKEN secret is added to samsmasm/notes and notes are flagged publish: true
 - features: Link from the homepage when ready (Exhibit A and Real Economics inside it are still drafts)
 
 ## Busia A/B test

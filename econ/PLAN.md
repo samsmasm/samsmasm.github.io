@@ -11,6 +11,7 @@ Started 2026-12-10. One portal for IB Economics students, built the same way as 
 | Remember | IB1 revision (temporary), Definition Drill, Birds of a Feather |
 | Practise and write | Grill, ShiftWork, Samples (model answers), IB1 practice questions |
 | IA | Goes straight to Econia (no tab page, since it holds one thing). `/econ/#ia` redirects there |
+| Reading | Articles and other reading by syllabus topic (one sentence, year, link), filtered by a topic menu. Fed from the Obsidian vault, see below |
 | Real world | EconNews, Has it popped? (AI bubble), Talkonomics quiz, Exhibit A, Real Economics (academic articles), Who's Feeling It? (NZ inflation). Was "Explore" until 2026-12-13; `/econ/#explore` still lands here |
 
 ## What is in and out
@@ -69,3 +70,7 @@ python3 econ/build_search.py   # rebuilds search.js
 
 - IBEcon has no Unit 4 notes yet, so Unit 4 searches lead to definitions and Grill.
 - Some copies are wider than a phone screen, as their originals are (ShiftWork, Central Bank Simulator, a few IBEcon and Econia pages).
+
+## Reading tab (added 2026-12-20)
+
+The Reading tab shows `econ/reading.json` with the shared `/reading/reading.js` (read `reading/CLAUDE.md`). **Never hand-edit `reading.json`**: the vault's Action "Publish portal reading lists" writes it from notes in `~/notes/Resources/` that say `publish: true`. `build.py` does not touch it; it only adds the tab to the bar of every copy.
