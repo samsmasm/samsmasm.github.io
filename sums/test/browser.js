@@ -1964,6 +1964,46 @@ const fakeSpeech = () => {
   ok(await page.evaluate(() => { const c = cards[0]; c.q = { ...c.q, n: 7, d: 9, ans: '7/9' }; writeNum(c, '14/18'); return readAnswer(c).ok; }), 'Add different: an equal fraction counts (14/18 for 7/9)');
   ok(await page.evaluate(() => [ACTS.frac.key({ kinds: ['add', 'diff'], parts: [3, 9], n: 12 }), labelFor('frac~add,diff|3,9|12')].join(' / ')) === 'frac~add,diff|3,9|12 / Fractions · + −, add different · 3, 9 parts · 12 questions', 'Add different record key and label');
 
+  // ---- F1d: Fractions, Simplest form and Mixed numbers (Year 6)
+  const f6 = await page.evaluate(() => {
+    const bad = [], all = [2, 3, 4, 5, 6, 8, 10, 12], g = (a, b) => b ? g(b, a % b) : a;
+    let conv = 0, minus = 0, sums = 0;
+    for (let i = 0; i < 1000; i++) {
+      const q = fracQ({ kinds: ['simp'], parts: all }), [a, b] = q.from;
+      if (!q.exact || a * q.d !== b * q.n || g(q.n, q.d) !== 1 || b <= q.d || b > 40 || a >= b || !all.includes(q.d) || q.ans !== `${q.n}/${q.d}`) bad.push('simp ' + JSON.stringify(q));
+      if (q.say !== `${a} over ${b}. Write it in its simplest form.`) bad.push('say ' + q.say);
+    }
+    for (let i = 0; i < 1500; i++) {
+      const q = fracQ({ kinds: ['mixed'], parts: all }), v = q.mix.map(([w, n, d]) => (w * d + n) * q.d / d);
+      if (q.mix.some(([w, n, d]) => w < 0 || n < 1 || n >= d || g(n, d) !== 1 || q.d % d) || !q.mix.some(m => m[0] > 0)) bad.push('mix ' + JSON.stringify(q));
+      if (q.mix.length === 1) conv++;
+      else { sums++; minus += q.op === '−'; const [x, y] = q.mix.map(m => m[2]); if (x === y || Math.max(x, y) % Math.min(x, y)) bad.push('bottoms ' + JSON.stringify(q)); }
+      const n = v.length === 1 ? v[0] : q.op === '+' ? v[0] + v[1] : v[0] - v[1];
+      if (n !== q.n || n <= 0 || n % q.d === 0 || q.ans !== `${n}/${q.d}`) bad.push('sum ' + JSON.stringify(q));
+    }
+    if (conv < 600 || conv > 900 || minus < sums * 0.2 || minus > sums * 0.5) bad.push(`${conv} to change, ${minus} take away of ${sums} sums`);
+    for (let i = 0; i < 100; i++) if (fracQ({ kinds: ['simp'], parts: [4] }).d !== 4 || fracQ({ kinds: ['mixed'], parts: [2, 4] }).mix.some(m => ![2, 4].includes(m[2]))) bad.push('parts ignored');
+    return bad.slice(0, 4);
+  });
+  ok(f6.length === 0, 'Fractions Year 6: Simplest form always simplifies, Mixed numbers half to change and half sums, never whole; both keep to the chosen parts ' + f6.join(' | '));
+  for (const k of ['simp', 'mixed']) for (const n of [12, 6]) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    await page.evaluate((k, n) => { hideDone(); act = 'frac'; buildSheet({ kinds: [k], parts: [2, 3, 4, 5, 6, 8, 10, 12], n }); show('sheet'); }, k, n);
+    ok((await fits()).length === 0, `Fractions ${k} (${n}, ${w} wide) fits ` + (await fits()).join(' '));
+    const wr = await writeAllAndMark();
+    ok(wr.length === 0, `Fractions ${k} (${n}, ${w} wide): answers read and marked right ` + wr.join(' | '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/70-frac-${k}-${n}-${w}.png` });
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  const f6r = await page.evaluate(() => {
+    const c = cards[0], set = (q, w) => { c.q = q; layout(c); sizeCanvas(c); writeNum(c, w); return readAnswer(c).ok; };
+    const s = { kind: 'frac', form: 'simp', exact: true, from: [18, 24], n: 3, d: 4, cap: 'Simplest form', ans: '3/4', say: '' };
+    const m = { kind: 'frac', form: 'mixed', mix: [[1, 1, 2], [0, 3, 4]], op: '+', n: 9, d: 4, cap: 'Write it as one fraction', ans: '9/4', say: '' };
+    return { right: set(s, '3/4'), half: !set(s, '9/12'), same: !set(s, '18/24'), wrong: !set(s, '1/4'), sum: set(m, '9/4'), equal: set(m, '18/8'), sumWrong: !set(m, '5/4') };
+  });
+  ok(Object.values(f6r).every(Boolean), 'Simplest form: only 3/4 is right for 18/24, not 9/12; Mixed numbers: 9/4 or 18/8 for 1 1/2 + 3/4 ' + JSON.stringify(f6r));
+  ok(await page.evaluate(() => { const y0 = year; year = 6; const k = ACTS.frac.defaults(8).kinds.join(); year = y0; return [k, ACTS.frac.key({ kinds: ['mixed', 'simp'], parts: [4, 2], n: 6 }), labelFor('frac~simp,mixed|2,4|6')].join(' / '); }) === 'diff,simp,mixed / frac~simp,mixed|2,4|6 / Fractions · simplest form, mixed numbers · 2, 4 parts · 6 questions', 'Fractions Year 6 defaults, record key and label');
+
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
     for (let i = 0; i < 1500; i++) {

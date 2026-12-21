@@ -381,6 +381,7 @@
   .fsum .ft { display: flex; flex-direction: column; align-items: center; gap: .12em; }
   .fsum .ft .fr { font-size: .8em; }
   .fsum .op { padding: 0 .08em; }
+  .fsum .mix { display: inline-flex; align-items: center; gap: .12em; }
 
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; padding: 2px 8px 5px; }
   .read { color: #666; font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; line-height: 1.1; }
@@ -908,6 +909,8 @@ const frHtml = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></s
 function fracQ(c) {
   const d = pickOne(c.parts), kind = pickOne(c.kinds);
   if (kind === 'diff') return fracDiffQ(c.parts);
+  if (kind === 'simp') return fracSimpQ(c.parts);
+  if (kind === 'mixed') return fracMixedQ(c.parts);
   if (kind === 'add1') { // Year 3 (E1c): the same, but the answer stays below one whole (1/8 + 2/8 + 3/8)
     const ds = c.parts.filter(x => x >= 3);
     const d = pickOne(ds.length ? ds : [4, 8]);
@@ -961,6 +964,38 @@ function fracDiffQ(parts) {
     return { kind: 'frac', form: 'add', diff: true, terms, ds, op, n, d: D, ans: `${n}/${D}`, say: terms.map((v, i) => `${v} over ${ds[i]}`).join(minus ? ' take away ' : ' plus ') };
   }
   return { kind: 'frac', form: 'add', diff: true, terms: [2, 1], ds: [3, 9], op: '+', n: 7, d: 9, ans: '7/9', say: '2 over 3 plus 1 over 9' };
+}
+// Simplest form (Year 6, F1d): 18/24 = 3/4, written in its simplest form. Parts
+// are the bottom number of the answer, times 2 to 6 (never over 40). Here equal
+// fractions do not count (q.exact): 9/12 is not finished.
+const gcdOf = (a, b) => b ? gcdOf(b, a % b) : a;
+function fracSimpQ(parts) {
+  const d = pickOne(parts), n = pickOne(range(1, d - 1).filter(x => gcdOf(x, d) === 1));
+  const k = pickOne([2, 3, 4, 5, 6].filter(x => x * d <= 40));
+  return { kind: 'frac', form: 'simp', exact: true, from: [n * k, d * k], n, d, cap: 'Simplest form', ans: `${n}/${d}`, say: `${n * k} over ${d * k}. Write it in its simplest form.` };
+}
+// Mixed numbers (Year 6, F1d): half are "2 3/4 =" to write as one fraction, half
+// a sum with at least one mixed number (1 1/2 + 3/4, about a third take away),
+// one bottom number a multiple of the other as in Add different. The answer is
+// one fraction, never whole; equal fractions count. q.mix: [wholes, top, bottom].
+const mixSay = ([w, n, d]) => (w ? `${w} and ` : '') + `${n} over ${d}`;
+const mixHtml = ([w, n, d]) => w ? `<span class="mix">${w}${frHtml(n, d)}</span>` : frHtml(n, d);
+function fracMixedQ(parts) {
+  const proper = d => pickOne(range(1, d - 1).filter(x => gcdOf(x, d) === 1));
+  const base = { kind: 'frac', form: 'mixed', cap: 'Write it as one fraction' };
+  if (Math.random() < 0.5) {
+    const d = pickOne(parts), w = rnd(1, 4), n = proper(d);
+    return { ...base, mix: [[w, n, d]], n: w * d + n, d, ans: `${w * d + n}/${d}`, say: `${mixSay([w, n, d])}. Write it as one fraction.` };
+  }
+  const ok = DIFF_PAIRS.filter(([a, b]) => parts.includes(a) && parts.includes(b)), pairs = ok.length ? ok : DIFF_PAIRS;
+  for (let t = 0; t < 100; t++) {
+    const [d, D] = pickOne(pairs), ds = Math.random() < 0.5 ? [d, D] : [D, d], minus = Math.random() < 0.4;
+    const ws = pickOne(minus ? [[1, 0], [2, 0], [2, 1]] : [[1, 0], [2, 0], [0, 1], [0, 2], [1, 1]]);
+    const mix = ds.map((v, i) => [ws[i], proper(v), v]), [x, y] = mix.map(([w, n, v]) => (w * v + n) * D / v), n = minus ? x - y : x + y;
+    if (n <= 0 || n % D === 0) continue;
+    return { ...base, mix, op: minus ? '−' : '+', n, d: D, ans: `${n}/${D}`, say: `${mix.map(mixSay).join(minus ? ' take away ' : ' plus ')}. Write it as one fraction.` };
+  }
+  return { ...base, mix: [[1, 1, 2], [0, 3, 4]], op: '+', n: 9, d: 4, ans: '9/4', say: '1 and 1 over 2 plus 3 over 4. Write it as one fraction.' };
 }
 // array: r rows × c columns of dots, 10 units a dot
 const arraySvg = (r, c) => {
@@ -4243,14 +4278,14 @@ const ACTS = {
     name: 'Fractions', ages: [8], setup: 'opts', say: 'What fraction is it?',
     pic: fracSvg({ shape: 'circle', n: 3, d: 4, shaded: [0, 1, 2] }),
     options: [
-      { key: 'kinds', label: 'Kind', multi: true, values: [['shapes', 'Shaded shapes'], ['line', 'Number line'], ['past', 'Past 1'], ['add1', 'Add within 1 (Year 3)'], ['add', 'Add and take away'], ['diff', 'Add different (Year 5)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['shapes', 'Shaded shapes'], ['line', 'Number line'], ['past', 'Past 1'], ['add1', 'Add within 1 (Year 3)'], ['add', 'Add and take away'], ['diff', 'Add different (Year 5)'], ['simp', 'Simplest form (Year 6)'], ['mixed', 'Mixed numbers (Year 6)']] },
       { key: 'parts', label: 'Parts', multi: true, values: [2, 3, 4, 5, 6, 8, 10, 12] },
     ],
-    // no Year row: a player in Year 3 (or below) starts on Add within 1 instead of Past 1 and Add (E1c)
-    defaults: () => ({ kinds: year <= 3 ? ['shapes', 'line', 'add1'] : ['shapes', 'line', 'past', 'add'], parts: [2, 3, 4, 6, 8], n: 12 }),
+    // no Year row: a player in Year 3 (or below) starts on Add within 1 instead of Past 1 and Add (E1c), Year 6 up on the Year 5 and 6 kinds (F1d)
+    defaults: () => ({ kinds: year >= 6 ? ['diff', 'simp', 'mixed'] : year <= 3 ? ['shapes', 'line', 'add1'] : ['shapes', 'line', 'past', 'add'], parts: [2, 3, 4, 6, 8], n: 12 }),
     make: fracQ,
-    key: c => `frac~${['shapes', 'line', 'past', 'add1', 'add', 'diff'].filter(k => c.kinds.includes(k)).join(',')}|${[...c.parts].sort((x, y) => x - y).join(',')}|${c.n}`,
-    label: k => { const [kinds, p, n] = k.split('|'); return `Fractions · ${kinds.split(',').map(x => ({ past: 'past 1', add1: '+ − within 1', add: '+ −', diff: 'add different' })[x] || x).join(', ')} · ${p.split(',').join(', ')} parts · ${n} questions`; },
+    key: c => `frac~${['shapes', 'line', 'past', 'add1', 'add', 'diff', 'simp', 'mixed'].filter(k => c.kinds.includes(k)).join(',')}|${[...c.parts].sort((x, y) => x - y).join(',')}|${c.n}`,
+    label: k => { const [kinds, p, n] = k.split('|'); return `Fractions · ${kinds.split(',').map(x => ({ past: 'past 1', add1: '+ − within 1', add: '+ −', diff: 'add different', simp: 'simplest form', mixed: 'mixed numbers' })[x] || x).join(', ')} · ${p.split(',').join(', ')} parts · ${n} questions`; },
   },
   fof: {
     name: 'Fractions of a number', ages: [8], setup: 'opts', say: 'Work out the missing number.',
@@ -5043,6 +5078,11 @@ function qMarkup(q) {
       const row = q.terms.map((x, i) => `<span class="ft">${fracMini(x, ds[i], w, q.d)}${frHtml(x, ds[i])}</span>`).join(`<span class="op">${q.op}</span>`) + '<span class="op">=</span>';
       return { cls: 'frac', html: `<div class="fsum">${row}</div><div class="fbar"></div>`, vars: { '--h': w * 16 / 62 + 1.95 + 0.5 + 1.9 + 2.3, '--c': k * w + (k + 0.3) * 0.95 + 1.4 } };
     }
+    if (q.form === 'simp' || q.form === 'mixed') { // Year 6: no picture, the fraction or sum big, "=", then the answer bar
+      const row = q.from ? frHtml(...q.from) : q.mix.map(mixHtml).join(`<span class="op">${q.op}</span>`);
+      const rw = q.from ? 1.4 : sumOf(q.mix.map(([w, , d]) => (w ? 0.7 : 0) + (d > 9 ? 1.4 : 0.8))) + (q.op ? 1.2 : 0);
+      return { cls: 'frac', html: `<div class="cap">${q.cap}</div><div class="fsum">${row}<span class="op">=</span></div><div class="fbar"></div>`, vars: { '--h': 1.15 + 2.2 + 0.5 + 1.9 + 2.3, '--c': Math.max(rw + 1.2, q.cap.length * 0.42, 4) + 1.4 } };
+    }
     // the picture, then a short printed bar: top number above it, bottom number below
     const svg = fracSvg(q), [, wEm, hEm] = svg.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
     const cap = q.cap ? `<div class="cap">${q.cap}</div>` : '';
@@ -5648,8 +5688,8 @@ function readAnswer(c) {
     if (!t.length && !b.length) return { text: '', ok: false, backwards: [] };
     const rn = SumsDigits.readNumber(t, 1.1), rd = SumsDigits.readNumber(b, 1.1);
     const N = +rn.text, D = +rd.text;
-    // any equal fraction counts: 1/2 for two quarters shaded
-    const ok = rn.text !== '' && rd.text !== '' && D > 0 && N * c.q.d === c.q.n * D;
+    // any equal fraction counts: 1/2 for two quarters shaded (not in Simplest form)
+    const ok = rn.text !== '' && rd.text !== '' && D > 0 && N * c.q.d === c.q.n * D && (!c.q.exact || D === c.q.d);
     return { text: `${rn.text || '?'}/${rd.text || '?'}`, ok, backwards: [...rn.backwards, ...rd.backwards] };
   }
   let strokes = answerStrokes(c);

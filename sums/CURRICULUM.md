@@ -326,7 +326,7 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns; and Times bonds' Kind Squares and cubes (Times bonds has no Year row).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, 2026-12-21): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
 
 ### Number
 - Read, write, compare and order any whole number.
@@ -346,8 +346,8 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01): Order (new), True
 - Tenths, hundredths and thousandths; compare and order numbers to three decimal places. ✓ partly (Decimals, Year 6: thousandths as fractions, 45/1000 = 0.045, expanded form 3 + 0.4 + 0.007, and on a line from 0.23 to 0.24; comparing to three places not yet; F1c)
 - Know ½, ¼, ¾, ⅕, ⅖, ⅗, ⅘ as decimals and percentages; change decimals to fractions and percentages (0.31 = ³¹⁄₁₀₀ = 31%).
 - Multiply and divide by 10, 100 and 1,000 (1.3 × 10 = 13). ✓ (Decimals, Year 6: 7 ÷ 1000 = 0.007, 3.5 ÷ 100 = 0.035, 0.045 × 100 = 4.5; F1c)
-- Find equal fractions and simplify them; compare and order fractions where one bottom number is a multiple of all the others; change between mixed numbers and improper fractions.
-- Add and subtract fractions and mixed numbers where one bottom number is a multiple of the other.
+- Find equal fractions and simplify them; compare and order fractions where one bottom number is a multiple of all the others; change between mixed numbers and improper fractions. ✓ partly (Fractions, Simplest form: 18/24 = 3/4 only; Mixed numbers: 2 3/4 as one fraction, not yet the other way; F1d1)
+- Add and subtract fractions and mixed numbers where one bottom number is a multiple of the other. ✓ (Fractions, Mixed numbers: 1 1/2 + 3/4, the answer as one fraction; F1d1)
 - Add and subtract decimals to three places. ✓ (Decimals, Year 6: 2.345 + 1.27, 0.4 − 0.125; F1c)
 - A non-unit fraction of a number (⅔ of 240); the whole from a non-unit fraction (¾ of a set is 90).
 - 1%, 10%, 20%, 25%, 50% and 75% of a number; the whole from a percentage (75% is 24).
