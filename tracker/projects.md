@@ -374,7 +374,7 @@ Order within a status is the order shown.
 - folder: thenandnow
 - url: /thenandnow
 - summary: FMW (Grade 9 history) reading list by unit: one sentence, year and link per article, fed from the Obsidian vault. Own page, not a portal. Unlinked, noindex.
-- last: 2026-12-21 reading map redesigned on all three pages (unit lanes with topic chips and counts; choose a topic to open its articles under the lane, with animated lines to every topic each one connects to; each article once); earlier the same day a first map version; built, sharing the portal Reading display; FMW codes renumbered (1, 2A, 2B, 3 to 8).
+- last: 2026-12-21 "Read together" pairs (one card, two articles in order; first: the Matilija Dam). Reading map redesigned on all three pages (unit lanes with topic chips and counts; choose a topic to open its articles under the lane, with animated lines to every topic each one connects to; each article once); earlier the same day a first map version; built, sharing the portal Reading display; FMW codes renumbered (1, 2A, 2B, 3 to 8).
 - functional: 2 items so far
 - features: Link from the homepage FMW menu and panel when Sam is ready
 

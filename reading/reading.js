@@ -12,6 +12,7 @@
      "also connects to" tag moves to that topic, so students can follow the links across the course.
    - Cards are ordered so each sits as near as it can to the topics it connects to.
    - "Browse all" at the bottom lists every article once, for anyone who wants the plain list.
+   - A pair (item with `p`) is one "Read together" card: its own sentence, then each article in order.
    ?topic=3.2 in the address opens one topic. Text only, no innerHTML. */
 (function () {
   var NS = "http://www.w3.org/2000/svg";
@@ -50,6 +51,12 @@
     ".rd-card .m a{color:var(--rd-accent);margin-left:4px}" +
     ".rd-card .also{margin-top:8px;font-size:.85rem;color:var(--muted,#5b6680)}" +
     ".rd-card .also button,.rd-all .tags button{font:inherit;font-size:.84rem;margin:5px 5px 0 0;padding:2px 8px;border:1px solid var(--rd-accent);border-radius:6px;background:transparent;color:var(--rd-accent);cursor:pointer;text-align:left}" +
+    ".rd-card.pair{max-width:460px;flex-basis:300px}" +
+    ".rd-card .tog,.rd-all .tog{display:inline-block;margin-bottom:6px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rd-accent)}" +
+    ".rd ol.mem{margin:10px 0 0;padding:0 0 0 1.4em}" +
+    ".rd ol.mem li{margin:0 0 8px;padding:0;border:0;background:none;font-weight:400}" +
+    ".rd ol.mem li p{margin:0}" +
+    ".rd ol.mem .m{margin-top:2px}" +
     ".rd-all{margin-top:22px}" +
     ".rd-all summary{cursor:pointer;font-weight:700;color:var(--rd-accent)}" +
     ".rd-all ul{list-style:none;margin:12px 0 0;padding:0}" +
@@ -86,6 +93,27 @@
     a.appendChild(document.createTextNode("Read at " + host(url)));
     a.appendChild(el("span", " (opens in a new tab)", "rd-sr"));
     return a;
+  }
+
+  /* The body of one card or list entry. A pair ("read together") shows its own sentence, then each article
+     in reading order with its sentence, year and link. */
+  function fill(box, it, headCls) {
+    if (it.p && it.p.length) {
+      box.appendChild(el("span", "Read together", "tog"));
+      box.appendChild(el("p", it.s, headCls));
+      box.appendChild(el("p", it.y0 && it.y0 !== it.y ? it.y0 + " and " + it.y : String(it.y), "m"));
+      var ol = el("ol", null, "mem");
+      it.p.forEach(function (m) {
+        var li = el("li");
+        li.appendChild(el("p", m.s));
+        var meta = el("p", String(m.y) + " \u00b7", "m"); meta.appendChild(link(m.u)); li.appendChild(meta);
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    } else {
+      box.appendChild(el("p", it.s, headCls));
+      var meta2 = el("p", String(it.y) + " \u00b7", "m"); meta2.appendChild(link(it.u)); box.appendChild(meta2);
+    }
   }
 
   function render(root, data) {
@@ -154,10 +182,9 @@
       h.appendChild(close); p.appendChild(h);
       var cards = el("div", null, "rd-cards");
       list.forEach(function (it) {
-        var c = el("article", null, "rd-card");
+        var c = el("article", null, "rd-card" + (it.p ? " pair" : ""));
         c._item = it;
-        c.appendChild(el("p", it.s, "s"));
-        var m = el("p", String(it.y) + " \u00b7", "m"); m.appendChild(link(it.u)); c.appendChild(m);
+        fill(c, it, "s");
         var others = it.t.filter(function (x) { return x !== code; });
         if (others.length) {
           var also = el("div", null, "also");
@@ -266,8 +293,7 @@
     var ul = el("ul");
     items.forEach(function (it) {
       var li = el("li");
-      li.appendChild(el("p", it.s));
-      var m = el("p", String(it.y) + " \u00b7", "m"); m.appendChild(link(it.u)); li.appendChild(m);
+      fill(li, it, "");
       var tags = el("div", null, "tags");
       it.t.forEach(function (c) {
         var b = el("button", shortTitle(byCode[c])); b.type = "button"; b.title = title(byCode[c]);
