@@ -10,7 +10,7 @@
   /* ---------- saved progress (this browser only) ---------- */
   var st = load();
   function load() {
-    var base = { s: {}, level: "HL", big: false };
+    var base = { s: {}, w: {}, level: "HL", big: false };
     try {
       var j = JSON.parse(localStorage.getItem(KEY));
       if (j && j.s) return Object.assign(base, j);
@@ -171,28 +171,120 @@
     return html;
   }
 
-  function viewExample(id) {
-    var e = exById[id];
-    if (!e) return notFound();
-    var rows = e.serves.map(function (s) {
+  function useRows(e) {
+    return e.serves.map(function (s) {
       var t = topicById[s.topic];
       if (!t) return "";
       var r = D.roles[s.role];
       return "<tr><td><a href=\"#topic-" + esc(t.id) + "\">" + esc(t.name) + "</a>" + hlBadge(t) + '</td><td><span class="chip role-' + s.role + ' st-todo"><b>' + r.letter + "</b> " + esc(r.label) + "</span></td><td>" + esc(s.angle) + "</td></tr>";
     }).join("");
+  }
+  function useTable(e) {
+    return '<div class="table-wrap"><table class="use"><thead><tr><th>Topic</th><th>Role</th><th>Angle</th></tr></thead><tbody>' + useRows(e) + "</tbody></table></div>";
+  }
+  function dataList(e) {
+    return "<ul>" + e.data.map(function (d) {
+      return "<li>" + esc(d.t) + (d.src ? ' <span class="meta">(' + (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.src) + "</a>" : esc(d.src)) + ")</span>" : ' <span class="needs-src">needs source</span>') + "</li>";
+    }).join("") + "</ul>";
+  }
+  function overviewHtml(e) {
+    return e.overview.text.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
+      '<p class="further"><strong>For a top-band answer:</strong> ' + esc(e.overview.further) + "</p>";
+  }
+
+  /* ---------- new case page: Know this, Check yourself, Use it, Go deeper. Used when a case has "know" ---------- */
+  function claimHtml(c, blank) {
+    return esc(c).replace(/\{(.+?)\}/g, blank ? '<span class="blank"><span class="sr">blank</span></span>' : "<strong>$1</strong>");
+  }
+  function fold(title, note, body) {
+    return '<details class="fold"><summary><span>' + esc(title) + '</span> <span class="meta">' + esc(note) + "</span></summary><div>" + body + "</div></details>";
+  }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function resourceNote(list) {
+    var mins = 0;
+    list.forEach(function (r) { var m = r.type === "video" && /(\d+) min/.exec(r.note || ""); if (m) mins += +m[1]; });
+    return plural(list.length, "resource") + (mins ? ", " + mins + " min of video" : "");
+  }
+  function checkIntro(e) {
+    return '<p>Can you remember the ' + e.know.claims.length + ' figures? This hides them above, then asks for them one at a time.</p>' +
+      '<div class="btn-row"><button type="button" class="btn" data-action="recall" data-id="' + esc(e.id) + '">Hide the figures and test me</button></div>';
+  }
+  function questionLink(qid) {
+    return '<p class="q"><a href="#' + esc(qid) + '">' + esc(qById[qid].text) + "</a></p>";
+  }
+
+  function viewCase(e) {
+    var k = e.know, u = e.use, res = e.resources, n = {};
+    e.serves.forEach(function (s) { n[s.topic] = 1; });
+    var best = k.best.filter(function (id) { return vis(topicById[id]); });
+    var rest = k.start == null ? res : res.filter(function (r, i) { return i !== k.start; });
+    return '<a class="back" href="#examples">&larr; All examples</a>' +
+      '<div class="card-top"><span class="badge ' + e.tier + '">' + (e.tier === "anchor" ? "Anchor" : "Supporting") + "</span>" + hlBadge(e) + "</div>" +
+      "<h1>" + esc(e.title) + "</h1>" +
+      '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
+      '<p class="meta time">' + esc(k.time) + ". Go deeper is optional.</p>" +
+      '<section class="panel info know" id="know"><h2>Know this</h2><p class="story">' + esc(k.story) + "</p>" +
+        '<ol class="claims">' + k.claims.map(function (c) { return "<li>" + claimHtml(c) + "</li>"; }).join("") + "</ol>" +
+        '<p class="best"><strong>Best for:</strong> ' + best.map(function (id) { return '<a href="#topic-' + esc(id) + '">' + esc(topicById[id].name) + "</a>"; }).join("; ") + "</p>" +
+        '<p class="meta">Figures are rounded for learning. The exact ones and their sources are under "All the data".</p></section>' +
+      '<section class="panel reflect"><h2>Check yourself</h2><div id="recall" tabindex="-1">' + checkIntro(e) + "</div></section>" +
+      (u ? '<section class="panel task"><h2>Use it</h2><p>Here is the case in one paragraph, for this question:</p>' + questionLink(u.question) +
+        '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div>" +
+        '<p class="further"><strong>What is missing?</strong> ' + esc(u.missing) + "</p>" +
+        '<h3 class="own">Now write your own</h3>' + questionLink(u.own.question) + '<p><label for="own">' + esc(u.own.prompt) + "</label></p>" +
+        '<textarea id="own" rows="8" data-write="' + esc(e.id) + '">' + esc((st.w && st.w[e.id]) || "") + "</textarea>" +
+        '<p class="meta">Saved in this browser only.</p>' +
+        "<details><summary>Stuck? Show a hint</summary><p>" + esc(u.own.hint) + "</p></details></section>" : "") +
+      (k.start != null ? '<section class="panel task one"><h2>Watch one thing</h2>' + resourcesHtml({ resources: [res[k.start]] }) + "</section>" : "") +
+      '<section class="panel"><h2>Where are you with this case?</h2>' + stateControl(e.id) + "</section>" +
+      '<section class="panel deeper"><h2>Go deeper</h2><p class="meta">Optional. Open what you need, for stronger evaluation or a different question.</p>' +
+        fold(k.start == null ? "Watch and read" : "More to watch and read", resourceNote(rest), resourcesHtml({ resources: rest })) +
+        fold("The full story", e.overview ? "a short overview and " + plural(e.what.length, "key point") : plural(e.what.length, "key point"), (e.overview ? '<div class="overview">' + overviewHtml(e) + "</div>" : "") + bullets(e.what)) +
+        fold("All the data", plural(e.data.length, "sourced fact"), dataList(e)) +
+        fold("Every way to use it", plural(Object.keys(n).length, "topic") + ", " + plural(e.serves.length, "angle"), useTable(e)) +
+        fold("One more question", "with a model answer", '<p class="q">' + esc(e.check.q) + "</p><details><summary>Show a model answer</summary><p>" + esc(e.check.a) + "</p></details>") +
+      "</section>";
+  }
+
+  /* recall check: one claim at a time, with the figures in Know this hidden until the end */
+  var rc = null;
+  function maskKnow(e, on) {
+    document.getElementById("view").classList.toggle("testing", on); /* also hides the worked paragraph */
+    document.querySelectorAll("#know .claims li").forEach(function (li, i) { li.innerHTML = claimHtml(e.know.claims[i], on); });
+  }
+  function drawRecall() {
+    var e = exById[rc.id], cs = e.know.claims, box = document.getElementById("recall"), html;
+    if (rc.i >= cs.length) {
+      var missed = cs.filter(function (c, i) { return !rc.got[i]; });
+      maskKnow(e, false);
+      html = '<p class="q">You remembered ' + (cs.length - missed.length) + " of " + cs.length + ".</p>" +
+        (missed.length ? "<p>Read " + (missed.length === 1 ? "this one" : "these") + " again, then have another go:</p><ul>" + missed.map(function (c) { return "<li>" + claimHtml(c) + "</li>"; }).join("") + "</ul>"
+          : "<p>Come back in about a week and see if they have stuck.</p>") +
+        '<div class="btn-row"><button type="button" class="btn' + (missed.length ? "" : " ghost") + '" data-action="recall" data-id="' + esc(rc.id) + '">Test me again</button></div>';
+    } else {
+      html = '<p class="meta">Figure ' + (rc.i + 1) + " of " + cs.length + '. Say it or write it down before you look.</p><p class="q">' + claimHtml(cs[rc.i], !rc.shown) + "</p>" +
+        '<div class="btn-row">' + (rc.shown
+          ? '<button type="button" class="btn" data-action="recall-mark" data-v="1">I had it</button><button type="button" class="btn ghost" data-action="recall-mark" data-v="0">Not quite</button>'
+          : '<button type="button" class="btn" data-action="recall-show">Show the answer</button>') + "</div>";
+    }
+    box.innerHTML = html;
+    box.focus({ preventScroll: true });
+  }
+
+  function viewExample(id) {
+    var e = exById[id];
+    if (!e) return notFound();
+    if (e.know) return viewCase(e);
     var unv = e.verified ? "" : '<span class="badge draft" title="Figures need a source before this goes to students">Draft: check figures</span>';
     return '<a class="back" href="#examples">&larr; All examples</a>' +
       '<div class="card-top"><span class="badge ' + e.tier + '">' + (e.tier === "anchor" ? "Anchor" : "Supporting") + "</span>" + hlBadge(e) + unv + "</div>" +
       "<h1>" + esc(e.title) + "</h1>" +
       '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
       stateControl(e.id) +
-      (e.overview ? '<section class="panel overview"><h2>The short version</h2>' + e.overview.text.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
-        '<p class="further"><strong>For a top-band answer:</strong> ' + esc(e.overview.further) + "</p></section>" : "") +
+      (e.overview ? '<section class="panel overview"><h2>The short version</h2>' + overviewHtml(e) + "</section>" : "") +
       '<section class="panel info"><h2>What happened</h2>' + bullets(e.what) + "</section>" +
-      '<section class="panel info"><h2>Key data</h2><ul>' + e.data.map(function (d) {
-        return "<li>" + esc(d.t) + (d.src ? ' <span class="meta">(' + (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.src) + "</a>" : esc(d.src)) + ")</span>" : ' <span class="needs-src">needs source</span>') + "</li>";
-      }).join("") + "</ul></section>" +
-      '<section class="panel"><h2>Use it for</h2><p class="meta">The same case argues different things in different questions.</p><div class="table-wrap"><table class="use"><thead><tr><th>Topic</th><th>Role</th><th>Angle</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
+      '<section class="panel info"><h2>Key data</h2>' + dataList(e) + "</section>" +
+      '<section class="panel"><h2>Use it for</h2><p class="meta">The same case argues different things in different questions.</p>' + useTable(e) + "</section>" +
       '<section class="panel task"><h2>Learn it</h2><p class="meta">Watch or read, then try the check below.</p>' + resourcesHtml(e) + "</section>" +
       '<section class="panel reflect"><h2>Check yourself</h2><p class="q">' + esc(e.check.q) + "</p>" +
       "<details><summary>Show a model answer</summary><p>" + esc(e.check.a) + "</p></details>" +
@@ -303,6 +395,7 @@
     else if (h.indexOf("q-") === 0) { html = viewQuestion(h); tab = "practise"; }
     else html = notFound();
     document.getElementById("view").innerHTML = html;
+    document.getElementById("view").classList.remove("testing");
     document.querySelectorAll("nav a").forEach(function (a) {
       a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false");
     });
@@ -321,7 +414,18 @@
     var a = el.dataset.action;
     if (a === "set") {
       st.s[el.dataset.id] = parseInt(el.dataset.v, 10);
-      save(); rerender();
+      save();
+      /* on a case page only the buttons change, so playing videos and open sections stay as they are */
+      document.querySelectorAll('.seg [data-action="set"]').forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.id === el.dataset.id && +b.dataset.v === gs(b.dataset.id)));
+      });
+    } else if (a === "recall") {
+      rc = { id: el.dataset.id, i: 0, shown: false, got: [] };
+      maskKnow(exById[rc.id], true); drawRecall();
+    } else if (a === "recall-show") {
+      rc.shown = true; drawRecall();
+    } else if (a === "recall-mark") {
+      rc.got[rc.i] = el.dataset.v === "1"; rc.i++; rc.shown = false; drawRecall();
     } else if (a === "load-embed") {
       var f = document.createElement("iframe");
       f.src = el.dataset.src; f.title = el.dataset.title || "Embedded resource";
@@ -330,12 +434,16 @@
       f.setAttribute("allow", "accelerometer; encrypted-media; picture-in-picture; fullscreen");
       el.replaceWith(f);
     } else if (a === "reset") {
-      if (!resetArmed) { resetArmed = true; el.textContent = "Click again to clear all progress"; return; }
-      st.s = {}; resetArmed = false; save(); el.textContent = "Reset progress"; rerender();
+      if (!resetArmed) { resetArmed = true; el.textContent = "Click again to clear all progress and writing"; return; }
+      st.s = {}; st.w = {}; resetArmed = false; save(); el.textContent = "Reset progress"; rerender();
     }
   });
   document.getElementById("level").addEventListener("change", function (e) { st.level = e.target.value; save(); rerender(); });
-  document.getElementById("big").addEventListener("change", function (e) { st.big = e.target.checked; save(); rerender(); });
+  document.getElementById("big").addEventListener("change", function (e) { st.big = e.target.checked; save(); document.body.classList.toggle("big", st.big); });
+  document.addEventListener("input", function (e) {
+    var id = e.target.dataset && e.target.dataset.write;
+    if (id) { st.w = st.w || {}; st.w[id] = e.target.value; save(); }
+  });
   window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
 
   document.getElementById("site-title").textContent = D.meta.title;

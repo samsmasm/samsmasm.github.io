@@ -315,3 +315,19 @@ Berlin rent cap:
 New Zealand supermarkets:
 
 156. On 15 December 2026 the High Court found errors in the Commission's decision and sent the application back to it to reconsider. The court did not approve the merger. Source: High Court of New Zealand, Foodstuffs North Island Ltd v Commerce Commission [2026] NZHC 3938, judgment 15 December 2026 (released for publication 18 December 2026). https://courtsofnz.govt.nz/assets/cases/2026/2026-NZHC-3938.pdf
+
+## Rounded figures on the new case pages (2026-12-22)
+
+These reword figures already logged above, for students to memorise. No new sources. Check that the rounding and the "so" half are fair.
+
+India 1991:
+
+157. By the end of 1990, reserves covered only about 3 weeks of imports, so India faced a balance of payments crisis. From #1.
+158. The top import tariff was cut from about 350% to 50% in five years. From #4 (355% in 1990 to 1991, 50% by 1995 to 1996).
+159. The share of people below the World Bank's poverty line fell from about 48% in 1993 to 27% in 2011. From #6 (47.5% and 27.1%). Worded as "in the years after the reforms", not as caused by them.
+
+Fisheries:
+
+160. Canada's northern cod breeding stock fell by more than 90% between the early 1960s and 1992. From #127. Method: 110,000 / 1,600,000 = 6.9% left at most, so a fall of at least 93%.
+161. After the 1992 ban about 30,000 people lost their work. From #128 (includes later groundfish closures).
+162. In 2025 about 87% of New Zealand fish stocks with a known status were above the overfished limit. From #130 (87.2% of 149 stocks; most of the 642 stocks have no formal assessment).

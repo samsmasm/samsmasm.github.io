@@ -31,6 +31,16 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 - Short plain student-facing bullets, no em or en dashes
 - Practice questions are IB style, never pasted IB paper text
 
+## New case page (trial from 2026-12-22, India 1991 and fisheries-quotas only)
+
+A case with a `know` block gets the new layout (`viewCase` in app.js): Know this, Check yourself, Use it, Go deeper. Cases without one keep the old page. Sam reviews these two before the other 15 are converted; the start page, progress stages and week-later rechecks come after that.
+
+- `know`: `story` (one sentence), `claims` (three figures, each written as "figure, so meaning"), `best` (one or two topic ids), `time`, and for supporting cases `start` (index of the one resource shown open)
+- Braces in a claim, as in `about {3 weeks}`, mark what the recall check hides and asks for
+- Claims are rounded for learning and must match a sourced figure in `data`. Log them at the end of `FACTCHECK.md`
+- `use` (anchors): `question` (a practice question id), `para` (labelled Point, Case, Theory, Link), `missing` (points at the evaluation without giving it away), `own` (`question`, `prompt`, `hint`). The student's writing is saved in localStorage under `w`
+- After changing js or css, change the `?v=` date in `index.html`, because files are cached for hours
+
 ## Overviews
 
 Each anchor has `overview: { text: [one or two paragraphs], further: "..." }`, shown as "The short version" at the top of the case page.
@@ -55,5 +65,6 @@ Work case by case: one round of research sources the figures and finds the resou
 8. Fact-check run of FACTCHECK.md. Done 2026-12-20/21: Gemini's run, Claude's counter-check and second pass (kept outside the repo), 12 second-pass fixes and the 8 must-fix items applied. Light live test 2026-12-21: every link checked by script (one dead SkillsFuture link replaced), all 36 YouTube videos embeddable, live pages show the fixes, a sample embed plays
 9. Rechecks due: Bangladesh wage (#42, #154) when the final gazette is out; Turkey (#109) after the CBRT meeting on 21 January 2027; Google appeal (#101) after the argument on 28 January 2027; NZ supermarkets once a government forms and the Commission reconsiders the Foodstuffs merger
 10. Launch. Done 2026-12-21 on Sam's go-ahead: noindex removed, footer no longer says draft, linked from the homepage Economics menu and panel and /find (it was already on /econ)
+11. New case page trial on two cases. Live 2026-12-22, awaiting Sam's review
 
 Test embedded players on the live site once resources go live (Error 153 means the page sent no referrer).

@@ -11,7 +11,7 @@ window.CASEBANK = {
     title: "Exhibit A",
     subtitle: "Real-world examples for Paper 1 part (b)",
     version: "0.1-draft",
-    updated: "2026-12-17"
+    updated: "2026-12-21"
   },
 
   roles: {
@@ -254,6 +254,32 @@ window.CASEBANK = {
           "The government devalued the rupee, borrowed from the IMF and pledged gold to raise loans. It then cut tariffs, abolished most industrial licensing and opened up to foreign investment. These are market-based supply-side policies. Growth was faster in the following decades and poverty fell, but the gains were not shared evenly."
         ],
         further: "Use data on reserves, tariffs, growth and poverty, and ask how much of the growth came from the reforms, given growth was already rising in the 1980s. Start with the CNBC video, then the Al Jazeera article on inequality."
+      },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} mark what students recall */
+      know: {
+        story: "In 1991 India almost ran out of foreign currency, so it devalued the rupee, borrowed from the IMF and opened up an economy that licences and high tariffs had kept closed.",
+        claims: [
+          "By the end of 1990, India's reserves covered only about {3 weeks} of imports, so it faced a balance of payments crisis.",
+          "The top import tariff was cut from about {350%} to {50%} in five years, so Indian firms faced much more foreign competition.",
+          "The share of people below the World Bank's poverty line fell from about {48%} in 1993 to {27%} in 2011, so poverty fell in the years after the reforms."
+        ],
+        best: ["supply-market", "dev-market"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-market-dev",
+        para: [
+          ["Point", "Market-based supply-side policies can raise long-run growth by making firms compete."],
+          ["Case", "Before 1991, Indian firms needed government licences to produce or expand, and high tariffs protected them from imports. After a balance of payments crisis in 1991, India abolished most industrial licensing and cut its top import tariff from about 350% to 50% in five years."],
+          ["Theory", "Firms could now expand more freely and faced more competition from imports, which gave them a reason to cut costs and raise productivity. Higher productivity increases the economy's productive capacity, shown by a rightward shift of the LRAS curve."],
+          ["Link", "Growth averaged about 6.4% a year from 1992 to 2019 and poverty fell, so India can be used to support the view that market-based policies promote growth and development."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. One figure in \"All the data\" below makes its last sentence look too confident. Find it, then write two sentences that use it.",
+        own: {
+          question: "q-protection",
+          prompt: "Use India again, but for this question. Write one paragraph with a point, the case, the theory and a link back to the question.",
+          hint: "Think about Indian industry before 1991, when tariffs were high. Then think about what changed when they were cut."
+        }
       },
       what: [
         "Closed, licence-heavy economy with high import barriers before 1991",
@@ -778,6 +804,19 @@ window.CASEBANK = {
       id: "fisheries-quotas", tier: "supporting", level: "both", verified: true,
       title: "Fisheries: the Newfoundland cod collapse and New Zealand's fishing quotas",
       place: "Canada (Newfoundland and Labrador) and New Zealand", period: "1986 to 2025",
+      /* learning version: rounded wording of the sourced figures in data below. {braces} mark what students recall */
+      know: {
+        story: "Canada set its cod catch limits too high and the stock collapsed, while New Zealand capped its catches and gave fishers shares they could trade.",
+        claims: [
+          /* 110,000 / 1,600,000 = 6.9% left at most, so a fall of at least 93% */
+          "Canada's northern cod breeding stock fell by more than {90%} between the early 1960s and 1992, so its catch limits had failed to protect a shared resource.",
+          "After Canada banned northern cod fishing in 1992, about {30,000} people lost their work, so the collapse was a human disaster as well as an environmental one.",
+          "In 2025, about {87%} of the New Zealand fish stocks with a known status were above the overfished limit, so tradable quotas can be used as a success case."
+        ],
+        best: ["cars"],
+        time: "About 5 minutes, plus an 11 minute video",
+        start: 0
+      },
       what: [
         "Northern cod off Newfoundland was overfished for decades; catch limits were set too high on over-optimistic stock estimates",
         "In July 1992 Canada banned northern cod fishing; tens of thousands lost work and the ban lasted 32 years",
