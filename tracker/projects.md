@@ -374,7 +374,7 @@ Order within a status is the order shown.
 - folder: thenandnow
 - url: /thenandnow
 - summary: FMW (Grade 9 history) reading list by unit: one sentence, year and link per article, fed from the Obsidian vault. Own page, not a portal. Unlinked, noindex.
-- last: 2026-12-21 built, sharing the portal Reading display; FMW codes renumbered (1, 2A, 2B, 3 to 8).
+- last: 2026-12-21 map view added to all three reading lists (units as lines, each article once, joined to its topics, line order chosen for shortest links); built, sharing the portal Reading display; FMW codes renumbered (1, 2A, 2B, 3 to 8).
 - functional: 2 items so far
 - features: Link from the homepage FMW menu and panel when Sam is ready
 
