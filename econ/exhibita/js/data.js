@@ -80,8 +80,8 @@ window.CASEBANK = {
       data: [
         { t: "The Bank of Japan cut its official discount rate to 0.5% in September 1995, then set a zero interest rate policy from February 1999 to August 2000 and quantitative easing from March 2001 to March 2006",
           src: "Federal Reserve Bank of San Francisco, Economic Letter, August 1996 (1995 cut); Bank of Japan, outline of unconventional monetary policy measures (1999 to 2006)", url: "https://www.boj.or.jp/en/mopo/outline/bpreview/ref.htm" },
-        { t: "From January 2016 the Bank of Japan charged minus 0.1% on part of the money banks hold at the central bank. It ended this in March 2024, guiding the overnight rate to 0 to 0.1% from 21 March 2024",
-          src: "Bank of Japan, Statement on Monetary Policy, 19 March 2024; Bank of Japan, reference page on QQE with a negative interest rate", url: "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm" },
+        { t: "In January 2016 the Bank of Japan decided to charge minus 0.1% on part of the money banks hold at the central bank, applied from 16 February 2016. It ended this in March 2024, guiding the overnight rate to 0 to 0.1% from 21 March 2024",
+          src: "Bank of Japan, Statement on Monetary Policy, 29 January 2016 and 19 March 2024; Bank of Japan, reference page on QQE with a negative interest rate", url: "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm" },
         /* Counted calendar years with a negative value, 1995 to 2021: 1995, 1999 to 2003, 2005, 2009 to 2012, 2016, 2020, 2021. 2004 was -0.01%, treated as flat */
         { t: "Consumer prices fell in 14 of the 27 years from 1995 to 2021 and were flat in another (2004). Inflation then reached 2.5% in 2022 and 3.3% in 2023",
           src: "World Bank, Inflation, consumer prices (annual %), FP.CPI.TOTL.ZG", url: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=JP" },
@@ -90,9 +90,10 @@ window.CASEBANK = {
           src: "World Bank, GDP growth (annual %), NY.GDP.MKTP.KD.ZG", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=JP" },
         { t: "General government gross debt rose from about 55% of GDP in 1990 to a peak of about 229% in 2020. It was about 214% in 2024",
           src: "IMF, World Economic Outlook, General government gross debt (% of GDP), GGXWDG_NGDP", url: "https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO/JPN" },
-        /* Daily series checked: 161.73 on 2024-07-10; the last value at or above 160 before 2024 was 161.45 on 1986-12-24 */
-        { t: "The yen fell to 161.73 per US dollar on 10 July 2024, its weakest level since December 1986",
-          src: "Federal Reserve Board, H.10 noon buying rates, Japanese yen to one US dollar (FRED series DEXJPUS)", url: "https://fred.stlouisfed.org/series/DEXJPUS" },
+        /* H.10 daily tables checked (dat89_ja, dat96_ja, dat00_ja, table dated 14 Dec 2026): 161.73 on 2024-07-10; no value at or above 160 from 1986-12-26 to 2024-06-25 (1987 to 2023 high 159.90 on 1990-04-17).
+           2026 high 163.86 on 2026-07-29; the last higher value was 163.95 on 1986-12-16 */
+        { t: "The yen fell to 161.73 per US dollar on 10 July 2024, then its weakest level since December 1986, and weakened further to 163.86 on 29 July 2026",
+          src: "Federal Reserve Board, H.10 foreign exchange rates, historical noon buying rates, Japanese yen to one US dollar (also FRED series DEXJPUS)", url: "https://www.federalreserve.gov/releases/h10/hist/dat00_ja.htm" },
         { t: "A record 36.9 million foreign visitors came to Japan in 2024, up from the previous record of 31.9 million in 2019",
           src: "Japan National Tourism Organization (JNTO), visitor arrivals press release, 15 January 2025", url: "https://www.jnto.go.jp/news/press/20250115_monthly.html" }
       ],
@@ -150,7 +151,7 @@ window.CASEBANK = {
         { t: "The Bank of England raised Bank Rate 14 times, from 0.1% in December 2021 to 5.25% in August 2023, and held it there until August 2024",
           src: "Bank of England, Bank Rate history", url: "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp" },
         { t: "After the mini-budget on 23 September 2022, sterling's daily rate fell from $1.127 (22 September) to $1.075 (28 September). In early trading on 26 September it briefly touched $1.03, its lowest ever",
-          src: "Bank of England, daily spot exchange rate US$ into sterling (XUDLUSS, 4pm London); intraday low from Reuters via RNZ, 26 Sept 2022", url: "https://www.bankofengland.co.uk/boeapps/database/fromshowcolumns.asp?Travel=NIxAZxSUx&FromSeries=1&ToSeries=50&DAT=RNG&FD=19&FM=Sep&FY=2022&TD=30&TM=Sep&TY=2022&FNY=Y&CSVF=TT&html.x=66&html.y=26&SeriesCodes=XUDLUSS&UsingCodes=Y&Filter=N&title=XUDLUSS&VPD=Y" },
+          src: "Bank of England, daily spot exchange rate US$ into sterling (XUDLUSS, 4pm London); intraday low ($1.0327) from Reuters, 'Sterling hits all-time low versus broadly stronger dollar', 26 September 2022", url: "https://www.bankofengland.co.uk/boeapps/database/fromshowcolumns.asp?Travel=NIxAZxSUx&FromSeries=1&ToSeries=50&DAT=RNG&FD=19&FM=Sep&FY=2022&TD=30&TM=Sep&TY=2022&FNY=Y&CSVF=TT&html.x=66&html.y=26&SeriesCodes=XUDLUSS&UsingCodes=Y&Filter=N&title=XUDLUSS&VPD=Y" },
         { t: "The average interest rate on new UK mortgages rose from 1.58% in December 2021 to 5.01% in September 2023",
           src: "Bank of England, Money and Credit, effective interest rate on newly drawn mortgages (December 2021 and September 2023 releases)", url: "https://www.bankofengland.co.uk/statistics/money-and-credit/2023/september-2023" }
       ],
@@ -271,13 +272,13 @@ window.CASEBANK = {
         { t: "Top import tariff was 355% in 1990 to 1991, cut to 85% by 1993 to 1994 and 50% by 1995 to 1996",
           src: "Panagariya, India's Trade Reform, India Policy Forum 2004", url: "https://www.brookings.edu/wp-content/uploads/2016/07/2004_panagariya.pdf" },
         /* Simple means of the World Bank yearly series: 1980 to 1990 inclusive (11 years) and 1992 to 2019 inclusive (28 years),
-           stopping before the 2020 Covid fall. Calendar years, so they differ slightly from RBI's fiscal-year figures (5.6% for 1980-81 to 1990-91). */
+           stopping before the 2020 Covid fall. The World Bank series for India is fiscal-year based (April to March), so "1991" is 1991-92. RBI's own average for 1980-81 to 1990-91 is 5.6%. */
         { t: "Real GDP growth averaged about 6.4% a year from 1992 to 2019, against about 5.7% from 1980 to 1990. It was 1.1% in 1991",
           src: "World Bank, GDP growth (annual %), indicator NY.GDP.MKTP.KD.ZG", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=IN" },
         { t: "Share of people below the World Bank poverty line ($3.00 a day at 2021 PPP prices) fell from 47.5% in 1993 to 27.1% in 2011",
           src: "World Bank, poverty headcount ratio at $3.00 a day (2021 PPP), indicator SI.POV.DDAY", url: "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=IN" },
-        { t: "Top 1% share of pre-tax income was 6.1% in 1982, 10.5% in 1990 and 22.6% in 2022. The rise started before 1991",
-          src: "World Inequality Lab working paper 2024/09, Bharti, Chancel, Piketty and Somanchi", url: "https://wid.world/document/income-and-wealth-inequality-in-india-1922-2023-the-rise-of-the-billionaire-raj-world-inequality-lab-working-paper-2024-09/" }
+        { t: "Top 1% share of pre-tax income was 6.1% in 1982, 10.5% in 1990 and 22.6% in 2022. The rise started before 1991. These are research estimates from tax, survey and national accounts data. The authors say India's data are poor, so the true figures may be higher. The government instead points to the World Bank's Gini index of 25.5 for 2022, which measures spending, not income",
+          src: "World Inequality Lab working paper 2024/09, Bharti, Chancel, Piketty and Somanchi; Press Information Bureau (Government of India), India's Story on Bridging Inequality, 5 July 2025 (Gini 25.5)", url: "https://wid.world/document/income-and-wealth-inequality-in-india-1922-2023-the-rise-of-the-billionaire-raj-world-inequality-lab-working-paper-2024-09/" }
       ],
       serves: [
         { topic: "supply-market",     role: "success", angle: "Delicensing and openness lifted growth and productivity" },
@@ -330,18 +331,22 @@ window.CASEBANK = {
         "Grameen Bank pioneered microfinance for poor borrowers, many of them women"
       ],
       data: [
-        { t: "Ready-made garments earned about 84.6% of Bangladesh's goods export earnings in the 2022 to 2023 financial year ($47.0 billion of $55.6 billion). The share was between 81% and 85% in every year from 2017 to 2018 onwards",
-          src: "Bangladesh Bank, Quarterly Review on RMG, January to March FY24, Annexure 1 (data from Export Promotion Bureau)", url: "https://www.bb.org.bd/pub/quaterly/rmg/rmg%20january-march%20fy24.pdf" },
+        /* Annexure 1, revised series (after the 2024 export data correction): FY21 81.16%, FY22 81.82%, FY23 82.11%, FY24 81.24%, FY25 81.46%, FY26 38,969.72 / 48,383.45 = 80.54% ($ million) */
+        { t: "Ready-made garments earned about 81% of Bangladesh's goods export earnings in the 2025 to 2026 financial year ($39.0 billion of $48.4 billion). The share was between 80% and 82% in every year from 2020 to 2021 onwards",
+          src: "Bangladesh Bank, Quarterly Review on RMG, April to June FY26, Annexure 1 (Statistics Department, revised export data)", url: "https://www.bb.org.bd/pub/quaterly/rmg/rmg%20april-june%20fy26.pdf" },
         { t: "The Rana Plaza building collapse on 24 April 2013 killed more than 1,100 people and injured more than 2,500",
           src: "ILO, Rana Plaza: Never again", url: "https://www.ilo.org/resource/rana-plaza-never-again-0" },
         /* Rise = 12,500 / 8,000 - 1 = 56% */
-        { t: "The entry-level minimum wage for garment workers rose from 8,000 taka a month (set in 2018) to 12,500 taka a month from 1 December 2023, a rise of about 56%.",
+        { t: "The entry-level minimum wage for garment workers rose from 8,000 taka a month (set in 2018) to 12,500 taka a month from 1 December 2023, a rise of about 56%",
           src: "Ministry of Labour and Employment gazette, 2023, as reported by The Financial Express (Dhaka), 20 December 2023; WageIndicator", url: "https://thefinancialexpress.com.bd/economy/minimum-wage-for-workers-gazetted" },
+        /* Rise = 17,000 / 12,500 - 1 = 36%. Board vote 4 to 2 in a meeting that ended at 2am on 25 November 2026. Draft gazette 12 December 2026 with 14 days for objections. Update when the final order is published */
+        { t: "On 25 November 2026 a new wage board voted to raise the entry-level wage to 17,000 taka a month, a rise of 36%. The draft order was published on 12 December 2026 for objections, and the final order was still to come",
+          src: "The Daily Star (Dhaka), 25 November 2026 (wage board vote); The Financial Express (Dhaka), 12 December 2026 (draft gazette)", url: "https://thefinancialexpress.com.bd/trade/draft-recommendations-propose-tk-17000-minimum-wage-for-rmg-workers" },
         { t: "Muhammad Yunus and Grameen Bank jointly won the Nobel Peace Prize in 2006 \"for their efforts to create economic and social development from below\"",
           src: "Nobel Prize, The Nobel Peace Prize 2006, summary", url: "https://www.nobelprize.org/prizes/peace/2006/summary/" },
         { t: "The share of people living on less than $3.00 a day (2021 PPP) fell from 51.2% in 1991 to 19.5% in 2016 and 5.9% in 2022",
           src: "World Bank, Poverty headcount ratio at $3.00 a day (2021 PPP) (% of population), SI.POV.DDAY", url: "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=BD" },
-        /* Simple means of the World Bank calendar-year figures, 1990 to 1999 and 2010 to 2019 */
+        /* Simple means of the World Bank yearly figures, 1990 to 1999 and 2010 to 2019. The series for Bangladesh is fiscal-year based (July to June), not calendar years */
         { t: "Real GDP growth averaged about 4.7% a year from 1990 to 1999 and about 6.6% a year from 2010 to 2019. It slowed to 4.2% in 2024",
           src: "World Bank, GDP growth (annual %), NY.GDP.MKTP.KD.ZG", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=BD" }
       ],
@@ -448,12 +453,12 @@ window.CASEBANK = {
         "Regulators in the US and EU have brought cases against the firm"
       ],
       data: [
-        { t: "In August 2024 a US federal judge ruled that Google is a monopolist and broke US antitrust law to keep its monopoly in general search. He found it had 89.2% of US general search queries (94.9% on mobile) and paid more than $26 billion in 2021 to be the default search engine on phones and browsers",
-          src: "US District Court for the District of Columbia, United States v. Google LLC, No. 20-cv-3010, Memorandum Opinion, 5 August 2024 (Document 1033)", url: "https://www.texasattorneygeneral.gov/sites/default/files/images/press/Google%20Search%20Engine%20Monopoly%20Ruling.pdf" },
+        { t: "In August 2024 a US federal judge ruled that Google is a monopolist and broke US antitrust law to keep its monopoly in general search. He found it had 89.2% of US general search queries in 2020 (94.9% on mobile) and paid more than $26 billion in 2021 to be the default search engine on phones and browsers",
+          src: "US District Court for the District of Columbia, United States v. Google LLC, No. 20-cv-3010, Memorandum Opinion, 5 August 2024 (Document 1033), court copy via CourtListener", url: "https://storage.courtlistener.com/recap/gov.uscourts.dcd.223205/gov.uscourts.dcd.223205.1033.0.pdf" },
         { t: "Worldwide, Google had 91.1% of search engine use in November 2026. Bing was next with 4.7%",
           src: "StatCounter Global Stats, Search engine market share worldwide, November 2026 (share of page views referred by search engines, not of queries)", url: "https://gs.statcounter.com/search-engine-market-share" },
-        { t: "In September 2025 the court did not make Google sell Chrome or Android. It banned exclusive deals to make Google the default and ordered Google to share some search data with rivals. Google and the US government both appealed, and the appeal court had not ruled by December 2026",
-          src: "US Department of Justice, press release 25-902, 2 September 2025 (remedies); Courthouse News, 29 July 2026 (appeal briefs)", url: "https://www.justice.gov/opa/pr/department-justice-wins-significant-remedies-against-google" },
+        { t: "In September 2025 the court did not make Google sell Chrome or Android. It banned exclusive deals to make Google the default and ordered Google to share some search data with rivals. Google and the US government both appealed, and the appeal court had not ruled by December 2026. Arguments in the appeal are set for 28 January 2027",
+          src: "US Department of Justice, press release 25-902, 2 September 2025 (remedies); Courthouse News, 29 July 2026 (appeal briefs); US Court of Appeals for the D.C. Circuit, order of 20 November 2026 in No. 26-5023 (argument date)", url: "https://www.justice.gov/opa/pr/department-justice-wins-significant-remedies-against-google" },
         { t: "In 2018 the European Commission fined Google about 4.34 billion euros for abusing its dominance through Android. The EU General Court cut the fine to 4.125 billion euros, and the EU Court of Justice upheld that on 2 July 2026",
           src: "Court of Justice of the European Union, Press release 93/26, judgment in Case C-738/22 P, Google and Alphabet v Commission, 2 July 2026", url: "https://curia.europa.eu/site/upload/docs/application/pdf/2026-07/cp260093en.pdf" },
         /* Advertising share = 294,691 / 402,836 = 73.2%. Margin = Google Services operating income 139,404 / Google Services revenue 342,721 = 40.7% (US$ millions). Figures seen in the filing's XBRL tables R32.htm and R42.htm in the same filing folder */
@@ -493,10 +498,14 @@ window.CASEBANK = {
       data: [
         { t: "The cap came into force on 23 February 2020. Rents on flats built before 2014 were frozen at their 18 June 2019 level until the end of 2021, then could rise by up to 1.3% a year. The law was meant to last five years",
           src: "Federal Constitutional Court, press release 28/2021 (freeze date, start date, new build exemption); Berliner Mieterverein, rules of the rent cap law (end 2021 freeze, 1.3% a year, five years)", url: "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html" },
-        { t: "In the first year, advertised rents on capped flats fell by up to about 11% compared with uncapped flats, but the number of flats advertised for rent more than halved. Only about a quarter of adverts kept to the cap",
-          src: "DIW Berlin, press release 24 February 2021, on Hahn, Kholodilin and Waltl, Discussion Paper 1928 (rental adverts, capped against uncapped flats)", url: "https://diw.de/de/diw_01.c.811428.de/berliner_mietendeckel__sinkende_preise__aber_auch_weniger_angebote.html" },
-        { t: "Adverts for capped flats fell by up to 60% after the cap began and stayed low after it ended. By late 2021 they were about 70% below their mid 2017 level, while the 13 next largest German cities stayed roughly level",
+        /* The DIW study covers only adverts up to 21 March 2020, about one month after the cap began on 23 February 2020 (press release; Wochenbericht 8/2021: "in direkter Folge") */
+        { t: "In the first month of the cap, advertised rents on capped flats fell by about 7 to 11% compared with uncapped flats, but the number of flats advertised for rent more than halved. Only about a quarter of adverts kept to the cap",
+          src: "DIW Berlin, press release 24 February 2021, and DIW Wochenbericht 8/2021, Hahn, Kholodilin and Waltl (rental adverts up to 21 March 2020, capped against uncapped flats)", url: "https://diw.de/de/diw_01.c.811428.de/berliner_mietendeckel__sinkende_preise__aber_auch_weniger_angebote.html" },
+        { t: "On one property portal (immowelt.de), adverts for capped flats fell by up to 60% after the cap began and stayed low after it ended. By late 2021 they were about 70% below their mid 2017 level, while the 13 next largest German cities stayed roughly level",
           src: "ifo Institute, Arlia, Dolls, Fuest et al., ifo Schnelldienst 4/2022, 13 April 2022 (immowelt.de listings)", url: "https://www.ifo.de/DocDL/sd-2022-04-arlia-dolls-etal-mietendeckel-update.pdf" },
+        /* End 2019 = 1,968,315 (1,982,825 minus 14,510, press release 152/2021); end 2021 = 1,998,155 (press release 142/2022). Figures from before the 2022 census revision */
+        { t: "Adverts are not homes: Berlin's housing stock kept growing, from about 1.97 million flats at the end of 2019 to about 2.00 million at the end of 2021",
+          src: "Amt für Statistik Berlin-Brandenburg, press releases 152/2021 and 142/2022 (housing stock at year end)", url: "https://statistik-berlin-brandenburg.de/142-2022" },
         { t: "The Federal Constitutional Court ruled the law void from the start (order of 25 March 2021, published 15 April 2021), because federal law already sets the rules on rents, leaving no room for a state law",
           src: "Federal Constitutional Court, press release 28/2021, order 2 BvF 1/20", url: "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/EN/2021/bvg21-028.html" },
         { t: "In April 2021 the Berlin Senate set up a 'Sicher-Wohnen-Hilfe' for tenants who could not afford back payments of 100 euros or more. The help had to be paid back within 12 months",
@@ -539,8 +548,8 @@ window.CASEBANK = {
           src: "Wyper et al., The Lancet, vol. 401, 2023 (Public Health Scotland and University of Glasgow), controlled interrupted time series study", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10154457" },
         { t: "There was little evidence that people dependent on alcohol drank less. Some on low incomes said they cut spending on food to keep buying alcohol",
           src: "Public Health Scotland, MUP evaluation final report news release, 27 June 2023; Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024", url: "https://publichealthscotland.scot/news/2023/june/minimum-unit-pricing-reduces-alcohol-related-harm-to-health" },
-        { t: "Before the policy, modelling for the Scottish Government estimated retailers would gain about £125 million a year. A later study for the Institute of Economic Affairs put the gain at about £270 million over four years",
-          src: "Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024, citing Sheffield modelling (2012) and an Institute of Economic Affairs study", url: "https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417/changing-the-unit-price" }
+        { t: "Before the policy, modelling for the Scottish Government estimated retailers would gain about £125 million a year. A 2022 study for the Institute of Economic Affairs, a free-market think tank critical of minimum pricing, estimated that drinkers paid about £270 million more over the first four years. The Scottish Parliament's research service counts this as extra revenue for retailers",
+          src: "Scottish Parliament SPICe briefing SB/2024/17, 12 April 2024, citing Sheffield modelling (2012); Duffy, Snowdon and Tovey, The Hangover: The cost of minimum alcohol pricing in Scotland, Institute of Economic Affairs, May 2022", url: "https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417/changing-the-unit-price" }
       ],
       serves: [
         { topic: "price-floors",        role: "success", angle: "Targets cheap strong alcohol; a study estimated about 13% fewer alcohol deaths than expected" },
@@ -664,7 +673,7 @@ window.CASEBANK = {
           src: "US Bureau of Labor Statistics, unemployment rate, seasonally adjusted (LNS14000000, via FRED UNRATE)", url: "https://fred.stlouisfed.org/series/UNRATE" },
         { t: "Consumer prices rose 9.1% in the 12 months to June 2022, the largest 12 month rise since November 1981",
           src: "US Bureau of Labor Statistics, CPI for All Urban Consumers (CPI-U), not seasonally adjusted, The Economics Daily, 18 July 2022", url: "https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm" },
-        { t: "Estimates of the inflation effect differ. San Francisco Fed economists estimated in October 2021 that the Rescue Plan would add about 0.3 percentage points to core inflation in 2021. A later San Francisco Fed study (March 2022) estimated that all US pandemic fiscal support together raised inflation by about 3 percentage points by the end of 2021",
+        { t: "Estimates of the inflation effect differ. San Francisco Fed economists estimated in October 2021 that the Rescue Plan would add about 0.3 percentage points a year to core PCE inflation in 2021 and 2022. A later San Francisco Fed study (March 2022) estimated that all US pandemic fiscal support together raised core CPI inflation by about 3 percentage points by the end of 2021",
           src: "Federal Reserve Bank of San Francisco, Economic Letter 2021-27 (Barnichon, Oliveira and Shapiro, core PCE inflation); Economic Letter 2022-07 (Jordà, Liu, Nechio and Rivera-Reyes, core CPI)", url: "https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/03/why-is-us-inflation-higher-than-in-other-countries/" }
       ],
       serves: [
@@ -700,9 +709,9 @@ window.CASEBANK = {
           src: "World Bank, Exports of goods and services (% of GDP), NE.EXP.GNFS.ZS", url: "https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS?locations=KR" },
         { t: "Merchandise exports grew from US$33 million in 1960 to US$835 million in 1970 and US$5.1 billion in 1975 (current US dollars)",
           src: "Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977, Table 7", url: "https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf" },
-        { t: "In the 1960s and 1970s exporters got subsidised credit, a 50% cut in direct tax on export income and tariff-free imported inputs. The government set annual export targets by product, market and firm",
-          src: "Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977", url: "https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf" },
-        { t: "In the Heavy and Chemical Industry Drive (1973 to 1979), exports of targeted industries grew by about 39% a year in dollar terms, against about 25% for other industries, and the US$10 billion annual export goal was reached in 1977. But total factor productivity in targeted industries did not rise relative to other industries",
+        { t: "In the 1960s and early 1970s exporters got subsidised credit, a 50% cut in direct tax on export income (abolished in 1973) and tariff-free imported inputs. The government set annual export targets by product, market and firm",
+          src: "Westphal, Korea's Experience with Export-Led Industrial Development, World Bank Staff Working Paper 249, 1977; Kwang Suk Kim, The Role of Trade and Exchange Rate Policy in Korea's Growth, NBER (end of the export tax cut in 1973)", url: "https://documents1.worldbank.org/curated/en/346251468739299894/pdf/Koreas-exerience-with-export-led-industrial-development.pdf" },
+        { t: "In the Heavy and Chemical Industry Drive (1973 to 1979), exports of targeted industries grew by about 39% a year in dollar terms, against about 25% for other industries, and the US$10 billion annual export goal was reached in 1977. Plants in targeted industries became more productive, but because resources were misallocated, total factor productivity at the industry level did not rise relative to other industries",
           src: "Kim, Lee and Shin, The Plant-Level View of an Industrial Policy: The Korean Heavy Industry Drive of 1973, NBER Working Paper 29252, 2021", url: "https://www.nber.org/system/files/working_papers/w29252/w29252.pdf" }
       ],
       serves: [
@@ -717,7 +726,7 @@ window.CASEBANK = {
         { type: "video", title: "The Economy of South Korea", url: "https://www.youtube.com/watch?v=jRzysFhyZ8Y",
           note: "Economics Explained, 16 min (very popular, 2020). The whole story from war to chaebol, with today's problems" },
         { type: "article", title: "Industrial Policy: Did it work in Korea 50 years ago?", url: "https://keia.org/analysis/industrial-policy-did-it-work-in-korea-50-years-ago",
-          note: "Korea Economic Institute of America, 4 min read (Munseob Lee, May 2023). The other side: the 1973 drive grew chosen industries but raised concentration and did not raise productivity" }
+          note: "Korea Economic Institute of America, 4 min read (Munseob Lee, May 2023). The other side: the 1973 drive grew chosen industries but raised concentration and did not raise industry-wide productivity" }
       ],
       check: {
         q: "What is the infant industry argument, and why did Korea's version avoid its usual weakness?",
@@ -781,18 +790,19 @@ window.CASEBANK = {
           src: "Library of Parliament (Canada), Background Paper BP-313E 'The Northern Cod Crisis', October 1992", url: "https://publications.gc.ca/Collection-R/LoPBdP/BP/bp313-e.htm" },
         { t: "The spawning stock of northern cod fell from about 1.6 million tonnes in the early 1960s to between 72,000 and 110,000 tonnes in 1992. Causes given include catch limits set above sustainable levels, weak stock estimates and foreign overfishing, as well as cold water",
           src: "Library of Parliament (Canada), Background Paper BP-313E 'The Northern Cod Crisis', October 1992", url: "https://publications.gc.ca/Collection-R/LoPBdP/BP/bp313-e.htm" },
+        /* Population on 1 July: 580,109 (1992) to 519,411 (2002), -10.5%. Labour force 1992: 243,600, so 30,000 = 12.3%. Cashin report: 27,000 from the 1992 northern cod moratorium; about 30,000 includes later groundfish closures */
         { t: "Overall about 30,000 people in Newfoundland and Labrador lost their work, about 12% of the province's labour force. The province's population fell by about 10% in the ten years after the moratorium",
-          src: "Newfoundland and Labrador Heritage Web Site (Memorial University), 'Economic Impacts of the Cod Moratorium'", url: "https://www.heritage.nf.ca/articles/economy/moratorium-impacts.php" },
+          src: "Newfoundland and Labrador Heritage Web Site (Memorial University), 'Economic Impacts of the Cod Moratorium'; Task Force on Incomes and Adjustment in the Atlantic Fishery (Cashin report), Fisheries and Oceans Canada, November 1993 (12,000 fishers and 15,000 plant workers); Newfoundland and Labrador Statistics Agency, Statistics Canada population and Labour Force Survey estimates", url: "https://www.heritage.nf.ca/articles/economy/moratorium-impacts.php" },
         { t: "New Zealand's Quota Management System began in 1986. It now covers 98 species or species groups split into 642 stocks. Each stock has a yearly catch limit, and quota owners get a matching yearly right to catch, which they can trade",
           src: "Ministry for Primary Industries (Fisheries New Zealand), 'Quota Management System'", url: "https://www.mpi.govt.nz/fishing-aquaculture/fisheries-management/quota-management-system" },
         { t: "In 2025, 130 of the 149 stocks with a known status (87.2%) were above the soft limit, the level below which a stock counts as overfished. These stocks gave 97.0% of the landings of assessed stocks by weight. Most of the 642 stocks have no formal assessment",
           src: "Ministry for Primary Industries (Fisheries New Zealand), 'How we assess fish stocks', 2025 stock status update", url: "https://www.mpi.govt.nz/fishing-aquaculture/fisheries-management/fish-stock-status/" },
         { t: "The number of inshore quota owners fell from 1,749 at the first allocation to 963 by 1998. In 1998 the ten largest owners held about 90% of mid-depth quota and 92% of deep-water quota",
           src: "FAO, Connor, 'Changes in fleet capacity and ownership of harvesting rights in New Zealand fisheries', in Case Studies on the Effects of Transferable Fishing Rights (Table 6)", url: "https://www.fao.org/4/y2498e/y2498e0e.htm" },
-        { t: "In the 1992 Treaty of Waitangi fisheries settlement the Crown paid NZ$150 million, used to buy half of the fishing company Sealords, and promised Maori 20% of quota for any new species added to the system. In return Maori commercial fishing claims were ended",
+        { t: "In the 1992 Treaty of Waitangi fisheries settlement the Crown paid NZ$150 million, used to buy half of the fishing company Sealord, and promised Maori 20% of quota for any new species added to the system. In return Maori commercial fishing claims were ended",
           src: "New Zealand Government, Fisheries Deed of Settlement, 23 September 1992 (clauses 1.1.17, 2.1.3, 3.2, 5.1)", url: "https://www.govt.nz/assets/Documents/OTS/Fisheries-settlement/Fisheries-Deed-of-Settlement-23-Sept-1992.pdf" },
         { t: "A 2016 University of Auckland and Sea Around Us study estimated New Zealand's total marine catch from 1950 to 2010 at 38.1 million tonnes, about 2.7 times the 14 million tonnes reported. Since 1986 it put the catch at about 2.1 times reported, mostly unreported commercial catch and dumped fish. The Ministry, NIWA and the industry said its methods were flawed",
-          src: "Simmons et al., 'Reconstruction of marine fisheries catches for New Zealand (1950 to 2010)', University of Auckland / Sea Around Us working paper, 2016; criticism reported by the Science Media Centre NZ, 24 May 2016", url: "https://researchspace.auckland.ac.nz/handle/2292/29190" }
+          src: "Simmons et al., 'Reconstruction of marine fisheries catches for New Zealand (1950 to 2010)', University of Auckland / Sea Around Us working paper, 2016; criticism reported by the Science Media Centre NZ, 16 May 2016", url: "https://researchspace.auckland.ac.nz/handle/2292/29190" }
       ],
       serves: [
         { topic: "cars", role: "limit", angle: "Canada's northern cod: catch limits set too high on a shared stock, collapse and a 32 year ban" },
@@ -828,8 +838,8 @@ window.CASEBANK = {
       data: [
         { t: "On 16 December 2008 the Federal Reserve set a target range for the federal funds rate of 0 to 0.25%. It first raised it, to 0.25 to 0.5%, on 16 December 2015",
           src: "Federal Reserve Board, FOMC statements, 16 December 2008 and 16 December 2015", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081216b.htm" },
-        { t: "QE came in rounds: up to $1.25 trillion of mortgage-backed securities and $300 billion of Treasury bonds announced in March 2009; a further $600 billion of Treasury bonds in November 2010; $40 billion a month of mortgage-backed securities from September 2012. Purchases ended in October 2014",
-          src: "Federal Reserve Board, FOMC statements, 18 March 2009, 3 November 2010, 13 September 2012 and 29 October 2014", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20101103a.htm" },
+        { t: "QE came in rounds. In November 2008 the Fed announced purchases of up to $500 billion of mortgage-backed securities, raised to $1.25 trillion in March 2009 alongside $300 billion of Treasury bonds. A further $600 billion of Treasury bonds followed in November 2010. From September 2012 it bought $40 billion a month of mortgage-backed securities, and from December 2012 another $45 billion a month of Treasury bonds, $85 billion a month in all. Purchases ended in October 2014",
+          src: "Federal Reserve Board, press release 25 November 2008; FOMC statements, 18 March 2009, 3 November 2010, 13 September 2012, 12 December 2012 and 29 October 2014", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20101103a.htm" },
         /* Last weekly value of each quarter: $892.7 billion (end June 2008), $4,497.7 billion (end December 2014). Part of the early jump (to $2.2 trillion by end 2008) was emergency lending, not QE */
         { t: "The Federal Reserve's total assets grew from about $0.9 trillion in June 2008 to about $4.5 trillion at the end of 2014",
           src: "Federal Reserve Board, H.4.1 Factors Affecting Reserve Balances, total assets (WALCL, via FRED)", url: "https://fred.stlouisfed.org/series/WALCL" },
@@ -887,6 +897,8 @@ window.CASEBANK = {
           src: "Stats NZ, Food price index, April 2023 (annual change)", url: "https://www.stats.govt.nz/news/annual-food-prices-increase-12-5-percent/" },
         { t: "In October 2024 the Commerce Commission refused to let Foodstuffs North Island and Foodstuffs South Island merge, as it could not rule out a substantial lessening of competition",
           src: "Commerce Commission, media release, 1 October 2024", url: "https://www.comcom.govt.nz/news-and-media/news-and-events/2024/commerce-commission-declines-clearance-for-the-proposed-foodstuffs-merger/" },
+        { t: "On 15 December 2026 the High Court found errors in the Commission's decision and sent the application back to it to reconsider. The court did not approve the merger",
+          src: "High Court of New Zealand, Foodstuffs North Island Ltd v Commerce Commission [2026] NZHC 3938, judgment 15 December 2026 (released for publication 18 December 2026)", url: "https://courtsofnz.govt.nz/assets/cases/2026/2026-NZHC-3938.pdf" },
         { t: "In 2025 the major retailers still had 82% of grocery sales and the national HHI was 3,585. The Commission said competition 'remains weak, with only very early signs of potential change'",
           src: "Commerce Commission, Annual Grocery Report 2025, 2 June 2026 (HHI = Herfindahl-Hirschman Index of market concentration)", url: "https://www.comcom.govt.nz/assets/Uploads/Annual-Grocery-Report-2025-2-June-2026.pdf" }
       ],
