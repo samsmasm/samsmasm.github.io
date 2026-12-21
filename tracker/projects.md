@@ -21,9 +21,9 @@ Order within a status is the order shown.
 - folder: exhibita
 - url: /exhibita
 - summary: Real-world examples for IB Econ Paper 1 (b): students tick off examples and their topic coverage fills in.
-- last: 2026-12-10 provisional draft built (unlinked, noindex); 2026-12-13 added to /econ.
-- functional: Every figure was written from general knowledge: check and source them all before students rely on it.
-- features: Vet and add videos and articles for the six anchor cases; Fill the gaps: a monetary policy success, deflation, common access resources, more HL market power; Test the embedded players live; Remove noindex once approved
+- last: 2026-12-21 fact-check fixes applied (Gemini run plus two Claude passes; 20 corrections incl. Berlin rent cap period, yen low, Bangladesh garment share, Fed QE3) and PR 3 merged; 2026-12-17 all 17 cases sourced (3 new gap fillers: fishing quotas, Fed after 2008, NZ supermarkets); the six anchors given short middle-band overviews (figures with links, about 6 resources each, fact-check log started); India pilot approved; 2026-12-10 provisional draft built (unlinked, noindex); 2026-12-13 added to /econ.
+- functional: All figures sourced and fact-checked; Sam's final read and launch approval still to do.
+- features: Test the embedded players live; Remove noindex and link once approved; Recheck Bangladesh wage, Turkey (after 21 Jan 2027) and the Google appeal (after 28 Jan 2027)
 
 ## Real Economics
 - status: needs-work
