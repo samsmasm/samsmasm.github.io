@@ -23,6 +23,13 @@ Sweep 2026-12-13 (site folders, their CLAUDE.md files, the vault's Projects/ and
 
 Nescafé brand study removed 2026-12-14 (Sam: done, it was only for a course); never add it back.
 
+## Sam's manual overrides
+
+Sam sets these by hand; they win over the "keep it up to date" rules above. Don't undo them when updating an entry: change only `last`, `functional` and `features`, and leave the status and presence alone until Sam says otherwise.
+
+- 2026-12-18 Hunt removed (Sam: finished). Never add it back, even after more work in `hunt/`.
+- 2026-12-18 Family tree (`/tree`) and Henry Dods's journal (`/dods`) are `needs-work`.
+
 Sam's choices (2026-11-07): You're the Boss and the colouring book pipeline are off the list; Report comments is "check" (paid version undecided); Talkonomics stays as a project; the tracker itself is not on its own list. Exception: "Tracker and Obsidian coordination" (idea) is on the list at Sam's request.
 
 ## E-paper board (later)

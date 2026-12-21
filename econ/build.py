@@ -33,7 +33,7 @@ TOOLS = {
 }
 # quiz is rebuilt every week, so nothing is copied: view.html shows /quiz/ under the bar.
 TABS = [("home", "Home"), ("learn", "Learn"), ("remember", "Remember"),
-        ("practise", "Practise and write"), ("ia", "IA"), ("realworld", "Real world")]
+        ("practise", "Practise and write"), ("ia", "IA"), ("realworld", "Real world"), ("reading", "Reading")]
 TEXT = {".html", ".js", ".css", ".json", ".svg"}
 SKIP_DIRS = {"test", "tests", "content_md", "original files", "originals", "today", "data_src", "src"}
 

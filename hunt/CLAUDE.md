@@ -2,6 +2,8 @@
 
 Photo scavenger hunt, built 2026-12-17. Sam uploads photos of spots around school, each with a hidden word (and an optional clue or instruction, e.g. "What is the third word on the sign above this?"). Teams open the room link on one phone, tap a photo, find the spot, and type the word. When every word is right they get a full-screen win screen to show Sam. The teacher page has a live leaderboard.
 
+Not on the tracker: Sam called Hunt finished on 2026-12-18 and removed it. Don't add it back to `tracker/projects.md`.
+
 Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Decisions Sam made
@@ -17,6 +19,11 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 - **Paper backup** (2026-12-17): "Print A3 sheet" on the Photos tab fills a hidden `#sheet` and calls `window.print()`; print CSS sets A3 portrait, 12 mm margins. `bestGrid` picks the column count that makes photos biggest; over 20 photos it splits evenly across pages. Numbered photos, clue (if any photo has one), a word box under each ("or nearest classroom" where there is a backup), team line, one instruction paragraph, sentence lines if a sentence is set. Words are never printed.
 - **Big screen leaderboard** (2026-12-17): "Show on the big screen" under the leaderboard opens `#big` (class `bigscreen`, not `big`, which is the large-button class) full screen. Navy, big type, rank, name, progress bar, score or a tick, finish time; top 16 teams; clock, or a countdown before the start time. No per-photo dots there.
 - **Start time** (2026-12-17): More tab, `datetime-local` in the teacher phone's local time, stored as `startAt` (epoch ms) on the room. Before it, teams can name themselves but see a countdown; the rules stop them reading photos or adding words (`huntStarted`). "Start now" deletes `startAt`. Times taken count from the later of joining and the start time.
+- **Prizes** (2026-12-18): Prizes tab on teach.html (camera or gallery, up to 12, editable label defaulting to "1st place", "2nd place"..., reorder swaps `n`). Stored in `huntRooms/{room}/prizes/{id}`: `img`, `label`, `n`; readable by anyone signed in, even before the start time. Students see them under the team-name box and under the countdown, not once the hunt is running.
+- **Backup wait** (2026-12-18): `backupWait` seconds on the room (default 20, 0 to 600), set on More beside `backupAt`.
+- **Preview** (2026-12-18): "Preview as a student" on teach.html opens `index.html#room/preview`. Same screens (prizes, team name, countdown with a Skip button, photos, backup, unscramble, win) but no team doc is written, so nothing reaches the leaderboard. Works before the start time because the teacher's phone is the room's owner.
+- **Student leaderboard** (2026-12-18): students get Photos / Leaderboard tabs. Team docs hold typed words, so students can't read each other's; instead the teacher page (any owner device with the room open) publishes `huntRooms/{room}/public/board` (`rows`: id, name, got, done, unscrambling, finish; `n`; `updatedAt`) from its own checked results, 1.5 s after a change. If no teacher page is open, the board goes stale and shows "Updated N minutes ago". Own team outlined and marked (you).
+- **End time** (2026-12-18): with a start time the teacher sets a length (`lengthMin`, "The game lasts 50 minutes"); without one, an end time (`endAt`). `endOf(info)` in hunt.js works out the end. Students see "mm:ss left" (amber under 5 minutes), then "Time's up" with their score; word, classroom and sentence entry stop. Rules `huntOpen` enforce it (one minute's grace for phone clocks). "Start now" sets `startAt` to now so a length counts from then. Big screen shows time left, then "Time's up".
 - Photos are shrunk on the teacher's phone (1280px long side, JPEG, under ~650 KB) and stored as data URLs in Firestore. No Firebase Storage.
 
 ## Files
@@ -29,7 +36,7 @@ Phone first throughout. Option B (paper and ink) from AESTHETIC.md.
 
 ## Data
 
-- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`, `startAt` (epoch ms, optional). Readable by anyone signed in.
+- `huntRooms/{room}`: `title`, `order` (photo ids), `createdAt`, `sentenceHash` (sha256 of 'huntsent|room|normalised sentence'), `backupAt`, `startAt` (epoch ms, optional), `lengthMin` or `endAt`, `backupWait`. Readable by anyone signed in.
 - `huntRooms/{room}/photos/{pid}`: `img`, `clue`, `hash` = sha256('hunt|room|pid|normalised word'), `n`, `backup`: list of 'iv.ciphertext' (AES-GCM of the word, key = sha256('huntbk|room|pid|classroom'), one per accepted classroom). Students check words by hashing, so the words never reach their phones. A determined student could brute force a dictionary word against the hash; fine for a school game.
 - `huntRooms/{room}/secret/answers`: `answers` (pid -> word), `backups` (pid -> classroom text), `sentence`. Owners only.
 - `huntRooms/{room}/teams/{uid}`: `name`, `words` (pid -> word typed), `backup` (pid -> true if unlocked by classroom), `sentence`, `joinedAt`, `updatedAt`, `doneAt`. A team reads only its own doc; owners read all. The teacher page re-checks every word against the answers, so a faked doc scores nothing.

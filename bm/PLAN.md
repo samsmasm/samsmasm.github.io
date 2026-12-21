@@ -50,3 +50,7 @@ The portal is an experiment, so nothing outside `bm/` is edited. `python3 bm/bui
 The bar is fixed to the top of the window on every page. A tool with its own sticky element needs a 44px offset in `bar.css`. BusiNews case and unit pages show under the bar through `bm/view.html`. Rerun `python3 bm/build.py` after editing any css (it stamps the links against caching).
 
 Home now has a search box, six "What do you need right now?" tiles, then the three questions. Search is plain keyword matching in `index.html` over `bm/search.js` (no AI; typos, plurals and `5.5`-style numbers work). `python3 bm/build_search.py` regenerates `search.js`: topic entries come from the IBBM pages and the definitions data, and the hand-written skill and practice entries plus the "words students type" lists (ALIASES, HAND) are at the top of that script. Add words there when a search misses.
+
+## Reading tab (added 2026-12-20)
+
+The Reading tab shows `bm/reading.json` with the shared `/reading/reading.js` (read `reading/CLAUDE.md`). **Never hand-edit `reading.json`**: the vault's Action "Publish portal reading lists" writes it from notes in `~/notes/Resources/` that say `publish: true`. `build.py` does not touch it; it only adds the tab to the bar of every copy.

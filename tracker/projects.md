@@ -77,16 +77,6 @@ Order within a status is the order shown.
 - functional: Paste checkin/firestore.rules into the Firebase console (newest marker dilemmaLibrary); until then rooms, share codes, sending and All strategies fail. Then open Teacher > All strategies and press "Use this account", and test host.html and play.html live with a few devices.
 - features: Add to /find and an index (ask first); animation polish after the first lesson; clearer grudge readback wording; "Repeat my last move" on "When they defect"; 1% slip step; Look back more than 3 rounds in Spot a pattern
 
-## Hunt
-- status: needs-work
-- area: work
-- folder: hunt
-- url: /hunt/teach.html
-- summary: Photo scavenger hunt: photos with hidden words, backup "nearest classroom" answers for stolen words, an unscramble-the-sentence finish and a live leaderboard.
-- last: 2026-12-17 built, then the same day: Take a photo button, backup classroom answers (open near the end, 20 s wait after a wrong one), final sentence unscramble; Print A3 sheet paper backup; big screen leaderboard; start time with student countdown.
-- functional: Paste checkin/firestore.rules into the coldwar-d8109 Firebase console (newest marker "huntRooms (v3"); until then creating a room fails.
-- features: Try it with a class; hints that unlock after a while
-
 ## Lineup
 - status: needs-work
 - area: work
@@ -113,9 +103,19 @@ Order within a status is the order shown.
 - folder: dods
 - url: /dods
 - summary: Henry Dods's 1884 to 1885 New Zealand journal: route map, the journal with page turns and margin notes, people, then and now.
-- last: 2026-12-06 then and now ledger: 24 figures in 2026 money with sources; outward voyage solid. Map, book and people pages built by 5 December.
-- functional: Stage 6 finishing: phone tests, accessibility, page titles, check the site text against the master; then remove noindex and confirm the folder name.
-- features: Push the scans from the Mac and check Show the originals; More then-and-now cards (rents, land, sheep prices) and check today.json sources by hand
+- last: 2026-12-19 journey list shows each visit separately (Wellington 21 to 27 January, 21 February and 5 to 6 April); 2026-12-18 stage 6 checks done (link previews, favicon, accessibility audit clean, no sideways scroll on phones, feedback form tested, text matches master); scans live (all 81 pages); 2026-12-06 then and now in 2026 money (20 figures, no distances), outward voyage solid, no page-break bars in map quotes.
+- functional: Look at the map and book on a real phone; approve; then remove noindex and confirm the folder name.
+- features: Check today.json sources by hand and fix the weak rows (fares 2024, lamb for mutton, room-only hotel); Papers Past research on unidentified people
+
+## Family tree
+- status: needs-work
+- area: personal
+- folder: tree
+- url: /tree
+- summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
+- functional: Sam to say what it needs.
+- features:
+- added: 2026-12-18
 
 ## Print a Map
 - status: needs-work
@@ -143,8 +143,8 @@ Order within a status is the order shown.
 - folder: bm
 - url: /bm
 - summary: One-stop IB BM site organised by what the student is doing (Learn, Remember, Practise and write, RatIBro, IA, Explore). Unlinked, noindex.
-- last: 2026-12-08 home: search box, need tiles, ten-minute buttons, IB2 revision linked. 2026-12-04 shell and tool copies under a shared portal bar.
-- functional: nothing
+- last: 2026-12-20 Reading tab added (topic-filtered articles fed from the Obsidian vault; shared /reading/reading.js; econ/reading.json is generated). 2026-12-08 home: search box, need tiles, ten-minute buttons, IB2 revision linked. 2026-12-04 shell and tool copies under a shared portal bar.
+- functional: Reading tab stays empty until the SITE_PUSH_TOKEN secret is added to samsmasm/notes and notes are flagged publish: true
 - features: Stage 3 real integration: IBBM and Busia content, a page per toolkit tool, a permanent toolkit grid, search; Stage 4 review question answers, drafted then checked by Sam; Link from the homepage when Sam says
 
 ## Definition Drill
@@ -368,14 +368,24 @@ Order within a status is the order shown.
 - functional: nothing
 - features: The exam is over: unlink it from the homepage Economics menu and panel and from /econ, or keep the practice questions somewhere permanent
 
+## Then and Now
+- status: check
+- area: work
+- folder: thenandnow
+- url: /thenandnow
+- summary: FMW (Grade 9 history) reading list by unit: one sentence, year and link per article, fed from the Obsidian vault. Own page, not a portal. Unlinked, noindex.
+- last: 2026-12-21 "Read together" pairs (one card, two articles in order; first: the Matilija Dam). Reading map redesigned on all three pages (unit lanes with topic chips and counts; choose a topic to open its articles under the lane, with animated lines to every topic each one connects to; each article once); earlier the same day a first map version; built, sharing the portal Reading display; FMW codes renumbered (1, 2A, 2B, 3 to 8).
+- functional: 2 items so far
+- features: Link from the homepage FMW menu and panel when Sam is ready
+
 ## Econ portal
 - status: check
 - area: work
 - folder: econ
 - url: /econ
 - summary: One-stop IB Econ site built like /bm: Learn, Remember, Practise and write, IA, Real world. Unlinked, noindex.
-- last: 2026-12-13 Explore became Real world (EconNews, Has it popped?, quiz, Exhibit A, Real Economics, NZ inflation). 2026-12-10 stages 1 to 5 built.
-- functional: nothing
+- last: 2026-12-20 Reading tab added (topic-filtered articles fed from the Obsidian vault; shared /reading/reading.js; econ/reading.json is generated). 2026-12-13 Explore became Real world (EconNews, Has it popped?, quiz, Exhibit A, Real Economics, NZ inflation). 2026-12-10 stages 1 to 5 built.
+- functional: Reading tab stays empty until the SITE_PUSH_TOKEN secret is added to samsmasm/notes and notes are flagged publish: true
 - features: Link from the homepage when ready (Exhibit A and Real Economics inside it are still drafts)
 
 ## Busia A/B test

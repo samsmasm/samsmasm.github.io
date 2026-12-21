@@ -27,7 +27,7 @@ TOOLS = {
     "newbiz": ("explore", None),
 }
 TABS = [("home", "Home"), ("learn", "Learn"), ("remember", "Remember"),
-        ("practise", "Practise and write"), ("ratibro", "RatIBro"), ("ia", "IA"), ("explore", "Explore")]
+        ("practise", "Practise and write"), ("ratibro", "RatIBro"), ("ia", "IA"), ("explore", "Explore"), ("reading", "Reading")]
 TEXT = {".html", ".js", ".css", ".json"}
 
 def wanted(rel):

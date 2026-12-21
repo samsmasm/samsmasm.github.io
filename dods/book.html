@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The journal · Henry Dods, 1884 to 1885</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The journal of Henry Dods">
+<meta property="og:title" content="The journal · Henry Dods, 1884 to 1885">
+<meta property="og:description" content="The full transcription of Henry Dods's 1884-85 journal of a visit to New Zealand, page by page, with the original handwriting.">
+<meta property="og:url" content="https://unisam.nz/dods/book.html">
+<meta property="og:image" content="https://unisam.nz/dods/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/dods/favicon.svg" type="image/svg+xml">
 <meta name="description" content="The full transcription of Henry Dods's 1884-85 journal of a visit to New Zealand, page by page, with the original handwriting.">
 <link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/survey.css">
@@ -75,6 +83,9 @@
   .scroll figure img { width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
   body.narrow .desk, body.narrow .originals, body.narrow #prev, body.narrow #next, body.narrow .where, body.narrow #toggleScans { display: none !important; }
   body.narrow .scroll { display: block; }
+  .narrow-only { display: none; }
+  body.narrow .narrow-only { display: block; }
+  body.narrow .wide-only { display: none; }
   @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
 </style>
 </head>
@@ -84,7 +95,7 @@
   <nav aria-label="Site"><a href="./">Map</a><a href="book.html" aria-current="page">Book</a><a href="people.html">People</a><a href="ledger.html">Then and now</a></nav>
 </header>
 
-<div class="bar">
+<section class="bar" aria-label="Book controls">
   <h1>The journal</h1>
   <div class="tools">
     <label class="sr-only" for="jump">Go to</label>
@@ -95,7 +106,7 @@
     <button class="btn boxed" id="toggleScans" type="button" aria-expanded="false" aria-controls="originals">Show the originals</button>
     <a class="btn" href="Henry-Dods-journal-1884-1885.pdf" download>Download (PDF)</a>
   </div>
-</div>
+</section>
 
 <main>
   <div class="desk">
@@ -132,7 +143,7 @@ const scans = SC.pages || {};
 const leaves = [];
 leaves.push({ key: 'title', kind: 'front', html: `<h2>The journal of Henry D. Dods</h2><p class="sub">A visit to New Zealand, December 1884 to May 1885</p>
   <p>Transcribed by Sam Graham, 2018 to 2023, and checked against the handwriting with the help of AI in 2026.</p>
-  <p>Turn the pages with the arrows, the keyboard or by dragging a corner. The notes to each page sit beside it. “Show the originals” shows the handwriting under the book.</p>` });
+  <p class="wide-only">Turn the pages with the arrows, the keyboard or by dragging a corner. The notes to each page sit beside it. “Show the originals” shows the handwriting under the book.</p><p class="narrow-only">Scroll down to read. The notes sit under each page of the diary. On a wider screen the journal opens as a book with the handwriting alongside.</p>` });
 { // the introduction runs over two leaves, so that the diary pages fall on the same side as in the journal
   const t = document.createElement('div'); t.innerHTML = introHtml(intro);
   const kids = [...t.children], cut = Math.ceil(kids.length / 2) - 1;

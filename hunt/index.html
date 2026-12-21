@@ -9,7 +9,7 @@
 <link rel="icon" href="../geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217-151708">
+<link rel="stylesheet" href="style.css?v=20261218-081716">
 </head>
 <body>
 <header class="mast">
@@ -21,6 +21,10 @@
 </header>
 
 <main>
+  <div class="previewbar" id="previewBar" hidden>
+    <strong>Preview.</strong> This is what students see. Nothing here is saved or shows on the leaderboard.
+    <button class="secondary" id="previewSkip" hidden>Skip the countdown</button>
+  </div>
   <div id="loading" class="muted">Loading...</div>
 
   <!-- No room in the link -->
@@ -54,15 +58,36 @@
     </div>
   </section>
 
+  <!-- Prizes: shown on the naming and waiting screens -->
+  <section id="prizes" hidden>
+    <h2 class="prize-head">Prizes</h2>
+    <div class="prize-grid" id="prizeGrid"></div>
+  </section>
+
   <!-- The hunt -->
   <section id="game" hidden>
     <div class="teamhead"><span class="name" id="teamLabel"></span><span class="count" id="countLabel"></span></div>
     <div class="bar" id="bar"><span style="width:0"></span></div>
+    <div class="timeleft" id="timeLeft" hidden></div>
+    <nav class="tabs stabs">
+      <button data-stab="hunt" class="on">Photos</button>
+      <button data-stab="board">Leaderboard</button>
+    </nav>
+    <div id="paneBoard" hidden>
+      <p class="small muted" id="sBoardNote"></p>
+      <ol class="board sboard" id="sBoard"></ol>
+    </div>
+    <div id="paneHunt">
     <div class="card wait" id="waiting" hidden>
       <span class="label">Get ready</span>
       <div class="wait-left" id="waitLeft"></div>
       <p class="muted" id="waitAt"></p>
       <p class="small muted">The photos appear here when the hunt starts. Keep this page open.</p>
+    </div>
+    <div class="card over" id="over" hidden>
+      <h2>Time's up!</h2>
+      <p id="overText"></p>
+      <p class="small muted">You can't enter any more words. Check the Leaderboard tab, and show your teacher.</p>
     </div>
     <div class="card stack" id="final" hidden style="margin-top:1rem">
       <h2>Final step: unscramble</h2>
@@ -75,6 +100,7 @@
     <p class="small muted" id="howto" style="margin-top:.6rem">Tap a photo. Find that spot in school, look for the hidden word, and type it in.</p>
     <div class="grid" id="grid"></div>
     <p class="small muted" id="emptyNote" hidden style="margin-top:1rem">No photos yet. Wait for your teacher to add them.</p>
+    </div>
   </section>
 </main>
 
@@ -123,6 +149,6 @@
   <button id="winBack">Back to the photos</button>
 </div>
 
-<script type="module" src="student.js?v=20261217-151708"></script>
+<script type="module" src="student.js?v=20261218-081716"></script>
 </body>
 </html>
