@@ -1,60 +1,71 @@
-/* Reading lists for /econ, /bm and /thenandnow. Shared by all three.
-   Usage: <div class="rd" data-src="/econ/reading.json" data-accent="#145c34" data-label="Topic"></div> then <script src="/reading/reading.js"></script>
-   (data-label optional, default Topic). The JSON is written by the vault's "Publish portal reading lists" Action
-   (see reading/CLAUDE.md). Never hand-edit it.
+/* Reading map for /econ, /bm and /thenandnow. Shared by all three.
+   Usage: <div class="rd" data-src="/econ/reading.json" data-accent="#145c34" data-label="Topic"></div>
+          <script src="/reading/reading.js?v=..."></script>   (bump v after any change: Cloudflare caches this file)
+   The JSON is written by the vault's "Publish portal reading lists" Action (see reading/CLAUDE.md). Never hand-edit it.
 
-   Two views of the same items:
-   1. A map. Each unit is a horizontal line with a dot for every topic. Each article appears once, as a node between
-      the lines it connects to, joined to each of its topics. The order of the unit lines is chosen to make the
-      connections as short as possible, and the gaps between lines grow to fit the articles placed there.
-   2. A list below. Each article once: one sentence, the year, a link, and its topics as tags.
-   Clicking a topic (dot, tag or menu) filters the list and lights up its articles; clicking an article lights up its
-   links and its card. ?topic=3.2 in the address opens one topic. Text only, no innerHTML. */
+   Design (Sam, 2026-12-21, from a ChatGPT critique):
+   - Curriculum first: each unit is a fixed lane, in syllabus order, holding its topics as chips. A chip shows how
+     many articles it has. No article cards are shown until a topic is chosen.
+   - Choosing a topic opens its articles as cards directly under that topic's lane. Each article appears once.
+   - Connections are the point: curved lines run from every card to every topic it covers, bright to the chosen
+     topic and muted to the others, drawn with a short animation. Clicking a line, a lit chip or a card's
+     "also connects to" tag moves to that topic, so students can follow the links across the course.
+   - Cards are ordered so each sits as near as it can to the topics it connects to.
+   - "Browse all" at the bottom lists every article once, for anyone who wants the plain list.
+   ?topic=3.2 in the address opens one topic. Text only, no innerHTML. */
 (function () {
   var NS = "http://www.w3.org/2000/svg";
   var CSS =
-    ".rd{--rd-accent:#145c34}" +
-    ".rd-map{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line,#e3e0d8);border-radius:12px;background:var(--surface,#fffdf8)}" +
-    ".rd-map svg{display:block;min-width:720px;width:100%;height:auto}" +
-    ".rd-map .rd-unit{font:700 13px 'Atkinson Hyperlegible',sans-serif;fill:var(--ink,#1e2a4a)}" +
-    ".rd-map .rd-code{font:11px 'Atkinson Hyperlegible',sans-serif;fill:var(--muted,#5b6680)}" +
-    ".rd-map .rd-yr{font:700 9px 'Atkinson Hyperlegible',sans-serif;fill:var(--rd-accent);pointer-events:none}" +
-    ".rd-map .rd-edge{fill:none;stroke:var(--rd-accent);stroke-opacity:.28;stroke-width:1.5}" +
-    ".rd-map .rd-edge.on{stroke-opacity:.95;stroke-width:2.5}" +
-    ".rd-map .rd-edge.off{stroke-opacity:.07}" +
-    ".rd-map .rd-dot{cursor:pointer}" +
-    ".rd-map .rd-dot.empty{cursor:default}" +
-    ".rd-map .rd-item{cursor:pointer}" +
-    ".rd-map .rd-item.off{opacity:.25}" +
-    ".rd-map g:focus-visible circle{stroke:var(--amber,#f4a629);stroke-width:4}" +
-    ".rd-maphint{color:var(--muted,#5b6680);font-size:.9rem;margin:-10px 0 16px}" +
-    ".rd label{display:block;font-weight:700;margin-bottom:6px}" +
-    ".rd select{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--masthead,#1e2a4a);border-radius:10px;background:#fff;color:var(--ink,#1e2a4a)}" +
-    ".rd h3{font-family:Fraunces,Georgia,serif;font-size:1.1rem;margin:22px 0 10px;color:var(--rd-accent)}" +
-    ".rd h3 small{font-family:inherit;font-weight:400;color:var(--muted,#5b6680);font-size:.9rem}" +
-    ".rd ul{list-style:none;margin:0;padding:0}" +
-    ".rd li{background:var(--surface,#fffdf8);border:1px solid var(--line,#e3e0d8);border-radius:12px;padding:12px 16px;margin-bottom:10px}" +
-    ".rd li.sel{border:2px solid var(--rd-accent)}" +
-    ".rd li p{margin:0}" +
-    ".rd .rd-meta{margin-top:6px;color:var(--muted,#5b6680);font-size:.95rem}" +
-    ".rd .rd-meta a{color:var(--rd-accent);margin-left:6px}" +
-    ".rd .rd-tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}" +
-    ".rd .rd-tags button{font:inherit;font-size:.85rem;padding:2px 9px;border:1px solid var(--rd-accent);border-radius:6px;background:transparent;color:var(--rd-accent);cursor:pointer}" +
-    ".rd .rd-tags button.on{background:var(--rd-accent);color:#fff}" +
-    ".rd .rd-note{color:var(--muted,#5b6680);font-size:.9rem;margin-top:22px}" +
-    ".rd .rd-empty{color:var(--muted,#5b6680);margin-top:16px}" +
-    ".rd .rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}";
+    ".rd{--rd-accent:#145c34;position:relative}" +
+    ".rd-hint{color:var(--muted,#5b6680);margin:0 0 14px}" +
+    ".rd-lanes{position:relative}" +
+    ".rd-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}" +
+    ".rd-svg path{fill:none;stroke:var(--rd-accent)}" +
+    ".rd-svg path.main{stroke-width:2.6;stroke-opacity:.9}" +
+    ".rd-svg path.side{stroke-width:1.6;stroke-opacity:.4;stroke-dasharray:5 5}" +
+    ".rd-svg path.hit{stroke-width:14;stroke-opacity:0;pointer-events:stroke;cursor:pointer}" +
+    ".rd-svg path.draw{transition:stroke-dashoffset .6s ease-out}" +
+    ".rd-lane{position:relative;background:var(--surface,#fffdf8);border:1px solid var(--line,#e3e0d8);border-left:5px solid var(--rd-accent);border-radius:12px;padding:12px 14px 14px;margin:0 0 12px}" +
+    ".rd-lane h3{position:relative;z-index:3;background:var(--surface,#fffdf8);margin:0 0 10px;font-family:Fraunces,Georgia,serif;font-size:1.05rem;color:var(--ink,#1e2a4a);display:flex;gap:10px;align-items:baseline}" +
+    ".rd-lane h3 b{color:var(--rd-accent);font-variant-numeric:lining-nums}" +
+    ".rd-chips{display:flex;flex-wrap:wrap;gap:7px}" +
+    ".rd-chip{position:relative;z-index:3;font:inherit;font-size:.9rem;line-height:1.25;text-align:left;padding:6px 10px;border:1px solid var(--line,#e3e0d8);border-radius:8px;background:#fff;color:var(--ink,#1e2a4a);cursor:pointer;transition:background .3s,border-color .3s,color .3s}" +
+    ".rd-chip .c{font-weight:700;margin-right:5px}" +
+    ".rd-chip .n{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 5px;border-radius:6px;background:var(--rd-accent);color:#fff;font-size:.78rem;text-align:center}" +
+    ".rd-chip.empty{color:var(--muted,#5b6680);background:var(--surface,#fffdf8);border-style:dashed;cursor:default}" +
+    ".rd-chip.has{border-color:var(--rd-accent)}" +
+    ".rd-chip.linked{background:#eef3ef;background:color-mix(in srgb,var(--rd-accent) 12%,#fff);border-width:2px;padding:5px 9px}" +
+    ".rd-chip.sel{background:var(--rd-accent);color:#fff}" +
+    ".rd-chip.sel .n{background:#fff;color:var(--rd-accent)}" +
+    ".rd-chip:focus-visible,.rd button:focus-visible,.rd a:focus-visible{outline:3px solid var(--amber,#f4a629);outline-offset:2px}" +
+    ".rd-panel{position:relative;z-index:3;margin:-2px 0 16px;padding:6px 0 4px;opacity:0;transform:translateY(-8px);transition:opacity .45s ease,transform .45s ease}" +
+    ".rd-panel.in{opacity:1;transform:none}" +
+    ".rd-panel h4{position:relative;z-index:3;background:var(--bg,#f7f6f2);margin:0;font-size:.95rem;color:var(--muted,#5b6680);font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}" +
+    ".rd-panel h4 button{font:inherit;font-size:.9rem;font-weight:400;border:0;background:none;color:var(--rd-accent);text-decoration:underline;cursor:pointer;padding:0}" +
+    ".rd-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}" +
+    ".rd-card{flex:1 1 230px;max-width:340px;background:#fff;border:2px solid var(--rd-accent);border-radius:12px;padding:12px 14px}" +
+    ".rd-card p{margin:0}" +
+    ".rd-card .s{font-weight:700;line-height:1.35}" +
+    ".rd-card .m{margin-top:6px;color:var(--muted,#5b6680);font-size:.93rem}" +
+    ".rd-card .m a{color:var(--rd-accent);margin-left:4px}" +
+    ".rd-card .also{margin-top:8px;font-size:.85rem;color:var(--muted,#5b6680)}" +
+    ".rd-card .also button,.rd-all .tags button{font:inherit;font-size:.84rem;margin:5px 5px 0 0;padding:2px 8px;border:1px solid var(--rd-accent);border-radius:6px;background:transparent;color:var(--rd-accent);cursor:pointer;text-align:left}" +
+    ".rd-all{margin-top:22px}" +
+    ".rd-all summary{cursor:pointer;font-weight:700;color:var(--rd-accent)}" +
+    ".rd-all ul{list-style:none;margin:12px 0 0;padding:0}" +
+    ".rd-all li{background:var(--surface,#fffdf8);border:1px solid var(--line,#e3e0d8);border-radius:12px;padding:10px 14px;margin-bottom:8px}" +
+    ".rd-all li p{margin:0}" +
+    ".rd-all .m{margin-top:4px;color:var(--muted,#5b6680);font-size:.93rem}" +
+    ".rd-all .m a{color:var(--rd-accent);margin-left:4px}" +
+    ".rd-note{color:var(--muted,#5b6680);font-size:.9rem;margin-top:18px}" +
+    ".rd-empty{color:var(--muted,#5b6680);margin-top:16px}" +
+    ".rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
+    "@media (prefers-reduced-motion:reduce){.rd-panel,.rd-svg path.draw,.rd-chip{transition:none}}";
 
   function el(tag, text, cls) {
     var e = document.createElement(tag);
     if (text != null) e.textContent = text;
     if (cls) e.className = cls;
-    return e;
-  }
-  function sv(tag, attrs, text) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (text != null) e.textContent = text;
     return e;
   }
   function host(url) {
@@ -66,268 +77,212 @@
     var names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     return names[+m[2] - 1] + " " + m[1];
   }
-  function tagText(t) { return /^\d/.test(t.code) ? t.code : t.name.split(" (")[0]; }
-  function topicTitle(t) { return (/^\d/.test(t.code) ? t.code + " " : "") + t.name; }
-
-  /* ---------- layout ---------- */
-  var W = 1000, LEFT = 150, RIGHT = 24, R_ITEM = 15, ROW = 40, PAD = 18, LABEL_GAP = 26;
-
-  function permutations(a) {
-    if (a.length <= 1) return [a.slice()];
-    var out = [];
-    a.forEach(function (x, i) {
-      var rest = a.slice(0, i).concat(a.slice(i + 1));
-      permutations(rest).forEach(function (p) { out.push([x].concat(p)); });
-    });
-    return out;
+  function isNum(t) { return /^\d/.test(t.code); }
+  function title(t) { return (isNum(t) ? t.code + " " : "") + t.name; }
+  function shortTitle(t) { var s = title(t).replace(/ \(HL\)$/, ""); return s.length > 34 ? s.slice(0, 32) + "\u2026" : s; }
+  function link(url) {
+    var a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.appendChild(document.createTextNode("Read at " + host(url)));
+    a.appendChild(el("span", " (opens in a new tab)", "rd-sr"));
+    return a;
   }
 
-  function layout(units, topicPos, items, order) {
-    var m = order.length, posOf = {};
-    order.forEach(function (u, p) { posOf[u] = p; });
-    // which gap each item sits in: gap g is between line g-1 and line g (0 = above the first line, m = below the last)
-    var gaps = [];
-    for (var g = 0; g <= m; g++) gaps.push([]);
-    items.forEach(function (it) {
-      var ps = it.units.map(function (u) { return posOf[u]; });
-      var mean = ps.reduce(function (a, b) { return a + b; }, 0) / ps.length, gi;
-      if (m === 1) gi = 0;
-      else if (Math.min.apply(null, ps) === Math.max.apply(null, ps)) gi = ps[0] < m - 1 ? ps[0] + 1 : ps[0];
-      else gi = Math.max(1, Math.min(m - 1, Math.round(mean + 0.5)));
-      gaps[gi].push(it);
-    });
-    // pack each gap into rows by the mean x of its topics, nudging right to avoid overlaps
-    var place = {}, heights = [];
-    gaps.forEach(function (list, gi) {
-      list.sort(function (a, b) { return a.ux - b.ux; });
-      var rows = [];
-      list.forEach(function (it) {
-        var x = Math.max(LEFT + R_ITEM, Math.min(W - RIGHT - R_ITEM, it.ux)), r = -1;
-        for (var k = 0; k < rows.length; k++) if (x - rows[k] >= 2 * R_ITEM + 6) { r = k; break; }
-        if (r < 0 && rows.length < 3) { rows.push(-1e9); r = rows.length - 1; }
-        if (r < 0) { r = 0; for (k = 1; k < rows.length; k++) if (rows[k] < rows[r]) r = k; x = rows[r] + 2 * R_ITEM + 6; }
-        rows[r] = x;
-        place[it.i] = { gap: gi, row: r, x: x };
-      });
-      heights.push(rows.length ? rows.length * ROW + 2 * PAD : (gi === 0 || gi === m ? 8 : 40));
-    });
-    // line y positions
-    var y = 10, lineY = {}, gapTop = [];
-    for (var g2 = 0; g2 <= m; g2++) {
-      gapTop.push(y);
-      y += heights[g2];
-      if (g2 < m) { y += LABEL_GAP / 2; lineY[order[g2]] = y; y += LABEL_GAP; }
-    }
-    var H = y + (m === 1 ? 50 : 6), cost = 0;
-    items.forEach(function (it) {
-      var p = place[it.i];
-      p.y = gapTop[p.gap] + PAD + p.row * ROW + ROW / 2;
-      it.codes.forEach(function (c) {
-        var tp = topicPos[c], dx = tp.x - p.x, dy = lineY[tp.unit] - p.y;
-        cost += Math.sqrt(dx * dx + dy * dy);
-      });
-    });
-    return { order: order, place: place, lineY: lineY, H: H, cost: cost };
-  }
-
-  function bestLayout(units, topicPos, items) {
-    var natural = units.map(function (u, i) { return i; }), best = null;
-    var perms = units.length <= 6 ? permutations(natural) : [natural];
-    perms.forEach(function (p) {
-      var L = layout(units, topicPos, items, p.map(function (i) { return units[i]; }));
-      if (!best || L.cost < best.cost - 0.5) best = L;
-    });
-    return best;
-  }
-
-  /* ---------- render ---------- */
   function render(root, data) {
     var topics = data.topics || [];
     var items = (data.items || []).filter(function (i) { return /^https?:\/\//.test(i.u); });
-    var word = root.dataset.label || "Topic";
-    var byCode = {}, units = [], unitTopics = {};
+    var word = (root.dataset.label || "Topic").toLowerCase();
+    var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var byCode = {}, units = [], unitTopics = {}, counts = {};
     topics.forEach(function (t) {
-      byCode[t.code] = t;
+      byCode[t.code] = t; counts[t.code] = 0;
       if (!(t.unit in unitTopics)) { unitTopics[t.unit] = []; units.push(t.unit); }
       unitTopics[t.unit].push(t);
     });
-    var counts = {};
-    topics.forEach(function (t) { counts[t.code] = 0; });
-    items.forEach(function (i) { i.t.forEach(function (c) { if (c in counts) counts[c]++; }); });
+    items.forEach(function (i) { i.t = i.t.filter(function (c) { return c in byCode; }); i.t.forEach(function (c) { counts[c]++; }); });
 
     root.textContent = "";
-    if (!items.length) {
-      root.appendChild(el("p", "Nothing here yet. Articles will appear here, sorted by " + word.toLowerCase() + ".", "rd-empty"));
-      return;
-    }
+    if (!items.length) { root.appendChild(el("p", "Nothing here yet. Articles will appear here, sorted by " + word + ".", "rd-empty")); return; }
 
-    // topic x positions, evenly along each unit line
-    var topicPos = {};
+    root.appendChild(el("p", "Tap a " + word + " to see its reading. Lines show which other parts of the course each article connects to.", "rd-hint"));
+    var lanesBox = el("div", null, "rd-lanes");
+    var svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "rd-svg"); svg.setAttribute("aria-hidden", "true");
+    lanesBox.appendChild(svg);
+    root.appendChild(lanesBox);
+
+    var chips = {}, laneEls = {};
+    var state = { topic: "" }, panel = null, timers = [];
+
     units.forEach(function (u) {
-      var list = unitTopics[u], span = W - LEFT - RIGHT;
-      list.forEach(function (t, k) { topicPos[t.code] = { x: LEFT + (k + 0.5) * span / list.length, unit: u }; });
-    });
-    var nodes = items.map(function (it, i) {
-      var codes = it.t.filter(function (c) { return c in topicPos; });
-      var xs = codes.map(function (c) { return topicPos[c].x; });
-      var us = [];
-      codes.forEach(function (c) { if (us.indexOf(topicPos[c].unit) < 0) us.push(topicPos[c].unit); });
-      return { i: i, codes: codes, units: us, ux: xs.reduce(function (a, b) { return a + b; }, 0) / (xs.length || 1) };
-    }).filter(function (n) { return n.codes.length; });
-    var L = bestLayout(units, topicPos, nodes);
-
-    var state = { topic: "", item: -1 };
-
-    // map
-    var map = el("div", null, "rd-map");
-    var svg = sv("svg", { viewBox: "0 0 " + W + " " + Math.ceil(L.H), role: "group", "aria-label": "Map of articles and the " + word.toLowerCase() + "s they connect to" });
-    map.appendChild(svg);
-    var gEdges = sv("g", {}), gLines = sv("g", {}), gItems = sv("g", {});
-    svg.appendChild(gEdges); svg.appendChild(gLines); svg.appendChild(gItems);
-
-    var edgeEls = [], itemEls = {}, dotEls = {};
-    units.forEach(function (u) {
-      var y = L.lineY[u];
-      gLines.appendChild(sv("line", { x1: LEFT - 8, x2: W - RIGHT, y1: y, y2: y, stroke: "#1e2a4a", "stroke-opacity": ".3", "stroke-width": 2 }));
-      var name = units.length === 1 ? "" : u.replace(/^Unit (\d+) /, "$1 ");
-      if (name) {
-        // up to two lines, split at a space near the middle
-        var tx = sv("text", { x: 8, y: y + 4, "class": "rd-unit" }), lines = [name];
-        if (name.length > 18) { var cut = name.lastIndexOf(" ", 18); if (cut < 4) cut = name.indexOf(" ", 4); if (cut > 0) lines = [name.slice(0, cut), name.slice(cut + 1)]; }
-        lines.forEach(function (s, k) { tx.appendChild(sv("tspan", { x: 8, dy: k ? 15 : (lines.length > 1 ? -4 : 0) }, s)); });
-        gLines.appendChild(tx);
-      }
+      var lane = el("section", null, "rd-lane");
+      var h = el("h3");
+      var m = /^Unit (\d+) (.*)$/.exec(u);
+      if (m) { h.appendChild(el("b", ("0" + m[1]).slice(-2))); h.appendChild(document.createTextNode(m[2])); }
+      else h.appendChild(document.createTextNode(u));
+      lane.appendChild(h);
+      var row = el("div", null, "rd-chips");
       unitTopics[u].forEach(function (t) {
-        var p = topicPos[t.code], has = counts[t.code] > 0;
-        var g = sv("g", { "class": "rd-dot" + (has ? "" : " empty") });
-        g.appendChild(sv("title", {}, topicTitle(t) + (has ? " (" + counts[t.code] + ")" : "")));
-        g.appendChild(sv("circle", { cx: p.x, cy: y, r: has ? 6 : 4, fill: has ? "var(--rd-accent)" : "#fffdf8", stroke: has ? "var(--rd-accent)" : "#5b6680", "stroke-width": 1.5 }));
-        if (units.length === 1) {
-          // one long timeline: code, then the unit name, staggered so neighbours don't collide
-          var k1 = unitTopics[u].indexOf(t), dy = 19 + (k1 % 2) * 28;
-          var tl = sv("text", { x: p.x, y: y + dy, "text-anchor": "middle", "class": "rd-code" });
-          tl.appendChild(sv("tspan", { x: p.x, "font-weight": 700 }, t.code));
-          tl.appendChild(sv("tspan", { x: p.x, dy: 13 }, t.name));
-          g.appendChild(tl);
-        } else g.appendChild(sv("text", { x: p.x, y: y + 19, "text-anchor": "middle", "class": "rd-code" }, /^\d/.test(t.code) ? t.code.replace(/^\d+\./, ".") : "T"));
-        if (has) {
-          g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
-          g.setAttribute("aria-label", topicTitle(t));
-          g.addEventListener("click", function () { pickTopic(state.topic === t.code ? "" : t.code); });
-          g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickTopic(t.code); } });
+        var n = counts[t.code];
+        var b = el("button", null, "rd-chip " + (n ? "has" : "empty"));
+        b.type = "button";
+        if (isNum(t)) b.appendChild(el("span", t.code, "c"));
+        b.appendChild(document.createTextNode(t.name));
+        if (n) { b.appendChild(el("span", String(n), "n")); b.setAttribute("aria-label", title(t) + ", " + n + " article" + (n > 1 ? "s" : "")); }
+        else { b.setAttribute("aria-disabled", "true"); b.title = "No reading yet"; }
+        b.addEventListener("click", function () { if (n) pick(state.topic === t.code ? "" : t.code); });
+        chips[t.code] = b; row.appendChild(b);
+      });
+      lane.appendChild(row);
+      laneEls[u] = lane;
+      lanesBox.appendChild(lane);
+    });
+
+    function chipX(code) { var r = chips[code].getBoundingClientRect(); return r.left + r.width / 2; }
+
+    function openPanel(code) {
+      var t = byCode[code];
+      // order cards by the mean horizontal position of every topic each one connects to
+      var list = items.filter(function (i) { return i.t.indexOf(code) >= 0; }).map(function (it) {
+        var xs = it.t.map(chipX);
+        return { it: it, x: xs.reduce(function (a, b) { return a + b; }, 0) / xs.length };
+      }).sort(function (a, b) { return a.x - b.x || b.it.y - a.it.y; }).map(function (o) { return o.it; });
+
+      var p = el("div", null, "rd-panel");
+      p.setAttribute("aria-live", "polite");
+      var h = el("h4", list.length + " article" + (list.length > 1 ? "s" : "") + " on " + title(t));
+      var close = el("button", "Close"); close.type = "button"; close.addEventListener("click", function () { pick(""); });
+      h.appendChild(close); p.appendChild(h);
+      var cards = el("div", null, "rd-cards");
+      list.forEach(function (it) {
+        var c = el("article", null, "rd-card");
+        c._item = it;
+        c.appendChild(el("p", it.s, "s"));
+        var m = el("p", String(it.y) + " \u00b7", "m"); m.appendChild(link(it.u)); c.appendChild(m);
+        var others = it.t.filter(function (x) { return x !== code; });
+        if (others.length) {
+          var also = el("div", null, "also");
+          also.appendChild(el("div", "Also connects to:"));
+          others.forEach(function (x) {
+            var b = el("button", shortTitle(byCode[x])); b.type = "button"; b.title = title(byCode[x]);
+            b.addEventListener("click", function () { pick(x); });
+            also.appendChild(b);
+          });
+          c.appendChild(also);
         }
-        dotEls[t.code] = g;
-        gLines.appendChild(g);
+        cards.appendChild(c);
       });
-    });
-    nodes.forEach(function (n) {
-      var p = L.place[n.i], it = items[n.i];
-      n.codes.forEach(function (c) {
-        var tp = topicPos[c], ty = L.lineY[tp.unit], my = (p.y + ty) / 2;
-        var path = sv("path", { d: "M" + p.x + "," + p.y + " C" + p.x + "," + my + " " + tp.x + "," + my + " " + tp.x + "," + ty, "class": "rd-edge" });
-        path._item = n.i; path._code = c;
-        edgeEls.push(path); gEdges.appendChild(path);
-      });
-      var g = sv("g", { "class": "rd-item", tabindex: "0", role: "button", "aria-label": it.s + " (" + it.y + ")" });
-      g.appendChild(sv("title", {}, it.s + " (" + it.y + ")"));
-      g.appendChild(sv("circle", { cx: p.x, cy: p.y, r: R_ITEM, fill: "#fffdf8", stroke: "var(--rd-accent)", "stroke-width": 2 }));
-      g.appendChild(sv("text", { x: p.x, y: p.y + 3, "text-anchor": "middle", "class": "rd-yr" }, String(it.y)));
-      g.addEventListener("click", function () { pickItem(state.item === n.i ? -1 : n.i, true); });
-      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickItem(n.i, true); } });
-      itemEls[n.i] = g; gItems.appendChild(g);
-    });
-    root.appendChild(map);
-    root.appendChild(el("p", "Each circle is an article (its year inside), joined to every " + word.toLowerCase() + " it covers. Tap a dot or a circle.", "rd-maphint"));
+      p.appendChild(cards);
+      var lane = laneEls[t.unit];
+      lane.parentNode.insertBefore(p, lane.nextSibling);
+      p.getBoundingClientRect();
+      p.classList.add("in");
+      return p;
+    }
 
-    // menu
-    var id = "rd-topic-" + Math.random().toString(36).slice(2, 7);
-    var label = el("label", word); label.setAttribute("for", id);
-    var sel = document.createElement("select"); sel.id = id;
-    var all = el("option", "All " + word.toLowerCase() + "s (" + items.length + ")"); all.value = ""; sel.appendChild(all);
-    units.forEach(function (u) {
-      var used = unitTopics[u].filter(function (t) { return counts[t.code] > 0; });
-      if (!used.length) return;
-      var group = document.createElement("optgroup"); group.label = u;
-      used.forEach(function (t) { var o = el("option", topicTitle(t) + " (" + counts[t.code] + ")"); o.value = t.code; group.appendChild(o); });
-      sel.appendChild(group);
-    });
-    var out = el("div"); out.setAttribute("aria-live", "polite");
-    root.appendChild(label); root.appendChild(sel); root.appendChild(out);
-    var foot = el("p", (data.checked ? "Links last checked " + monthYear(data.checked) + ". " : "") + "Each link opens the original site in a new tab.", "rd-note");
+    function clearLines() { while (svg.firstChild) svg.removeChild(svg.firstChild); }
 
-    function highlight() {
-      var inTopic = function (i) { return !state.topic || items[i].t.indexOf(state.topic) >= 0; };
-      var any = state.topic || state.item >= 0;
-      edgeEls.forEach(function (p) {
-        var on = state.item >= 0 ? p._item === state.item : (state.topic ? p._code === state.topic : false);
-        var off = any && !on && (state.item >= 0 || !inTopic(p._item) || state.topic);
-        p.setAttribute("class", "rd-edge" + (on ? " on" : off ? " off" : ""));
+    function drawLines(animate) {
+      clearLines();
+      if (!panel || !state.topic) return;
+      var box = lanesBox.getBoundingClientRect();
+      svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+      var paths = [];
+      Array.prototype.forEach.call(panel.querySelectorAll(".rd-card"), function (card) {
+        var cr = card.getBoundingClientRect();
+        card._item.t.forEach(function (code) {
+          var r = chips[code].getBoundingClientRect();
+          var above = r.bottom <= cr.top + 2;
+          var cx = r.left + r.width / 2 - box.left, cy = (above ? r.bottom : r.top) - box.top;
+          var px = Math.max(cr.left + 16, Math.min(cr.right - 16, r.left + r.width / 2)) - box.left;
+          var py = (above ? cr.top : cr.bottom) - box.top;
+          var bend = Math.max(28, Math.abs(py - cy) * 0.45) * (above ? -1 : 1);
+          var d = "M" + px + "," + py + " C" + px + "," + (py + bend) + " " + cx + "," + (cy - bend) + " " + cx + "," + cy;
+          var main = code === state.topic;
+          var vis = document.createElementNS(NS, "path");
+          vis.setAttribute("d", d); vis.setAttribute("class", main ? "main" : "side");
+          svg.appendChild(vis); paths.push(vis);
+          if (!main) {
+            var hit = document.createElementNS(NS, "path");
+            hit.setAttribute("d", d); hit.setAttribute("class", "hit");
+            var tip = document.createElementNS(NS, "title"); tip.textContent = "Go to " + title(byCode[code]);
+            hit.appendChild(tip);
+            hit.addEventListener("click", function () { pick(code); });
+            svg.appendChild(hit);
+          }
+        });
       });
-      for (var k in itemEls) {
-        var i = +k, off = state.item >= 0 ? i !== state.item : !inTopic(i);
-        itemEls[k].setAttribute("class", "rd-item" + (any && off ? " off" : ""));
-      }
-      for (var c in dotEls) {
-        var dot = dotEls[c].querySelector("circle"), lit = c === state.topic || (state.item >= 0 && items[state.item].t.indexOf(c) >= 0);
-        dot.setAttribute("r", counts[c] > 0 ? (lit ? 9 : 6) : 4);
+      if (animate && !reduce) {
+        paths.forEach(function (p) {
+          var len = Math.ceil(p.getTotalLength()), side = p.getAttribute("class") === "side";
+          p.style.strokeDasharray = len + " " + len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.classList.add("draw"); p.style.strokeDashoffset = 0;
+          timers.push(setTimeout(function () { p.classList.remove("draw"); p.style.strokeDasharray = side ? "5 5" : ""; p.style.strokeDashoffset = ""; }, 650));
+        });
       }
     }
 
-    function draw() {
-      out.textContent = "";
-      var list = items.map(function (it, i) { return i; }).filter(function (i) { return !state.topic || items[i].t.indexOf(state.topic) >= 0; });
-      var h = el("h3", state.topic ? topicTitle(byCode[state.topic]) + " " : "All articles ");
-      h.appendChild(el("small", "(" + list.length + ")"));
-      out.appendChild(h);
-      var ul = document.createElement("ul");
-      list.forEach(function (i) {
-        var it = items[i], li = document.createElement("li");
-        if (i === state.item) li.className = "sel";
-        li.id = root._id + "-i" + i;
-        li.appendChild(el("p", it.s));
-        var meta = el("p", String(it.y), "rd-meta");
-        var a = document.createElement("a");
-        a.href = it.u; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.appendChild(document.createTextNode("Read at " + host(it.u)));
-        a.appendChild(el("span", " (opens in a new tab)", "rd-sr"));
-        meta.appendChild(document.createTextNode(" \u00b7"));
-        meta.appendChild(a);
-        li.appendChild(meta);
-        var tags = el("div", null, "rd-tags");
-        it.t.forEach(function (c) {
-          if (!byCode[c]) return;
-          var b = el("button", tagText(byCode[c]), c === state.topic ? "on" : "");
-          b.type = "button"; b.title = topicTitle(byCode[c]);
-          b.setAttribute("aria-label", "Show " + word.toLowerCase() + " " + topicTitle(byCode[c]));
-          b.addEventListener("click", function () { pickTopic(c); });
-          tags.appendChild(b);
-        });
-        li.appendChild(tags);
-        ul.appendChild(li);
-      });
-      out.appendChild(ul);
-      out.appendChild(foot);
-      highlight();
+    function lightChips() {
+      var linked = {};
+      if (state.topic) items.forEach(function (i) { if (i.t.indexOf(state.topic) >= 0) i.t.forEach(function (c) { linked[c] = 1; }); });
+      for (var c in chips) {
+        var b = chips[c];
+        b.className = (counts[c] ? "rd-chip has" : "rd-chip empty") + (c === state.topic ? " sel" : linked[c] ? " linked" : "");
+        if (counts[c]) b.setAttribute("aria-pressed", c === state.topic ? "true" : "false");
+      }
+    }
+
+    function later(fn, ms) { timers.push(setTimeout(fn, reduce ? 0 : ms)); }
+
+    function pick(code) {
+      state.topic = code;
+      timers.forEach(clearTimeout); timers = [];
+      clearLines();
+      var hadPanel = !!panel;
+      if (panel) { var old = panel; panel = null; old.classList.remove("in"); later(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 280); }
+      lightChips();
+      if (code) {
+        later(function () {
+          panel = openPanel(code);
+          later(function () { drawLines(true); }, 460);
+        }, hadPanel ? 300 : 0);
+        var lane = laneEls[byCode[code].unit], top = lane.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight * 0.55) lane.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
       try {
         var u = new URL(location.href);
-        state.topic ? u.searchParams.set("topic", state.topic) : u.searchParams.delete("topic");
+        code ? u.searchParams.set("topic", code) : u.searchParams.delete("topic");
         history.replaceState(null, "", u.pathname + u.search + u.hash);
       } catch (e) {}
     }
 
-    function pickTopic(c) { state.topic = c; state.item = -1; sel.value = c; draw(); }
-    function pickItem(i, scroll) {
-      state.item = i;
-      if (i >= 0 && state.topic && items[i].t.indexOf(state.topic) < 0) { state.topic = ""; sel.value = ""; }
-      draw();
-      if (scroll && i >= 0) { var li = document.getElementById(root._id + "-i" + i); if (li) li.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-    }
+    var rz = 0;
+    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { drawLines(false); }, 120); });
+    root.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.topic) pick(""); });
 
-    root._id = "rd" + Math.random().toString(36).slice(2, 7);
-    sel.addEventListener("change", function () { pickTopic(sel.value); });
+    // browse all, each article once
+    var all = el("details", null, "rd-all");
+    all.appendChild(el("summary", "Browse all " + items.length + " articles"));
+    var ul = el("ul");
+    items.forEach(function (it) {
+      var li = el("li");
+      li.appendChild(el("p", it.s));
+      var m = el("p", String(it.y) + " \u00b7", "m"); m.appendChild(link(it.u)); li.appendChild(m);
+      var tags = el("div", null, "tags");
+      it.t.forEach(function (c) {
+        var b = el("button", shortTitle(byCode[c])); b.type = "button"; b.title = title(byCode[c]);
+        b.addEventListener("click", function () { all.open = false; pick(c); });
+        tags.appendChild(b);
+      });
+      li.appendChild(tags);
+      ul.appendChild(li);
+    });
+    all.appendChild(ul);
+    root.appendChild(all);
+    root.appendChild(el("p", (data.checked ? "Links last checked " + monthYear(data.checked) + ". " : "") + "Each link opens the original site in a new tab.", "rd-note"));
+
     var start = new URLSearchParams(location.search).get("topic");
-    if (start && byCode[start] && counts[start]) { state.topic = start; sel.value = start; }
-    draw();
+    if (start && counts[start]) pick(start); else lightChips();
   }
 
   function init() {

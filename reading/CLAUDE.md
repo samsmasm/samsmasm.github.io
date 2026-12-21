@@ -1,9 +1,11 @@
 # reading/, the Reading tab for /econ and /bm (and the Then and Now page for FMW)
 
-Added 2026-12-20; map added 2026-12-21 (Sam's design). Two views of the same articles:
+Added 2026-12-20. Redesigned 2026-12-21 (Sam's brief, from a ChatGPT critique: curriculum first, each article once, connections discoverable):
 
-- **Map**: each unit is a horizontal line with a dot per topic (FMW is one long timeline with unit names). Each article appears once, as a circle with its year, placed between the lines it connects to and joined to each of its topics. The order of the unit lines is chosen (all orders tried) to make the total connection length as short as possible, and gaps grow to fit their articles. Tapping a dot filters to that topic; tapping a circle lights its links and its card.
-- **List**: each article once (never repeated per topic): one sentence, year, "Read at example.com", and its topics as tag buttons that filter. A menu filters too; `?topic=3.2` in the address opens one topic.
+- **Lanes**: each unit is a fixed lane in syllabus order (FMW is one lane of units), with its topics as named chips. A chip shows its article count; empty topics are dashed. No article cards show until a topic is chosen.
+- **Choosing a topic** opens its articles as cards directly under that lane, ordered so each card sits nearest the topics it connects to. Each article appears once.
+- **Lines**: curved SVG lines run from each card to every topic it covers, solid and bright to the chosen topic, dashed and muted to the others, drawn with a 0.6 s animation (none if the visitor prefers reduced motion). Clicking a muted line, a lit chip or a card's "Also connects to" tag moves to that topic. Lines are redrawn on resize.
+- **Browse all** (folded, at the bottom) lists every article once with its topics as tags. `?topic=3.2` in the address opens one topic; Escape closes.
 
 Nothing else from the vault is shown.
 
@@ -11,7 +13,7 @@ Nothing else from the vault is shown.
 
 - `reading.js`: the shared display (builds the page from `econ/reading.json` or `bm/reading.json`, injects its own css, text only, no innerHTML). Each portal's `index.html` has `<section id="reading">` with `<div class="rd" data-src="/econ/reading.json" data-accent="#145c34">` and loads this script. The Reading link is in each portal's bar (`index.html`, `view.html` and `build.py` TABS).
 - `thenandnow/` uses the same script for FMW, with `data-label="Unit"` (the menu label; default Topic). Read its CLAUDE.md.
-- `econ/reading.json`, `bm/reading.json`, `thenandnow/reading.json`: **generated, never hand-edited.** Shape: `{course, checked, topics: [{code, name, unit}], items: [{s: sentence, y: year, u: url, t: [topic codes]}]}`. `topics` lists every topic of the course in syllabus order, with `n` = number of items (empty ones show as hollow dots on the map).
+- `econ/reading.json`, `bm/reading.json`, `thenandnow/reading.json`: **generated, never hand-edited.** Shape: `{course, checked, topics: [{code, name, unit}], items: [{s: sentence, y: year, u: url, t: [topic codes]}]}`. `topics` lists every topic of the course in syllabus order, with `n` = number of items (empty ones show as dashed chips).
 - The data comes from the private vault repo `samsmasm/notes`. Its Action "Publish portal reading lists" (`.github/workflows/publish-resources.yml`, scripts in `.github/scripts/`) reads notes in `Resources/` that say `publish: true` and commits the two JSON files here using the repository secret `SITE_PUSH_TOKEN` (fine-grained token, Contents read and write on this repo only).
 - Its Action "Link check" runs on 1 Jan, Apr, Jul and Oct: it checks every published link, hides ones that are clearly gone (404 or 410, or the web address no longer exists, on two tries), keeps unsure ones (sites that block automated checks), and writes a report note into the vault. "Links last checked" shows under the list.
 
