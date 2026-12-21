@@ -52,7 +52,7 @@ Work case by case: one round of research sources the figures and finds the resou
 5. Source the 8 supporting cases (lighter resource lists). Done 2026-12-17, awaiting Sam's review
 6. Fill gaps. Done 2026-12-17: fisheries-quotas (common access resources), fed-2008-qe (monetary policy success), nz-supermarkets (HL market power). Every topic now has a case
 7. Housekeeping: data.js says 22 topics but there are 20; keep this status line current
-8. Fact-check run of FACTCHECK.md. Done 2026-12-20/21: Gemini's run, Claude's counter-check and second pass (kept outside the repo), 12 second-pass fixes and the 8 must-fix items applied
+8. Fact-check run of FACTCHECK.md. Done 2026-12-20/21: Gemini's run, Claude's counter-check and second pass (kept outside the repo), 12 second-pass fixes and the 8 must-fix items applied. Light live test 2026-12-21: every link checked by script (one dead SkillsFuture link replaced), all 36 YouTube videos embeddable, live pages show the fixes, a sample embed plays
 9. Rechecks due: Bangladesh wage (#42, #154) when the final gazette is out; Turkey (#109) after the CBRT meeting on 21 January 2027; Google appeal (#101) after the argument on 28 January 2027; NZ supermarkets once a government forms and the Commission reconsiders the Foodstuffs merger
 10. Sam's final read, then remove noindex, link from /econ and push
 
