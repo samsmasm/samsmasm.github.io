@@ -2,7 +2,7 @@
 
 Real-world examples for IB Economics Paper 1 part (b). Students tick off examples and topic coverage fills in. Static, no build step.
 
-Status (2026-12-21): provisional draft. Unlinked and noindex until Sam approves. All 17 cases are sourced and verified (14 original plus 3 gap fillers: fishing quotas, the Fed after 2008, NZ supermarkets) (India 1991 was the pilot; anchors have about 6 resources, supporting cases 3). Anchors have overviews; supporting cases do not yet. The LLM fact-check run is done (Gemini, then two Claude passes, 2026-12-20) and all approved fixes are applied; new figures are FACTCHECK.md #154 to #156.
+Status (2026-12-21): launched with Sam's approval. Indexed, and linked from the homepage Economics menu and panel, /find and /econ (the /econ copy stays noindex as a duplicate). All 17 cases are sourced and verified (14 original plus 3 gap fillers: fishing quotas, the Fed after 2008, NZ supermarkets) (India 1991 was the pilot; anchors have about 6 resources, supporting cases 3). Anchors have overviews; supporting cases do not yet. The LLM fact-check run is done (Gemini, then two Claude passes, 2026-12-20) and all approved fixes are applied; new figures are FACTCHECK.md #154 to #156.
 
 ## Files
 
@@ -54,6 +54,6 @@ Work case by case: one round of research sources the figures and finds the resou
 7. Housekeeping: data.js says 22 topics but there are 20; keep this status line current
 8. Fact-check run of FACTCHECK.md. Done 2026-12-20/21: Gemini's run, Claude's counter-check and second pass (kept outside the repo), 12 second-pass fixes and the 8 must-fix items applied. Light live test 2026-12-21: every link checked by script (one dead SkillsFuture link replaced), all 36 YouTube videos embeddable, live pages show the fixes, a sample embed plays
 9. Rechecks due: Bangladesh wage (#42, #154) when the final gazette is out; Turkey (#109) after the CBRT meeting on 21 January 2027; Google appeal (#101) after the argument on 28 January 2027; NZ supermarkets once a government forms and the Commission reconsiders the Foodstuffs merger
-10. Sam's final read, then remove noindex, link from /econ and push
+10. Launch. Done 2026-12-21 on Sam's go-ahead: noindex removed, footer no longer says draft, linked from the homepage Economics menu and panel and /find (it was already on /econ)
 
 Test embedded players on the live site once resources go live (Error 153 means the page sent no referrer).

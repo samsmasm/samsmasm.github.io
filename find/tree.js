@@ -46,8 +46,8 @@ window.TREE = {
         { id: "econ", label: "Economics", next: {
           q: "Economics: what for?",
           opts: [
-            { id: "review", label: "Course notes and revision", tools: ["/ibecon", "/qreview", "/samples", "/definitions/economics/"] },
-            { id: "answers", label: "Model answers and essay writing", tools: ["/samples", "/argmap"] },
+            { id: "review", label: "Course notes and revision", tools: ["/ibecon", "/qreview", "/samples", "/definitions/economics/", "/exhibita/"] },
+            { id: "answers", label: "Model answers and essay writing", tools: ["/samples", "/exhibita/", "/argmap"] },
             { id: "diagram", label: "Draw a diagram", tools: ["/graphs"] },
             { id: "ia", label: "The IA", tools: ["/econia", "/graphs"] },
             { id: "news", label: "News and current events", tools: ["/econnews"] },

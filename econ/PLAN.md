@@ -27,7 +27,7 @@ Out:
 
 ## Decisions
 
-- exhibita and realecon added 2026-12-13 at Sam's request. The originals are still drafts (unlinked, noindex); the copies are rebuilt from them, so their content grows with the originals.
+- exhibita and realecon added 2026-12-13 at Sam's request. The copies are rebuilt from the originals, so their content grows with them. Exhibit A launched 2026-12-21 (original indexed and linked from the homepage); realecon is still a draft (unlinked, noindex).
 
 - Review questions: qreview is Business Management only, so the home page asks for definitions from the Definition Drill bank (`definitions/data/economics.json`), with the answer behind a click. Terms still tagged "subject to review" are left out.
 - Look: sophisticated (navy bar, paper, Fraunces, Atkinson Hyperlegible), Economics green `#145c34` as accent. Grill (barbecue look), ShiftWork (an app toolbar) and the Central Bank Simulator (dark game screen) keep their own looks and get only the bar.

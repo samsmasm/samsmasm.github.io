@@ -79,7 +79,7 @@ The GitHub Pages repo for **unisam.nz** — a teacher-built site for IB students
 Read the folder's own CLAUDE.md before working in any of these.
 
 **Teaching tools (IB / classroom)**
-- `exhibita/`: Exhibit A, real-world examples for IB Econ Paper 1 (b) with progress ticking. Draft figures, unlinked and noindex. Read its CLAUDE.md.
+- `exhibita/`: Exhibit A, real-world examples for IB Econ Paper 1 (b) with progress ticking. Every figure sourced and fact-checked; launched 2026-12-21 (indexed, linked from the homepage Economics menu and panel and /find). Read its CLAUDE.md.
 - `econia/`: step-by-step IB Economics IA commentary guide with stage progress tracking
 - `ibeconinequality/`: tax and redistribution simulation (Lorenz curve, Gini)
 - `slopstudy/`: Slop Study (CaseGen), slot-machine IB BM case study + exam question generator
@@ -262,7 +262,7 @@ unisam.nz is GitHub Pages behind Cloudflare. GitHub's origin cert for unisam.nz 
 
 ## Homepage index — planned future changes
 
-The homepage nav (`index.html`) currently exposes: This week, Economics (IBEcon, Econia, ShiftWork, Grill, Definition Drill, IB1 S1 Revision, Birds of a Feather, Econ News), Business (IBBM, Busia, RatIBro, Review Questions, Slop Study, You're the Boss, Stock Shock, Definition Drill, IB2 S1 Revision, Birds of a Feather, BusiNews), FMW (includes Birds of a Feather), Maths (Riddles, Sums), Tools dropdown, Experiments, Old site. **Rule:** the Economics, Business, FMW and Maths dropdowns must list the same sites as the matching subject panels in the right sidebar; change both together. A sweep in August 2026 found ~46 top-level directories with a working `index.html` that are not linked from `index.html`, `/tools`, or `/experiments`. Outstanding decisions:
+The homepage nav (`index.html`) currently exposes: This week, Economics (IBEcon, Econia, ShiftWork, Grill, Definition Drill, Exhibit A, IB1 S1 Revision, Birds of a Feather, Econ News), Business (IBBM, Busia, RatIBro, Review Questions, Slop Study, You're the Boss, Stock Shock, Definition Drill, IB2 S1 Revision, Birds of a Feather, BusiNews), FMW (includes Birds of a Feather), Maths (Riddles, Sums), Tools dropdown, Experiments, Old site. **Rule:** the Economics, Business, FMW and Maths dropdowns must list the same sites as the matching subject panels in the right sidebar; change both together. A sweep in August 2026 found ~46 top-level directories with a working `index.html` that are not linked from `index.html`, `/tools`, or `/experiments`. Outstanding decisions:
 
 - **Games and toys.** A large batch of small games sits unlinked (`amoeba`, `walker`, `spiral`, `flyswat`, `ipmemory`, `cookiejar-v2.0`, `findtreasure`, `mousechase-v2`, `flippinghard`, `turnright`, `spin`, `fnl`, `wc26`, `copythisone`, and old duplicates like `catjumpold`, `fractions-classic`, `treethree*`). Sam needs to go through these and check which are still live and worth surfacing before any get added to `/experiments`. Do not bulk-link them.
 - **Unlinked teaching resources** also pending review: `quiz` (Talkonomics weekly quiz), `ibeconinequality`, `inflation`, `supplyanddemand`, `stocksimulator`, `printergoesbrrr`, `causation`/`causation2`, `coldwar`, `hippiesandspies`, `heresy`, `mymaths`, `ask-v1.0`, `marketinghub`, `wingeometer`, `typeit`, `reports`, `ibnews`, `fmwskills`, `moa`, `mortgage`.
