@@ -1,5 +1,5 @@
 /* Reading list for the /econ and /bm portals. Shared by both.
-   Usage: <div class="rd" data-src="/econ/reading.json" data-accent="#145c34"></div> then <script src="/reading/reading.js"></script>
+   Usage: <div class="rd" data-src="/econ/reading.json" data-accent="#145c34" data-label="Topic"></div> (data-label optional, default Topic) then <script src="/reading/reading.js"></script>
    The JSON is written by the vault's "Publish portal reading lists" Action (see reading/CLAUDE.md). Never hand-edit it.
    Each item shows one sentence, the year and a link. A topic menu filters it; ?topic=3.2 in the address opens one topic. */
 (function () {
@@ -49,9 +49,10 @@
     }
 
     var id = "rd-topic-" + Math.random().toString(36).slice(2, 7);
-    var label = el("label", "Topic"); label.setAttribute("for", id);
+    var word = root.dataset.label || "Topic";
+    var label = el("label", word); label.setAttribute("for", id);
     var sel = document.createElement("select"); sel.id = id;
-    var all = el("option", "All topics (" + items.length + ")"); all.value = ""; sel.appendChild(all);
+    var all = el("option", "All " + word.toLowerCase() + "s (" + items.length + ")"); all.value = ""; sel.appendChild(all);
     var group = null, lastUnit = null;
     topics.forEach(function (t) {
       if (t.unit !== lastUnit) { group = document.createElement("optgroup"); group.label = t.unit; sel.appendChild(group); lastUnit = t.unit; }
