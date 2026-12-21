@@ -21,3 +21,4 @@ Nothing else from the vault is shown.
 - A note appears on a portal only if its classes include that course and its `syllabus` has at least one code for it (`ECON 3.2`, `BM 4.5`, `BM toolkit`). It appears once, linked to each of its topics.
 - No Exhibit A link and no concept or definition links (Sam's choice).
 - To change what is shown, change the notes in the vault, not these files. To change the layout, edit `reading.js`.
+- **Cloudflare caches `reading.js`.** The three pages load it as `/reading/reading.js?v=YYYYMMDDNN`. After any change to `reading.js`, bump that number in `econ/index.html`, `bm/index.html` and `thenandnow/index.html`, or visitors keep the old script for hours.
