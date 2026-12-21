@@ -2004,6 +2004,44 @@ const fakeSpeech = () => {
   ok(Object.values(f6r).every(Boolean), 'Simplest form: only 3/4 is right for 18/24, not 9/12; Mixed numbers: 9/4 or 18/8 for 1 1/2 + 3/4 ' + JSON.stringify(f6r));
   ok(await page.evaluate(() => { const y0 = year; year = 6; const k = ACTS.frac.defaults(8).kinds.join(); year = y0; return [k, ACTS.frac.key({ kinds: ['mixed', 'simp'], parts: [4, 2], n: 6 }), labelFor('frac~simp,mixed|2,4|6')].join(' / '); }) === 'diff,simp,mixed / frac~simp,mixed|2,4|6 / Fractions · simplest form, mixed numbers · 2, 4 parts · 6 questions', 'Fractions Year 6 defaults, record key and label');
 
+  // ---- F1d: Fractions of a number, Year 6
+  const fo6 = await page.evaluate(() => {
+    const bad = [], seen = {}, g = (a, b) => b ? g(b, a % b) : a;
+    let big = 0, sets = 0;
+    for (let i = 0; i < 3000; i++) {
+      const q = fofQ(6, ['part', 'whole', 'pct']), m = q.n * q.k, w = q.pct ? q.pct + (q.part ? 'part' : 'whole') : q.part ? 'part' : 'whole';
+      seen[w] = (seen[w] || 0) + 1;
+      if (!Number.isInteger(q.d) || q.whole !== q.k * q.d || q.whole > 1000 || q.k < 2 || q.ans !== (q.part ? m : q.whole)) bad.push('size ' + JSON.stringify(q));
+      if (q.pct) {
+        if (q.whole * q.pct !== m * 100) bad.push('percent ' + JSON.stringify(q));
+        if (q.say !== (q.part ? `What is ${q.pct} percent of ${q.whole}?` : `${q.pct} percent is ${m}. What is 100 percent?`)) bad.push('say ' + q.say);
+      } else {
+        sets++; big += q.whole >= 100;
+        if (q.n < 2 || q.n >= q.d || q.d > 10 || g(q.n, q.d) !== 1) bad.push('lowest terms ' + JSON.stringify(q));
+        if (!(q.part ? /^What is \d \w+s of \d+\?$/ : /^\d \w+s of a set is \d+\. How many in the set\?$/).test(q.say)) bad.push('say ' + q.say);
+      }
+    }
+    const want = ['part', 'whole', '1part', ...[10, 20, 25, 50, 75].flatMap(p => [p + 'part', p + 'whole'])];
+    if (Object.keys(seen).sort().join() !== want.sort().join()) bad.push('kinds ' + JSON.stringify(seen));
+    if (big < sets * 0.6) bad.push(`only ${big} of ${sets} sets are 100 or more`);
+    return bad.slice(0, 4);
+  });
+  ok(fo6.length === 0, 'Fractions of a number Year 6: non-unit fractions of bigger numbers, 1% to 75%, the whole from all but 1%, always whole numbers ' + fo6.join(' | '));
+  for (const k of ['part,whole', 'pct']) for (const n of [12, 6]) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    await page.evaluate((k, n) => { hideDone(); act = 'fof'; buildSheet({ yr: 6, kinds: k.split(','), n }); show('sheet'); }, k, n);
+    ok(await page.evaluate(() => cards.every(({ q, el }) => {
+      const m = q.n * q.k, txt = [...el.querySelectorAll('svg text')].map(t => t.textContent).join(), cap = el.querySelector('.cap').textContent, f = q.pct ? q.pct + '%' : `${q.n}${q.d}`;
+      return cap === (q.part ? `${f} of ${q.whole}` : q.pct ? `${f} is ${m}. 100% is ?` : `${f} of the set is ${m}`) && txt === (q.part ? `${q.whole},?` : `?,${m}`) && el.querySelectorAll('svg rect').length === (q.pct === 1 ? 21 : q.d + 1);
+    })), `Fractions of a number Year 6 ${k} (${n}, ${w} wide): caption, bar and ? agree`);
+    ok((await fits()).length === 0, `Fractions of a number Year 6 ${k} (${n}, ${w} wide) fits ` + (await fits()).join(' '));
+    const wr = await writeAllAndMark();
+    ok(wr.length === 0, `Fractions of a number Year 6 ${k} (${n}, ${w} wide): answers read and marked right ` + wr.join(' | '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/71-fof6-${k.replace(',', '')}-${n}-${w}.png` });
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  ok(await page.evaluate(() => [ACTS.fof.key({ yr: 6, kinds: ['pct', 'part'], n: 6 }), labelFor('fof~6|part,pct|6')].join(' / ')) === 'fof~6|part,pct|6 / Fractions of a number · Year 6 · part, percent · 6 questions', 'Fractions of a number Year 6 record key and label');
+
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
     for (let i = 0; i < 1500; i++) {
@@ -3487,7 +3525,7 @@ const fakeSpeech = () => {
   ok(e1c.length === 0, 'Year 3 fractions: More or less unit fractions to twelfths and same bottom number over bars, never equal; Fractions Add within 1; Fractions of a number with the 2, 3, 4, 5, 8, 10 tables ' + e1c.join(' | '));
   ok(await page.evaluate(() => { const y0 = year, out = []; year = 3; out.push(ACTS.frac.defaults(8).kinds.join()); year = 4; out.push(ACTS.frac.defaults(8).kinds.join()); year = y0;
     return [...out, ACTS.frac.key({ kinds: ['add1', 'shapes'], parts: [4, 8], n: 6 }), labelFor('frac~shapes,line,add1|2,3,4,6,8|12'), ACTS.fof.key({ yr: 3, kinds: ['part', 'whole', 'pct'], n: 12 }), labelFor('fof~3|part,whole|6'), yearsOf('fof').join(''), ACTS.cmp.key({ yr: 3, kinds: ['frac'], n: 6 })].join(' / '); })
-    === 'shapes,line,add1 / shapes,line,past,add / frac~shapes,add1|4,8|6 / Fractions · shapes, line, + − within 1 · 2, 3, 4, 6, 8 parts · 12 questions / fof~3|part,whole|12 / Fractions of a number · Year 3 · part, whole · 6 questions / 345 / cmp~3|frac|6', 'E1c keys, labels, Year 3 Fractions default, Fractions of a number Years 3 to 5');
+    === 'shapes,line,add1 / shapes,line,past,add / frac~shapes,add1|4,8|6 / Fractions · shapes, line, + − within 1 · 2, 3, 4, 6, 8 parts · 12 questions / fof~3|part,whole|12 / Fractions of a number · Year 3 · part, whole · 6 questions / 3456 / cmp~3|frac|6', 'E1c keys, labels, Year 3 Fractions default, Fractions of a number Years 3 to 6');
   for (const [a, c] of [['cmp', { yr: 3, kinds: ['frac'], n: 12 }], ['cmp', { yr: 3, kinds: ['frac'], n: 6 }], ['frac', { kinds: ['add1'], parts: [2, 3, 4, 6, 8, 10, 12], n: 12 }], ['frac', { kinds: ['shapes', 'line', 'add1'], parts: [2, 3, 4, 6, 8], n: 6 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 12 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 6 }]]) {
     await page.evaluate((a, c) => { hideDone(); act = a; buildSheet(c); show('sheet'); }, a, c);
     ok((await fits()).length === 0, `${a} Year 3 E1c (${c.n}) fits ` + (await fits()).join(' '));
@@ -3990,7 +4028,7 @@ const fakeSpeech = () => {
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
-      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }]]) {
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));

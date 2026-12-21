@@ -2980,8 +2980,26 @@ const fofK = d => Math.random() < 0.3 ? pickOne([...range(1, 9).map(x => x * 10)
 // boxes holds the "?"), the whole from a part (2/5 of a set is 8), and Percent
 // (10%, 25%, 50% of a number, or the whole from 25% or 50%) on the same bar.
 const FOF_KINDS = ['part', 'whole', 'pct'];
+// Year 6 (F1d): the same bars with bigger numbers (2/3 of 240, 3/4 of the set is
+// 90), the whole at most 1,000; Percent is 1%, 10%, 20%, 25%, 50% and 75%, and
+// the whole from any of them but 1% ("75% is 24. 100% is ?"). For 1% the first
+// tenth is drawn again underneath, bigger and cut into ten.
+const fofK6 = d => pickOne((Math.random() < 0.6 ? range(2, 25).map(x => x * 10) : range(6, 25)).filter(v => v * d <= 1000));
+function fof6Q(kind) {
+  if (kind === 'pct') {
+    const p = pickOne([1, 10, 20, 25, 50, 75]), n = p === 75 ? 3 : 1, d = 100 * n / p, part = p === 1 || Math.random() < 0.5;
+    const k = p === 1 ? rnd(2, 10) : fofK6(d), whole = k * d, base = { kind: 'fof', yr: 6, pct: p, part, n, d, whole, k };
+    return part
+      ? { ...base, ans: n * k, say: `What is ${p} percent of ${whole}?` }
+      : { ...base, ans: whole, say: `${p} percent is ${n * k}. What is 100 percent?` };
+  }
+  let d, n; do { d = rnd(3, 10); n = rnd(2, d - 1); } while (gcdOf(n, d) > 1);
+  const k = fofK6(d), whole = k * d, a = `${n} ${DEN_WORD[d]}s`, part = kind === 'part';
+  return { kind: 'fof', yr: 6, part, n, d, whole, k, ans: part ? n * k : whole, say: part ? `What is ${a} of ${whole}?` : `${a} of a set is ${n * k}. How many in the set?` };
+}
 function fofQ(yr, kinds) {
-  const ks = kinds.filter(k => yr === 5 || k !== 'pct'), kind = pickOne(ks.length ? ks : ['part', 'whole']);
+  const ks = kinds.filter(k => yr >= 5 || k !== 'pct'), kind = pickOne(ks.length ? ks : ['part', 'whole']);
+  if (yr === 6) return fof6Q(kind);
   if (kind === 'pct') {
     const p = pickOne([10, 25, 50]), d = 100 / p, part = p === 10 || Math.random() < 0.5, k = fofK(d), whole = k * d;
     return part
@@ -3005,12 +3023,19 @@ function fofQ(yr, kinds) {
     : { kind: 'fof', part, d, whole, k, ans: whole, say: `${a[0].toUpperCase() + a.slice(1)} of a set is ${k}. How many in the set?` };
 }
 function fofSvg(q) {
-  const n = q.n || 1, W = 90, bw = W / q.d, y0 = 16, h = 12, m = W / 2, t = (x, y, v, fs) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">${v}</text>`;
-  const H = y0 + h + 2 + (n > 1 ? 15 : 0); // room for the brace under the first n boxes
+  const one = q.pct === 1, D = one ? 10 : q.d; // 1%: ten boxes, then the first one cut into ten
+  const n = q.n || 1, W = 90, bw = W / D, y0 = 16, h = 12, m = W / 2, t = (x, y, v, fs) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">${v}</text>`;
+  const H = y0 + h + 2 + (n > 1 || one ? 15 : 0); // room for the brace under the first n boxes
   let s = `<svg viewBox="-2 -1 ${W + 4} ${H}" style="width:${(W + 4) / 10}em;height:${H / 10}em" fill="none" stroke="currentColor">`;
   s += `<path d="M0 15Q0 12 3 12H${m - 3}Q${m} 12 ${m} 9Q${m} 12 ${m + 3} 12H${W - 3}Q${W} 12 ${W} 15" stroke-width="1" stroke-linejoin="round"/>` + t(m, 3.5, q.part ? q.whole : '?', 7.5);
-  for (let i = 0; i < q.d; i++) s += `<rect x="${i * bw}" y="${y0}" width="${bw}" height="${h}" fill="white" stroke-width=".7"/>`;
+  for (let i = 0; i < D; i++) s += `<rect x="${i * bw}" y="${y0}" width="${bw}" height="${h}" fill="white" stroke-width=".7"/>`;
   s += `<rect x="0" y="${y0}" width="${W}" height="${h}" stroke-width="1.1"/>`;
+  if (one) { // under the bar, the first tenth drawn bigger and cut into ten: one strip is 1%
+    const y = y0 + h + 5, w = 6;
+    s += `<path d="M0 ${y0 + h}V${y}M${bw} ${y0 + h}L${w * 10} ${y}" stroke-width=".6" stroke-dasharray="1.6 1.2"/>`;
+    for (let i = 0; i < 10; i++) s += `<rect x="${i * w}" y="${y}" width="${w}" height="9" fill="white" stroke-width=".7"/>`;
+    return s + t(w / 2, y + 4.7, '?', 7) + '</svg>';
+  }
   if (n > 1) { // a brace under the first n boxes: "?" or the part
     const r = n * bw, c = r / 2, y = y0 + h + 1;
     return s + `<path d="M0 ${y}Q0 ${y + 3} 3 ${y + 3}H${c - 3}Q${c} ${y + 3} ${c} ${y + 6}Q${c} ${y + 3} ${c + 3} ${y + 3}H${r - 3}Q${r} ${y + 3} ${r} ${y}" stroke-width="1" stroke-linejoin="round"/>` + t(c, y + 10.5, q.part ? '?' : n * q.k, 7.5) + '</svg>';
@@ -4291,13 +4316,13 @@ const ACTS = {
     name: 'Fractions of a number', ages: [8], setup: 'opts', say: 'Work out the missing number.',
     pic: fofSvg({ d: 4, part: true, whole: 28, k: 7 }),
     options: [
-      { key: 'yr', label: 'Year', values: [[3, '3 · 1/3 of 15'], [4, '4 · 1/3 of 300'],[5, '5 · 2/3 of 24, percent']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5)']] },
+      { key: 'yr', label: 'Year', values: [[3, '3 · 1/3 of 15'], [4, '4 · 1/3 of 300'],[5, '5 · 2/3 of 24, percent'], [6, '6 · 2/3 of 240, 1% to 75%']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5 up)']] },
     ],
     defaults: () => ({ yr: 4, kinds: ['part', 'whole', 'pct'], n: 12 }),
     make: c => fofQ(c.yr, c.kinds),
-    // Percent is Year 5 only, so Year 4 leaves it out of the record key
-    key: c => `fof~${c.yr}|${FOF_KINDS.filter(k => c.kinds.includes(k) && (k !== 'pct' || c.yr === 5)).join(',') || 'part,whole'}|${c.n}`,
+    // Percent is Years 5 and 6 only, so Years 3 and 4 leave it out of the record key
+    key: c => `fof~${c.yr}|${FOF_KINDS.filter(k => c.kinds.includes(k) && (k !== 'pct' || c.yr >= 5)).join(',') || 'part,whole'}|${c.n}`,
     label: k => { const [y, kinds, n] = k.split('|'); return `Fractions of a number · Year ${y} · ${kinds.replace('pct', 'percent').split(',').join(', ')} · ${n} questions`; },
   },
   // Clocks and Money go up through the years (NZ curriculum, sums/CURRICULUM.md)
@@ -5090,7 +5115,7 @@ function qMarkup(q) {
   }
   if (q.kind === 'fof') { // what to find, then the bar model; answer anywhere below
     const n = q.n || 1, f = q.pct ? `${q.pct}%` : frHtml(n, q.d), svg = fofSvg(q), ph = +svg.match(/height:([\d.]+)em/)[1];
-    const cap = q.part ? `${f} of ${q.whole}` : `${f} of the set is ${n * q.k}`;
+    const cap = q.part ? `${f} of ${q.whole}` : q.pct && q.yr === 6 ? `${f} is ${n * q.k}. 100% is ?` : `${f} of the set is ${n * q.k}`;
     return { cls: 'frame', html: `<div class="cap">${cap}</div>${svg}`, vars: { '--h': 1.75 + 0.35 + ph + 3.2, '--c': 9.4 + 1.4 } };
   }
   // clocks and money: a picture (or the time in words), then the blank(s) to
