@@ -113,7 +113,7 @@ Order within a status is the order shown.
 - folder: tree
 - url: /tree
 - summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
-- last: 2026-12-22 marriage dates now show at the top of person pages, between Born and Died.
+- last: 2026-12-22 labelled "AI research" sections on the 12 grandparents and great-grandparents, an AI research page saying what is AI and what is not, and marriage dates at the top of person pages.
 - functional: Sam to say what it needs.
 - features:
 - added: 2026-12-18
