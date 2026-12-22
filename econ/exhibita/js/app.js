@@ -196,6 +196,25 @@
   function claimHtml(c, blank) {
     return esc(c).replace(/\{(.+?)\}/g, blank ? '<span class="blank"><span class="sr">blank</span></span>' : "<strong>$1</strong>");
   }
+  function repeat(n, f) { var h = ""; for (var i = 0; i < n; i++) h += f(i); return h; }
+  /* one figure as a small graphic: bars, squares or people. blank hides the number and the graphic for the check */
+  function figCard(c, blank) {
+    function num(t) { return blank ? claimHtml("{x}", true) : "<b>" + esc(t) + "</b>"; }
+    var g = "";
+    if (c.bars) g = '<div class="bars">' + c.bars.map(function (b) {
+      return "<span>" + esc(b[0]) + '</span><i class="track' + (c.max === 100 ? " whole" : "") + '"><i style="width:' + (100 * b[1] / c.max) + '%"></i></i>' + (b[2] ? num(b[2]) : "<b></b>");
+    }).join("") + "</div>";
+    if (c.squares) g = '<div class="squares" aria-hidden="true" style="--n:' + (c.squares[1] === 52 ? 13 : 20) + ";max-width:" + (c.squares[1] === 52 ? 170 : 260) + 'px">' + repeat(c.squares[1], function (i) { return i < c.squares[0] ? '<i class="on"></i>' : "<i></i>"; }) + "</div>";
+    if (c.people) g = '<div class="people" aria-hidden="true">' + repeat(c.people[1], function (i) {
+      return '<svg viewBox="0 0 20 40"' + (i < c.people[0] ? ' class="on"' : "") + '><circle cx="10" cy="7" r="6"/><path d="M2 40V22a8 7 0 0 1 16 0V40z"/></svg>';
+    }) + "</div>";
+    return '<li class="fig' + (blank ? " hid" : "") + '"><p class="fig-label">' + esc(c.label) + "</p>" +
+      (c.num ? '<p class="fig-num">' + num(c.num) + " <span>" + esc(c.of) + "</span></p>" : "") +
+      '<div class="viz">' + g + (c.key ? '<p class="meta">' + esc(c.key) + "</p>" : "") + '</div><p class="so">' + esc(c.so) + "</p></li>";
+  }
+  function flowHtml(k) {
+    return '<ol class="flow' + (k.compare ? " compare" : "") + '">' + k.flow.map(function (f) { return "<li><strong>" + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></li>"; }).join("") + "</ol>";
+  }
   function fold(title, note, body) {
     return '<details class="fold"><summary><span>' + esc(title) + '</span> <span class="meta">' + esc(note) + "</span></summary><div>" + body + "</div></details>";
   }
@@ -223,20 +242,20 @@
       "<h1>" + esc(e.title) + "</h1>" +
       '<p class="meta">' + esc(e.place) + " &middot; " + esc(e.period) + "</p>" +
       '<p class="meta time">' + esc(k.time) + ". Go deeper is optional.</p>" +
-      '<section class="panel info know" id="know"><h2>Know this</h2><p class="story">' + esc(k.story) + "</p>" +
-        '<ol class="claims">' + k.claims.map(function (c) { return "<li>" + claimHtml(c) + "</li>"; }).join("") + "</ol>" +
+      '<section class="panel info know" id="know"><h2>Know this</h2>' + flowHtml(k) +
+        '<ul class="figs">' + k.claims.map(function (c) { return figCard(c); }).join("") + "</ul>" +
         '<button type="button" class="btn ghost unhide" data-action="recall-stop">Show the figures again</button>' +
         '<p class="best"><strong>Best for:</strong> ' + best.map(function (id) { return '<a href="#topic-' + esc(id) + '">' + esc(topicById[id].name) + "</a>"; }).join("; ") + "</p>" +
         '<p class="meta">Figures are rounded for learning. The exact ones and their sources are under "All the data".</p></section>' +
       '<section class="panel reflect"><h2>Check yourself</h2><div id="recall" tabindex="-1">' + checkIntro(e) + "</div></section>" +
       (u ? '<section class="panel task"><h2>Use it</h2><p>Here is the case in one paragraph, for this question:</p>' + questionLink(u.question) +
-        '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div>" +
+        '<div class="duo">' + ExhibitDiagram(u.diagram, esc(u.caption)) + '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div></div>" +
         '<p class="further"><strong>What is missing?</strong> ' + esc(u.missing) + "</p>" +
         '<h3 class="own">Now write your own</h3>' + questionLink(u.own.question) + '<p><label for="own">' + esc(u.own.prompt) + "</label></p>" +
         '<textarea id="own" rows="8" data-write="' + esc(e.id) + '">' + esc((st.w && st.w[e.id]) || "") + "</textarea>" +
         '<p class="meta">Saved in this browser only.</p>' +
-        "<details><summary>Stuck? Show a hint</summary><p>" + esc(u.own.hint) + "</p></details></section>" : "") +
-      (k.start != null ? '<section class="panel task one"><h2>Watch one thing</h2>' + resourcesHtml({ resources: [res[k.start]] }) + "</section>" : "") +
+        "<details><summary>Stuck? Show a hint</summary><p>" + esc(u.own.hint) + "</p>" + ExhibitDiagram(u.own.diagram, esc(u.own.caption)) + "</details></section>" : "") +
+      (k.start != null ? '<section class="panel task"><h2>See why it happens</h2><div class="duo">' + ExhibitDiagram(k.diagram, esc(k.caption)) + resourcesHtml({ resources: [res[k.start]] }) + "</div></section>" : "") +
       '<section class="panel"><h2>Where are you with this case?</h2>' + stateControl(e.id) + "</section>" +
       '<section class="panel deeper"><h2>Go deeper</h2><p class="meta">Optional. Open what you need, for stronger evaluation or a different question.</p>' +
         fold(k.start == null ? "Watch and read" : "More to watch and read", resourceNote(rest), resourcesHtml({ resources: rest })) +
@@ -251,7 +270,7 @@
   var rc = null;
   function maskKnow(e, on) {
     document.getElementById("view").classList.toggle("testing", on); /* also hides the worked paragraph */
-    document.querySelectorAll("#know .claims li").forEach(function (li, i) { li.innerHTML = claimHtml(e.know.claims[i], on); });
+    document.querySelector("#know .figs").innerHTML = e.know.claims.map(function (c) { return figCard(c, on); }).join("");
   }
   function drawRecall() {
     var e = exById[rc.id], cs = e.know.claims, box = document.getElementById("recall"), html;
@@ -259,11 +278,11 @@
       var missed = cs.filter(function (c, i) { return !rc.got[i]; });
       maskKnow(e, false);
       html = '<p class="q">You remembered ' + (cs.length - missed.length) + " of " + cs.length + ".</p>" +
-        (missed.length ? "<p>Read " + (missed.length === 1 ? "this one" : "these") + " again, then have another go:</p><ul>" + missed.map(function (c) { return "<li>" + claimHtml(c) + "</li>"; }).join("") + "</ul>"
+        (missed.length ? "<p>Read " + (missed.length === 1 ? "this one" : "these") + " again, then have another go:</p><ul>" + missed.map(function (c) { return "<li>" + claimHtml(c.t) + "</li>"; }).join("") + "</ul>"
           : "<p>Come back in about a week and see if they have stuck.</p>") +
         '<div class="btn-row"><button type="button" class="btn' + (missed.length ? "" : " ghost") + '" data-action="recall" data-id="' + esc(rc.id) + '">Test me again</button></div>';
     } else {
-      html = '<p class="meta">Figure ' + (rc.i + 1) + " of " + cs.length + '. Say it or write it down before you look.</p><p class="q">' + claimHtml(cs[rc.i], !rc.shown) + "</p>" +
+      html = '<p class="meta">Figure ' + (rc.i + 1) + " of " + cs.length + '. Say it or write it down before you look.</p><p class="q">' + claimHtml(cs[rc.i].t, !rc.shown) + "</p>" +
         '<div class="btn-row">' + (rc.shown
           ? '<button type="button" class="btn" data-action="recall-mark" data-v="1">I had it</button><button type="button" class="btn ghost" data-action="recall-mark" data-v="0">Not quite</button>'
           : '<button type="button" class="btn" data-action="recall-show">Show the answer</button>') + "</div>" +

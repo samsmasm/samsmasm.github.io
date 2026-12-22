@@ -329,5 +329,5 @@ India 1991:
 Fisheries:
 
 160. Canada's northern cod breeding stock fell by more than 90% between the early 1960s and 1992. From #127. Method: 110,000 / 1,600,000 = 6.9% left at most, so a fall of at least 93%.
-161. After the 1992 ban about 30,000 people lost their work. From #128 (includes later groundfish closures).
+161. After the 1992 ban about 30,000 people lost their work. From #128 (includes later groundfish closures). The graphic shows this as about 1 in 8 workers (30,000 / 243,600 = 12.3%).
 162. In 2025 about 87% of New Zealand fish stocks with a known status were above the overfished limit. From #130 (87.2% of 149 stocks; most of the 642 stocks have no formal assessment).

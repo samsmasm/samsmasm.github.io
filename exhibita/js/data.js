@@ -255,29 +255,42 @@ window.CASEBANK = {
         ],
         further: "Use data on reserves, tariffs, growth and poverty, and ask how much of the growth came from the reforms, given growth was already rising in the 1980s. Start with the CNBC video, then the Al Jazeera article on inequality."
       },
-      /* learning version: rounded wording of the sourced figures in data below. {braces} mark what students recall */
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
       know: {
-        story: "In 1991 India almost ran out of foreign currency, so it devalued the rupee, borrowed from the IMF and opened up an economy that licences and high tariffs had kept closed.",
+        flow: [
+          ["Closed economy", "Licences and high tariffs"],
+          ["1991 crisis", "Foreign currency almost gone"],
+          ["Reforms", "Rupee devalued, licences ended, tariffs cut"],
+          ["What followed", "Faster growth, less poverty"]
+        ],
         claims: [
-          "By the end of 1990, India's reserves covered only about {3 weeks} of imports, so it faced a balance of payments crisis.",
-          "The top import tariff was cut from about {350%} to {50%} in five years, so Indian firms faced much more foreign competition.",
-          "The share of people below the World Bank's poverty line fell from about {48%} in 1993 to {27%} in 2011, so poverty fell in the years after the reforms."
+          { t: "By the end of 1990, India's reserves covered only about {3 weeks} of imports, so it faced a balance of payments crisis.",
+            label: "Reserves, end of 1990", num: "3 weeks", of: "of imports", squares: [3, 52], key: "Each square is one week of imports, for a year",
+            so: "So India faced a balance of payments crisis" },
+          { t: "The top import tariff was cut from about {350%} to {50%} in five years, so Indian firms faced much more foreign competition.",
+            label: "Top import tariff", bars: [["1990", 355, "350%"], ["1995", 50, "50%"]], max: 355,
+            so: "So Indian firms faced much more foreign competition" },
+          { t: "The share of people below the World Bank's poverty line fell from about {48%} in 1993 to {27%} in 2011, so poverty fell in the years after the reforms.",
+            label: "People below the poverty line", bars: [["1993", 47.5, "48%"], ["2011", 27.1, "27%"]], max: 100,
+            so: "So poverty fell in the years after the reforms" }
         ],
         best: ["supply-market", "dev-market"],
         time: "About 15 minutes, including writing a paragraph"
       },
       use: {
         question: "q-market-dev",
+        diagram: "lras", caption: "More competition raises productivity, so the economy can produce more.",
         para: [
           ["Point", "Market-based supply-side policies can raise long-run growth by making firms compete."],
           ["Case", "Before 1991, Indian firms needed government licences to produce or expand, and high tariffs protected them from imports. After a balance of payments crisis in 1991, India abolished most industrial licensing and cut its top import tariff from about 350% to 50% in five years."],
-          ["Theory", "Firms could now expand more freely and faced more competition from imports, which gave them a reason to cut costs and raise productivity. Higher productivity increases the economy's productive capacity, shown by a rightward shift of the LRAS curve."],
+          ["Theory", "Firms could expand more freely and faced more competition from imports, so they had to cut costs and raise productivity. Higher productivity increases productive capacity, shown by LRAS shifting right."],
           ["Link", "Growth averaged about 6.4% a year from 1992 to 2019 and poverty fell, so India can be used to support the view that market-based policies promote growth and development."]
         ],
         missing: "This paragraph has no evaluation, so it would not reach the top band. One figure in \"All the data\" below makes its last sentence look too confident. Find it, then write two sentences that use it.",
         own: {
           question: "q-protection",
           prompt: "Use India again, but for this question. Write one paragraph with a point, the case, the theory and a link back to the question.",
+          diagram: "tariff", caption: "Tariffs kept imports out. Cutting them let more imports in.",
           hint: "Think about Indian industry before 1991, when tariffs were high. Then think about what changed when they were cut."
         }
       },
@@ -804,15 +817,28 @@ window.CASEBANK = {
       id: "fisheries-quotas", tier: "supporting", level: "both", verified: true,
       title: "Fisheries: the Newfoundland cod collapse and New Zealand's fishing quotas",
       place: "Canada (Newfoundland and Labrador) and New Zealand", period: "1986 to 2025",
-      /* learning version: rounded wording of the sourced figures in data below. {braces} mark what students recall */
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
       know: {
-        story: "Canada set its cod catch limits too high and the stock collapsed, while New Zealand capped its catches and gave fishers shares they could trade.",
+        flow: [
+          ["Shared resource", "Nobody owns the fish, so each boat takes more"],
+          ["Canada", "Limits set too high, the cod collapsed, fishing banned in 1992"],
+          ["New Zealand", "Catches capped from 1986, with shares fishers can trade"]
+        ],
+        compare: true, /* the last two boxes are alternatives, not steps */
         claims: [
           /* 110,000 / 1,600,000 = 6.9% left at most, so a fall of at least 93% */
-          "Canada's northern cod breeding stock fell by more than {90%} between the early 1960s and 1992, so its catch limits had failed to protect a shared resource.",
-          "After Canada banned northern cod fishing in 1992, about {30,000} people lost their work, so the collapse was a human disaster as well as an environmental one.",
-          "In 2025, about {87%} of the New Zealand fish stocks with a known status were above the overfished limit, so tradable quotas can be used as a success case."
+          { t: "Canada's northern cod breeding stock fell by more than {90%} between the early 1960s and 1992, so its catch limits had failed to protect a shared resource.",
+            label: "Canada's cod breeding stock", num: "Over 90%", of: "fall", bars: [["1960s", 1600, ""], ["1992", 110, ""]], max: 1600,
+            so: "So its catch limits had failed" },
+          /* 30,000 is about 12% of the province's labour force, or about 1 in 8 */
+          { t: "After Canada banned northern cod fishing in 1992, about {30,000} people lost their work, so the collapse was a human disaster as well as an environmental one.",
+            label: "Jobs lost in Newfoundland", num: "30,000", of: "people", people: [1, 8], key: "About 1 in 8 workers",
+            so: "So it was a human disaster too" },
+          { t: "In 2025, about {87%} of the New Zealand fish stocks with a known status were above the overfished limit, so tradable quotas can be used as a success case.",
+            label: "New Zealand stocks above the overfished limit, 2025", num: "87%", of: "of stocks with a known status", squares: [87, 100],
+            so: "So tradable quotas can be used as a success case" }
         ],
+        diagram: "fishing", caption: "With no limit, boats ignore the cost to everyone else and catch too much. The shaded area is the welfare loss. A catch limit cuts the catch back.",
         best: ["cars"],
         time: "About 5 minutes, plus an 11 minute video",
         start: 0

@@ -8,6 +8,7 @@ Status (2026-12-21): launched with Sam's approval. Indexed, and linked from the 
 
 - `js/data.js`: single source of truth (topics, examples, practice questions)
 - `js/app.js`: views and progress (browser localStorage only, key `exhibita.v1`)
+- `js/diagrams.js`: the exam diagrams (SVG). New files must be `git add`ed before `econ/build.py`, which only copies tracked files
 - `js/embed.js`: turns resource links into click to load players or link cards
 - `FACTCHECK.md`: log of every sourced claim, for Sam to check with other LLMs in one run at the end
 
@@ -35,7 +36,10 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 
 A case with a `know` block gets the new layout (`viewCase` in app.js): Know this, Check yourself, Use it, Go deeper. Cases without one keep the old page. Sam reviews these two before the other 15 are converted; the start page, progress stages and week-later rechecks come after that.
 
-- `know`: `story` (one sentence), `claims` (three figures, each written as "figure, so meaning"), `best` (one or two topic ids), `time`, and for supporting cases `start` (index of the one resource shown open)
+- Visuals replace text here, they do not add to it (Sam, 2026-12-22: "it's just a wall of text")
+- `know`: `flow` (three or four boxes, heading plus a few words; `compare: true` when the last two are alternatives), `claims` (three figures, see below), `best` (one or two topic ids), `time`, and for supporting cases `start` (index of the one resource shown open)
+- Each claim: `t` is the full sentence "figure, so meaning" used by the check; `label`, `num`, `of`, `so` and one graphic draw its card: `bars` (label, value, text, with `max`; 100 shows a share of a whole), `squares` [filled, total] or `people` [filled, total]. Bar lengths use the exact sourced values
+- `diagram` and `caption` name an exam diagram in `js/diagrams.js` (lras, tariff, fishing so far). These are models, not drawn to data
 - Braces in a claim, as in `about {3 weeks}`, mark what the recall check hides and asks for
 - Claims are rounded for learning and must match a sourced figure in `data`. Log them at the end of `FACTCHECK.md`
 - `use` (anchors): `question` (a practice question id), `para` (labelled Point, Case, Theory, Link), `missing` (points at the evaluation without giving it away), `own` (`question`, `prompt`, `hint`). The student's writing is saved in localStorage under `w`
