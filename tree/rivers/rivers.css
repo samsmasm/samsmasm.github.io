@@ -1,0 +1,89 @@
+/* Family rivers: long-read pages, one per grandparent. Sits on top of ../css/tree.css.
+   To restyle, change the variables below first. Everything visual about the river itself is here;
+   the river's shape is drawn by river.js from --river-start and --river-end (widths in px). */
+:root {
+  --river: #7d959b;            /* water */
+  --river-edge: #3f5159;       /* bank line and stops */
+  --river-start: 3;            /* width at the oldest story */
+  --river-end: 20;             /* width at the grandparent */
+  --gutter: 96px;              /* space the river runs in */
+  --measure: 38rem;            /* length of a line of text */
+  --legend: #9b4a2a;           /* unproved stories */
+}
+main.long { padding: 0 0 40px; }
+.airibbon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 20px; background: var(--slate); color: var(--paper-2);
+  padding: 5px 26px; font-variant-caps: all-small-caps; letter-spacing: .14em; }
+.airibbon a { color: inherit; border-bottom-color: currentColor; }
+
+.opening { padding: 34px 30px 26px var(--gutter); border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 36px; align-items: end; }
+.opening h2 { font-size: 3rem; line-height: 1.05; text-wrap: balance; }
+.opening .stand { font-size: 1.3rem; line-height: 1.4; margin: 14px 0 0; max-width: 34rem; }
+.opening .meta { margin: 16px 0 0; color: var(--ink-soft); max-width: 34rem; }
+.opening figure { margin: 0; }
+
+.stops { padding: 16px 30px 18px var(--gutter); border-bottom: 1px solid var(--rule); background: var(--paper); }
+.stops ol { list-style: none; margin: 4px 0 0; padding: 0; columns: 2 260px; column-gap: 40px; }
+.stops li { display: flex; gap: 14px; break-inside: avoid; padding: 2px 0; }
+.stops li span { flex: 0 0 3.4em; color: var(--ink-soft); }
+
+.river { position: relative; padding: 10px 30px 0 var(--gutter); }
+.river > svg.water { position: absolute; left: 0; top: 0; width: var(--gutter); height: 100%; overflow: visible; pointer-events: none; }
+.water .flow { fill: var(--river); } .water .feed { fill: none; stroke: var(--river); stroke-linecap: round; }
+.water .dry { fill: none; stroke: var(--river-edge); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.water .stop { fill: var(--paper-2); stroke: var(--river-edge); stroke-width: 1.5; }
+
+.reach { padding: 44px 0 0; scroll-margin-top: 0; }
+.reach::after { content: ''; display: block; clear: both; }
+.reach > p, .reach > .who, .reach > details { max-width: var(--measure); }
+.reach h3 { font-size: 2rem; line-height: 1.12; margin: 2px 0 6px; text-wrap: balance; max-width: var(--measure); }
+.reach p { margin: 0 0 .85em; }
+.faint h3 { margin-bottom: 12px; }
+.when { margin: 0 !important; font-variant-caps: all-small-caps; letter-spacing: .12em; color: var(--ink-soft); }
+.who { margin: 0 0 14px; padding: 3px 0 5px; border-bottom: 1px solid #cfc5a6; color: var(--ink-soft); font-size: .95em; }
+.sure { color: var(--legend); font-style: italic; }
+.joins > h3::before { content: attr(data-joins); display: block; font-size: 1rem; font-style: italic; color: var(--river-edge); line-height: 1.5; }
+
+/* pictures: .side sits beside the text on wide screens, .wide crosses the column */
+figure.pic { margin: 0; background: #f7f3e4; border: 1px solid var(--rule); padding: 7px; }
+figure.pic a { border: 0; display: block; }
+figure.pic img { display: block; width: 100%; height: auto; background: #d9d1b5; }
+figure.pic figcaption { font-size: .84rem; line-height: 1.35; padding: 7px 2px 1px; }
+figure.side { float: right; width: 300px; margin: 6px 0 18px 32px; }
+figure.wide { margin: 8px 0 20px; max-width: 700px; }
+figure.mid { max-width: 440px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 20px; max-width: 700px; align-items: start; }
+
+.aside { border: 1px solid var(--rule); border-top: 3px solid var(--rust); background: #f7f3e4; padding: 12px 18px 6px; margin: 18px 0 16px; max-width: 760px; clear: both; }
+.aside h4 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 500; }
+
+details.how { margin: 4px 0 0; font-size: .92em; }
+details.how summary { cursor: pointer; color: var(--slate); width: fit-content; padding: 4px 0; }
+details.how table { margin-top: 4px; }
+details.how td:first-child { width: 96px !important; color: var(--ink-soft); }
+
+.plates { padding: 26px 30px 10px var(--gutter); border-bottom: 1px solid var(--rule); }
+.plates .pair { max-width: 900px; }
+.plate h3 { font-size: 1.05rem; font-style: italic; font-weight: 400; margin-bottom: 5px; }
+.chartlet { height: 340px; border: 1px solid var(--rule); background: #ddd5bb; }
+.pinno span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper-2);
+  font: 13px 'Courier Prime', 'Courier New', monospace; }
+.pinno.approx span { background: var(--paper-2); color: var(--ink); border: 1px dashed var(--ink); }
+.chartlet .leaflet-popup-content { padding: 9px 28px 9px 12px; }
+
+.names { width: 100%; max-width: 760px; }
+.names td:first-child { width: 7.5em !important; }
+.mouth { margin-top: 44px; padding: 26px 30px 6px var(--gutter); border-top: 1px solid var(--rule); }
+.mouth > * { max-width: 760px; } .mouth h3 { font-size: 1.7rem; margin-bottom: 8px; }
+.mouth ul { padding-left: 20px; margin: 6px 0 18px; }
+
+@media (max-width: 1190px) { figure.wide, .duo { clear: both; } }
+@media (max-width: 760px) {
+  :root { --gutter: 40px; --river-end: 12; }
+  .opening { grid-template-columns: 1fr; padding-right: 16px; } .opening h2 { font-size: 2.2rem; } .opening figure { max-width: 230px; }
+  .stops, .river, .plates, .mouth { padding-right: 16px; }
+  .reach h3 { font-size: 1.6rem; }
+  figure.side { float: none; width: auto; max-width: 340px; margin: 8px 0 16px; }
+  .chartlet { height: 270px; }
+}
+@media (max-width: 480px) { .duo { grid-template-columns: 1fr; } }
+@media print { details.how, .plates, .stops { display: none; } .reach { break-inside: avoid-page; } }
