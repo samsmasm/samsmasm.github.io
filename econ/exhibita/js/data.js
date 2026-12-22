@@ -70,6 +70,41 @@ window.CASEBANK = {
         ],
         further: "Add data on rates, prices and debt, explain why expectations made easing weak, and weigh the costs of the weak yen against its benefits. Start with the Bloomberg video, then the IMF blog on Abenomics."
       },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/japan-deflation-1.webp", "A shopkeeper floats in a shiny bubble full of buildings and coins as a bird is about to pop it", "Late 1980s: Japan has a huge share and property bubble."],
+          ["images/japan-deflation-2.webp", "The bubble bursts and he changes the price on a toaster while customers fold their arms", "It bursts. Prices start to slip, and people wait to spend."],
+          ["images/japan-deflation-3.webp", "A frantic central banker sprays money from a hose while customers put it in piggy banks", "The central bank cuts rates to zero and adds money, but spending stays weak."],
+          ["images/japan-deflation-4.webp", "Price tags climb a staircase while a giant boulder looms over the worried shopkeeper", "Prices rise at last, but government debt is now huge."]
+        ],
+        claims: [
+          { t: "Consumer prices fell in {14} of the 27 years from 1995 to 2021, so Japan had deflation on and off for decades.", label: "Years of falling prices, 1995 to 2021", num: "14", of: "of 27 years", squares: [14, 27], key: "Each square is one year", so: "So Japan had deflation on and off for decades" },
+          { t: "Growth averaged about {4.4%} a year in the 1980s but only {0.9%} from 1992 to 2019, so the economy stayed weak for a generation.", label: "Average real GDP growth a year", bars: [["1980 to 90", 4.4, "4.4%"], ["1992 to 2019", 0.9, "0.9%"]], max: 4.4, so: "So the economy stayed weak for a generation" },
+          { t: "Government debt rose from about {55%} of GDP in 1990 to about {230%} in 2020, so debt grew far faster than the economy.", label: "Government debt as a share of GDP", bars: [["1990", 55, "55%"], ["2020", 229, "230%"]], max: 229, so: "So debt grew far faster than the economy" }
+        ],
+        best: ["monetary-deflation", "fiscal"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-recession-gap",
+        diagram: "recgap", caption: "People expect lower prices and wait to spend, so AD rises only a little and the gap stays open.",
+        para: [
+          ["Point", "Monetary policy can struggle to close a recessionary gap when people expect prices to fall."],
+          ["Case", "After its bubble burst around 1990, Japan cut interest rates to zero in 1999 and began quantitative easing in 2001. Even so, consumer prices fell in 14 of the 27 years from 1995 to 2021."],
+          ["Theory", "When people expect prices to fall, they delay spending. Real interest rates also stay high, even when the nominal rate is zero. AD rises only a little, so the recessionary gap stays open."],
+          ["Link", "Growth averaged only about 0.9% a year from 1992 to 2019, so Japan can be used to show the limits of monetary policy in closing a recessionary gap."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. One article in \"Watch and read\" argues that Japan did better than these figures suggest. Find its main reason, then write two sentences that use it.",
+        own: {
+          question: "q-exchange-fall",
+          prompt: "Use Japan again, but for this question. Write one paragraph with a point, the case, the theory and a link back to the question.",
+          diagram: "forex",
+          caption: "Low interest rates make saving in yen less attractive, so more yen are sold and the value falls.",
+          hint: "Think about who gains when the yen is weak, such as exporters and hotels. Then think about who pays more."
+        }
+      },
       what: [
         "Asset bubble burst around 1990, then weak growth and falling prices on and off for decades",
         "Bank of Japan cut rates to near zero, then tried quantitative easing (2001) and negative rates (2016)",
@@ -135,6 +170,41 @@ window.CASEBANK = {
         ],
         further: "Separate demand-pull from cost-push causes, use the inflation and interest rate data, and judge how much of the fall was due to rate rises. Start with The Economist video, then read the Brookings article for the other side."
       },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/uk-us-inflation-1.webp", "Groceries float out of a trolley and lift a shocked shopper into the air", "Prices rise at their fastest rate for about 40 years."],
+          ["images/uk-us-inflation-2.webp", "A central banker heaves a giant red lever upwards", "Central banks raise interest rates again and again."],
+          ["images/uk-us-inflation-3.webp", "A family opens a letter so long that it runs out of the door and down the street", "Families with new mortgages face much bigger payments."],
+          ["images/uk-us-inflation-4.webp", "The groceries now sit on a high shelf, and the shopper and the banker look worn out", "Inflation falls, but prices stay high. What did it cost?"]
+        ],
+        claims: [
+          { t: "In 2022 inflation peaked at about {11%} in the UK and {9%} in the US, so prices were rising at their fastest rate for about 40 years.", label: "Peak inflation, 2022", bars: [["UK", 11.1, "11%"], ["US", 9.1, "9%"]], max: 11.1, so: "So prices were rising at their fastest rate for about 40 years" },
+          { t: "The Bank of England raised its interest rate from {0.1%} in December 2021 to {5.25%} in August 2023, so borrowing became much more expensive.", label: "Bank of England interest rate", bars: [["2021", 0.1, "0.1%"], ["2023", 5.25, "5.25%"]], max: 5.25, so: "So borrowing became much more expensive" },
+          { t: "The average rate on new UK mortgages rose from about {1.6%} to {5%} between December 2021 and September 2023, so new home buyers faced much bigger payments.", label: "Average rate on new UK mortgages", bars: [["2021", 1.58, "1.6%"], ["2023", 5.01, "5%"]], max: 5.25, so: "So new home buyers faced much bigger payments" }
+        ],
+        best: ["monetary-inflation"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-monetary-inflation",
+        diagram: "adleft", caption: "Higher interest rates cut consumption and investment, so AD shifts left and there is less pressure on prices.",
+        para: [
+          ["Point", "Raising interest rates can reduce inflation by lowering aggregate demand."],
+          ["Case", "UK inflation reached 11.1% in October 2022. The Bank of England raised its interest rate 14 times, from 0.1% in December 2021 to 5.25% in August 2023."],
+          ["Theory", "Higher interest rates make loans and mortgages more expensive and saving more attractive, so consumption and investment fall. AD shifts left, which reduces the pressure on prices."],
+          ["Link", "UK inflation was back to 2.0% by May 2024, so this case can be used to support the view that monetary policy can reduce inflation."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. It never says who paid for lower inflation. One figure in \"Know this\" shows this. Use it to write two sentences that weigh the cost against the benefit.",
+        own: {
+          question: "q-monetary-inflation",
+          prompt: "Use the US this time, for the same question. Write one paragraph about a limit of monetary policy, with a point, the case, the theory and a link back to the question.",
+          diagram: "costpush",
+          caption: "Higher energy and import costs shift SRAS left, so prices rise and output falls.",
+          hint: "Think about what pushed prices up in 2022. Can higher interest rates fix that cause?"
+        }
+      },
       what: [
         "Energy and supply shocks after Covid and the invasion of Ukraine pushed prices up",
         "Central banks raised rates quickly from near zero",
@@ -191,6 +261,41 @@ window.CASEBANK = {
           "On the market side, it keeps trade open, sets a low corporate tax and courts multinational firms through the Economic Development Board. On the government side, it builds and sells public housing at scale, funds training through SkillsFuture, charges drivers for congestion with electronic road pricing, and sets wage ladders for low-paid jobs in place of a minimum wage. The core idea is that a government can use planning and markets together, rather than choosing one or the other."
         ],
         further: "Use data on trade, investment and housing, and ask whether the model works only because Singapore is small and well run. Start with the Bloomberg video on how Singapore got rich, then the article on the Progressive Wage Model."
+      },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/singapore-model-1.webp", "A planner with empty pockets stands on a tiny island and has a bright idea", "1965: a small island with no natural resources."],
+          ["images/singapore-model-2.webp", "He rolls out a red carpet at the harbour as ships, planes and business people arrive", "It opens up to trade and foreign investment."],
+          ["images/singapore-model-3.webp", "He stacks blocks of flats like toy bricks beside a training class", "The government builds homes and pays for training."],
+          ["images/singapore-model-4.webp", "In a modern city he holds up scales with trade on one side and a helping hand on the other", "Was it open markets, the government, or both?"]
+        ],
+        claims: [
+          { t: "Trade was worth about {3 times} Singapore's GDP in 2024, so its economy is very open.", label: "Exports plus imports, 2024", num: "3 times", of: "the size of GDP", bars: [["GDP", 100, ""], ["Trade", 313, ""]], max: 313, so: "So its economy is very open" },
+          { t: "Foreign direct investment was worth about {24%} of GDP in 2024, so multinational firms matter a lot.", label: "Foreign direct investment, 2024", num: "24%", of: "of GDP", squares: [24, 100], so: "So multinational firms matter a lot" },
+          { t: "About {76%} of residents live in public flats, so the government plays a very big role too.", label: "Residents living in public (HDB) flats, 2026", num: "76%", of: "of residents", squares: [76, 100], so: "So the government plays a very big role too" }
+        ],
+        best: ["dev-fdi", "dev-govt"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-fdi",
+        diagram: "fdi", caption: "Foreign investment adds to AD now and to productive capacity (LRAS) later.",
+        para: [
+          ["Point", "Foreign direct investment can speed up development by bringing in capital, jobs and know-how."],
+          ["Case", "Singapore became independent in 1965 as a small port with no natural resources. It kept trade open, set a low corporate tax and used its Economic Development Board to attract multinational firms. FDI inflows were between 20% and 32% of GDP in every year from 2015 to 2024."],
+          ["Theory", "FDI is a form of investment, so it raises AD. New factories, technology and skills also raise productive capacity, so LRAS shifts right and the economy can grow in the long run."],
+          ["Link", "Singapore grew into one of the richest countries in the world, so it can be used to show the benefits of FDI for a developing country."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. It gives FDI all the credit. One figure in \"Know this\" shows that something else mattered too. Use it to write two sentences that question the last line.",
+        own: {
+          question: "q-price-ceilings",
+          prompt: "Use Singapore as the alternative here: it builds homes instead of capping rents. Write one paragraph with a point, the case, the theory and a link back to the question.",
+          diagram: "housing",
+          caption: "Building more homes shifts supply right, so the price falls and more homes are available.",
+          hint: "Think about what a rent cap does to the number of flats for rent. Then think about what happens when the government adds to supply instead."
+        }
       },
       what: [
         "Government plans infrastructure, skills and housing, but keeps trade and investment open",
@@ -364,6 +469,41 @@ window.CASEBANK = {
         ],
         further: "Use export, wage and poverty data, and weigh the jobs against the dependence on one industry and the working conditions. Start with the Al Jazeera video, then the Bloomberg video on Rana Plaza ten years on."
       },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/bangladesh-garments-1.webp", "A young garment worker walks from her village towards a city and a mountain of T-shirts", "Garment factories bring millions of new jobs."],
+          ["images/bangladesh-garments-2.webp", "She sews in a busy factory while a conveyor belt carries clothes to a container ship", "Clothes become by far the largest export."],
+          ["images/bangladesh-garments-3.webp", "She and her workmates hold up a pay packet in front of a shocked factory boss", "Workers push for better pay."],
+          ["images/bangladesh-garments-4.webp", "Her village hangs from a cloth that has started to unravel, and she grabs the loose thread", "Poverty falls, but is it risky to rely on one industry?"]
+        ],
+        claims: [
+          { t: "Clothes earn about {80%} of Bangladesh's goods exports, so the country depends heavily on one industry.", label: "Share of goods exports earned by clothes", num: "80%", of: "of goods exports", squares: [81, 100], so: "So the country depends heavily on one industry" },
+          { t: "The share of people living on less than $3 a day fell from about {51%} in 1991 to {6%} in 2022, so poverty fell sharply in the garment years.", label: "People living on less than $3 a day", bars: [["1991", 51.2, "51%"], ["2022", 5.9, "6%"]], max: 100, so: "So poverty fell sharply in the garment years" },
+          { t: "The minimum wage for garment workers rose from {8,000} to {12,500} taka a month in December 2023, so the lowest-paid workers got a rise of more than half.", label: "Garment minimum wage, taka a month", bars: [["2018", 8000, "8,000"], ["2023", 12500, "12,500"]], max: 12500, so: "So the lowest-paid workers got a rise of more than half" }
+        ],
+        best: ["dev-market", "price-floors"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-price-floors",
+        diagram: "minwage", caption: "The minimum wage W2 is set above the market wage W1. Compare Qd with Qs.",
+        para: [
+          ["Point", "A minimum wage is a price floor that can protect workers whose pay would otherwise be very low."],
+          ["Case", "In Bangladesh's garment factories, the entry-level minimum wage rose from 8,000 to 12,500 taka a month in December 2023, after strikes and protests."],
+          ["Theory", "A price floor set above the market wage raises pay from W1 to W2, so workers who keep their jobs earn more. Higher incomes can improve living standards for low-paid workers."],
+          ["Link", "That was a rise of about 56% for some of the country's lowest-paid workers, so Bangladesh can be used to argue against the view that price floors should never be used."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. The diagram shows a possible cost that it never mentions. Name it, then use one figure from this page to say why it could matter so much in Bangladesh.",
+        own: {
+          question: "q-market-dev",
+          prompt: "Use Bangladesh again, but for this question. Write one paragraph with a point, the case, the theory and a link back to the question.",
+          diagram: "exports",
+          caption: "The world price is above the price at home, so firms make more clothes and export the extra.",
+          hint: "Think about what Bangladesh can make cheaply and who buys it. Then think about jobs and poverty."
+        }
+      },
       what: [
         "Export-led growth built on ready-made garments",
         "Rana Plaza collapse in 2013 exposed safety and labour standards problems",
@@ -431,6 +571,41 @@ window.CASEBANK = {
           "Botswana runs its diamond mines through an equal partnership with De Beers, so a large share of the income stays with the government, and it saves part of its earnings in the Pula Fund. It has grown from one of the poorest countries in Africa to an upper-middle-income one. Nigeria depends on oil for almost all of its goods exports, so its earnings rise and fall with the oil price, and incomes per person have grown far more slowly. The core idea is the resource curse: natural resources can help or hold back development, depending on institutions and how the income is used."
         ],
         further: "Compare income data for both countries, explain why institutions matter, and note Botswana's own risk of depending on diamonds. Start with the VisualEconomik video, then the Al Jazeera video on Nigeria's oil money."
+      },
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/botswana-nigeria-1.webp", "Two treasurers dig: she finds a diamond and he strikes oil", "Botswana has diamonds and Nigeria has oil."],
+          ["images/botswana-nigeria-2.webp", "She feeds diamonds into a machine that makes a road, a school and savings", "Botswana keeps a large share of its diamond income and saves part of it."],
+          ["images/botswana-nigeria-3.webp", "He runs with a leaking bucket as the oil fountain sputters", "Nigeria's export income rises and falls with the oil price."],
+          ["images/botswana-nigeria-4.webp", "She holds a full piggy bank but worries about a small diamond, while he patches his bucket", "Botswana grows far faster, but what if demand for diamonds falls?"]
+        ],
+        claims: [
+          { t: "By 2024, real GDP per person was about {14 times} its 1966 level in Botswana but only {1.5 times} in Nigeria, so having natural resources does not decide the result.", label: "Real GDP per person in 2024, compared with 1966", bars: [["Botswana", 13.6, "14 times"], ["Nigeria", 1.5, "1.5 times"]], max: 13.6, so: "So having natural resources does not decide the result" },
+          { t: "The government owns {50%} of Botswana's main diamond miner, so more of the diamond income stays in the country.", label: "Government share of Botswana's main diamond miner", num: "50%", of: "the rest is De Beers", squares: [50, 100], so: "So more of the diamond income stays in the country" },
+          { t: "Fuel makes up nearly {90%} of Nigeria's goods exports, so its export earnings rise and fall with the oil price.", label: "Fuel's share of Nigeria's goods exports, 2024", num: "Nearly 90%", of: "", squares: [89, 100], so: "So its export earnings rise and fall with the oil price" }
+        ],
+        best: ["barriers", "dev-govt"],
+        time: "About 15 minutes, including writing a paragraph"
+      },
+      use: {
+        question: "q-govt-dev",
+        diagram: "ppc", caption: "Investment in roads, schools and health raises productive capacity, so the PPC shifts outwards.",
+        para: [
+          ["Point", "Government intervention can support development when the state manages natural resource income well."],
+          ["Case", "Botswana's government owns half of Debswana, its main diamond miner, in partnership with De Beers. Since 1994 it has saved part of its diamond income in the Pula Fund for future generations."],
+          ["Theory", "A state share of the income can pay for infrastructure, education and health care. These raise productive capacity, shown by the PPC shifting outwards. Savings can also support government spending when diamond income falls."],
+          ["Link", "By 2024, Botswana's real GDP per person was about 14 times its 1966 level, so it can be used to show the strengths of government intervention as a development strategy."]
+        ],
+        missing: "This paragraph has no evaluation, so it would not reach the top band. One fact in \"More data\" shows a risk in Botswana's strategy that has grown since 2007. Find it, then write two sentences that use it.",
+        own: {
+          question: "q-govt-dev",
+          prompt: "Use Nigeria this time, for the same question. Write one paragraph about a limitation, with a point, the case, the theory and a link back to the question.",
+          diagram: "oil",
+          caption: "When world demand for oil falls, the price drops a lot, because supply is price inelastic.",
+          hint: "Think about what happens to Nigeria's export earnings when the oil price falls. Then think about what that does to long-term plans."
+        }
       },
       what: [
         "Both rely on a natural resource (diamonds, oil)",
@@ -737,6 +912,25 @@ window.CASEBANK = {
       id: "south-korea", tier: "supporting", level: "both", verified: true,
       title: "South Korea: protection and export-led growth",
       place: "South Korea", period: "1960s to 1980s",
+      /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
+      know: {
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/south-korea-1.webp", "A government hand holds an umbrella over a tiny workshop as foreign goods rain down", "South Korea protects its young industries from foreign rivals."],
+          ["images/south-korea-2.webp", "One hand gives the boss a sack of money while the other points to a finish line of containers", "Firms get cheap loans, but they must meet export targets."],
+          ["images/south-korea-3.webp", "The workshop grows legs and sprints along carrying ships and cars", "Exports soar and incomes climb."],
+          ["images/south-korea-4.webp", "The boss scratches her head beside a giant factory with a tiny umbrella on its chimney", "Was it the protection that worked, or the pressure to export?"]
+        ],
+        claims: [
+          { t: "Exports rose from about {4%} of GDP in 1962 to {28%} in 1980, so the economy became far more export-led.", label: "Exports as a share of GDP", bars: [["1962", 3.9, "4%"], ["1980", 27.7, "28%"]], max: 27.7, so: "So the economy became far more export-led" },
+          { t: "From 1973 to 1979, exports from industries the government targeted grew by about {39%} a year, against {25%} for others, so the chosen industries grew fastest.", label: "Export growth a year, 1973 to 1979", bars: [["Targeted", 39, "39%"], ["Others", 25, "25%"]], max: 39, so: "So the chosen industries grew fastest" },
+          { t: "GDP per person rose from about {$100} in the early 1960s to about {$36,000} in 2024, so South Korea went from poor to rich.", label: "GDP per person", bars: [["1960s", 100, "$100"], ["2024", 36239, "$36,000"]], max: 36239, key: "Current US dollars, so part of the rise is inflation", so: "So South Korea went from poor to rich" }
+        ],
+        diagram: "infant", caption: "A young firm's costs start above the world price. Protection gives it time to grow, so its average cost can fall. Korean firms also had to export to keep their support.",
+        best: ["protection", "dev-govt"],
+        time: "About 5 minutes, plus a 7 minute video",
+        start: 0
+      },
       what: [
         "State directed credit to chosen industries such as steel, shipbuilding and electronics",
         "Infant industries were protected at home, but firms had to export to keep support",

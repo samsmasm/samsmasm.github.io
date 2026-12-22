@@ -331,3 +331,53 @@ Fisheries:
 160. Canada's northern cod breeding stock fell by more than 90% between the early 1960s and 1992. From #127. Method: 110,000 / 1,600,000 = 6.9% left at most, so a fall of at least 93%.
 161. After the 1992 ban about 30,000 people lost their work. From #128 (includes later groundfish closures). The graphic shows this as about 1 in 8 workers (30,000 / 243,600 = 12.3%).
 162. In 2025 about 87% of New Zealand fish stocks with a known status were above the overfished limit. From #130 (87.2% of 149 stocks; most of the 642 stocks have no formal assessment).
+
+The six cases below were redesigned later the same day. Each figure rounds one already logged for that case above. No new sources.
+
+Japan: deflation and the lost decades:
+
+163. Consumer prices fell in 14 of the 27 years from 1995 to 2021, so Japan had deflation on and off for decades.
+164. Growth averaged about 4.4% a year in the 1980s but only 0.9% from 1992 to 2019, so the economy stayed weak for a generation.
+165. Government debt rose from about 55% of GDP in 1990 to about 230% in 2020, so debt grew far faster than the economy. Exact peak 229%.
+
+Comic captions: Late 1980s: Japan has a huge share and property bubble. It bursts. Prices start to slip, and people wait to spend. The central bank cuts rates to zero and adds money, but spending stays weak. Prices rise at last, but government debt is now huge.
+
+UK and US: the 2022 inflation surge:
+
+166. In 2022 inflation peaked at about 11% in the UK and 9% in the US, so prices were rising at their fastest rate for about 40 years.
+167. The Bank of England raised its interest rate from 0.1% in December 2021 to 5.25% in August 2023, so borrowing became much more expensive. 5.25% reached in August 2023.
+168. The average rate on new UK mortgages rose from about 1.6% to 5% between December 2021 and September 2023, so new home buyers faced much bigger payments.
+
+Comic captions: Prices rise at their fastest rate for about 40 years. Central banks raise interest rates again and again. Families with new mortgages face much bigger payments. Inflation falls, but prices stay high. What did it cost?
+
+Singapore: a state-led open economy:
+
+169. Trade was worth about 3 times Singapore's GDP in 2024, so its economy is very open. 313% of GDP.
+170. Foreign direct investment was worth about 24% of GDP in 2024, so multinational firms matter a lot.
+171. About 76% of residents live in public flats, so the government plays a very big role too.
+
+Comic captions: 1965: a small island with no natural resources. It opens up to trade and foreign investment. The government builds homes and pays for training. Was it open markets, the government, or both?
+
+Bangladesh: garments, wages and microfinance:
+
+172. Clothes earn about 80% of Bangladesh's goods exports, so the country depends heavily on one industry. 81% in 2025 to 2026, 80% to 82% since 2020 to 2021.
+173. The share of people living on less than $3 a day fell from about 51% in 1991 to 6% in 2022, so poverty fell sharply in the garment years.
+174. The minimum wage for garment workers rose from 8,000 to 12,500 taka a month in December 2023, so the lowest-paid workers got a rise of more than half. 8,000 was set in 2018.
+
+Comic captions: Garment factories bring millions of new jobs. Clothes become by far the largest export. Workers push for better pay. Poverty falls, but is it risky to rely on one industry?
+
+Botswana and Nigeria: two resource economies:
+
+175. By 2024, real GDP per person was about 14 times its 1966 level in Botswana but only 1.5 times in Nigeria, so having natural resources does not decide the result. Method: $6,950 / $510 = 13.6 and $2,320 / $1,530 = 1.5.
+176. The government owns 50% of Botswana's main diamond miner, so more of the diamond income stays in the country.
+177. Fuel makes up nearly 90% of Nigeria's goods exports, so its export earnings rise and fall with the oil price. 88.6% in 2024.
+
+Comic captions: Botswana has diamonds and Nigeria has oil. Botswana keeps a large share of its diamond income and saves part of it. Nigeria's export income rises and falls with the oil price. Botswana grows far faster, but what if demand for diamonds falls?
+
+South Korea: protection and export-led growth:
+
+178. Exports rose from about 4% of GDP in 1962 to 28% in 1980, so the economy became far more export-led.
+179. From 1973 to 1979, exports from industries the government targeted grew by about 39% a year, against 25% for others, so the chosen industries grew fastest.
+180. GDP per person rose from about $100 in the early 1960s to about $36,000 in 2024, so South Korea went from poor to rich. US$94 in 1961, US$107 in 1962, US$36,239 in 2024, not adjusted for inflation.
+
+Comic captions: South Korea protects its young industries from foreign rivals. Firms get cheap loans, but they must meet export targets. Exports soar and incomes climb. Was it the protection that worked, or the pressure to export?

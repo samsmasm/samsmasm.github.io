@@ -207,7 +207,7 @@
     if (c.bars) g = '<div class="bars">' + c.bars.map(function (b) {
       return "<span>" + esc(b[0]) + '</span><i class="track' + (c.max === 100 ? " whole" : "") + '"><i style="width:' + (100 * b[1] / c.max) + '%"></i></i>' + (b[2] ? num(b[2]) : "<b></b>");
     }).join("") + "</div>";
-    if (c.squares) g = '<div class="squares" aria-hidden="true" style="--n:' + (c.squares[1] === 52 ? 13 : 20) + ";max-width:" + (c.squares[1] === 52 ? 170 : 260) + 'px">' + repeat(c.squares[1], function (i) { return i < c.squares[0] ? '<i class="on"></i>' : "<i></i>"; }) + "</div>";
+    if (c.squares) g = '<div class="squares" aria-hidden="true" style="--n:' + ({ 52: 13, 27: 9 }[c.squares[1]] || 20) + '">' + repeat(c.squares[1], function (i) { return i < c.squares[0] ? '<i class="on"></i>' : "<i></i>"; }) + "</div>";
     if (c.people) g = '<div class="people" aria-hidden="true">' + repeat(c.people[1], function (i) {
       return '<svg viewBox="0 0 20 40"' + (i < c.people[0] ? ' class="on"' : "") + '><circle cx="10" cy="7" r="6"/><path d="M2 40V22a8 7 0 0 1 16 0V40z"/></svg>';
     }) + "</div>";
@@ -218,7 +218,7 @@
   function flowHtml(k) {
     if (k.comic) return '<ol class="comic">' + k.comic.map(function (c) {
       return '<li><img src="' + esc(c[0]) + '" alt="' + esc(c[1]) + '" width="303" height="505"><p>' + esc(c[2]) + "</p></li>";
-    }).join("") + '</ol><p class="meta credit">Comic made with Gemini. The economist is fictional.</p>';
+    }).join("") + '</ol><p class="meta credit">Comic made with Gemini. The characters are fictional.</p>';
     return '<ol class="flow' + (k.compare ? " compare" : "") + '">' + k.flow.map(function (f) { return "<li><strong>" + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></li>"; }).join("") + "</ol>";
   }
   function fold(title, note, body) {
