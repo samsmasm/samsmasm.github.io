@@ -111,6 +111,10 @@ Save and Backup are also in the top menu on every page (Save confirms; Backup sh
 - Importing a student's saved data from the old tool.
 - A licence or free-tier cap (only matters if it is sold).
 
+## Before committing
+
+The site caches files for hours. When any of `styles.css`, `engine.js`, `bank.js` or `app.js` changes, change the `?v=` date on all four in `index.html`, so nobody runs a mix of old and new files.
+
 ## Testing
 
 `reports2/test/run.sh` (add a screenshot folder as an argument to keep PNGs). Needs `playwright` resolvable, for example `NODE_PATH=$(npm root -g)`.
