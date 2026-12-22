@@ -128,7 +128,8 @@ function aiPage() {
     <div class="section"><h2>How sure is it?</h2><table class="ledger">${Object.entries(m.confidence).map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
       <p>Where AI research disagrees with the family's records, the records are left alone and the difference is listed.</p></div>
     ${S.aiTopics().length ? `<div class="section"><h2>Subjects with AI research</h2>${S.aiTopics().map(t => `<p><a href="#/ai/${esc(t.slug)}">${esc(t.title)} →</a></p>`).join('')}</div>` : ''}
-    <div class="section"><h2>People with AI research</h2><div class="cols">${S.aiPeople().map(p => mini(p)).join('')}</div></div>`;
+    <div class="section"><h2>People with AI research</h2>${S.aiGenerations().map(([n, list]) =>
+      `<h3 class="region" style="margin-top:28px">${n === null ? 'Other relatives' : `Generation ${n}`}</h3><div class="cols">${list.map(p => mini(p)).join('')}</div>`).join('')}</div>`;
 }
 
 const ROLE = { subject: '', sender: 'Written by', recipient: 'Sent to', mentioned: 'Mentioned', place: 'Place' };

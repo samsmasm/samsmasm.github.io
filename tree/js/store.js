@@ -29,6 +29,24 @@ const Store = (() => {
   const ai = id => (AI && AI.people[id]) || null;
   const aiMeta = () => AI && AI.meta;
   const aiPeople = () => AI ? Object.keys(AI.people).map(person).filter(p => p && !p.private) : [];
+  // Direct ancestors by generation, counted back from I1's grandparents (generation 0). Follows the parent links,
+  // so new people fall into place. The Map keeps family-line order: each couple together, father's side first.
+  function generations() {
+    const g = new Map(); let ids = ['@I1@'];
+    for (let n = -2; ids.length; n++) {
+      ids = ids.filter(id => person(id) && !g.has(id));
+      ids.forEach(id => g.set(id, n));
+      ids = [...new Set(ids.flatMap(id => person(id).famc.map(family).filter(Boolean).flatMap(f => [f.husb, f.wife])).filter(Boolean))];
+    }
+    return g;
+  }
+  // People with AI research as [generation, people] pairs; anyone who is not a direct ancestor comes last, under null.
+  function aiGenerations() {
+    const g = generations(), order = [...g.keys()], by = new Map();
+    for (const p of aiPeople()) { const n = g.has(p.id) ? g.get(p.id) : null; if (!by.has(n)) by.set(n, []); by.get(n).push(p); }
+    by.forEach((list, n) => list.sort((a, b) => n === null ? (a.birth_year || 9999) - (b.birth_year || 9999) : order.indexOf(a.id) - order.indexOf(b.id)));
+    return [...by].sort((a, b) => (a[0] === null ? Infinity : a[0]) - (b[0] === null ? Infinity : b[0]));
+  }
   const aiTopics = id => ((AI && AI.topics) || []).filter(t => !id || t.people.includes(id));   // subject pages, all or for one person
   const transcriptBy = file => (AI && AI.transcripts[file]) || null;   // 'ai', 'ocr' or null
   const attachments = id => ATT[id] || [];
@@ -82,5 +100,5 @@ const Store = (() => {
   // clean place hierarchy from the export: { name, parent, precision, lat, lng, approx }
   const placeInfo = n => (D.places || {})[n] || null;
   function placeChain(n) { const out = []; let i; while (n && (i = placeInfo(n))) { out.unshift([n, i]); n = i.parent; } return out; }
-  return { load, ai, aiMeta, aiPeople, aiTopics, transcriptBy, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
+  return { load, ai, aiMeta, aiPeople, aiGenerations, aiTopics, transcriptBy, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
 })();
