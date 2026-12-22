@@ -3,6 +3,7 @@
 //   tags: extra search words, never shown
 window.TOOLS = [
   { name: "IBecon", url: "/ibecon", s: "econ", desc: "Everything Econ: notes and review for the whole IB Economics course.", tags: "notes syllabus units review" },
+  { name: "Exhibit A", url: "/exhibita/", s: "econ", desc: "Real-world examples for Paper 1 (b), with sourced figures. Tick them off as you learn them.", tags: "real world examples case studies evidence paper 1 data countries" },
   { name: "Samples", url: "/samples", s: "econ", desc: "Model answers revealed step by step, from hint to full paragraph.", tags: "model answer essay scaffold paper 1 paper 2" },
   { name: "Econia", url: "/econia", s: "econ", desc: "The Economics IA, stage by stage, from choosing an article to submitting.", tags: "internal assessment commentary portfolio" },
   { name: "Graph Drawer", url: "/graphs", s: "econ", desc: "Draw economics diagrams and export them as images.", tags: "diagram supply demand curve draw" },
