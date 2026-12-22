@@ -113,7 +113,7 @@ Order within a status is the order shown.
 - folder: tree
 - url: /tree
 - summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
-- last: 2026-12-22 added a Dods and Mander land page under AI research, linked from their person pages.
+- last: 2026-12-22 added a Dods and Mander land page under AI research, linked from their person pages, then the Waitangihia lease at Hicks Bay.
 - functional: Sam to say what it needs.
 - features:
 - added: 2026-12-18
