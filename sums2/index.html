@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- Made by sums2/build.js from ../sums. Do not edit: change /sums or sums2/src, then run it again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Three sheets</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d5d9dd'/%3E%3Cpath d='M6 9l13-2 2 18-13 2z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M12 6h14v19H12z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M19 11v8M15 15h8' stroke='%23111' stroke-width='2.500'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="engine.css?v=27ef0d61">
+<link rel="stylesheet" href="shell.css?v=fe607ef8">
+</head>
+<body>
+<!-- everything but the sheet: names, today, drawers, folder, grown-ups (src/shell.js draws it) -->
+<div id="app"></div>
+
+<!-- from /sums: the sheet, the times grid, the keypad setup and the working page.
+     Its names, year, home and records sections come along but are never shown. -->
+<header>
+  <button id="backBtn">‹ Back</button>
+  <button id="setupBtn">Start again</button>
+  <button id="sayBtn" aria-label="Read it to me" title="Read it to me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <h1 id="title">Sums</h1>
+  <span id="score"></span>
+  <button id="workBtn" aria-pressed="false">Working</button>
+  <button id="markBtn" class="primary">Mark</button>
+  <button id="meBtn" class="spacer">Records</button>
+</header>
+
+<!-- who is it? -->
+<section id="namesS" class="panel">
+  <div class="inner">
+    <div class="ask">Who's doing sums?</div>
+    <p class="hint linkHint" id="linkHint" hidden></p>
+    <div class="tiles" id="nameTiles"></div>
+    <div class="addRow" id="addRow" hidden><input id="newName" placeholder="Name" maxlength="20" autocomplete="off"><button id="addBtn" class="primary">Add</button></div>
+  </div>
+</section>
+
+<!-- what year? -->
+<section id="yearS" class="panel" hidden>
+  <div class="inner">
+    <div class="ask">What year are you in?</div>
+    <div class="ages" id="yearTiles"></div>
+  </div>
+</section>
+
+<!-- what today? -->
+<section id="homeS" class="panel" hidden>
+  <div class="inner">
+    <div class="ask">What do you want to do today?</div>
+    <div class="yswitch"><button id="yPrev" aria-label="Year down">‹</button><span class="yv" id="yView"></span><button id="yNext" aria-label="Year up">›</button><span class="ydots" id="yDots"></span><span class="ymine" id="yMine"></span></div>
+    <div class="tiles" id="actTiles"></div>
+  </div>
+</section>
+
+<!-- records, year, remove -->
+<section id="meS" class="panel" hidden>
+  <div class="inner">
+    <div class="set" id="confirmBox" hidden><button id="confirmRemoveBtn"></button></div>
+    <div class="set" id="meYearSet">
+      <h2>Year at school <span class="faint" id="meYearNote"></span></h2>
+      <div class="ages small" id="meYears"></div>
+    </div>
+    <div class="set"><h2 id="recTitle">Best times</h2><div id="records"></div></div>
+    <div class="set"><h2>Recent sheets</h2><div id="history"></div></div>
+    <div class="go"><button id="removeBtn" hidden></button></div>
+  </div>
+</section>
+
+<!-- choose the sums for an activity -->
+<section id="setupS" class="panel" hidden>
+  <div class="builder">
+    <div id="kpBlock">
+      <div class="bline">
+        <div></div>
+        <div class="lab" id="labA">First number</div>
+        <div class="lab biglab">Or bigger</div>
+        <div></div>
+        <div class="kp" data-line="a"></div>
+        <div class="big" data-line="a"><button data-d="2">10–99</button><button data-d="3">100–999</button><button data-d="4">1000–9999</button></div>
+      </div>
+      <div class="bline">
+        <div></div>
+        <div class="lab" id="labB">Second number</div>
+        <div></div>
+        <div class="signs" id="opsOpts">
+          <button data-v="+">+</button><button data-v="-">−</button><button data-v="*">×</button><button data-v="/">÷</button>
+        </div>
+        <div class="kp" data-line="b"></div>
+        <div class="big" data-line="b"><button data-d="2">10–99</button><button data-d="3">100–999</button><button data-d="4">1000–9999</button></div>
+      </div>
+    </div>
+    <div id="optBlock"></div>
+    <div class="brule"></div>
+    <div class="bfoot">
+      <div>
+        <div class="lab">Questions</div>
+        <div class="opts" id="nOpts"></div>
+      </div>
+      <div class="go"><button id="newBtn" class="primary">Start</button></div>
+    </div>
+    <p class="warn" id="warn"></p>
+    <div class="lab" id="previewLab">Like these <span class="faint">(tap for more)</span></div>
+    <div id="preview"></div>
+    <p class="hint" id="setupHint"></p>
+  </div>
+</section>
+
+<!-- times grid: drag each number to its cell -->
+<section id="gridS" class="panel" hidden>
+  <div class="gwrap">
+    <div class="gside">
+      <div class="gtile" id="gTile"></div>
+      <div class="ghint" id="gHint">Drag it to its place</div>
+      <div class="gcount" id="gCount"></div>
+    </div>
+    <div class="tgrid" id="tGrid"></div>
+  </div>
+</section>
+
+<main id="sheet" data-n="12" hidden></main>
+
+<!-- finished: tick, time, and what next -->
+<section id="doneS" hidden>
+  <div class="dCard">
+    <div class="dTick"><div id="dBurst"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#1d6b35"/><path d="M28 52 L44 68 L73 36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div id="dTitle"></div>
+    <div id="dStats"></div>
+    <div class="dBtns">
+      <button id="dAgain" class="primary">Another sheet</button>
+      <button id="dUp">Harder</button>
+      <button id="dHome">Choose something else</button>
+    </div>
+    <button id="dLook">Look at my sheet</button>
+  </div>
+</section>
+
+<!-- working area: a plain page to work things out, bottom third (portrait) or right third (landscape) -->
+<section id="workPanel" hidden>
+  <div class="wbar"><span class="wtitle">Working</span><button id="wUndo">Undo</button><button id="wClear">Clear</button><button id="wHide">Hide</button></div>
+  <canvas id="wCanvas"></canvas>
+</section>
+
+<template id="cardT">
+  <div class="card" data-state="writing">
+    <div class="work"><div class="qv"></div><canvas></canvas></div>
+    <div class="foot">
+      <button class="cardsay" aria-label="Read it to me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <span class="mark"></span><span class="read"></span>
+      <button class="retry">Try again</button>
+      <button class="override">I was right the first time</button>
+      <button class="undo">Undo</button>
+      <button class="clear">Clear</button>
+    </div>
+  </div>
+</template>
+
+<!-- under a sheet: an easier or a harder one -->
+<div id="lvl" hidden><button id="lvDown"></button><button id="lvUp"></button></div>
+
+<script src="model.js?v=2afd86c0"></script>
+<script src="digits.js?v=a0c1f3c8"></script>
+<script src="report.js?v=01e1469f"></script>
+<script src="engine.js?v=f92ef73e"></script>
+<script src="levels.js?v=7e290cf1"></script>
+<script src="shell.js?v=28c71233"></script>
+</body>
+</html>
