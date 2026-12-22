@@ -257,11 +257,12 @@ window.CASEBANK = {
       },
       /* learning version: rounded wording of the sourced figures in data below. {braces} in t mark what students recall; the rest draws the figure card */
       know: {
-        flow: [
-          ["Closed economy", "Licences and high tariffs"],
-          ["1991 crisis", "Foreign currency almost gone"],
-          ["Reforms", "Rupee devalued, licences ended, tariffs cut"],
-          ["What followed", "Faster growth, less poverty"]
+        /* panels cut from one image Sam made in Gemini, 2026-12-22 */
+        comic: [
+          ["images/india-1991-1.webp", "An economist stands worried in a bank vault with almost empty shelves", "1991: a closed economy almost runs out of foreign currency."],
+          ["images/india-1991-2.webp", "Crates of gold bars are loaded onto a plane at night while she watches", "India pledges gold abroad to raise emergency loans."],
+          ["images/india-1991-3.webp", "She cuts red tape off a factory gate as a barrier lifts for a container truck", "It devalues the rupee, ends most licences and cuts tariffs."],
+          ["images/india-1991-4.webp", "Years later she stands between a busy port with offices and a small farm", "Growth is faster and poverty falls, but does everyone gain equally?"]
         ],
         claims: [
           { t: "By the end of 1990, India's reserves covered only about {3 weeks} of imports, so it faced a balance of payments crisis.",

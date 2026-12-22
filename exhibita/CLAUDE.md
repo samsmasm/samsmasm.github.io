@@ -38,6 +38,7 @@ A case with a `know` block gets the new layout (`viewCase` in app.js): Know this
 
 - Visuals replace text here, they do not add to it (Sam, 2026-12-22: "it's just a wall of text")
 - `know`: `flow` (three or four boxes, heading plus a few words; `compare: true` when the last two are alternatives), `claims` (three figures, see below), `best` (one or two topic ids), `time`, and for supporting cases `start` (index of the one resource shown open)
+- `comic` replaces `flow` when there is a comic strip: `[image, alt text, caption]` per panel. Sam makes the strip in Gemini as one image (no text in it); cut it into panels in `images/` named `<case id>-1.webp` and so on, about 300px wide. Captions are page text, checked against the sourced facts
 - Each claim: `t` is the full sentence "figure, so meaning" used by the check; `label`, `num`, `of`, `so` and one graphic draw its card: `bars` (label, value, text, with `max`; 100 shows a share of a whole), `squares` [filled, total] or `people` [filled, total]. Bar lengths use the exact sourced values
 - `diagram` and `caption` name an exam diagram in `js/diagrams.js` (lras, tariff, fishing so far). These are models, not drawn to data
 - Braces in a claim, as in `about {3 weeks}`, mark what the recall check hides and asks for

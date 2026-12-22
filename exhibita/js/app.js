@@ -213,6 +213,9 @@
       '<div class="viz">' + g + (c.key ? '<p class="meta">' + esc(c.key) + "</p>" : "") + '</div><p class="so">' + esc(c.so) + "</p></li>";
   }
   function flowHtml(k) {
+    if (k.comic) return '<ol class="comic">' + k.comic.map(function (c) {
+      return '<li><img src="' + esc(c[0]) + '" alt="' + esc(c[1]) + '" width="306" height="504"><p>' + esc(c[2]) + "</p></li>";
+    }).join("") + '</ol><p class="meta credit">Comic made with Gemini. The economist is fictional.</p>';
     return '<ol class="flow' + (k.compare ? " compare" : "") + '">' + k.flow.map(function (f) { return "<li><strong>" + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></li>"; }).join("") + "</ol>";
   }
   function fold(title, note, body) {
