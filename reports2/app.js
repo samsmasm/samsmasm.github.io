@@ -110,7 +110,17 @@
     });
   }
   function hasPicks(st) { return Object.keys(st.picks || {}).some(function (k) { return (st.picks[k] || []).length; }); }
-  function genFor(st) { return E.generate(st, classBank(st.cls)); }
+  // Which group opens a comment: the student's own choice, then the class's, then the bank's order. Null: nothing to swap.
+  var LEADS = { 'class': 'Effort and class', academic: 'Academic' };
+  function classLead(code) { var b = classBank(code), n = b && E.naturalLead(b); return n && (ensureClass(code).lead || n); }
+  function leadFor(st) { var c = classLead(st.cls); return c && (st.lead || c); }
+  function genFor(st, opts) { return E.generate(st, classBank(st.cls), { lead: leadFor(st), trim: !!(opts && opts.trim) }); }
+  function leadSwitch(st) {
+    var now = leadFor(st); if (!now) return '';
+    return '<div class="row small leadrow" role="group" aria-label="What comes first for ' + esc(st.first) + '"><span class="muted">Comes first</span>' + Object.keys(LEADS).map(function (k) {
+      return '<button type="button" class="chip" data-action="setLead" data-id="' + esc(st.id) + '" data-lead="' + k + '" aria-pressed="' + (now === k) + '">' + LEADS[k] + '</button>';
+    }).join('') + '</div>';
+  }
   function textFor(st) {
     if (st.useEdited && st.edited != null) return st.edited;
     return genFor(st).comment;
@@ -120,6 +130,7 @@
   function hasComment(st) { return !!textFor(st).trim(); }
 
   function samplePicks(bank, i) {
+    bank = E.activeBank(bank);
     var picks = {};
     bank.categories.forEach(function (c, idx) {
       var n = c.options.length;
@@ -326,6 +337,9 @@
           S.banks.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === c.bankId ? ' selected' : '') + '>' + esc(b.meta.subject_label) + '</option>'; }).join('') +
           '</select><div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="explore" data-id="' + esc(c.bankId) + '">See and edit the wording</button>' +
           '<button class="btn ghost small" data-action="copyBankFor" data-cls="' + esc(code) + '">' + (isDefault ? 'Copy the default set to edit' : 'Make a separate copy') + '</button></div></div>' +
+          (classLead(code) ? '<div><label class="f" for="ld-' + esc(code) + '">What comes first in each comment</label><select id="ld-' + esc(code) + '" data-onchange="setClassLead" data-cls="' + esc(code) + '">' +
+            [['class', 'Effort and class disposition'], ['academic', 'Academic performance']].map(function (o) { return '<option value="' + o[0] + '"' + (classLead(code) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+            '</select><p class="small muted" style="margin:4px 0 0">You can flip it for any one student in step 2 or 3.</p></div>' : '') +
           '<div><label class="f" for="pre-' + esc(code) + '">Preamble for this class</label>' +
           '<textarea id="pre-' + esc(code) + '" data-bindcls="' + esc(code) + '" style="min-height:70px" placeholder="Goes before every comment in this class, for example a sentence or two on what the course covered this term.">' + esc(c.preamble) + '</textarea></div></div>' +
           '<div class="row spread" style="margin-top:8px"><div class="row"><input type="text" class="inline" style="width:160px" id="rename-' + esc(E.slug(code)) + '" placeholder="New name" aria-label="New name for ' + esc(code) + '">' +
@@ -380,6 +394,7 @@
       if (!A || !B) return;
       h += '<div class="cat"><div class="row spread"><strong>Combined wording: ' + esc(A.label) + ' + ' + esc(B.label) + '</strong>' +
         '<button class="btn danger small" data-action="delPair" data-i="' + pi + '">Remove combined wording</button></div>' +
+        (pairUsed(b, pr) ? '' : '<div class="notice">Not used at the moment. These two are in different parts of the comment, so each says its own sentence and they can swap places.</div>') +
         '<p class="small muted">When one choice is ticked in each of these two categories, the sentence below is used instead of their separate wording. Leave a box empty to use the separate wording for that pairing.</p>';
       A.options.forEach(function (a) {
         B.options.forEach(function (o) {
@@ -418,6 +433,9 @@
       (r.length > 15 ? '<li>and ' + (r.length - 15) + ' more words</li>' : '') + '</ul></details>';
   }
 
+  function groupOfId(b, id) { var c = b.categories.filter(function (x) { return x.id === id; })[0]; return c ? E.groupOf(c, b) : 'none'; }
+  // Combined wording across the two parts that swap places is only used where a choice has no wording of its own.
+  function pairUsed(b, pr) { return E.livePairs(b).some(function (x) { return x.cats[0] === pr.cats[0] && x.cats[1] === pr.cats[1]; }); }
   function dropBucket(d) { return d === null || d === undefined ? '' : (d >= 7 ? '9' : d >= 4 ? '6' : '3'); }
   function catEditorHTML(b, c, i) {
     var p = 'categories.' + i + '.';
@@ -434,6 +452,10 @@
       '<option value="first"' + (c.mode === 'first' ? ' selected' : '') + '>Use only the first one in the list</option></select></div>';
     if (c.mode === 'list') h += '<div><label class="f">Sentence starts with</label><input type="text" data-bind="' + p + 'lead" value="' + esc(c.lead) + '" placeholder="[NAME] would benefit from"></div>' +
       '<div><label class="f">Sentence ends with (before the full stop)</label><input type="text" data-bind="' + p + 'tail" value="' + esc(c.tail) + '" placeholder="optional"></div>' + blendSettingHTML(b, c, p);
+    h += '<div><label class="f">Which part of the comment is it?</label><select data-bind="' + p + 'group" data-rerender="1">' +
+      [['class', 'Effort and class disposition'], ['academic', 'Academic performance'], ['none', 'Neither: comes after both']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (E.groupOf(c, b) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></div>';
     h += '<div><label class="f">If the comment is too long</label><select data-bind="' + p + 'drop" data-type="drop">' +
       [['', 'Never remove this'], ['9', 'Remove this first'], ['6', 'Remove this next'], ['3', 'Remove this last']].map(function (o) {
         return '<option value="' + o[0] + '"' + (dropBucket(c.drop) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
@@ -538,10 +560,11 @@
       '<button type="button" class="chip" data-action="flag" data-id="' + esc(st.id) + '" aria-pressed="' + !!st.review + '">Flag to review</button></div></div></div>';
     h += '<div class="dcols"><div><div class="card chipcard"><div class="chipgrid">';
     bank.categories.forEach(function (c) {
-      var picks = st.picks[c.id] || [];
+      var picks = st.picks[c.id] || [], shown = c.options.filter(function (o) { return !o.off || picks.indexOf(o.id) >= 0; });
+      if (!shown.length && c.options.length) return; // every choice is switched off on the Banks page
       h += '<div class="catblock' + (UI.addOwn === c.id ? ' wide' : '') + '"><div class="cat-head"><strong>' + esc(c.label) + '</strong><span class="small muted">' + (c.select === 'one' ? 'choose one' : 'up to ' + c.max) + '</span></div><div class="chips">' +
-        c.options.map(function (o) {
-          return '<button type="button" class="chip" data-action="pick" data-cat="' + esc(c.id) + '" data-opt="' + esc(o.id) + '" aria-pressed="' + (picks.indexOf(o.id) >= 0) + '">' + esc(o.label) + '</button>';
+        shown.map(function (o) {
+          return '<button type="button" class="chip" data-action="pick" data-cat="' + esc(c.id) + '" data-opt="' + esc(o.id) + '" aria-pressed="' + (picks.indexOf(o.id) >= 0) + '"' + (o.off ? ' title="Switched off on the Banks page. It stays here while it is ticked."' : '') + '>' + esc(o.label) + '</button>';
         }).join('') + (UI.addOwn === c.id ? '' : '<button type="button" class="chip add" data-action="openOwn" data-ocat="' + esc(c.id) + '" title="Write your own choice for ' + esc(c.label) + '">+ Your own</button>') + '</div>' +
         (UI.addOwn === c.id ? ownFormHTML(c, bank) : '') + '</div>';
     });
@@ -551,7 +574,8 @@
       (gen.comment.length > bank.meta.max_chars ? '<button class="btn small step" data-action="shorten" data-id="' + esc(st.id) + '">Shorten to fit</button>' : '') +
       (st.useEdited ? '<button class="btn ghost small" data-action="regen" data-id="' + esc(st.id) + '">Use generated comment</button>' : '') +
       '<button class="btn ghost small" data-action="copyOne" data-id="' + esc(st.id) + '">Copy</button></div></div>';
-    if (stale) h += '<div class="notice warn" style="margin-top:8px">You edited this comment, and the ticks have changed since. <button class="btn small step" data-action="regen" data-id="' + esc(st.id) + '">Use the new generated comment</button> <button class="btn ghost small" data-action="keepEdit" data-id="' + esc(st.id) + '">Keep my edit</button></div>';
+    h += leadSwitch(st);
+    if (stale) h += '<div class="notice warn" style="margin-top:8px">You edited this comment, and the ticks, order or wording have changed since. <button class="btn small step" data-action="regen" data-id="' + esc(st.id) + '">Use the new generated comment</button> <button class="btn ghost small" data-action="keepEdit" data-id="' + esc(st.id) + '">Keep my edit</button></div>';
     var pre = preambleFor(st);
     if (pre) h += '<div class="small muted" style="margin-top:6px"><b>Preamble</b> (goes before this comment when you copy): ' + esc(pre) + '</div>';
     h += '<textarea data-ta="' + esc(st.id) + '" aria-label="Comment for ' + esc(st.first) + '" placeholder="Tick something above and the comment appears here. You can also type your own.">' + esc(textFor(st)) + '</textarea>' +
@@ -593,7 +617,7 @@
       html += '<div class="ccard' + (st.review ? ' flag' : '') + (has ? '' : ' empty') + '"><div class="row spread"><strong>' + esc(st.first + ' ' + st.last) + '</strong>' +
         '<span class="muted small">' + esc(st.cls + (st.block ? ' · ' + st.block : '')) + '</span></div>' +
         '<textarea data-ta="' + esc(st.id) + '" aria-label="Comment for ' + esc(st.first + ' ' + st.last) + '" placeholder="No comment yet. Go to step 2 to tick traits, or type one here.">' + esc(textFor(st)) + '</textarea>' +
-        '<div id="cnt-' + esc(st.id) + '">' + countHTML(textFor(st), pre, bank) + '</div>' +
+        '<div id="cnt-' + esc(st.id) + '">' + countHTML(textFor(st), pre, bank) + '</div>' + (has && !st.useEdited ? leadSwitch(st) : '') +
         '<div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="copyOne" data-id="' + esc(st.id) + '">Copy</button>' +
         '<button class="btn ghost small" data-action="editTraits" data-id="' + esc(st.id) + '">Edit ticks</button>' +
         '<button class="chip" style="padding:3px 10px" data-action="flag" data-id="' + esc(st.id) + '" aria-pressed="' + !!st.review + '">Flag to review</button></div></div>';
@@ -644,20 +668,24 @@
       (typical > lim ? ' <b style="color:var(--bad)">Over the limit.</b>' : '') +
       (v.errors.length ? ' <b style="color:var(--bad)">' + plural(v.errors.length, 'problem', 'problems') + ' to fix.</b>' : '') +
       (v.warnings.length ? ' ' + plural(v.warnings.length, 'thing', 'things') + ' to check.' : '') + '</span></div>' +
-      '<div class="row"><button class="btn ghost small" data-action="editBank" data-id="' + esc(b.id) + '">Settings and order</button>' +
+      '<div class="row"><button class="btn step small" data-action="freshOpen">Freshen the wording</button><button class="btn ghost small" data-action="editBank" data-id="' + esc(b.id) + '">Settings and order</button>' +
       '<button class="btn ghost small" data-action="downloadBank" data-id="' + esc(b.id) + '">Download</button></div></div>' +
       '<div class="row" style="margin-top:8px"><label class="small" for="x-name">Read it as</label><input id="x-name" type="text" class="inline" style="width:120px" value="' + esc(UI.xName || 'Alex') + '">' +
       ['M', 'F', 'N'].map(function (g) { return '<button type="button" class="chip" data-action="xG" data-g="' + g + '" aria-pressed="' + ((UI.xG || 'F') === g) + '">' + { M: 'he', F: 'she', N: 'they' }[g] + '</button>'; }).join('') +
-      '<input id="x-q" type="search" class="inline" style="width:220px;margin-left:auto" placeholder="Find wording" aria-label="Find wording"></div>' + repeatNoteHTML(b) + '</div>';
+      '<input id="x-q" type="search" class="inline" style="width:220px;margin-left:auto" placeholder="Find wording" aria-label="Find wording"></div>' +
+      '<p class="small muted" style="margin:8px 0 0">Switch a button <b>Off</b> to rest it: it leaves step 2 but keeps its wording for another year. Students who already have it ticked keep it.</p>' + repeatNoteHTML(b) + '</div>' + freshHTML(b);
     b.categories.forEach(function (c, i) {
       var how = (c.select === 'one' ? 'tick one' : 'tick up to ' + c.max) + ', ' + (c.mode === 'list' ? 'joined after "' + c.lead + '"' : c.mode === 'first' ? 'first ticked is used' : 'each its own sentence');
       html += '<section class="xcat"><h3>' + esc(c.label) + ' <span class="small muted">' + esc(how) + '</span></h3>' + (c.mode === 'list' ? '<div class="xlead">' + xLines(b, 'categories.' + i + '.leads', c.leads, 'Other ways to start the sentence for ' + c.label).replace('Other versions (', 'Other ways to start the sentence (') + '</div>' : '') + '<table class="xtable"><thead><tr><th>Button</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
       c.options.forEach(function (o, j) {
         var p = 'categories.' + i + '.options.' + j + '.';
-        html += '<tr data-q="' + esc((o.label + ' ' + o.text).toLowerCase()) + '"><td><input type="text" data-xbind="' + p + 'label" data-bank="' + esc(b.id) + '" value="' + esc(o.label) + '" aria-label="Button label"></td>' +
+        html += '<tr class="' + (o.off ? 'xoff' : '') + '" data-q="' + esc((o.label + ' ' + o.text).toLowerCase()) + '"><td><input type="text" data-xbind="' + p + 'label" data-bank="' + esc(b.id) + '" value="' + esc(o.label) + '" aria-label="Button label">' +
+          '<button type="button" class="chip xon" data-action="xToggle" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + !o.off + '" aria-label="' + esc(o.label) + ': show this button when ticking">' + (o.off ? 'Off' : 'On') + '</button></td>' +
           '<td><textarea data-xbind="' + p + 'text" data-bank="' + esc(b.id) + '" data-ci="' + i + '" data-prev="xp-' + i + '-' + j + '" aria-label="Wording for ' + esc(o.label) + '">' + esc(o.text) + '</textarea>' + xExtras(b, c, o, p) + '</td>' +
           '<td class="xprev" id="xp-' + i + '-' + j + '">' + xRead(c, o.text) + '</td>' +
-          '<td><button class="btn danger small" data-action="xDelOpt" data-i="' + i + '" data-j="' + j + '" aria-label="Delete ' + esc(o.label) + '">Delete</button></td></tr>';
+          '<td class="xacts"><button class="btn ghost small" data-action="xMove" data-i="' + i + '" data-j="' + j + '" data-d="-1"' + (j ? '' : ' disabled') + ' aria-label="Move ' + esc(o.label) + ' up">Up</button>' +
+          '<button class="btn ghost small" data-action="xMove" data-i="' + i + '" data-j="' + j + '" data-d="1"' + (j < c.options.length - 1 ? '' : ' disabled') + ' aria-label="Move ' + esc(o.label) + ' down">Down</button>' +
+          '<button class="btn danger small" data-action="xDelOpt" data-i="' + i + '" data-j="' + j + '" aria-label="Delete ' + esc(o.label) + '">Delete</button></td></tr>';
       });
       Object.keys(c.combos || {}).forEach(function (k) {
         var names = k.split('+').map(function (id) { var o = c.options.filter(function (x) { return x.id === id; })[0]; return o ? o.label : id; });
@@ -670,6 +698,10 @@
     (b.pairs || []).forEach(function (pr, pi) {
       var A = b.categories.filter(function (c) { return c.id === pr.cats[0]; })[0], B = b.categories.filter(function (c) { return c.id === pr.cats[1]; })[0];
       if (!A || !B) return;
+      if (!pairUsed(b, pr)) {
+        html += '<div class="notice">This bank also has combined wording for ' + esc(A.label) + ' + ' + esc(B.label) + '. It is not used now, because the two parts of a comment can swap places and each says its own sentence. It is kept under "Settings and order".</div>';
+        return;
+      }
       html += '<section class="xcat"><h3>' + esc(A.label) + ' + ' + esc(B.label) + ' <span class="small muted">one sentence used instead of both, when one of each is ticked</span></h3><table class="xtable"><thead><tr><th>Pairing</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
       A.options.forEach(function (a) {
         B.options.forEach(function (o) {
@@ -682,6 +714,93 @@
       html += '</tbody></table></section>';
     });
     return html;
+  }
+  // Redraw the Banks page after a button press without losing the reader's place, their search or the keyboard focus
+  function xRedraw(focus) {
+    var y = window.scrollY, q = ($('#x-q') || {}).value;
+    render(); window.scrollTo(0, y);
+    if (q) { $('#x-q').value = q; xFilter(q); }
+    var el = $(focus); if (el && el.disabled) el = el.parentNode.querySelector('button:not([disabled])');
+    if (el) el.focus({ preventScroll: true });
+  }
+  function xFilter(q) {
+    q = q.trim().toLowerCase();
+    [].forEach.call(document.querySelectorAll('.xtable tbody tr'), function (tr) { tr.hidden = !!q && tr.dataset.q.indexOf(q) < 0; });
+  }
+
+  // ── Freshen: new wording for the same buttons, written by a chatbot into a copy of the bank ──
+  function freshSource(b) {
+    b = E.activeBank(b);
+    var live = E.livePairs(b), out = { meta: { subject_label: b.meta.subject_label, skills_phrase: b.meta.skills_phrase, max_chars: b.meta.max_chars }, categories: [] };
+    out.categories = b.categories.filter(function (c) { return c.options.length; }).map(function (c) {
+      var n = { id: c.id, label: c.label, mode: c.mode };
+      ['lead', 'leads', 'tail', 'blend_into', 'blend_join'].forEach(function (k) { if (c[k] && c[k].length) n[k] = c[k]; });
+      var on = function (key) { return key.split('+').every(function (id) { return c.options.some(function (o) { return o.id === id; }); }); };
+      Object.keys(c.combos || {}).filter(on).forEach(function (k) { n.combos = n.combos || {}; n.combos[k] = c.combos[k]; });
+      n.options = c.options.map(function (o) {
+        var x = { id: o.id, label: o.label, text: o.text };
+        if (o.short) x.short = o.short; if (o.alts && o.alts.length) x.alts = o.alts; if (o.blends) x.blends = o.blends;
+        return x;
+      });
+      return n;
+    });
+    if (live.length) out.pairs = live;
+    return out;
+  }
+  function freshPrompt(b, note) {
+    note = String(note || '').trim();
+    return 'I am a teacher. Below is the comment bank I use for school report comments. Please write fresh wording for it, so this year\'s comments do not read like last year\'s.\n\n' +
+      (note ? 'What I want to change this time: ' + note + '\n\n' : '') +
+      'Keep every id, label, mode, key and setting exactly as it is, and do not add, remove or reorder anything. Change only the wording: "text", "short", "alts", "lead", "leads", "tail", "blend_join", and the sentences inside "combos", "blends" and "pairs". ' +
+      'Each new version must mean the same as the old one and suit its label, in the same warm, plain style, but use a different sentence shape and different key words. Do not just swap in synonyms.\n\n' +
+      'How the wording is used:\n' +
+      '- mode "sentences" and "first": each "text" is a full sentence ending in a full stop. mode "list": each "text" is a short phrase with no full stop, and must read correctly after "lead" and after each of "leads".\n' +
+      '- "short" is the "text" cut to its first clause, with no full stop. A phrase from another category is joined on to it with "blend_join", so every "short" + "blend_join" + phrase must read as one correct sentence.\n' +
+      '- "alts" and "leads" are other versions with the same meaning. The tool picks whichever repeats least in each comment.\n' +
+      '- Start every sentence as the old one starts: with [NAME] if it began with [NAME], otherwise not with [NAME].\n' +
+      '- Sentences from different categories sit side by side and can change order, so give each category its own words, and never refer to another sentence ("this", "also", "as well").\n' +
+      '- Keep each sentence about as long as it is now. A whole comment must stay under ' + b.meta.max_chars + ' characters.\n\n' +
+      'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Use the _CAP forms at the start of a sentence. Students may be he, she or they, so never write he, she, his or her. ' +
+      'After [THEY] or [THEY_CAP], use verbs that read correctly for all three: "can", "would", or the past tense, never "are", "have" or a present-tense verb like "needs". Use the past tense or "has been" for how the student has been. No em dashes. US spelling.\n\n' +
+      'Output only the completed JSON in one code block.\n\n' + JSON.stringify(freshSource(b), null, 2);
+  }
+  // Puts the reply's wording into a copy of the bank, matched by id. Buttons, settings and switched-off choices stay as they are.
+  function freshMerge(b, text) {
+    var got = parseReply(text); if (Array.isArray(got)) got = got[0];
+    if (!got || !Array.isArray(got.categories)) return null;
+    var n = JSON.parse(JSON.stringify(b)), changed = 0, missed = 0;
+    var str = function (to, from, k) { if (to[k] && typeof from[k] === 'string' && from[k].trim()) to[k] = from[k].trim(); };
+    var map = function (to, from) { Object.keys(to || {}).forEach(function (k) { if (from) str(to, from, k); }); };
+    var list = function (to, from, k) { if (Array.isArray(from[k]) && from[k].some(function (x) { return typeof x === 'string' && x.trim(); })) to[k] = from[k].filter(function (x) { return typeof x === 'string' && x.trim(); }); };
+    var byId = function (arr, id) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return x && x.id === id; })[0]; };
+    n.categories.forEach(function (c) {
+      var g = byId(got.categories, c.id);
+      if (g) { ['lead', 'tail', 'blend_join'].forEach(function (k) { str(c, g, k); }); list(c, g, 'leads'); map(c.combos, g.combos); }
+      c.options.forEach(function (o) {
+        if (o.off) return;
+        var x = g && byId(g.options, o.id), was = o.text;
+        if (!x) { missed++; return; }
+        str(o, x, 'text'); str(o, x, 'short'); if (o.text !== was) { delete o.alts; changed++; } list(o, x, 'alts'); map(o.blends, x.blends);
+      });
+    });
+    (n.pairs || []).forEach(function (pr) {
+      var g = (Array.isArray(got.pairs) ? got.pairs : []).filter(function (x) { return x && x.cats && String(x.cats) === String(pr.cats); })[0]; if (!g || !g.texts) return;
+      Object.keys(pr.texts).forEach(function (k) { var was = pr.texts[k]; str(pr.texts, g.texts, k); if (pr.texts[k] !== was) { changed++; if (pr.alts) delete pr.alts[k]; if (g.alts && g.alts[k]) { pr.alts = pr.alts || {}; list(pr.alts, g.alts, k); } } });
+    });
+    var names = S.banks.map(function (x) { return x.meta.subject_label; }), base = b.meta.subject_label + ' (fresh ' + new Date().getFullYear() + ')', name = base, i = 2;
+    while (names.indexOf(name) >= 0) name = base + ' ' + i++;
+    n.meta.subject_label = name; n.class_codes = []; delete n.bundledKey; delete n.seedHash;
+    n = E.normaliseBank(n); n.id = uid('b_');
+    return { bank: n, changed: changed, missed: missed };
+  }
+  function freshHTML(b) {
+    if (!UI.fresh) return '';
+    return '<div class="card" id="fresh"><h3>Freshen the wording</h3><p class="muted">A chatbot rewrites the wording behind the buttons that are on. The buttons stay the same, and the new wording goes into a copy, so this bank is not changed. No student names are sent.</p><ol class="steps">' +
+      '<li><label class="f" for="fresh-note" style="margin-top:0">What do you want to change this time? (optional)</label><textarea id="fresh-note" style="min-height:60px" placeholder="For example: more on exam preparation this year, and warmer openings."></textarea></li>' +
+      '<li><b>Copy the prompt and paste it into an AI chatbot.</b><div class="row" style="margin-top:6px"><button type="button" class="btn step small" data-action="freshCopy">Copy the prompt</button></div>' +
+      '<details style="margin-top:6px"><summary class="small">See the prompt</summary><pre class="prompt" id="freshText">' + esc(freshPrompt(b, (S.drafts || {})['fresh-note'])) + '</pre></details></li>' +
+      '<li><b>Paste its whole reply here.</b><textarea id="fresh-reply" style="min-height:80px;margin-top:6px" aria-label="The chatbot\'s reply"></textarea>' +
+      '<div class="row" style="margin-top:6px"><button type="button" class="btn step small" data-action="freshAdd">Add as a new bank</button><button type="button" class="btn ghost small" data-action="freshOpen">Close</button></div></li></ol></div>';
   }
   function xRefreshAll() {
     var b = exploreBank(); if (!b) return;
@@ -765,11 +884,16 @@
       (autoUsed ? ' They are in a class called ' + up(autoName) + ', because the Class box was empty. Rename it under "Your classes".' : '') };
   }
 
-  function importBanks(text) {
-    var parsed, t = String(text || '').replace(/```[a-zA-Z]*/g, '').trim();
+  // The JSON in a chatbot's reply, with or without code fences and chat around it; null if there is none.
+  function parseReply(text) {
+    var t = String(text || '').replace(/```[a-zA-Z]*/g, '').trim();
     var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
     if (a >= 0 && z > a) t = t.slice(a, z + 1);
-    try { parsed = JSON.parse(t); } catch (e) { UI.msg = { t: 'bad', m: 'That does not look like the chatbot\'s reply. Copy its whole reply: the part that matters starts with [ or {.' }; return; }
+    try { return JSON.parse(t); } catch (e) { return null; }
+  }
+  function importBanks(text) {
+    var parsed = parseReply(text);
+    if (!parsed) { UI.msg = { t: 'bad', m: 'That does not look like the chatbot\'s reply. Copy its whole reply: the part that matters starts with [ or {.' }; return; }
     var arr = Array.isArray(parsed) ? parsed : [parsed], names = [], converted = 0, skipped = 0, used = [];
     arr.forEach(function (entry) {
       var src = entry;
@@ -825,7 +949,7 @@
   function builderFrom(bank) {
     return { cls: '', target: 500, cats: (bank ? bank.categories : []).filter(function (c) { return !c.custom; }).map(function (c) {
       return { id: c.id, label: c.label, select: c.select, max: c.max, mode: c.mode, drop: c.drop, lead: c.lead || '', tail: c.tail || '', on: true, custom: false,
-        types: c.options.map(function (o) { return { id: o.id, label: o.label, on: true, custom: false }; }) };
+        types: c.options.filter(function (o) { return !o.off; }).map(function (o) { return { id: o.id, label: o.label, on: true, custom: false }; }) };
     }) };
   }
   function builder() { if (!S.builder || !S.builder.cats) S.builder = builderFrom(defaultBank()); return ensureSkillCats(S.builder); }
@@ -841,7 +965,7 @@
       var types = c.types.filter(function (t) { return t.on; });
       var o = { id: c.id, label: c.label, select: c.select };
       if (c.select === 'many') o.max = Math.min(c.max || 3, types.length);
-      o.mode = c.mode; o.drop = c.drop;
+      o.mode = c.mode; o.drop = c.drop; o.group = E.groupOf(c, { categories: chosen });
       if (c.mode === 'list') {
         o.lead = c.lead || '[NAME] would benefit from'; if (c.tail) o.tail = c.tail;
         if (opener && c.id === 'strengths') { o.blend_into = opener.id; o.blend_join = 'and has shown'; }
@@ -858,13 +982,12 @@
     });
     var cls = up(B.cls || B.subject || '');
     var bank = { class_codes: cls ? [cls] : [], meta: { version: '3', subject_label: '', skills_phrase: '', max_chars: target }, categories: cats };
-    var ids = cats.map(function (c) { return c.id; });
-    if (ids.indexOf('understanding') >= 0 && ids.indexOf('effort') >= 0) bank.pairs = [{ cats: ['understanding', 'effort'], texts: {}, alts: {} }];
     return bank;
   }
   function builderPrompt() {
     var B = builder(), sk = builderSkeleton(), target = sk.meta.max_chars;
     var firstMany = sk.categories.filter(function (c) { return c.combos; }).map(function (c) { return '"' + c.label + '"'; });
+    var opener = sk.categories.filter(function (c) { return c.mode === 'first'; })[0];
     var skillCats = sk.categories.filter(function (c) { return c.id === 'skill_strengths' || c.id === 'skill_develop'; });
     var joined = sk.categories.filter(function (c) { return c.blend_into; })[0];
     var opening = joined && sk.categories.filter(function (c) { return c.id === joined.blend_into; })[0];
@@ -887,7 +1010,8 @@
       '- mode "first": only one option is used, so each is a full sentence.\n' +
       skillNote +
       (firstMany.length ? '- For ' + firstMany.join(', ') + ', also fill "combos": one sentence for each pair of options ticked together, keyed by the two ids in alphabetical order joined with + (for example "group+quiet").\n' : '') +
-      (sk.pairs ? '- Fill "pairs": one sentence for every combination of an Understanding option and an Effort option, keyed "understandingId+effortId" (for example "strong+consistent"). It is used instead of the two separate sentences. In "alts" under "pairs", use the same keys, each with a list of one other version of that sentence.\n' : '') +
+      '- Order: a comment has two parts, effort and class disposition ("group": "class") and academic performance ("group": "academic"). Either part can come first, so no sentence may refer to another one ("this", "also", "as well"). ' +
+        (opener ? 'Start every sentence in "' + opener.label + '" with "[NAME] has" or "[NAME] was". ' : '') + 'In the academic part, start with [THEIR_CAP] or [THEY_CAP], not [NAME].\n' +
       (joined ? '- "short" in "' + opening.label + '": the same idea as "text" cut to its first clause, with no full stop, for example "[NAME] has been quiet and focused". The tool joins a choice from "' + joined.label + '" on to it with "blend_join", giving "[NAME] has been quiet and focused, and has shown careful thinking." ' +
         'Reword "blend_join" if needed so every "short" + "blend_join" + "' + joined.label + '" phrase reads as one correct sentence in the same tense.\n' : '') +
       '- "alts" and "leads": other versions with the same meaning as "text" and "lead", but built from different words and, where you can, starting with a different word. The tool picks whichever version repeats least in each comment. Fill every one. The phrases in a list must read correctly after its "lead" and after each of its "leads".\n' +
@@ -1170,8 +1294,32 @@
     explore: function (t) { UI.exploreBank = t.dataset.id; go('banks'); },
     xG: function (t) { UI.xG = t.dataset.g; [].forEach.call(document.querySelectorAll('[data-action=xG]'), function (b) { b.setAttribute('aria-pressed', b.dataset.g === UI.xG); }); xRefreshAll(); },
     xAddOpt: function (t) { exploreBank().categories[+t.dataset.i].options.push({ id: uid('o_'), label: 'New choice', text: '' }); save(); render(); },
+    xToggle: function (t) {
+      var o = exploreBank().categories[+t.dataset.i].options[+t.dataset.j];
+      if (o.off) delete o.off; else o.off = true;
+      save(); xRedraw('[data-action=xToggle][data-i="' + t.dataset.i + '"][data-j="' + t.dataset.j + '"]');
+    },
+    xMove: function (t) {
+      var os = exploreBank().categories[+t.dataset.i].options, i = +t.dataset.j, j = i + (+t.dataset.d);
+      if (j < 0 || j >= os.length) return; var x = os[i]; os[i] = os[j]; os[j] = x;
+      save(); xRedraw('[data-action=xMove][data-i="' + t.dataset.i + '"][data-j="' + j + '"][data-d="' + t.dataset.d + '"]');
+    },
+    freshOpen: function () { UI.fresh = !UI.fresh; render(); },
+    freshCopy: function (t) {
+      copyText(freshPrompt(exploreBank(), ($('#fresh-note') || {}).value)).then(function () { flash(t, 'Copied'); }, function () { flash(t, 'Could not copy: open "See the prompt" and copy it from there'); });
+    },
+    freshAdd: function () {
+      var b = exploreBank(), r = freshMerge(b, $('#fresh-reply').value);
+      if (!r) { UI.msg = { t: 'bad', m: 'That does not look like the chatbot\'s reply. Copy its whole reply: the part that matters starts with {.' }; render(); window.scrollTo(0, 0); return; }
+      if (!r.changed) { UI.msg = { t: 'bad', m: 'I could not match that reply to this bank, so nothing was added. Check that it came from this bank\'s prompt.' }; render(); window.scrollTo(0, 0); return; }
+      S.banks.push(r.bank); UI.exploreBank = r.bank.id; UI.fresh = false; dropDraft('fresh-reply', 'fresh-note');
+      UI.msg = { t: r.missed ? 'warn' : 'ok', m: 'Added "' + r.bank.meta.subject_label + '" beside the old one, with the same buttons. ' + (r.missed ? plural(r.missed, 'button was', 'buttons were') + ' missing from the reply and kept the old wording. ' : '') + 'Read it through below, then choose it for a class in step 1. Ticks carry over.' };
+      save(); render(); window.scrollTo(0, 0);
+    },
     xDelOpt: function (t) {
-      if (!confirmClick(t, 'xdel' + t.dataset.i + '_' + t.dataset.j)) return;
+      var b = exploreBank(), cat = b.categories[+t.dataset.i], o = cat.options[+t.dataset.j];
+      var n = S.students.filter(function (s) { return bankFor(s.cls) === b && (s.picks[cat.id] || []).indexOf(o.id) >= 0; }).length;
+      if (!confirmClick(t, 'xdel' + t.dataset.i + '_' + t.dataset.j)) { if (n) t.textContent = 'Ticked for ' + plural(n, 'student', 'students') + ', whose comments would lose it. Click again to delete, or switch it off instead'; return; }
       exploreBank().categories[+t.dataset.i].options.splice(+t.dataset.j, 1); save(); render();
     },
     makeBankFor: function (t) {
@@ -1324,12 +1472,18 @@
       togglePick(st, t.dataset.cat, t.dataset.opt); save(); renderList(); renderDetail();
     },
     setGender: function (t) { var st = studentById(S.selected); if (!st) return; st.gender = t.dataset.g; save(); renderDetail(); },
+    setLead: function (t) {
+      var st = studentById(t.dataset.id); if (!st) return;
+      if (t.dataset.lead === classLead(st.cls)) delete st.lead; else st.lead = t.dataset.lead; // matching the class means following it
+      save();
+      if (S.step === 'students') renderDetail(); else { var y = window.scrollY; render(); window.scrollTo(0, y); }
+    },
     flag: function (t) {
       var st = studentById(t.dataset.id); if (!st) return; st.review = !st.review; save();
       if (S.step === 'students') { renderList(); renderDetail(); } else render();
     },
     shorten: function (t) {
-      var st = studentById(t.dataset.id), gen = genFor(st), r = E.generate(st, classBank(st.cls), { trim: true });
+      var st = studentById(t.dataset.id), gen = genFor(st), r = genFor(st, { trim: true });
       st.edited = r.comment; st.editedFrom = gen.comment; st.useEdited = true; save(); renderList(); renderDetail();
       UI.msg = null;
       var d = $('#detail'); if (d && r.dropped.length) d.insertAdjacentHTML('afterbegin', '<div class="notice warn">Shortened by removing: ' + esc(r.dropped.join('; ')) + '.</div>');
@@ -1354,6 +1508,8 @@
       var b = bankById(UI.editBank), a = $('#pairA').value, c = $('#pairB').value;
       if (a === c) { UI.msg = { t: 'warn', m: 'Pick two different categories.' }; render(); return; }
       if ((b.pairs || []).some(function (p) { return p.cats[0] === a && p.cats[1] === c; })) { UI.msg = { t: 'warn', m: 'That pairing already has a section above.' }; render(); return; }
+      var ga = groupOfId(b, a), gc = groupOfId(b, c);
+      if (ga !== gc && ga !== 'none' && gc !== 'none') { UI.msg = { t: 'warn', m: 'Those two are in different parts of the comment, which can swap places, so they cannot share a sentence.' }; render(); return; }
       b.pairs = b.pairs || []; b.pairs.push({ cats: [a, c], texts: {} }); save(); render();
     },
     delPair: function (t) {
@@ -1379,6 +1535,11 @@
 
   var changes = {
     setBank: actions.setBank,
+    setClassLead: function (t) {
+      ensureClass(t.dataset.cls).lead = t.value;
+      S.students.forEach(function (s) { if (s.cls === t.dataset.cls && s.lead === t.value) delete s.lead; });
+      save(); render();
+    },
     autoDrive: function (t) { S.autoDrive = t.checked; save(true); if (t.checked && S.dirty) scheduleDriveSync(); },
     bSet: function (t) { var B = builder(); B[t.dataset.k] = t.dataset.k === 'target' ? (Number(t.value) || 500) : (t.dataset.k === 'cls' ? up(t.value) : t.value.trim()); if (t.dataset.k === 'cls') { delete B.subject; var g = guessSkillSet(B.cls); if (g && g !== B.skillSet) { setSkillSet(B, g); save(); render(); return; } } save(); refreshPrompt(); },
     bSkillSet: function (t) { setSkillSet(builder(), t.value); UI.builderOpen = true; save(); render(); },
@@ -1440,7 +1601,7 @@
 
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (isDraftable(t)) { keepDraft(t); return; }
+    if (isDraftable(t)) { keepDraft(t); if (t.id === 'fresh-note' && $('#freshText')) $('#freshText').textContent = freshPrompt(exploreBank(), t.value); return; }
     if (t.dataset.ta) {
       var st = studentById(t.dataset.ta); if (!st) return;
       if (!st.useEdited || st.editedFrom == null) st.editedFrom = genFor(st).comment;
@@ -1454,8 +1615,7 @@
     } else if (t.id === 'x-name') {
       UI.xName = t.value.trim() || 'Alex'; xRefreshAll();
     } else if (t.id === 'x-q') {
-      var q = t.value.trim().toLowerCase();
-      [].forEach.call(document.querySelectorAll('.xtable tbody tr'), function (tr) { tr.hidden = !!q && tr.dataset.q.indexOf(q) < 0; });
+      xFilter(t.value);
     } else if (t.dataset.bindcls) {
       ensureClass(t.dataset.bindcls).preamble = t.value; save();
       S.students.forEach(function (x) { if (x.cls === t.dataset.bindcls) updateCounts(x.id); });

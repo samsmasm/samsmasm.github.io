@@ -120,7 +120,7 @@ assert.equal(v2c, 'Zed is quiet, with careful analytical thinking. His work show
 const say = (picks, o) => E.generate({ first: 'Tom', gender: 'M', picks }, live0, o).comment;
 assert.equal(say({ approach: ['quiet'] }), 'Tom has been quiet and focused, thinking things through before sharing a view.');
 assert.equal(say({ approach: ['quiet'], strengths: ['curious'] }), 'Tom has been quiet and focused, and has shown a habit of asking good questions.');
-assert.match(say({ approach: ['quiet', 'group'], strengths: ['curious'] }), /working quietly alone, and has shown a habit of asking good questions\.$/);
+assert.match(say({ approach: ['quiet', 'group'], strengths: ['curious'] }), /concentrating alone, and has shown a habit of asking good questions\.$/);
 assert.equal(say({ strengths: ['curious'] }), 'His work shows a habit of asking good questions.'); // no opening to join
 const three = say({ approach: ['social'], strengths: ['analytical', 'bold', 'curious'] });
 for (const w of ['well-reasoned', 'take risks', 'good questions']) assert.equal(three.split(w).length, 2, w + ' should appear once: ' + three);
@@ -153,5 +153,49 @@ for (const a of ap) for (const u of un) for (const e of ef) for (const q of stg)
 assert.ok(rough / made < 0.02, 'comments with two or more repeated words: ' + rough + ' of ' + made);
 assert.ok(startsSame / made < 0.02, 'neighbouring sentences starting the same: ' + startsSame + ' of ' + made);
 assert.ok(E.repeatReport(live0).length < 6, 'default bank repeats: ' + JSON.stringify(E.repeatReport(live0)));
+
+// ── two groups that swap places ─────────────────────────────────────────────
+const lead = (first, gender, picks, l, b = live0) => E.generate({ first, gender, picks }, b, { lead: l }).comment;
+const full1 = { approach: ['quiet'], understanding: ['secure'], effort: ['consistent'], strengths: ['curious'], steps: ['read'] };
+assert.equal(E.naturalLead(live0), 'class');
+assert.equal(lead('Maya', 'F', full1, 'class'), lead('Maya', 'F', full1), 'the bank order is the default');
+assert.match(lead('Maya', 'F', full1, 'class'), /^Maya has been quiet and focused, and has shown .*effort.* Her understanding has been mostly secure.* (benefit from|focus for Maya is|build on this by) reading/);
+assert.match(lead('Maya', 'F', full1, 'academic'), /^Maya's understanding has been mostly secure.* In class, she has been quiet and focused, and has shown .*effort.* reading more widely beyond the course\.$/);
+// only the ticked parts matter: with nothing academic ticked, there is nothing to swap
+assert.equal(lead('Maya', 'F', { approach: ['quiet'], steps: ['read'] }, 'academic'), lead('Maya', 'F', { approach: ['quiet'], steps: ['read'] }, 'class'));
+// "they" gets plural verbs when the opening gives up the name, and a name gets a singular one
+assert.match(lead('Ari', 'N', { ...full1, approach: ['group', 'quiet'] }, 'academic'), /In class, they have been comfortable .* and have shown a habit/);
+const odd = JSON.parse(JSON.stringify(live0)); const opt = (b, c, o) => b.categories.find(x => x.id === c).options.find(x => x.id === o);
+Object.assign(opt(odd, 'approach', 'quiet'), { text: '[NAME] is calm and contributes well.', short: '' });
+Object.assign(opt(odd, 'understanding', 'secure'), { text: '[THEY_CAP] have a secure grasp of what [THEY] have studied.', alts: [] });
+const oddN = lead('Ari', 'N', { approach: ['quiet'], understanding: ['secure'] }, 'academic', odd);
+assert.equal(oddN, 'Ari has a secure grasp of what they have studied. In class, Ari is calm and contributes well.');
+assert.equal(lead('Tom', 'M', { approach: ['quiet'], understanding: ['secure'] }, 'academic', odd), 'Tom has a secure grasp of what he has studied. In class, he is calm and contributes well.');
+// a sentence covering both groups is not used when each has its own wording, and still is when they do not (old banks)
+const two = E.normaliseBank({ categories: [{ id: 'understanding', select: 'one', label: 'Understanding', options: [{ id: 'a', label: 'A', text: 'U.' }] }, { id: 'effort', select: 'one', label: 'Effort', options: [{ id: 'b', label: 'B', text: 'E.' }] }], pairs: [{ cats: ['understanding', 'effort'], texts: { 'a+b': 'Both.' } }] });
+assert.equal(lead('Al', 'N', { understanding: ['a'], effort: ['b'] }, 'class', two), 'E. U.');
+two.categories[0].options[0].text = '';
+assert.equal(lead('Al', 'N', { understanding: ['a'], effort: ['b'] }, 'academic', two), 'Both.');
+// a bank with only one group is left in its own order
+const solo = { ...live0, categories: live0.categories.filter(c => !['understanding', 'progress'].includes(c.id)) };
+assert.equal(E.naturalLead(solo), null); assert.match(lead('Al', 'N', full1, 'academic', solo), /^Al has been/);
+
+// a choice switched off stays in the comment of a student who has it ticked, but leaves the bank checks
+const rested = JSON.parse(JSON.stringify(live0)); opt(rested, 'steps', 'read').off = true;
+assert.equal(lead('Maya', 'F', full1, 'class', rested), lead('Maya', 'F', full1, 'class'));
+assert.ok(!E.activeBank(rested).categories.find(c => c.id === 'steps').options.some(o => o.id === 'read'));
+
+// both orders, every pronoun, every one-choice mix: named opening, next steps after both groups, few repeats, sound grammar
+for (const l of ['class', 'academic']) {
+  let n = 0, twice = 0, same = 0, long = 0;
+  for (const a of ap) for (const u of un) for (const e of ef) for (const q of stg) for (const s of sp) {
+    const g = 'MFN'[n % 3], c = lead('Tom', g, { approach: [a], understanding: [u], effort: [e], strengths: [q], steps: [s], outlook: [ou[n % ou.length]] }, l), sents = c.split(/(?<=\.) /);
+    n++; if (E.repeats(sents, 'Tom').length > 1) twice++; if (c.length > 500) long++;
+    if (sents.some((x, i) => i && x.split(' ')[0] === sents[i - 1].split(' ')[0])) same++;
+    assert.match(c, /^Tom/, c); assert.ok(!/\[|  |\b[Tt]hey (has|is|was)\b|\b(he|she) (have|are|were)\b|Tom (have|are)\b/.test(c), 'bad wording: ' + c);
+    const at = sents.findIndex(x => x.includes(E.applyTokens(opt(live0, 'steps', s).text, 'Tom', E.PRON[g]))); assert.equal(at, sents.length - 2, 'next steps should follow both groups: ' + c);
+  }
+  assert.ok(twice / n < 0.02 && same / n < 0.02 && long === 0, `${l}: repeats ${twice}, same start ${same}, over 500 ${long}, of ${n}`);
+}
 
 console.log('ENGINE OK');
