@@ -233,7 +233,7 @@ Year 1 starts with a "first six months" stage (Year 0); those skills are marked 
 
 ### Measurement
 - Make estimation benchmarks from familiar things (body parts, the walk to school). ✋
-- Measure in mixed units with the right tool (1 m and 23 cm, 2 L and 500 mL). ✋ partly
+- Measure in mixed units with the right tool (1 m and 23 cm, 2 L and 500 mL). ✋ ✓ partly (Rulers, Year 4: Scales in kg and g, reading only; no length or capacity)
 - Temperature in degrees Celsius (a thermometer picture works). ✓ (Rulers, Year 4: Thermometer)
 - Perimeter in mm, cm and m. ✓ (Area: Perimeter)
 - Area of irregular shapes from squares and half squares. ✓ (Area: Odd shapes)

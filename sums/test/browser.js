@@ -413,8 +413,9 @@ const fakeSpeech = () => {
     const tap = (k, v) => $(`#optBlock [data-key="${k}"] [data-v="${v}"]`).click();
     act = 'ruler'; view = 3; goSetup();
     draft.yr = 3; draft.kinds = ['scales']; syncOpts(); want(shown(), 'pencil,scales*,jug', 'Rulers Year 3');
-    tap('yr', 4); want(shown(), 'pencil*,thermo*', 'Scales alone, then Year 4');
-    tap('kinds', 'pencil'); tap('kinds', 'thermo'); want(shown(), 'pencil,thermo*', 'the last one that shows stays on');
+    tap('yr', 4); want(shown(), 'pencil,scales*,thermo', 'Scales alone, then Year 4');
+    draft.yr = 3; draft.kinds = ['jug']; syncOpts(); tap('yr', 4); want(shown(), 'pencil*,scales*,thermo*', 'Jug alone, then Year 4');
+    tap('kinds', 'pencil'); tap('kinds', 'scales'); tap('kinds', 'thermo'); want(shown(), 'pencil,scales,thermo*', 'the last one that shows stays on');
     act = 'pv'; goSetup(); draft.kinds = ['blocks']; draft.max = 999; syncOpts(); tap('max', 999999);
     want(shown(), 'expanded*,more*', 'Blocks alone, then 999,999');
     want($('#warn').textContent + $('#newBtn').disabled + $('#optBlock .fitnote:not([hidden])').textContent, 'falseBlocks only go up to 9,999.', 'no warning, Start on, a note');
@@ -1435,6 +1436,31 @@ const fakeSpeech = () => {
   if (SHOTS) await page.screenshot({ path: SHOTS + '/31-ruler-y2.png' });
   ok(await page.evaluate(() => [labelFor('graph~3|12'), labelFor('shape~2|flat,solid|6'), labelFor('ruler~1|6')].join(' / '))
     === 'Graphs · Year 3 · 12 questions / Shapes · Year 2 · flat, 3D · 6 questions / Rulers · Year 1 · 6 questions', 'record labels for Graphs, Shapes, Rulers');
+  // Scales, Year 4: kilograms and grams, two blanks
+  const sc4 = await page.evaluate(() => {
+    const bad = [], tops = new Set();
+    for (let i = 0; i < 400; i++) {
+      const q = scales4Q(), [kg, g] = q.ans.match(/^(\d) kg (\d{3}) g$/).slice(1).map(Number); tops.add(q.max);
+      if (kg * 1000 + g !== q.v || q.parts.join() !== `${kg},${g}` || kg < 1 || g === 0 || q.v >= q.max || q.v % q.step) bad.push(JSON.stringify(q));
+    }
+    return { bad: bad.slice(0, 3), tops: [...tops].sort().join() };
+  });
+  ok(sc4.bad.length === 0 && sc4.tops === '2000,3000,4000,5000', 'Scales Year 4: past 1 kg, on a mark between two numbers, "2 kg 300 g" ' + sc4.bad.join(' '));
+  for (const n of [6, 12]) {
+    await page.evaluate(n => { hideDone(); act = 'ruler'; buildSheet({ yr: 4, kinds: ['scales'], n }); show('sheet'); }, n);
+    ok(await page.evaluate(() => cards.every(c => {
+      const t = [...c.el.querySelectorAll('svg text')].map(x => x.textContent), [, a] = c.el.querySelector('svg').innerHTML.match(/x1="0" y1="0" x2="([-\d.]+)" y2="([-\d.]+)"/), y = +RegExp.$2;
+      const turn = (Math.atan2(+a, -y) * 180 / Math.PI + 360) % 360; // where the pointer really points
+      return t.join() === [...range(0, c.q.max / 1000), 'kg'].join() && Math.abs(turn / 300 * c.q.max - c.q.v) < c.q.step / 8 && c.el.querySelector('.ans').textContent === 'kgg';
+    })), `Scales Year 4 (${n}): numbered in kg, the pointer at the answer, "__ kg __ g"`);
+    ok((await fits()).length === 0, `Scales Year 4 (${n}) fit with room to write ` + (await fits()).join(' '));
+    const sb = await page.evaluate(() => { // kilograms on the left line, grams on the right one
+      cards.forEach(c => { const f = c.F, L = c.el.querySelectorAll('.qv .ln'), r = c.work.getBoundingClientRect(), at = i => { const b = L[i].getBoundingClientRect(); return (b.right - r.left - c.ax) / f; }; c.strokes = [...numStrokes(c.q.parts[0], at(0) - 0.2, -1.2, 1), ...numStrokes(c.q.parts[1], at(1), -1.2, 0.8)]; });
+      return cards.map(c => [c.q.ans, readAnswer(c)]).filter(([, a]) => !a.ok).map(x => JSON.stringify(x));
+    });
+    ok(sb.length === 0, `Scales Year 4 (${n}): kilograms and grams read and marked right ` + sb.slice(0, 4).join(' '));
+  }
+  ok(await page.evaluate(() => { const k = ACTS.ruler.key({ yr: 4, kinds: ['thermo', 'scales', 'jug'], n: 12 }); return k + ' / ' + labelFor(k); }) === 'ruler~4|scales,thermo|12 / Rulers · Year 4 · scales, thermometer · 12 questions', 'Scales Year 4 record key and label');
   // Thermometer (Rulers, Year 4 only)
   const th = await page.evaluate(() => {
     const bad = []; let thermo = 0;
@@ -2870,9 +2896,10 @@ const fakeSpeech = () => {
       }
     }
     if (Math.min(...Object.values(seen)) < 230 || steps.size !== 3) bad.push('mix ' + JSON.stringify(seen) + [...steps]);
-    for (const yr of [1, 4]) if (range(0, 60).some(() => { const q = rulerQ(yr, ['scales', 'jug']); return q.dial || q.jug; })) bad.push('scales or jug in Year ' + yr);
+    if (range(0, 60).some(() => { const q = rulerQ(1, ['scales', 'jug']); return q.dial || q.jug; })) bad.push('scales or jug in Year 1');
+    if (range(0, 60).some(() => rulerQ(4, ['jug']).jug)) bad.push('jug in Year 4');
     if (!range(0, 60).every(() => rulerQ(2, ['scales']).dial && rulerQ(2, ['jug']).jug)) bad.push('one kind alone');
-    if (range(0, 200).some(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo']).dial) || range(0, 400).filter(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo']).thermo).length < 140) bad.push('Year 4 thermometer share changed');
+    { const four = range(0, 600).map(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo'])), d = four.filter(q => q.dial).length, t = four.filter(q => q.thermo).length; if (Math.min(d, t, 600 - d - t) < 140) bad.push(`Year 4 kinds not shared evenly: ${d} scales, ${t} thermometers`); }
     return bad.slice(0, 4);
   });
   ok(sj.length === 0, 'Rulers Year 2: Scales (0 at the top, pointer on a numbered mark) and Jug (water level on a numbered mark), steps of 2, 5, 10, a third each with Pencil, Year 2 only ' + sj.join(' | '));
@@ -3078,8 +3105,10 @@ const fakeSpeech = () => {
   ok((await fits()).length === 0, 'Which coin? fits ' + (await fits()).join(' '));
   ok(await page.evaluate(() => cards.every(c => [...c.el.querySelectorAll('.tt')].every(t => { const b = t.getBoundingClientRect(), s = t.querySelector('svg').getBoundingClientRect(); return b.width >= 40 && s.width <= b.width + 0.5 && s.height <= b.height + 0.5; }))), 'Which coin?: every coin and note sits inside its tile, tiles big enough to tap');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/52-coin.png' });
+  await page.evaluate(() => { setYear(1); window.__said.length = 0; }); // tiles are only read aloud up to Year 2
   await page.tap('#sheet .card:nth-child(1) .tt[data-i="0"]');
   ok((await said()).slice(-1)[0] === 'this one', 'a tapped coin says "this one", not its value');
+  await page.evaluate(() => setYear(4));
   ok((await writeAllAndMark()).length === 0, 'Which coin?: all marked right');
   await page.evaluate(() => { hideDone(); act = 'ruler'; buildSheet({ yr: 1, kinds: ['longer'], n: 12 }); show('sheet'); });
   ok(await page.evaluate(() => cards.every(c => c.q.kind === 'tap' && c.el.querySelectorAll('.tt .tsw').length === c.q.tiles.length)), 'Rulers Which is longer? sheet: a colour swatch on every tile');
@@ -4322,7 +4351,7 @@ const fakeSpeech = () => {
     for (const [a, c] of [['tf', { yr: 4, n: 12 }], ['cmp', { yr: 4, kinds: ['num', 'sum'], n: 12 }], ['pv', { kinds: ['blocks'], max: 9999, n: 12 }], ['money', { yr: 4, kinds: ['change'], n: 12 }],
       ['graph', { yr: 4, n: 12 }], ['nline', { steps: [25, 50, 1000], n: 12 }], ['muldiv', { yr: 4, ops: ['/'], n: 12 }], ['dec', { yr: 4, kinds: ['pic', 'line', 'addsub', 'ten'], n: 12 }],
       ['frac', { kinds: ['past', 'add'], parts: [2, 3, 4, 5, 6, 8, 10, 12], n: 12 }], ['cmp', { yr: 4, kinds: ['frac'], n: 12 }], ['fof', { yr: 4, kinds: ['part', 'whole'], n: 12 }],
-      ['area', { kinds: ['odd', 'cubes'], max: 12, n: 12 }], ['ruler', { yr: 4, kinds: ['pencil', 'thermo'], n: 12 }], ['ruler', { yr: 2, kinds: ['scales'], n: 12 }], ['ruler', { yr: 2, kinds: ['jug'], n: 12 }],
+      ['area', { kinds: ['odd', 'cubes'], max: 12, n: 12 }], ['ruler', { yr: 4, kinds: ['pencil', 'thermo'], n: 12 }], ['ruler', { yr: 4, kinds: ['scales'], n: 12 }], ['ruler', { yr: 4, kinds: ['scales'], n: 6 }], ['ruler', { yr: 2, kinds: ['scales'], n: 12 }], ['ruler', { yr: 2, kinds: ['jug'], n: 12 }],
       ['units', { yr: 4, n: 12 }], ['angle', { yr: 4, kinds: ['size'], n: 12 }], ['angle', { yr: 4, kinds: ['deg'], n: 12 }],
       ['map', { yr: 4, kinds: ['tap'], n: 6 }], ['map', { yr: 4, kinds: ['where'], n: 6 }], ['shape', { yr: 4, kinds: ['moves'], n: 12 }], ['money', { yr: 4, kinds: ['make'], n: 12 }],
       ['muldiv', { yr: 1, ops: ['*', '/'], n: 12 }], ['graph', { yr: 1, n: 12 }], ['howmany', { kinds: ['groups'], max: 10, n: 12 }],

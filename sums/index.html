@@ -2101,12 +2101,12 @@ function shapeSvg(q) {
 
 // Rulers: Year 1 counts blocks under a pencil, Year 2 a cm ruler from 0,
 // Year 3 a pencil that may not start at 0 (half-cm marks too)
-const RULER_KINDS = { 1: ['pencil', 'longer'], 2: ['pencil', 'scales', 'jug'], 3: ['pencil', 'scales', 'jug'], 4: ['pencil', 'thermo'] };
+const RULER_KINDS = { 1: ['pencil', 'longer'], 2: ['pencil', 'scales', 'jug'], 3: ['pencil', 'scales', 'jug'], 4: ['pencil', 'scales', 'thermo'] };
 function rulerQ(yr, kinds = ['pencil']) {
   // a Kind that doesn't fit the year is ignored: each year picks among its own kinds that are on
   const own = kinds.filter(k => (RULER_KINDS[yr] || ['pencil']).includes(k)), k = pickOne(own.length ? own : ['pencil']);
   if (yr === 4 && k === 'thermo') return thermoQ();
-  if (k === 'scales') return yr === 3 ? scales3Q() : scalesQ();
+  if (k === 'scales') return yr === 4 ? scales4Q() : yr === 3 ? scales3Q() : scalesQ();
   if (k === 'jug') return yr === 3 ? jug3Q() : jugQ();
   // Which is longer? is a Year 1 tap card (pencils, then towers); half the cards when Pencil is on too
   if (yr === 1 && kinds.includes('longer') && (!kinds.includes('pencil') || Math.random() < 0.5)) return longerQ();
@@ -2162,8 +2162,17 @@ function measure3(sets) {
 }
 const scales3Q = () => ({ kind: 'ruler', dial: true, ...measure3(MEASURE3.scales), cap: 'How heavy?', unit: 'kg', say: 'How heavy is it, in kilograms?' });
 const jug3Q = () => ({ kind: 'ruler', jug: true, ...measure3(MEASURE3.jug), cap: 'How much?', unit: 'L', say: 'How much water is in the jug, in litres?' });
+// Year 4: kilograms and grams ("2 kg 300 g", two blanks). The dial is in grams, numbered
+// in kg; [a mark every, top]. Always past 1 kg and between two numbers, so both blanks are needed
+const SCALES4 = [[100, 2000], [100, 3000], [200, 5000], [250, 4000]];
+function scales4Q() {
+  const [step, max] = pickOne(SCALES4); let v;
+  do v = step * rnd(1000 / step + 1, max / step - 1); while (v % 1000 === 0);
+  const kg = Math.floor(v / 1000), g = v % 1000;
+  return { kind: 'ruler', yr: 4, dial: true, num: 1000, step, max, v, unit: 'kg', two: true, u1: 'kg', u2: 'g', parts: [kg, g], cap: 'How heavy?', say: 'How heavy is it, in kilograms and grams?', ans: `${kg} kg ${g} g` };
+}
 // a round dial: 0 at the top, clockwise round 300°, a red pointer; a parcel on the pan.
-// Year 2 numbers every mark (ten steps); Year 3 has q.num and q.max, unnumbered marks shorter
+// Year 2 numbers every mark (ten steps); Years 3 and 4 have q.num and q.max, unnumbered marks shorter (Year 4: the half kilogram in between)
 function scalesSvg(q) {
   const R = 37, max = q.max || q.step * 10, num = q.num || q.step, at = (v, r) => { const a = v / max * 300 * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)].map(z => +z.toFixed(2)); };
   let s = `<rect x="-26" y="-58" width="52" height="5" rx="2" fill="#fff" stroke="${INK}" stroke-width=".8"/><rect x="-3" y="-53" width="6" height="7" fill="#fff" stroke="${INK}" stroke-width=".8"/>`
@@ -2171,9 +2180,9 @@ function scalesSvg(q) {
     + `<rect x="-46" y="-46" width="92" height="92" rx="12" fill="#e6e6e6" stroke="${INK}" stroke-width=".9"/><circle r="${R + 4}" fill="#fff" stroke="${INK}" stroke-width=".8"/>`;
   let nums = ''; // the numbers sit over the pointer with a white edge, so it never hides one
   for (let v = 0; v <= max; v += q.step) {
-    const big = v % num === 0, [x1, y1] = at(v, R + 2), [x2, y2] = at(v, big ? R - 4 : R - 1), [tx, ty] = at(v, R - 12);
+    const big = v % num === 0, [x1, y1] = at(v, R + 2), [x2, y2] = at(v, big ? R - 4 : q.yr === 4 && v % 500 === 0 ? R - 2.5 : R - 1), [tx, ty] = at(v, R - 12);
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="${big ? .9 : .6}"/>`;
-    if (big) nums += svgText(tx, ty, v, 8).replace('<text ', '<text stroke="#fff" stroke-width="2.4" paint-order="stroke" ');
+    if (big) nums += svgText(tx, ty, q.yr === 4 ? v / 1000 : v, 8).replace('<text ', '<text stroke="#fff" stroke-width="2.4" paint-order="stroke" ');
   }
   const [px, py] = at(q.v, R - 1); // the unit goes above the middle: the pointer is never between 0 and the top number
   s += `<line x1="0" y1="0" x2="${px}" y2="${py}" stroke="${BLOCK.red}" stroke-width="2" stroke-linecap="round"/><circle r="3" fill="${INK}"/>` + nums + svgText(0, -13, q.unit || 'g', 8);
@@ -4969,14 +4978,14 @@ const ACTS = {
     name: 'Rulers', ages: [5, 8], setup: 'opts', say: 'How long is the pencil?',
     pic: rulerSvg({ yr: 2, s: 0, e: 9, col: 'red' }),
     options: [
-      { key: 'yr', label: 'Year', values: [[1, '1 · blocks'], [2, '2 · cm, grams, mL'], [3, '3 · cm not from 0, kg, L'], [4, '4 · millimetres, °C']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–3)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']], fits: (k, c) => (RULER_KINDS[c.yr] || []).includes(k) },
+      { key: 'yr', label: 'Year', values: [[1, '1 · blocks'], [2, '2 · cm, grams, mL'], [3, '3 · cm not from 0, kg, L'], [4, '4 · millimetres, kg and g, °C']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–4)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']], fits: (k, c) => (RULER_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['pencil', 'longer', 'scales', 'jug'] : ['pencil', 'scales', 'jug', 'thermo'], n: age === 5 ? 6 : 12 }),
     make: c => rulerQ(c.yr, c.kinds),
     // the Kind only changes the years that have it; Pencil alone keeps the old record key (Years 1 to 3)
     key: c => {
-      if (c.yr === 4) return `ruler~4|${['pencil', 'thermo'].filter(k => c.kinds.includes(k)).join(',')}|${c.n}`;
+      if (c.yr === 4) return `ruler~4|${RULER_KINDS[4].filter(k => c.kinds.includes(k)).join(',')}|${c.n}`;
       if (c.yr === 2 || c.yr === 3) { const k2 = RULER_KINDS[c.yr].filter(k => c.kinds.includes(k)); return k2.length && k2.join() !== 'pencil' ? `ruler~${c.yr}|${k2.join(',')}|${c.n}` : `ruler~${c.yr}|${c.n}`; }
       const k1 = c.yr === 1 ? ['pencil', 'longer'].filter(k => c.kinds.includes(k)) : ['pencil'];
       return k1.join() === 'pencil' || !k1.length ? `ruler~${c.yr}|${c.n}` : `ruler~1|${k1.join(',')}|${c.n}`;
@@ -5743,6 +5752,12 @@ function qMarkup(q) {
     const [, pw, ph] = pic.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
     const capLen = q.capLen || q.cap.length, capLines = q.cap.split('<br>').length; // a long question takes two lines
     const ans = `<div class="ans"><span class="ln w"></span>${q.unit ? `<span class="u">${q.unit}</span>` : ''}</div>`;
+    // Year 4 scales: "__ kg __ g" is too wide to go beside the dial
+    if (q.two) return {
+      cls: 'pic2', anchor: '.sep',
+      html: `<div class="cap">${q.cap}</div>${pic}<div class="ans"><span class="ln"></span><span class="sep">${q.u1}</span><span class="ln w"></span><span class="u">${q.u2}</span></div>`, // grams have three digits
+      vars: { '--h': ph + 1.1 + 3.3, '--c': Math.max(pw, 7) + 1.2 },
+    };
     // the upright thermometer and the jug are tall and thin, the scales' dial tall too: the answer goes beside, so the picture can be bigger
     if (q.thermo || q.jug || q.dial) return { cls: 'pic2', anchor: '.ln', html: `<div class="cap">${q.cap}</div><div class="side">${pic}${ans}</div>`, vars: { '--h': ph + 1.1 + 0.4, '--c': pw + 0.7 + 3.6 + 1.2 } };
     return {
@@ -6261,7 +6276,7 @@ function readAnswer(c) {
     const ok = a.text !== '' && (b.text !== '' ? +b.text === c.q.parts[1] : c.q.rem && c.q.parts[1] === 0) && +a.text === c.q.parts[0];
     const A = a.text || '?', B = b.text || '?';
     if (c.q.rem) return { text: b.text ? `${A} r ${B}` : A, ok, backwards: bw };
-    const text = c.q.kind === 'clock' ? `${A}:${b.text ? B.padStart(2, '0') : B}` : c.q.kind === 'unit' ? `${A} ${c.q.u1} ${B} ${c.q.u2}` : `$${A} and ${B}c`;
+    const text = c.q.kind === 'clock' ? `${A}:${b.text ? B.padStart(2, '0') : B}` : c.q.u1 ? `${A} ${c.q.u1} ${B} ${c.q.u2}` : `$${A} and ${B}c`;
     return { text, ok, backwards: bw };
   }
   if (c.q.kind === 'frac') {
