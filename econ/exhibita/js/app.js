@@ -225,6 +225,7 @@
       '<p class="meta time">' + esc(k.time) + ". Go deeper is optional.</p>" +
       '<section class="panel info know" id="know"><h2>Know this</h2><p class="story">' + esc(k.story) + "</p>" +
         '<ol class="claims">' + k.claims.map(function (c) { return "<li>" + claimHtml(c) + "</li>"; }).join("") + "</ol>" +
+        '<button type="button" class="btn ghost unhide" data-action="recall-stop">Show the figures again</button>' +
         '<p class="best"><strong>Best for:</strong> ' + best.map(function (id) { return '<a href="#topic-' + esc(id) + '">' + esc(topicById[id].name) + "</a>"; }).join("; ") + "</p>" +
         '<p class="meta">Figures are rounded for learning. The exact ones and their sources are under "All the data".</p></section>' +
       '<section class="panel reflect"><h2>Check yourself</h2><div id="recall" tabindex="-1">' + checkIntro(e) + "</div></section>" +
@@ -265,7 +266,8 @@
       html = '<p class="meta">Figure ' + (rc.i + 1) + " of " + cs.length + '. Say it or write it down before you look.</p><p class="q">' + claimHtml(cs[rc.i], !rc.shown) + "</p>" +
         '<div class="btn-row">' + (rc.shown
           ? '<button type="button" class="btn" data-action="recall-mark" data-v="1">I had it</button><button type="button" class="btn ghost" data-action="recall-mark" data-v="0">Not quite</button>'
-          : '<button type="button" class="btn" data-action="recall-show">Show the answer</button>') + "</div>";
+          : '<button type="button" class="btn" data-action="recall-show">Show the answer</button>') + "</div>" +
+        '<p><button type="button" class="linklike" data-action="recall-stop">Stop and show the figures again</button></p>';
     }
     box.innerHTML = html;
     box.focus({ preventScroll: true });
@@ -422,6 +424,12 @@
     } else if (a === "recall") {
       rc = { id: el.dataset.id, i: 0, shown: false, got: [] };
       maskKnow(exById[rc.id], true); drawRecall();
+    } else if (a === "recall-stop") {
+      var box = document.getElementById("recall");
+      maskKnow(exById[rc.id], false);
+      box.innerHTML = checkIntro(exById[rc.id]);
+      box.focus({ preventScroll: true });
+      rc = null;
     } else if (a === "recall-show") {
       rc.shown = true; drawRecall();
     } else if (a === "recall-mark") {
