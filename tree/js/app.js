@@ -96,6 +96,9 @@ function aiView(p) {
         `<tr><td class="d">${esc(f.date)}</td><td>${esc(f.text)}<div class="aisrc"><span title="${esc(m.confidence[f.confidence])}">${esc(f.confidence)}</span> · ${srcLinks(f.sources)} · <span class="mono">${esc(f.id)}</span></div></td></tr>`).join('')}</table>`).join('')}
       ${r.differences.length ? `<h3>Where this differs from the family's records</h3><table class="ledger">${r.differences.map(d =>
         `<tr><td class="d">${esc(d.field)}</td><td><span class="k">Family record</span> ${esc(d.tree)}<br><span class="k">AI found</span> ${esc(d.found)}<div class="aisrc">${srcLinks(d.sources)} · <span class="mono">${esc(d.id)}</span></div></td></tr>`).join('')}</table>` : ''}
+      ${(r.documents || []).length ? `<h3>Documents found</h3>${r.documents.map(d => `<div class="aidoc"><p>${esc(d.title)} <span class="aisrc">· ${srcLinks([d.source])}${d.note ? ` · ${esc(d.note)}` : ''}</span></p>
+        ${d.pages.length ? `<div class="gallery">${d.pages.map(g => `<figure><a href="aidocs/${esc(g.file)}" target="_blank"><img loading="lazy" src="aidocs/${esc(g.file)}" alt="${esc(d.title)}: ${esc(g.caption)}"></a><figcaption>${esc(g.caption)}</figcaption></figure>`).join('')}</div>` : ''}</div>`).join('')}
+      <p class="aisrc">Copies are from Archives New Zealand, and the English probate index (Open Government Licence). The links go to the full files. The pages are originals, but the AI chose and described them.</p>` : ''}
       ${r.still_to_find.length ? `<h3>Notes and still to find</h3><ul>${r.still_to_find.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
 }
 function aiPage() {
