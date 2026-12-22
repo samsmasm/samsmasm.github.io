@@ -236,7 +236,7 @@ if (!prompt.includes('"label": "Drawing and explaining diagrams"')) fail('ECON c
 if ((await page.inputValue('#b-skills')) !== 'ib') fail('skill set should follow the ECON class');
 if (/ask me for the skills/i.test(prompt)) fail('prompt should not ask for skills now that they are in the JSON');
 if (!prompt.includes('the options are skills I have already chosen') || !prompt.includes('"[NAME] is now developing"')) fail('prompt should explain the skill categories');
-if (!prompt.includes('"blend_into": "approach"') || !prompt.includes('"short": ""') || !prompt.includes('"alts": {}')) fail('prompt should ask for short openings and other versions');
+if (!prompt.includes('"blend_into": "approach"') || !prompt.includes('"short": ""') || !prompt.includes('"alts": [')) fail('prompt should ask for short openings and other versions');
 if (!prompt.includes('Avoid repeats')) fail('prompt should tell the chatbot to avoid repeats');
 // Pretend to be the chatbot: fill in every text and paste the reply back for ECON
 const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
@@ -269,6 +269,60 @@ await openBuilder();
 await page.fill('#bankpaste', 'Here is your bank:\n```json\n' + JSON.stringify({ meta: { subject_label: 'Pasted Bank' }, categories: [{ label: 'Effort', select: 'one', options: [{ label: 'Good', text: '[NAME] works well.' }] }] }) + '\n```\nLet me know!');
 await page.click('[data-action=addBankPaste]');
 if (!(await page.textContent('#app')).includes('Added: Pasted Bank')) fail('fenced chatbot reply should import');
+
+// Order switch: a class default, flipped for one student, and flipped back
+await page.fill('#defcls', 'SWAP'); await page.fill('#defblock', ''); await page.fill('#paste', 'Maya Lee F\nTim Ray M'); await page.click('[data-action=addStudents]');
+await page.selectOption('#bk-SWAP', { label: 'Default set' });
+await page.click('.mast nav [data-step=students]');
+const tickAll = async (name) => { await page.click(`#list .item >> text=${name}`); for (const c of ['approach', 'effort', 'understanding', 'steps']) await page.locator(`#detail .chip[data-cat=${c}]`).first().click(); };
+const said = () => page.inputValue('#detail textarea');
+await tickAll('Maya'); await tickAll('Tim');
+if (!(await said()).startsWith('Tim has been')) fail('class disposition should lead by default: ' + await said());
+await page.click('#detail [data-action=setLead][data-lead=academic]');
+if (!/^Tim's understanding .* In class, he has been|^Tim's understanding .* He has been/.test(await said())) fail('flipped order: ' + await said());
+await snap('8-flipped');
+await page.click('#list .item >> text=Maya');
+if (!(await said()).startsWith('Maya has been')) fail('flipping Tim should leave Maya alone');
+await page.click('.mast nav [data-step=class]'); await page.selectOption('#ld-SWAP', 'academic');
+await page.click('.mast nav [data-step=students]'); await page.click('#list .item >> text=Maya');
+if (!(await said()).startsWith("Maya's understanding")) fail('class default should apply to Maya');
+await page.click('.mast nav [data-step=comments]');
+const mayaCard = page.locator('.ccard', { hasText: 'Maya Lee' });
+await mayaCard.locator('[data-action=setLead][data-lead=class]').click();
+if (!(await mayaCard.locator('textarea').inputValue()).startsWith('Maya has been')) fail('the switch should work on the comments page');
+await snap('9-comments-switch');
+
+// Banks page: rest a button, reorder, and freshen into a copy that keeps the buttons
+await page.click('.mast nav [data-step=banks]');
+await page.locator('.filters [data-action=explore]', { hasText: /^Default set/ }).first().click();
+const qi = await page.evaluate(() => [...document.querySelectorAll('section.xcat h3')].findIndex(h => h.textContent.startsWith('Next steps')));
+const row = (j) => page.locator(`[data-action=xToggle][data-i="${qi}"][data-j="${j}"]`);
+await row(0).click(); await row(1).click();
+if ((await row(0).textContent()) !== 'Off') fail('button should be off');
+await page.click(`[data-action=xMove][data-i="${qi}"][data-j="2"][data-d="-1"]`);
+if ((await page.inputValue(`[data-xbind="categories.${qi}.options.1.label"]`)) !== 'Ask questions') fail('Up should move a choice');
+await page.click('[data-action=freshOpen]');
+await page.fill('#fresh-note', 'More exam preparation');
+const fp = await page.textContent('#freshText');
+if (!fp.includes('More exam preparation') || fp.includes('"id": "read"') || /Maya|Tim/.test(fp)) fail('freshen prompt: note in, resting buttons and names out');
+await snap('10-banks-freshen');
+const fj = JSON.parse(fp.slice(fp.indexOf('{\n')));
+fj.categories.find(c => c.id === 'approach').options.forEach(o => { o.text = '[NAME] has been a calm start.'; o.short = '[NAME] has been a calm start'; });
+fj.categories.find(c => c.id === 'effort').options.pop();
+await page.fill('#fresh-reply', '```json\n' + JSON.stringify(fj) + '\n```'); await page.click('[data-action=freshAdd]');
+const fmsg = await page.textContent('#app');
+if (!/Added "Default set \(fresh \d{4}\)"/.test(fmsg) || !fmsg.includes('1 button was missing')) fail('freshen message');
+if ((await row(0).textContent()) !== 'Off') fail('a rested button should stay off in the fresh copy');
+await page.locator('.filters [data-action=explore]', { hasText: /^Default set \(SWAP|^Default set$/ }).first().click();
+if ((await page.inputValue('[data-xbind="categories.0.options.0.text"]')).includes('calm start')) fail('the old bank must not change');
+await page.click('.mast nav [data-step=students]'); await page.click('#list .item >> text=Maya');
+if (!(await page.locator('#detail .chip[data-cat=steps]', { hasText: 'Read widely' }).count())) fail('a rested button stays for a student who has it ticked');
+if (await page.locator('#detail .chip[data-cat=steps]', { hasText: 'Prepare for class' }).count()) fail('a rested button should leave step 2');
+await page.click('.mast nav [data-step=banks]');
+await page.locator('.filters [data-action=explore]', { hasText: /^Default set \(SWAP|^Default set$/ }).first().click();
+await row(0).click(); await page.click(`[data-action=xToggle][data-i="${qi}"][data-j="2"]`);
+await page.click('.mast nav [data-step=class]');
+await page.click('[data-action=removeClass][data-cls=SWAP]'); await page.click('[data-action=removeClass][data-cls=SWAP]');
 
 // Made-up students: 60 in 6 classes
 await page.click('[data-action=fillRandom]');

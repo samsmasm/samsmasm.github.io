@@ -4,7 +4,7 @@
 const Store = (() => {
   // Where image and transcript files live. Change these two lines to move them (e.g. to a bucket).
   const MEDIA = { pics: 'webpics/', text: 'webtext/' };
-  let D = null, byName = [], ATT = {};
+  let D = null, byName = [], ATT = {}, AI = null;
   const EV = { BIRT:'Born', DEAT:'Died', BURI:'Buried', CHR:'Christened', BAPM:'Baptised', MARR:'Married', DIV:'Divorced',
     ENGA:'Engaged', RESI:'Residence', OCCU:'Occupation', EMIG:'Emigrated', IMMI:'Immigrated', NATU:'Naturalised', CENS:'Census',
     PROB:'Probate', WILL:'Will', CREM:'Cremated', EVEN:'Event', EDUC:'Education', RELI:'Religion', TITL:'Title', NATI:'Nationality', ADOP:'Adopted' };
@@ -22,8 +22,15 @@ const Store = (() => {
       const a = await (await fetch('data/attachments.json')).json();
       for (const it of a) for (const q of it.p) (ATT[q[0]] = ATT[q[0]] || []).push({ kind: it.k, file: it.f, title: it.t, role: q[1], conf: q[2], note: q[3] });
     } catch (_) { ATT = {}; }
+    // AI-generated research lives in its own file and is never merged into D, which holds only the family's own records.
+    try { AI = await (await fetch('data/ai_research.json')).json(); } catch (_) { AI = null; }
     return D;
   }
+  const ai = id => (AI && AI.people[id]) || null;
+  const aiMeta = () => AI && AI.meta;
+  const aiPeople = () => AI ? Object.keys(AI.people).map(person).filter(p => p && !p.private) : [];
+  const aiTopics = id => ((AI && AI.topics) || []).filter(t => !id || t.people.includes(id));   // subject pages, all or for one person
+  const transcriptBy = file => (AI && AI.transcripts[file]) || null;   // 'ai', 'ocr' or null
   const attachments = id => ATT[id] || [];
   const mediaUrl = a => (a.kind === 'pic' ? MEDIA.pics : MEDIA.text) + encodeURIComponent(a.file);
   const person = id => D.people[id] || null;
@@ -75,5 +82,5 @@ const Store = (() => {
   // clean place hierarchy from the export: { name, parent, precision, lat, lng, approx }
   const placeInfo = n => (D.places || {})[n] || null;
   function placeChain(n) { const out = []; let i; while (n && (i = placeInfo(n))) { out.unshift([n, i]); n = i.parent; } return out; }
-  return { load, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
+  return { load, ai, aiMeta, aiPeople, aiTopics, transcriptBy, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
 })();

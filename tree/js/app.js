@@ -65,7 +65,9 @@ function personView(key) {
   return `<div class="card ${p.sex === 'F' ? 'rust' : p.sex === 'M' ? 'olive' : 'slate'}">
     <div class="head"><span class="k">${esc(ref(p))}</span><span class="k">${p.sex === 'F' ? 'Female' : p.sex === 'M' ? 'Male' : 'Sex not recorded'}</span></div>
     <div class="body"><h1 class="person-name">${esc(S.name(p))}</h1><div class="dates">${esc(S.span(p))}</div>
-      <table class="ledger" style="margin-top:10px">${fact('Born', b)}${married}${fact('Died', d)}${fact('Buried', bu)}</table></div></div>
+      <table class="ledger" style="margin-top:10px">${fact('Born', b)}${married}${fact('Died', d)}${fact('Buried', bu)}</table>
+      ${S.ai(p.id) ? '<p class="aijump"><a href="#" data-goto="ai-research">AI research on this person ↓</a></p>' : ''}
+      ${S.aiTopics(p.id).map(t => `<p class="aijump"><a href="#/ai/${esc(t.slug)}">AI research: ${esc(t.title)} →</a></p>`).join('')}</div></div>
     <div class="section"><h2>Parents</h2><div class="cols">${mini(par.father, 'Father')}${mini(par.mother, 'Mother')}</div>
       <p style="margin-top:10px"><a href="#/chart/${esc(key)}">Family chart →</a></p></div>
     ${sibs.length ? `<div class="section"><h2>Siblings</h2><div class="cols">${sibs.map(s => mini(s)).join('')}</div></div>` : ''}
@@ -77,7 +79,56 @@ function personView(key) {
     ${p.notes.length ? `<div class="section"><h2>Notes</h2>${p.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}</div>` : ''}
     ${Records.forPerson(p)}
     ${attView(p)}
-    ${p.media.length ? `<div class="section"><h2>Attached documents</h2>${p.media.map(m => `<details class="att"><summary>${esc(m.file)}</summary><div class="inner">${m.note ? esc(m.note) : '<span class="empty">No transcription yet. Image display comes in a later stage.</span>'}</div></details>`).join('')}</div>` : ''}`;
+    ${p.media.length ? `<div class="section"><h2>Attached documents</h2>${p.media.map(m => `<details class="att"><summary>${esc(m.file)}</summary><div class="inner">${m.note ? esc(m.note) : '<span class="empty">No transcription yet. Image display comes in a later stage.</span>'}</div></details>`).join('')}</div>` : ''}
+    ${aiView(p)}`;
+}
+
+/* ---------- AI research: always last on the page, in its own marked box, never mixed with the family's records ---------- */
+const srcLinks = l => l.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join('; ');
+function aiView(p) {
+  const r = S.ai(p.id), m = S.aiMeta(); if (!r) return '';
+  const topics = [...new Set(r.findings.map(f => f.topic))];
+  return `<div class="ai" id="ai-research">
+    <div class="aihead"><span>AI generated</span><span>Not checked by a person</span></div>
+    <div class="aibody"><h2>AI research</h2>
+      <p class="aiabout">Found and written by ${esc(m.made_by)}, ${esc(m.run)}. It is kept apart from the family's own records above, and may be wrong. <a href="#/ai">What is AI and what isn't →</a></p>
+      <p class="aisum">${esc(r.summary)}</p>
+      ${topics.map(t => `<h3>${esc(t)}</h3><table class="ledger">${r.findings.filter(f => f.topic === t).map(f =>
+        `<tr><td class="d">${esc(f.date)}</td><td>${esc(f.text)}<div class="aisrc"><span title="${esc(m.confidence[f.confidence])}">${esc(f.confidence)}</span> · ${srcLinks(f.sources)} · <span class="mono">${esc(f.id)}</span></div></td></tr>`).join('')}</table>`).join('')}
+      ${r.differences.length ? `<h3>Where this differs from the family's records</h3><table class="ledger">${r.differences.map(d =>
+        `<tr><td class="d">${esc(d.field)}</td><td><span class="k">Family record</span> ${esc(d.tree)}<br><span class="k">AI found</span> ${esc(d.found)}<div class="aisrc">${srcLinks(d.sources)} · <span class="mono">${esc(d.id)}</span></div></td></tr>`).join('')}</table>` : ''}
+      ${(r.documents || []).length ? `<h3>Documents found</h3>${r.documents.map(d => `<div class="aidoc"><p>${esc(d.title)} <span class="aisrc">· ${srcLinks([d.source])}${d.note ? ` · ${esc(d.note)}` : ''}</span></p>
+        ${d.pages.length ? `<div class="gallery">${d.pages.map(g => `<figure><a href="aidocs/${esc(g.file)}" target="_blank"><img loading="lazy" src="aidocs/${esc(g.file)}" alt="${esc(d.title)}: ${esc(g.caption)}"></a><figcaption>${esc(g.caption)}</figcaption></figure>`).join('')}</div>` : ''}</div>`).join('')}
+      <p class="aisrc">Copies are from Archives New Zealand, and the English probate index (Open Government Licence). The links go to the full files. The pages are originals, but the AI chose and described them.</p>` : ''}
+      ${r.still_to_find.length ? `<h3>Notes and still to find</h3><ul>${r.still_to_find.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
+}
+/* A subject page, such as land, that covers several people. Same dashed box as the person pages. */
+function aiTopic(slug) {
+  const t = S.aiTopics().find(x => x.slug === slug), m = S.aiMeta(); if (!t) return notFound();
+  const sure = c => c ? `<span title="${esc(m.confidence[c])}">${esc(c)}</span>` : 'background';
+  return `<div class="ai" style="margin-top:0">
+    <div class="aihead"><span>AI generated</span><span>Not checked by a person</span></div>
+    <div class="aibody"><h2>${esc(t.title)}</h2>
+      <p class="aiabout">Found and written by ${esc(m.made_by)}, ${esc(m.run)}. It is kept apart from the family's own records, and may be wrong. <a href="#/ai">What is AI and what isn't →</a></p>
+      <p class="aisum">${esc(t.summary)}</p>
+      <h3>The holdings</h3><table class="ledger">${t.holdings.map(h => `<tr><td class="d">${esc(h.when)}</td><td><b>${esc(h.land)}</b><br>${esc(h.family)}<br><span class="k">From</span> ${esc(h.whom)}<div class="aisrc">${sure(h.sure)}</div></td></tr>`).join('')}</table>
+      ${t.sections.map(s => `<h3>${esc(s.heading)}</h3>${s.intro ? `<p>${esc(s.intro)}</p>` : ''}<table class="ledger">${s.findings.map(f =>
+        `<tr><td class="d">${esc(f.date)}</td><td>${esc(f.text)}<div class="aisrc">${sure(f.confidence)} · ${srcLinks(f.sources)} · <span class="mono">${esc(f.id)}</span></div></td></tr>`).join('')}</table>`).join('')}
+      <h3>Still to find</h3><ul>${t.still_to_find.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="section"><h2>People</h2><div class="cols">${t.people.map(S.person).filter(p => p && !p.private).map(p => mini(p)).join('')}</div></div>`;
+}
+function aiPage() {
+  const m = S.aiMeta(); if (!m) return notFound();
+  return `<div class="section" style="margin-top:0"><h2>What is AI and what isn't</h2>
+      <table class="ledger">
+      <tr><td class="k">Family's own</td><td>Names, dates, events, relationships and notes in the tree. The photographs, scans and documents.</td></tr>
+      <tr><td class="k">AI</td><td>Anything in a dashed box headed "AI generated". Transcripts marked "AI transcript". The red notes marked "AI note", and the matching of pictures and documents to people.</td></tr>
+      <tr><td class="k">Machine</td><td>Transcripts marked "Machine transcript" were made by text-recognition software. Handwriting often comes out garbled, so trust the picture.</td></tr>
+      <tr><td class="k">Mixed</td><td>Place names were tidied and put on the map with AI help, from the places in the family's records.</td></tr></table></div>
+    <div class="section"><h2>How sure is it?</h2><table class="ledger">${Object.entries(m.confidence).map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+      <p>Where AI research disagrees with the family's records, the records are left alone and the difference is listed.</p></div>
+    ${S.aiTopics().length ? `<div class="section"><h2>Subjects with AI research</h2>${S.aiTopics().map(t => `<p><a href="#/ai/${esc(t.slug)}">${esc(t.title)} →</a></p>`).join('')}</div>` : ''}
+    <div class="section"><h2>People with AI research</h2><div class="cols">${S.aiPeople().map(p => mini(p)).join('')}</div></div>`;
 }
 
 const ROLE = { subject: '', sender: 'Written by', recipient: 'Sent to', mentioned: 'Mentioned', place: 'Place' };
@@ -85,10 +136,11 @@ function attView(p) {
   const L = S.attachments(p.id); if (!L.length) return '';
   const pics = L.filter(a => a.kind === 'pic'), docs = L.filter(a => a.kind === 'text');
   const cap = a => `${ROLE[a.role] || ''}${a.conf === 'low' ? ' (uncertain)' : ''}`.trim();
-  const flag = a => a.note ? `<div class="attnote">${esc(a.note)}</div>` : '';
+  const flag = a => a.note ? `<div class="attnote">AI note: ${esc(a.note)}</div>` : '';
+  const by = a => ({ ai: 'AI transcript', ocr: 'Machine transcript' })[S.transcriptBy(a.file)] || '';
   return `<div class="section"><h2>Pictures and documents</h2>
     ${pics.length ? `<div class="gallery">${pics.map(a => `<figure><a href="${S.mediaUrl(a)}" target="_blank"><img loading="lazy" src="${S.mediaUrl(a)}" alt="${esc(a.title)}"></a><figcaption>${esc(a.title)}${cap(a) ? ` <span class="k">${esc(cap(a))}</span>` : ''}${flag(a)}</figcaption></figure>`).join('')}</div>` : ''}
-    ${docs.map(a => `<details class="att" data-src="${S.mediaUrl(a)}"><summary>${esc(a.title)}${cap(a) ? ` <span class="k">${esc(cap(a))}</span>` : ''}</summary><div class="inner">${flag(a)}<span class="empty">Loading…</span></div></details>`).join('')}</div>`;
+    ${docs.map(a => `<details class="att" data-src="${S.mediaUrl(a)}"><summary>${esc(a.title)}${cap(a) ? ` <span class="k">${esc(cap(a))}</span>` : ''}${by(a) ? ` <span class="by">${by(a)}</span>` : ''}</summary><div class="inner">${flag(a)}<span class="empty">Loading…</span></div></details>`).join('')}</div>`;
 }
 document.addEventListener('toggle', async e => {
   const d = e.target; if (!d.matches || !d.matches('details.att[data-src]') || !d.open || d.dataset.done) return;
@@ -165,6 +217,7 @@ function route() {
   else if (a === 'search') html = searchView(h.slice(7));
   else if (a === 'map') html = TreeMap.view();
   else if (a === 'records') html = Records.view();
+  else if (a === 'ai') html = b ? aiTopic(b) : aiPage();
   else if (a === 'given') html = Records.givenView(b);
   else html = notFound();
   TreeMap.unmount(); TreeChart.unmount();
@@ -177,6 +230,7 @@ function route() {
   document.title = pn ? S.name(pn) + ' · Family tree' : 'Family tree';
   window.scrollTo(0, 0);
   const rec = a === 'records' && b && document.getElementById('rec-' + b); if (rec) rec.scrollIntoView({ block: 'start' });
+  document.querySelectorAll('[data-goto]').forEach(l => l.onclick = e => { e.preventDefault(); const t = document.getElementById(l.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   document.querySelectorAll('[data-jump]').forEach(l => l.onclick = e => { e.preventDefault(); const t = document.querySelector(`[id^="s-${l.dataset.jump}-"]`); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 async function boot() {

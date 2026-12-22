@@ -724,6 +724,37 @@ function countQ(form) {
   }
   return { kind: 'frame', form, dots: n, thing, at, id: `things${n}`, say: `How many ${thing}?`, ans: n };
 }
+// Add and take away, Year 0 (G1b): facts to 5 as things, no signs (number sentences come
+// later). Join: two bags. Take away: a row with the last few faded and crossed out.
+function joinQ(op) {
+  const thing = pickOne(Object.keys(COUNT_THINGS)), n = k => `${k} ${k === 1 && thing !== 'fish' ? thing.slice(0, -1) : thing}`;
+  const w = rnd(2, 5), b = rnd(1, w - 1), a = w - b;
+  return op === '+' ? { kind: 'frame', form: 'join', a, b, thing, id: `${a}+${b}`, say: `${n(a)} and ${b} more. How many altogether?`, ans: w }
+    : { kind: 'frame', form: 'take', a: w, b, thing, id: `${w}-${b}`, say: `${n(w)}. ${b} ${b === 1 ? 'goes' : 'go'} away. How many are left?`, ans: a };
+}
+function joinSvg(q) {
+  const it = (x, y, gone) => `<g class="thing${gone ? ' gone' : ''}" transform="translate(${x} ${y})" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"><g${gone ? ' opacity=".35"' : ''}>${COUNT_THINGS[q.thing]}</g>${gone ? '<path d="M-5 5L5 -5" stroke-width="1.3" stroke-linecap="round"/>' : ''}</g>`;
+  if (q.form === 'take') return `<svg ${emBox([0, 0, q.a * 13 + 2, 16], 0.095)}>${range(0, q.a - 1).map(i => it(7.5 + i * 13, 8, i >= q.a - q.b)).join('')}</svg>`;
+  const bag = (x, k) => `<rect class="bag" x="${x}" y="1" width="${k * 13 + 3}" height="17" rx="4" fill="none" stroke="${INK}" stroke-width=".9"/>${range(0, k - 1).map(i => it(x + 8 + i * 13, 9.5)).join('')}`;
+  return `<svg ${emBox([0, 0, (q.a + q.b) * 13 + 14, 19], 0.085)}>${bag(1, q.a)}${bag(q.a * 13 + 10, q.b)}</svg>`;
+}
+// Number patterns, Year 0 (G1b): the number just after or just before, to 10, in a row of three boxes; she writes in the empty one
+function boxesQ() {
+  const after = Math.random() < 0.5, ans = after ? rnd(3, 10) : rnd(1, 8), terms = after ? [ans - 2, ans - 1, ans] : [ans, ans + 1, ans + 2];
+  return { kind: 'bond', form: 'boxes', terms, hide: after ? 2 : 0, say: after ? `What comes after ${ans - 1}?` : `What comes before ${ans + 1}?`, ans };
+}
+const boxesSvg = q => `<svg ${emBox([-1, -1, 74, 26], 0.1)} fill="none" stroke="currentColor">${q.terms.map((v, i) => `<rect x="${i * 24}" y="0" width="24" height="24" fill="#fff" stroke-width="1.1"${i === q.hide ? ' class="hole"' : ''}/>${
+  i === q.hide ? '' : `<text x="${i * 24 + 12}" y="12" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">${v}</text>`}`).join('')}</svg>`;
+// Number lines, Year 0 (G1b): 0 to 10 or 10 to 20, every number written but one (a dashed box)
+function line0Q() {
+  const start = pickOne([0, 10]), k = rnd(1, 9);
+  return { kind: 'nline', yr: 0, start, k, say: `What number is missing? ${start + k - 1}, what, ${start + k + 1}.`, ans: start + k };
+}
+const line0Svg = q => `<svg ${emBox([0, 0, 122, 26], 0.1)} fill="none" stroke="currentColor"><path d="M6 6H116" stroke-width="1.1"/>${range(0, 10).map(i => {
+  const x = 6 + i * 11;
+  return `<path d="M${x} 2V10" stroke-width="1"/>` + (i === q.k ? `<rect class="gap" x="${x - 5}" y="12.5" width="10" height="11.5" rx="1" stroke-width=".8" stroke-dasharray="2 1.5"/>`
+    : `<text x="${x}" y="18.5" text-anchor="middle" dominant-baseline="central" font-size="${q.start ? 6.7 : 7.6}" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">${q.start + i}</text>`);
+}).join('')}</svg>`;
 // number bond: the whole in the top circle, joined to the two parts below; the
 // hidden one is an empty circle (class "hole") she writes in
 const bondSvg = q => {
@@ -1470,6 +1501,7 @@ function asQ(op, a, b, yr) {
   return { kind: 'col', a, b, op, ans };
 }
 function addSubQ(op, yr) {
+  if (yr === 0) return joinQ(op);
   for (let t = 0; t < 50; t++) {
     let a, b;
     if (yr === 1) { // within 20
@@ -1647,6 +1679,7 @@ function seq6Q() {
   return { kind: 'seq', yr: 6, type: k, terms, hide, ans, neg: ans < 0, say: terms.map((v, i) => i === hide ? 'what' : v < 0 ? `minus ${-v}` : v).join(', ') + '?' };
 }
 function seqQ(yr) {
+  if (yr === 0) return boxesQ();
   if (yr === 6) return seq6Q();
   if (yr === 5) return seq5Q();
   for (let t = 0; t < 60; t++) {
@@ -2085,11 +2118,13 @@ function flatPts(name) {
 }
 // shrink a shape that reaches past 42 from the middle, so it fits its box
 const fitPts = pts => { const r = Math.max(...pts.map(p => Math.hypot(...p))); return r > 42 ? pts.map(([x, y]) => [x * 42 / r, y * 42 / r]) : pts; };
+const shapeKindIn = (k, yr) => k === 'flat' ? true : k === 'solid' ? yr >= 2 && yr <= 5 : k === 'name' ? yr <= 3 || yr === 6 : k === 'moves' ? yr === 4 : yr === 5;
 function shapeQ(yr, kinds) {
   if (yr >= 6) return shape6Q(kinds);
   if (yr === 5) return shape5Q(kinds); // parallel, right angles, prisms, nets (C3c)
   // Moves is Year 4 only (a tap card); below Year 4, or not picked, it is a written card
-  if (yr === 4 && kinds.includes('moves') && (kinds.length === 1 || Math.random() < 1 / kinds.length)) return movesQ();
+  if (yr === 4) kinds = kinds.filter(k => shapeKindIn(k, yr)); // so Moves gets its full share
+  if (yr === 4 && kinds.includes('moves') && Math.random() < 1 / kinds.length) return movesQ();
   // Name is Years 1 to 3 (a tap card), an equal share with the written kinds that are on (3D isn't in Year 1)
   if (yr <= 3 && kinds.includes('name')) {
     const others = kinds.filter(k => k === 'flat' || (k === 'solid' && yr >= 2)).length;
@@ -2133,12 +2168,12 @@ function shapeSvg(q) {
 
 // Rulers: Year 1 counts blocks under a pencil, Year 2 a cm ruler from 0,
 // Year 3 a pencil that may not start at 0 (half-cm marks too)
-const RULER_KINDS = { 1: ['pencil', 'longer'], 2: ['pencil', 'scales', 'jug'], 3: ['pencil', 'scales', 'jug'], 4: ['pencil', 'thermo'] };
+const RULER_KINDS = { 1: ['pencil', 'longer'], 2: ['pencil', 'scales', 'jug'], 3: ['pencil', 'scales', 'jug'], 4: ['pencil', 'scales', 'thermo'] };
 function rulerQ(yr, kinds = ['pencil']) {
   // a Kind that doesn't fit the year is ignored: each year picks among its own kinds that are on
   const own = kinds.filter(k => (RULER_KINDS[yr] || ['pencil']).includes(k)), k = pickOne(own.length ? own : ['pencil']);
   if (yr === 4 && k === 'thermo') return thermoQ();
-  if (k === 'scales') return yr === 3 ? scales3Q() : scalesQ();
+  if (k === 'scales') return yr === 4 ? scales4Q() : yr === 3 ? scales3Q() : scalesQ();
   if (k === 'jug') return yr === 3 ? jug3Q() : jugQ();
   // Which is longer? is a Year 1 tap card (pencils, then towers); half the cards when Pencil is on too
   if (yr === 1 && kinds.includes('longer') && (!kinds.includes('pencil') || Math.random() < 0.5)) return longerQ();
@@ -2194,8 +2229,17 @@ function measure3(sets) {
 }
 const scales3Q = () => ({ kind: 'ruler', dial: true, ...measure3(MEASURE3.scales), cap: 'How heavy?', unit: 'kg', say: 'How heavy is it, in kilograms?' });
 const jug3Q = () => ({ kind: 'ruler', jug: true, ...measure3(MEASURE3.jug), cap: 'How much?', unit: 'L', say: 'How much water is in the jug, in litres?' });
+// Year 4: kilograms and grams ("2 kg 300 g", two blanks). The dial is in grams, numbered
+// in kg; [a mark every, top]. Always past 1 kg and between two numbers, so both blanks are needed
+const SCALES4 = [[100, 2000], [100, 3000], [200, 5000], [250, 4000]];
+function scales4Q() {
+  const [step, max] = pickOne(SCALES4); let v;
+  do v = step * rnd(1000 / step + 1, max / step - 1); while (v % 1000 === 0);
+  const kg = Math.floor(v / 1000), g = v % 1000;
+  return { kind: 'ruler', yr: 4, dial: true, num: 1000, step, max, v, unit: 'kg', two: true, u1: 'kg', u2: 'g', parts: [kg, g], cap: 'How heavy?', say: 'How heavy is it, in kilograms and grams?', ans: `${kg} kg ${g} g` };
+}
 // a round dial: 0 at the top, clockwise round 300°, a red pointer; a parcel on the pan.
-// Year 2 numbers every mark (ten steps); Year 3 has q.num and q.max, unnumbered marks shorter
+// Year 2 numbers every mark (ten steps); Years 3 and 4 have q.num and q.max, unnumbered marks shorter (Year 4: the half kilogram in between)
 function scalesSvg(q) {
   const R = 37, max = q.max || q.step * 10, num = q.num || q.step, at = (v, r) => { const a = v / max * 300 * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)].map(z => +z.toFixed(2)); };
   let s = `<rect x="-26" y="-58" width="52" height="5" rx="2" fill="#fff" stroke="${INK}" stroke-width=".8"/><rect x="-3" y="-53" width="6" height="7" fill="#fff" stroke="${INK}" stroke-width=".8"/>`
@@ -2203,9 +2247,9 @@ function scalesSvg(q) {
     + `<rect x="-46" y="-46" width="92" height="92" rx="12" fill="#e6e6e6" stroke="${INK}" stroke-width=".9"/><circle r="${R + 4}" fill="#fff" stroke="${INK}" stroke-width=".8"/>`;
   let nums = ''; // the numbers sit over the pointer with a white edge, so it never hides one
   for (let v = 0; v <= max; v += q.step) {
-    const big = v % num === 0, [x1, y1] = at(v, R + 2), [x2, y2] = at(v, big ? R - 4 : R - 1), [tx, ty] = at(v, R - 12);
+    const big = v % num === 0, [x1, y1] = at(v, R + 2), [x2, y2] = at(v, big ? R - 4 : q.yr === 4 && v % 500 === 0 ? R - 2.5 : R - 1), [tx, ty] = at(v, R - 12);
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="${big ? .9 : .6}"/>`;
-    if (big) nums += svgText(tx, ty, v, 8).replace('<text ', '<text stroke="#fff" stroke-width="2.4" paint-order="stroke" ');
+    if (big) nums += svgText(tx, ty, q.yr === 4 ? v / 1000 : v, 8).replace('<text ', '<text stroke="#fff" stroke-width="2.4" paint-order="stroke" ');
   }
   const [px, py] = at(q.v, R - 1); // the unit goes above the middle: the pointer is never between 0 and the top number
   s += `<line x1="0" y1="0" x2="${px}" y2="${py}" stroke="${BLOCK.red}" stroke-width="2" stroke-linecap="round"/><circle r="3" fill="${INK}"/>` + nums + svgText(0, -13, q.unit || 'g', 8);
@@ -2774,6 +2818,8 @@ function cmp6Q() {
     };
   }
 }
+// the kinds each year has (Year 6 is always its one mix)
+const CMP_KINDS = { 1: ['dots', 'num'], 2: ['num'], 3: ['num', 'sum', 'frac'], 4: ['num', 'sum', 'frac'], 5: ['num', 'sum', 'dec', 'frac'] };
 function cmpQ(yr, kinds) {
   if (yr === 1) { const k = kinds.filter(x => x === 'dots' || x === 'num'); return cmp1Q(k.length ? k : ['dots']); }
   if (yr === 2) return cmp2Q();
@@ -4192,6 +4238,10 @@ function patSvg(row, gap) {
 // The blot covers the last few dots of one row, so it is always one blot and the
 // dots beside it stay whole. Totals 6 to 20, half of them within 10 (one frame).
 function splatQ(yr = 1) {
+  if (yr === 0) { // G1b: totals 2 to 5 in one row of five, at least one dot showing
+    const total = rnd(2, 5), hid = rnd(1, total - 1);
+    return { kind: 'splat', yr: 0, total, hid, row: 0, from: total - hid, say: `${total} altogether. How many are hiding?`, ans: hid };
+  }
   if (yr === 2) return splat2Q();
   if (yr === 3) return splat3Q();
   const total = Math.random() < 0.5 ? rnd(6, 10) : rnd(11, 20), last = total > 10 ? total - 10 : total;
@@ -4253,9 +4303,12 @@ function hundredSvg(q) {
 }
 function splatSvg(q) {
   if (q.yr === 3) return hundredSvg(q);
-  const frames = Math.ceil(q.total / 10), H = 20 + 26 * (frames - 1), E = frames > 2 ? 0.085 : 0.1;
+  const frames = Math.ceil(q.total / 10), H = q.yr === 0 ? 10 : 20 + 26 * (frames - 1), E = frames > 2 ? 0.085 : 0.1;
   let s = '';
-  for (let f = 0; f < frames; f++) s += `<g transform="translate(0 ${f * 26})">${frameInner(f < frames - 1 ? 10 : q.total - 10 * (frames - 1))}</g>`;
+  if (q.yr === 0) {
+    s = `<rect x="0" y="0" width="50" height="10" fill="none" stroke="currentColor" stroke-width="1"/><path d="M10 0V10M20 0V10M30 0V10M40 0V10" stroke="currentColor" stroke-width=".7"/>`
+      + range(0, q.total - 1).map(i => `<circle cx="${i * 10 + 5}" cy="5" r="3.5" fill="currentColor"/>`).join('');
+  } else for (let f = 0; f < frames; f++) s += `<g transform="translate(0 ${f * 26})">${frameInner(f < frames - 1 ? 10 : q.total - 10 * (frames - 1))}</g>`;
   // Year 1: one blot over the last dots of a row in the last frame
   const blots = q.blots || [{ f: frames - 1, r: q.row, s: q.from % 5 }], k = q.k || q.hid;
   // a blot: a thick stroke through the hidden cells, round at both ends, a few lobes, two on the outer edge
@@ -4602,6 +4655,7 @@ function chancePick(c, instant) {
 }
 const textSvg = lines =>`<svg viewBox="0 0 120 70"><text x="60" y="${lines.length > 1 ? 30 : 46}" text-anchor="middle" font-size="${lines.length > 1 ? 26 : 30}" font-weight="700" fill="currentColor" font-family="system-ui, sans-serif">${lines[0]}</text>${lines[1] ? `<text x="60" y="60" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor" font-family="system-ui, sans-serif">${lines[1]}</text>` : ''}</svg>`;
 
+const notYear0 = (v, c) => c.yr !== 0; // rows Year 0 has no use for
 const ACTS = {
   sums: {
     name: 'Sums', ages: [5, 8], setup: 'keypad', say: 'Work out the answers.', counts: [6, 12, 20],
@@ -4619,10 +4673,11 @@ const ACTS = {
     name: 'Add and take away', ages: [5, 8], setup: 'opts', say: 'Work out the answers.',
     pic: textSvg(['7 + 5', '12 − 4']),
     options: [
-      { key: 'yr', label: 'Year', values: [[1, '1 · within 20'], [2, '2 · within 100'], [3, '3 · within 1,000'], [4, '4 · four digits'], [5, '5 · six digits, hundredths']] },
+      { key: 'yr', label: 'Year', values: [[0, '0 · things, to 5'], [1, '1 · within 20'], [2, '2 · within 100'], [3, '3 · within 1,000'], [4, '4 · four digits'], [5, '5 · six digits, hundredths']] },
       { key: 'ops', label: 'Signs', multi: true, values: [['+', '+'], ['-', '−']] },
     ],
     defaults: age => age === 5 ? { yr: 1, ops: ['+'], n: 6 } : { yr: 3, ops: ['+', '-'], n: 12 },
+    sheetSay: c => c.yr === 0 ? 'How many?' : 'Work out the answers.',
     make: c => addSubQ(pickOne(c.ops), c.yr),
     key: c => `addsub~${c.yr}|${OP_ORDER.filter(o => c.ops.includes(o)).join('')}|${c.n}`,
     label: k => { const [y, o, n] = k.split('|'); return `Add and take away · Year ${y} · ${[...o].map(x => SIGN[x]).join(' ')} · ${n} questions`; },
@@ -4663,8 +4718,8 @@ const ACTS = {
     name: 'How many?', ages: [5], pages: [0, 1, 2], setup: 'opts', say: 'How many dots?',
     options: [
       { key: 'yr', label: 'Year', values: [[0, '0 · dice, fingers, things to count'], [1, '1 · ten frames, two dice', 'Years 1 and 2']] },
-      { key: 'kinds', yrs: [1], label: 'Kind', multi: true, values: [['frame', 'Ten frame'], ['groups', 'Groups']] },
-      { key: 'max', yrs: [1], label: 'Up to', values: [5, 10, 20] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['frame', 'Ten frame'], ['groups', 'Groups']], fits: notYear0 },
+      { key: 'max', label: 'Up to', values: [5, 10, 20], fits: notYear0 },
     ],
     pic: frameSvg(7, false),
     defaults: () => ({ kinds: ['frame', 'groups'], max: 10, n: 6 }),
@@ -4688,7 +4743,7 @@ const ACTS = {
     name: 'Number bonds', ages: [5, 8], pages: [0, 1, 2, 3], setup: 'opts', say: 'What number goes in the empty circle?',
     options: [
       { key: 'yr', label: 'Year', values: [[0, '0 · dots and numbers, to 5'], [1, '1 · to 10, 20 or 100', 'Years 1 to 3']] },
-      { key: 'max', yrs: [1], label: 'Up to', values: [5, 10, 20, 100] },
+      { key: 'max', label: 'Up to', values: [5, 10, 20, 100], fits: notYear0 },
     ],
     pic: bondSvg({ w: 5, p: 2, q2: 3, hide: 'q2' }),
     defaults: g => g === 5 ? { max: 10, n: 6 } : { max: 100, n: 12 },
@@ -4742,7 +4797,7 @@ const ACTS = {
     name: 'Place value', ages: [8], setup: 'opts', say: 'What number is it?',
     pic: pvSvg(1, 3, 4),
     options: [
-      { key: 'kinds', label: 'Kind', multi: true, values: [['blocks', 'Blocks'], ['expanded', '300 + 40 + 7'], ['more', '10 more, 10 less']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['blocks', 'Blocks'], ['expanded', '300 + 40 + 7'], ['more', '10 more, 10 less']], fits: (k, c) => k !== 'blocks' || c.max <= 9999, note: c => c.max > 9999 ? 'Blocks only go up to 9,999.' : '' },
       { key: 'max', label: 'Up to', values: [99, 999, [9999, '9,999'], [999999, '999,999']] },
     ],
     // Up to 999,999 (Year 5) has no blocks (too many to draw): expanded form and more / less only
@@ -4772,17 +4827,23 @@ const ACTS = {
     label: k => { const [kinds, m, n] = k.split('|'); return `Place value · ${kinds.split(',').join(', ')} · up to ${m} · ${n} questions`; },
   },
   nline: {
-    name: 'Number lines', ages: [8], setup: 'opts', say: 'What number is the arrow pointing to?',
+    // Year 0 (G1b): the one missing number; the rest have no years of their own, so they share a button
+    name: 'Number lines', ages: [8], pages: [0, 3, 4, 5, 6], setup: 'opts', say: 'What number is the arrow pointing to?',
+    sheetSay: c => c.yr === 0 ? 'What number is missing?' : 'What number is the arrow pointing to?',
     pic: nlineSvg({ start: 0, step: 10, k: 6 }),
-    options: [{ key: 'steps', label: 'Counting in', multi: true, values: [[1, '1s'], [2, '2s'], [5, '5s'], [10, '10s'], [25, '25s'], [50, '50s'], [100, '100s'], [1000, '1000s']] }],
-    defaults: () => ({ steps: [2, 5, 10], n: 12 }),
+    options: [
+      { key: 'yr', label: 'Year', values: [[0, '0 · one missing, to 20'], [3, '3 · counting in 2s to 1000s', 'Years 3 to 6']] },
+      { key: 'steps', label: 'Counting in', multi: true, values: [[1, '1s'], [2, '2s'], [5, '5s'], [10, '10s'], [25, '25s'], [50, '50s'], [100, '100s'], [1000, '1000s']], fits: notYear0 },
+    ],
+    defaults: g => ({ steps: [2, 5, 10], n: g === 5 ? 6 : 12 }),
     // 10 steps, only the two ends labelled, an arrow at one of the ticks in between; never past 10,000
     make: c => {
+      if (c.yr === 0) return line0Q();
       const step = pickOne(c.steps), start = rnd(0, Math.min(9, Math.floor(1000 / step) - 1)) * step * 10, k = rnd(1, 9);
       return { kind: 'nline', start, step, k, ans: start + k * step };
     },
-    key: c => `nline~${[...c.steps].sort((x, y) => x - y).join(',')}|${c.n}`,
-    label: k => { const [s, n] = k.split('|'); return `Number lines · in ${s.split(',').map(x => x + 's').join(', ')} · ${n} questions`; },
+    key: c => c.yr === 0 ? `nline~y0|${c.n}` : `nline~${[...c.steps].sort((x, y) => x - y).join(',')}|${c.n}`,
+    label: k => { const [s, n] = k.split('|'); if (s === 'y0') return `Number lines · Year 0 · ${n} questions`; return `Number lines · in ${s.split(',').map(x => x + 's').join(', ')} · ${n} questions`; },
   },
   area: {
     name: 'Area', ages: [8], setup: 'opts', say: 'Work out the area or the perimeter.',
@@ -4858,7 +4919,7 @@ const ACTS = {
     pic: fofSvg({ d: 4, part: true, whole: 28, k: 7 }),
     options: [
       { key: 'yr', label: 'Year', values: [[3, '3 · 1/3 of 15'], [4, '4 · 1/3 of 300'],[5, '5 · 2/3 of 24, percent'], [6, '6 · 2/3 of 240, 1% to 75%']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5 up)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5 up)']], fits: (k, c) => k !== 'pct' || c.yr >= 5 },
     ],
     defaults: () => ({ yr: 4, kinds: ['part', 'whole', 'pct'], n: 12 }),
     make: c => fofQ(c.yr, c.kinds),
@@ -4871,7 +4932,7 @@ const ACTS = {
     // ages stays [5]: with a Year row the pages come from the years (Year 3 since E1b)
     name: 'Splat', ages: [5], setup: 'opts', say: 'How many are hiding?',
     pic: `<svg viewBox="0 0 120 84"><rect x="12" y="22" width="96" height="40" fill="none" stroke="${INK}" stroke-width="3"/>${[1, 2, 3, 4].map(i => `<line x1="${12 + i * 19.2}" y1="22" x2="${12 + i * 19.2}" y2="62" stroke="${INK}" stroke-width="1.5"/>`).join('')}<line x1="12" y1="42" x2="108" y2="42" stroke="${INK}" stroke-width="1.5"/>${[0, 1, 2].map(i => `<circle cx="${21.6 + i * 19.2}" cy="32" r="6.5" fill="${INK}"/>`).join('')}<path d="M62 52H98" stroke="${SHADE}" stroke-width="19" stroke-linecap="round"/><circle cx="80" cy="45" r="4" fill="${SHADE}"/></svg>`,
-    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · totals 6 to 20'], [2, '2 · to 30, two or three blots'], [3, '3 · 100 altogether']] }],
+    options: [{ key: 'yr', label: 'Year', values: [[0, '0 · totals to 5'], [1, '1 · totals 6 to 20'], [2, '2 · to 30, two or three blots'], [3, '3 · 100 altogether']] }],
     defaults: g => ({ yr: g === 5 ? 1 : 3, n: 6 }),
     make: c => splatQ(c.yr),
     key: c => `splat~${c.yr}|${c.n}`,
@@ -4882,7 +4943,7 @@ const ACTS = {
     pic: clockSvg({ h: 10, m: 10 }),
     options: [
       { key: 'yr', label: 'Year', values: [[1, "1 · o'clock"], [2, '2 · quarter past, half past'], [3, '3 · 5 minutes'], [4, '4 · any minute'], [5, '5 · 24-hour, how long'], [6, '6 · across the hour, timetables']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5 up)'], ['table', 'Timetable (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5 up)'], ['table', 'Timetable (Year 6)']], fits: (k, c) => clockKindIn(k, c.yr) && (k !== 'words' || c.yr > 1) },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['face', 'match'], n: 6 } : { yr: 3, kinds: ['face', 'words', 'ampm', 'long', 'table'], n: 12 },
     // Year 1: on the hour, write the hour before "o'clock", or Match (tap the
@@ -4910,7 +4971,7 @@ const ACTS = {
     pic: moneySvg([200, 100, 50, 20]),
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · dollars to $10'], [2, '2 · coins or notes'], [3, '3 · dollars and cents'], [4, '4 · bigger amounts, buying several'], [5, '5 · $3.45, with a point'], [6, '6 · sale prices, 25% off']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)'], ['sale', 'Sale (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)'], ['sale', 'Sale (Year 6)']], fits: (k, c) => c.yr === 6 ? k === 'sale' : k === 'make' ? MAKE_YRS.includes(c.yr) : k === 'coin' ? c.yr === 1 : k !== 'sale' },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['count', 'coin', 'make'], n: 6 } : { yr: 3, kinds: ['count', 'change', 'make', 'sale'], n: 12 },
     sheet: c => c.yr === 6 ? saleSheet(c.n) : null, // Year 6 is Sale only, in pairs
@@ -4931,7 +4992,7 @@ const ACTS = {
   seq: {
     name: 'Number patterns', ages: [5, 8], setup: 'opts', say: 'What number is missing?',
     pic: textSvg(['2, 4, 6, ?']),
-    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · 1s, 2s, 10s'], [2, '2 · 3s, 5s, to 120'], [3, '3 · 4s, 8s, 100s, growing'], [4, '4 · 7s, 25s, 1000s, doubling'], [5, '5 · 12s, 100,000s, decimals, below 0'], [6, '6 · below 0, up and down']] }],
+    options: [{ key: 'yr', label: 'Year', values: [[0, '0 · before and after, to 10'], [1, '1 · 1s, 2s, 10s'], [2, '2 · 3s, 5s, to 120'], [3, '3 · 4s, 8s, 100s, growing'], [4, '4 · 7s, 25s, 1000s, doubling'], [5, '5 · 12s, 100,000s, decimals, below 0'], [6, '6 · below 0, up and down']] }],
     defaults: age => ({ yr: age === 5 ? 1 : 3, n: age === 5 ? 6 : 12 }),
     make: c => seqQ(c.yr),
     key: c => `seq~${c.yr}|${c.n}`,
@@ -4986,7 +5047,7 @@ const ACTS = {
     name: 'Graphs', ages: [5, 8], setup: 'opts', say: 'Look at the graph and answer the question.',
     pic: graphSvg({ type: 'bar', step: 2, cats: [{ nm: 'red', n: 8 }, { nm: 'blue', n: 4 }, { nm: 'green', n: 10 }, { nm: 'yellow', n: 6 }] }),
     options: [{ key: 'yr', label: 'Year', values: [[1, '1 · picture graphs'], [2, '2 · tally charts, dot plots'], [3, '3 · bar graphs'], [4, '4 · dot plots'], [5, '5 · grouped bars, tables'], [6, '6 · line graphs, mean and range']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['graph', 'Graphs'], ['mean', 'Mean and range (Year 6)']] }],
+      { key: 'kinds', label: 'Kind', multi: true, values: [['graph', 'Graphs'], ['mean', 'Mean and range (Year 6)']], fits: (k, c) => c.yr === 6 }],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: ['graph', 'mean'], n: age === 5 ? 6 : 12 }),
     make: c => graphQ(c.yr, c.kinds),
     // the Kind row only changes Year 6, so only Year 6 has it in its record key
@@ -4998,7 +5059,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84"><polygon points="8,74 52,74 30,30" fill="${BLOCK.yellow}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="62" y="34" width="40" height="40" fill="${BLOCK.blue}" stroke="${INK}" stroke-width="3"/></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · triangles, squares, names'], [2, '2 · up to 6 sides, 3D, names'], [3, '3 · up to 10 sides, symmetry, names'], [4, '4 · up to 12 sides, right angles'], [5, '5 · parallel, prisms, nets'], [6, '6 · four-sided shapes, turns, angles']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3, 6)'], ['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3, 6)'], ['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']], fits: (k, c) => shapeKindIn(k, c.yr) },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['flat', 'solid', 'name'] : ['flat', 'solid', 'name', 'moves', 'nets'], n: age === 5 ? 6 : 12 }),
     make: c => shapeQ(c.yr, c.kinds),
@@ -5010,14 +5071,14 @@ const ACTS = {
     name: 'Rulers', ages: [5, 8], setup: 'opts', say: 'How long is the pencil?',
     pic: rulerSvg({ yr: 2, s: 0, e: 9, col: 'red' }),
     options: [
-      { key: 'yr', label: 'Year', values: [[1, '1 · blocks'], [2, '2 · cm, grams, mL'], [3, '3 · cm not from 0, kg, L'], [4, '4 · millimetres, °C']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–3)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']] },
+      { key: 'yr', label: 'Year', values: [[1, '1 · blocks'], [2, '2 · cm, grams, mL'], [3, '3 · cm not from 0, kg, L'], [4, '4 · millimetres, kg and g, °C']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–4)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']], fits: (k, c) => (RULER_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['pencil', 'longer', 'scales', 'jug'] : ['pencil', 'scales', 'jug', 'thermo'], n: age === 5 ? 6 : 12 }),
     make: c => rulerQ(c.yr, c.kinds),
     // the Kind only changes the years that have it; Pencil alone keeps the old record key (Years 1 to 3)
     key: c => {
-      if (c.yr === 4) return `ruler~4|${['pencil', 'thermo'].filter(k => c.kinds.includes(k)).join(',')}|${c.n}`;
+      if (c.yr === 4) return `ruler~4|${RULER_KINDS[4].filter(k => c.kinds.includes(k)).join(',')}|${c.n}`;
       if (c.yr === 2 || c.yr === 3) { const k2 = RULER_KINDS[c.yr].filter(k => c.kinds.includes(k)); return k2.length && k2.join() !== 'pencil' ? `ruler~${c.yr}|${k2.join(',')}|${c.n}` : `ruler~${c.yr}|${c.n}`; }
       const k1 = c.yr === 1 ? ['pencil', 'longer'].filter(k => c.kinds.includes(k)) : ['pencil'];
       return k1.join() === 'pencil' || !k1.length ? `ruler~${c.yr}|${c.n}` : `ruler~1|${k1.join(',')}|${c.n}`;
@@ -5052,7 +5113,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84" font-family="system-ui, sans-serif" font-weight="700" fill="currentColor"><text x="34" y="34" text-anchor="middle" font-size="24">47</text><rect x="50" y="14" width="22" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><text x="90" y="34" text-anchor="middle" font-size="24">74</text><text x="60" y="72" text-anchor="middle" font-size="24">&lt;  =  &gt;</text></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · dots, numbers to 20'], [2, '2 · numbers to 120, < = >'], [3, '3 · to 1,000, 1/6 and 1/12'], [4, '4 · to 10,000, fractions'], [5, '5 · to 999,999, decimals'], [6, '6 · 3/4, 0.7 and 70%']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['dots', 'Dots (Year 1)'], ['num', 'Numbers'], ['sum', 'Sums (Year 3 up)'], ['dec', 'Decimals (Year 5)'], ['frac', 'Fractions (Year 3 up)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['dots', 'Dots (Year 1)'], ['num', 'Numbers'], ['sum', 'Sums (Year 3 up)'], ['dec', 'Decimals (Year 5)'], ['frac', 'Fractions (Year 3 up)']], fits: (k, c) => (CMP_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['dots', 'num'], n: 6 } : { yr: 4, kinds: ['num', 'sum', 'dec', 'frac'], n: 12 },
     make: c => cmpQ(c.yr, c.kinds),
@@ -5107,7 +5168,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84" ${ANGLE_INK}><path d="M100 72H26L70 14" stroke-width="5"/><path d="M48 72A22 22 0 0 0 39.3 54.5" stroke-width="3.5"/></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[4, '4 · right angles, turns'], [5, '5 · names, measure'], [6, '6 · to 360°, missing angles']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5 up)'], ['missing', 'Missing angle (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5 up)'], ['missing', 'Missing angle (Year 6)']], fits: (k, c) => (ANGLE_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: () => ({ yr: 4, kinds: ['size', 'deg', 'name', 'measure', 'missing'], n: 12 }),
     make: c => angleQ(c.yr, c.kinds),
@@ -5136,7 +5197,7 @@ const ACTS = {
     })(),
     options: [
       { key: 'yr', label: 'Year', values: [[2, '2 · steps and turns'], [3, '3 · north, south, east, west'], [4, '4 · grid references'], [5, '5 · compass moves']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['tap', 'Tap C4 (Year 4)'], ['where', 'Where is it? (Year 4)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['tap', 'Tap C4 (Year 4)'], ['where', 'Where is it? (Year 4)']], fits: (k, c) => c.yr === 4 },
     ],
     defaults: age => ({ yr: age === 5 ? 2 : 4, kinds: ['tap', 'where'], n: 6 }),
     make: c => mapQ(c.yr, c.kinds),
@@ -5184,7 +5245,7 @@ const ACTS = {
     pic: `<svg viewBox="-30 -11 120 84">${bagBody(['red', 'blue', 'red', 'yellow', 'red', 'blue', 'red'])}</svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[5, '5 · likely, unlikely'], [6, '6 · as a fraction, spinners']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words (Year 5)'], ['line', '0 to 1 line (Year 5)'], ['try', 'Try it (Year 5)'], ['frac', 'Fraction (Year 6)'], ['out', 'Outcomes (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words (Year 5)'], ['line', '0 to 1 line (Year 5)'], ['try', 'Try it (Year 5)'], ['frac', 'Fraction (Year 6)'], ['out', 'Outcomes (Year 6)']], fits: (k, c) => (c.yr === 6 ? CHANCE6_KINDS : CHANCE_KINDS).includes(k) },
     ],
     defaults: () => ({ yr: 5, kinds: [...CHANCE_KINDS, ...CHANCE6_KINDS], n: 6 }),
     make: c => c.yr === 6 ? chance6Q(c.kinds) : chanceQ(c.kinds),
@@ -5227,6 +5288,19 @@ const loadRec = id => store.get(recKey(id), { best: {}, history: [] });
 
 // settings per player, per activity (Everyone also per year)
 const cfgStoreKey = a => `sums-cfg-${current}${current === 'guest' ? '-y' + year : ''}-${a}`;
+// Kinds that only some years (or sizes) have: an option's `fits(value, cfg)`. The setup
+// shows only those, so everything ticked is really asked. If none of the ticked ones
+// fit (Scales alone, then Year 4), all of that year's kinds are ticked.
+const optVals = o => o.values.map(v => Array.isArray(v) ? v[0] : v);
+const fitting = (o, c) => o.fits ? optVals(o).filter(v => o.fits(v, c)) : optVals(o);
+function fitOpts(a, c) {
+  for (const o of ACTS[a].options || []) {
+    if (!o.fits || !o.multi) continue; // a single choice (Up to) is only hidden where a year doesn't use it
+    const own = fitting(o, c), cur = c[o.key] || [];
+    if (!cur.some(v => own.includes(v))) c[o.key] = [...cur, ...own];
+  }
+  return c;
+}
 function loadCfg(a) {
   const d = ACTS[a].defaults(group());
   if (maxYear(a)) d.yr = suggestedYear(a); // start at the year page she is on
@@ -5239,7 +5313,7 @@ function loadCfg(a) {
   // a saved count this activity no longer offers (20, from before) goes to the nearest one it has
   const cs = countsOf(a);
   if (!ACTS[a].noCount && !cs.includes(c.n)) c.n = cs.reduce((b, x) => Math.abs(x - c.n) < Math.abs(b - c.n) ? x : b);
-  return c;
+  return fitOpts(a, c);
 }
 // how many questions an activity offers (Sam: 20 is too many almost everywhere)
 const countsOf = a => ACTS[a].counts || [6, 12];
@@ -5346,7 +5420,7 @@ function drawHome() {
   $('#yDots').innerHTML = ys.map(y => `<i class="${y === view ? 'on' : ''}"></i>`).join('');
   $('#yMine').textContent = view === year ? 'your year' : year > ys[ys.length - 1] && view === ys[ys.length - 1] ? `the highest so far (you're in Year ${year})` : year < ys[0] && view === ys[0] ? `you're in Year ${year}` : '';
   $('#actTiles').innerHTML = ACTS_FOR().map(a => {
-    const c = loadCfg(a); if (maxYear(a)) c.yr = suggestedYear(a);   // best time at this page's year
+    const c = loadCfg(a); if (maxYear(a)) { c.yr = suggestedYear(a); fitOpts(a, c); }   // best time at this page's year
     const best = r.best[ACTS[a].key(c)];
     return `<button class="tile" data-act="${a}"><span class="pic">${ACTS[a].pic}</span><span class="nm">${ACTS[a].name}</span><span class="sub">${best ? 'Best ' + fmtTime(best.ms) : ''}</span></button>`;
   }).join('');
@@ -5508,11 +5582,19 @@ $('#setupBtn').onclick = () => goSetup('sheet');
 // option values are numbers where they look like numbers ("10" → 10, "blocks" stays)
 const optVal = v => /^\d+$/.test(v) ? +v : v;
 function syncOpts() {
+  fitOpts(act, draft);
   if (draft.ops) for (const b of $('#opsOpts').children) b.setAttribute('aria-pressed', draft.ops.includes(b.dataset.v));
   for (const g of document.querySelectorAll('#optBlock .opts')) {
-    const cur = draft[g.dataset.key], o = ACTS[act].options.find(x => x.key === g.dataset.key);
-    g.parentElement.hidden = !!o.yrs && !o.yrs.includes(draft.yr); // a row only some years use (How many?, Number bonds)
+    const cur = draft[g.dataset.key];
     for (const b of g.children) b.setAttribute('aria-pressed', Array.isArray(cur) ? cur.includes(optVal(b.dataset.v)) : cur === optVal(b.dataset.v));
+    const o = ACTS[act].options.find(o => o.key === g.dataset.key);
+    if (!o.fits) continue;
+    const own = fitting(o, draft), note = o.note ? o.note(draft) : '';
+    for (const b of g.children) b.hidden = !own.includes(optVal(b.dataset.v));
+    g.parentElement.hidden = own.length < 2; // nothing to choose
+    let p = g.parentElement.querySelector('.fitnote');
+    if (!p) { p = document.createElement('p'); p.className = 'hint fitnote'; g.after(p); }
+    p.textContent = note; p.hidden = !note;
   }
   if (draft.pa) {
     for (const line of ['a', 'b']) {
@@ -5540,7 +5622,9 @@ $('#optBlock').addEventListener('click', e => {
   const g = b.parentElement, key = g.dataset.key, v = optVal(b.dataset.v);
   if (g.dataset.multi) {
     const cur = draft[key];
-    if (cur.includes(v)) { if (cur.length > 1) draft[key] = cur.filter(x => x !== v); }
+    // at least one that shows stays on (one that doesn't fit this year may be ticked but hidden)
+    const own = fitting(ACTS[act].options.find(o => o.key === key), draft);
+    if (cur.includes(v)) { if (cur.filter(x => own.includes(x)).length > 1) draft[key] = cur.filter(x => x !== v); }
     else draft[key] = [...cur, v];
   } else draft[key] = v;
   syncOpts();
@@ -5634,6 +5718,7 @@ function qMarkup(q) {
       vars: { '--d': Math.max(len(q.a), len(q.b), len(q.c)), '--h': 5.4, '--c': (len(q.a) + len(q.b) + len(q.c)) * 0.62 + 5 },
     };
   }
+  if (q.kind === 'bond' && q.form === 'boxes') return { cls: 'bond', html: boxesSvg(q), vars: { '--h': 4.2, '--c': 8.4 } };
   if (q.kind === 'bond') return { cls: 'bond', html: bondSvg(q), vars: { '--h': 6.4, '--c': 6.8 } };
   // pictures with the answer written anywhere below them (like ten frames)
   if (q.kind === 'array') return { cls: 'frame', html: arraySvg(q.r, q.c), vars: { '--h': q.r * 0.55 + 3.3, '--c': Math.max(q.c * 0.55, 4) + 1.4 } };
@@ -5657,6 +5742,7 @@ function qMarkup(q) {
     const L = pvLayout(q.h, q.t, q.o, q.k || 0);
     return { cls: 'frame', html: pvSvg(q.h, q.t, q.o, q.k || 0), vars: { '--h': (L.H + 1) * PV_EM + 3.3, '--c': Math.max((L.W + 1) * PV_EM, 4) + 1.4 } };
   }
+  if (q.kind === 'nline' && q.yr === 0) return { cls: 'frame', html: line0Svg(q), vars: { '--h': 2.6 + 3.3, '--c': 12.8 } };
   if (q.kind === 'nline') return { cls: 'frame', html: nlineSvg(q), vars: { '--h': 3.33 + 3.3, '--c': 11.7 } };
   if (q.kind === 'area') {
     // caption (what to find), then the rectangle; answer below it
@@ -5762,6 +5848,12 @@ function qMarkup(q) {
     const [, pw, ph] = pic.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
     const capLen = q.capLen || q.cap.length, capLines = q.cap.split('<br>').length; // a long question takes two lines
     const ans = `<div class="ans"><span class="ln w"></span>${q.unit ? `<span class="u">${q.unit}</span>` : ''}</div>`;
+    // Year 4 scales: "__ kg __ g" is too wide to go beside the dial
+    if (q.two) return {
+      cls: 'pic2', anchor: '.sep',
+      html: `<div class="cap">${q.cap}</div>${pic}<div class="ans"><span class="ln"></span><span class="sep">${q.u1}</span><span class="ln w"></span><span class="u">${q.u2}</span></div>`, // grams have three digits
+      vars: { '--h': ph + 1.1 + 3.3, '--c': Math.max(pw, 7) + 1.2 },
+    };
     // the upright thermometer and the jug are tall and thin, the scales' dial tall too: the answer goes beside, so the picture can be bigger
     if (q.thermo || q.jug || q.dial) return { cls: 'pic2', anchor: '.ln', html: `<div class="cap">${q.cap}</div><div class="side">${pic}${ans}</div>`, vars: { '--h': ph + 1.1 + 0.4, '--c': pw + 0.7 + 3.6 + 1.2 } };
     return {
@@ -5858,7 +5950,7 @@ function qMarkup(q) {
   // How many?, Groups: two dice-style clusters in two colours, no ten frame
   if (q.kind === 'frame' && q.parts) return { cls: 'frame', html: clustersSvg(q.parts, q.cols), vars: { '--h': 2.5 + 3.2, '--c': 7 } };
   if (q.kind === 'frame' && q.form) {
-    const svg = q.form === 'dice' ? dieSvg(q.dots) : q.form === 'hand' ? handSvg(q.dots) : scatterSvg(q), [, w, h] = svg.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
+    const svg = q.form === 'dice' ? dieSvg(q.dots) : q.form === 'hand' ? handSvg(q.dots) : q.form === 'things' ? scatterSvg(q) : joinSvg(q), [, w, h] = svg.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
     return { cls: 'frame', html: svg, vars: { '--h': h + 3.2, '--c': Math.max(7, w + 0.6) } };
   }
   if (q.kind === 'frame') {
@@ -6284,7 +6376,7 @@ function readAnswer(c) {
     const ok = a.text !== '' && (b.text !== '' ? +b.text === c.q.parts[1] : c.q.rem && c.q.parts[1] === 0) && +a.text === c.q.parts[0];
     const A = a.text || '?', B = b.text || '?';
     if (c.q.rem) return { text: b.text ? `${A} r ${B}` : A, ok, backwards: bw };
-    const text = c.q.kind === 'clock' ? `${A}:${b.text ? B.padStart(2, '0') : B}` : c.q.kind === 'unit' ? `${A} ${c.q.u1} ${B} ${c.q.u2}` : `$${A} and ${B}c`;
+    const text = c.q.kind === 'clock' ? `${A}:${b.text ? B.padStart(2, '0') : B}` : c.q.u1 ? `${A} ${c.q.u1} ${B} ${c.q.u2}` : `$${A} and ${B}c`;
     return { text, ok, backwards: bw };
   }
   if (c.q.kind === 'frac') {
@@ -6468,7 +6560,8 @@ function showDone(res, first, n) {
   $('#dStats').innerHTML = `<div class="dTime">${fmtTime(res.ms)}</div>`
     + `<div>First try <b>${first}</b> of ${n}</div>`
     + (res.isBest && res.hadPrev ? '<div class="dBest">New best!</div>' : !res.isBest ? `<div class="faint">Best ${fmtTime(res.best)}</div>` : '');
-  const up = (cfg && yearsOf(act).filter(y => y > cfg.yr).sort((a, b) => a - b)[0]) || 0; // the next year it has (Years 1 and 4 only: 1 → 4)
+  // a jump of more than two years (Number lines, 0 to 3) is not offered
+  const up = (cfg && yearsOf(act).filter(y => y > cfg.yr && y - cfg.yr < 3).sort((a, b) => a - b)[0]) || 0; // the next year it has (Years 1 and 4 only: 1 → 4)
   $('#dUp').hidden = !up; $('#dUp').dataset.yr = up; $('#dUp').textContent = `Harder: Year ${up}`;
   $('#dAgain').textContent = playScreen === 'grid' ? 'Another grid' : 'Another sheet';
   // a little burst of block colours from behind the tick

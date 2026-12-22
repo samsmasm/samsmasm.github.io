@@ -142,7 +142,7 @@ const fakeSpeech = () => {
   ok(await visible('#homeS') && (await tiles('#actTiles')).join() === 'Sums,Add and take away,Times and divide,How many?,Number bonds,Teen numbers,Make 10,Splat,Clocks,Money,Number patterns,Picture patterns,Doubles and halves,Halves and quarters,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance', 'year saved: straight to the Year 1 activities ' + (await tiles('#actTiles')).join());
   ok((await said()).slice(-1)[0] === 'What do you want to do today?', 'Year 1 home is read aloud');
   await page.click('#yPrev');
-  ok(await page.evaluate(() => view === 0 && $('#yPrev').disabled) && (await tiles('#actTiles')).join() === 'How many?,Number bonds', 'Year 0 page below Year 1, the lowest: only what is made for Year 0 ' + (await tiles('#actTiles')).join());
+  ok(await page.evaluate(() => view === 0 && $('#yPrev').disabled) && (await tiles('#actTiles')).join() === 'Add and take away,How many?,Number bonds,Number lines,Splat,Number patterns', 'Year 0 page below Year 1, the lowest: only what is made for Year 0 ' + (await tiles('#actTiles')).join());
   await page.click('#yNext');
   await page.click('#yNext');
   ok((await said()).slice(-1)[0] === 'Year 2', 'Year 1 reader: the new page year is said');
@@ -160,7 +160,7 @@ const fakeSpeech = () => {
   const sugg = await page.evaluate(() => [0, 1, 2, 3, 6, 8].map(y => {
     setYear(y); return `${y}:${view}:${group()}:${reads() ? 'r' : '-'}:${loadCfg('clock').yr}:${loadCfg('seq').yr}:${loadCfg('clock').n}`;
   }).join(' '));
-  ok(sugg === '0:0:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:6:6:12 8:6:8:-:6:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
+  ok(sugg === '0:0:5:r:1:0:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:6:6:12 8:6:8:-:6:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
   await page.click('#yearTiles [data-year="2"]');
   ok((await tiles('#actTiles')).length === 24 &&(await page.$eval('#title', e => e.textContent)) === 'Everyone · Year 2', 'Year 2: its own page');
   await page.click('#actTiles [data-act="graph"]');
@@ -386,6 +386,46 @@ const fakeSpeech = () => {
     await page.click('#markBtn');
     return page.evaluate(() => cards.filter(c => c.el.dataset.state !== 'right').map(c => `${JSON.stringify(c.q)} read ${read(c)}`));
   };
+
+  // ---- Kinds that only some years have: the setup shows just the ones that work, and all of those mix
+  // (Scales and Thermometer were both ticked in Year 4, but Year 4 has no Scales, so only thermometers came)
+  const mixed = await page.evaluate(() => {
+    const sig = q => [q.kind, q.type, q.form, q.mode, q.shape, q.op, /\d\.\d/.test(JSON.stringify([q.l, q.r, q.top, q.say])), Object.keys(q).filter(k => q[k]).sort(), ...['text', 'cap', 'top', 'say', 'unit'].map(k => String(q[k] || '').replace(/<[^>]*>|[^a-z?+−×÷ ]/gi, '').split(' ').slice(0, 3))].join('/');
+    const bad = [], was = act; let pairs = 0;
+    for (const [a, A] of Object.entries(ACTS)) for (const o of A.options || []) {
+      if (!o.multi || !A.make || !['kinds', 'ops'].includes(o.key)) continue;
+      act = a;
+      const by = A.options.find(x => !x.multi) || { key: '_', values: [0] };
+      for (const w of optVals(by)) {
+        const base = fitOpts(a, { ...A.defaults(8), [by.key]: w }), own = fitting(o, base), deal = (ks, n) => Array.from({ length: n }, () => sig(A.make({ ...base, [o.key]: ks })));
+        const S = own.map(k => new Set(deal([k], 300)));
+        own.forEach((x, i) => own.forEach((y, j) => {
+          if (j <= i) return; pairs++;
+          const d = deal([x, y], 120), only = (p, q) => d.some(s => S[p].has(s) && !S[q].has(s));
+          if (!only(i, j) || !only(j, i)) bad.push(`${a} ${by.key} ${w}: ${x} + ${y}`);
+        }));
+      }
+    }
+    act = was; return { bad, pairs };
+  });
+  ok(mixed.pairs > 300 && mixed.bad.length === 0, `any two kinds a setup shows are both asked (${mixed.pairs} pairs) ` + mixed.bad.slice(0, 5).join(' | '));
+  const kindFit = await page.evaluate(() => {
+    const keep = { act, draft, view }, was = screen, bad = [], shown = () => [...document.querySelectorAll('#optBlock [data-key="kinds"] button')].filter(b => !b.hidden).map(b => b.dataset.v + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join();
+    const want = (got, exp, m) => { if (got !== exp) bad.push(`${m}: ${got}`); };
+    const tap = (k, v) => $(`#optBlock [data-key="${k}"] [data-v="${v}"]`).click();
+    act = 'ruler'; view = 3; goSetup();
+    draft.yr = 3; draft.kinds = ['scales']; syncOpts(); want(shown(), 'pencil,scales*,jug', 'Rulers Year 3');
+    tap('yr', 4); want(shown(), 'pencil,scales*,thermo', 'Scales alone, then Year 4');
+    draft.yr = 3; draft.kinds = ['jug']; syncOpts(); tap('yr', 4); want(shown(), 'pencil*,scales*,thermo*', 'Jug alone, then Year 4');
+    tap('kinds', 'pencil'); tap('kinds', 'scales'); tap('kinds', 'thermo'); want(shown(), 'pencil,scales,thermo*', 'the last one that shows stays on');
+    act = 'pv'; goSetup(); draft.kinds = ['blocks']; draft.max = 999; syncOpts(); tap('max', 999999);
+    want(shown(), 'expanded*,more*', 'Blocks alone, then 999,999');
+    want($('#warn').textContent + $('#newBtn').disabled + $('#optBlock .fitnote:not([hidden])').textContent, 'falseBlocks only go up to 9,999.', 'no warning, Start on, a note');
+    tap('max', 9999); want(shown(), 'blocks*,expanded*,more*', 'back to 9,999');
+    act = 'map'; goSetup(); draft.yr = 5; syncOpts(); if (!$('#optBlock [data-key="kinds"]').parentElement.hidden) bad.push('Map Year 5 has one kind, so no Kind row');
+    ({ act, draft, view } = keep); show(was); return bad;
+  });
+  ok(kindFit.length === 0, 'setup shows only the kinds that work with the year or size ' + kindFit.join(' | '));
 
   // ---- Mia: Arrays
   await page.click('#backBtn');
@@ -1398,6 +1438,31 @@ const fakeSpeech = () => {
   if (SHOTS) await page.screenshot({ path: SHOTS + '/31-ruler-y2.png' });
   ok(await page.evaluate(() => [labelFor('graph~3|12'), labelFor('shape~2|flat,solid|6'), labelFor('ruler~1|6')].join(' / '))
     === 'Graphs · Year 3 · 12 questions / Shapes · Year 2 · flat, 3D · 6 questions / Rulers · Year 1 · 6 questions', 'record labels for Graphs, Shapes, Rulers');
+  // Scales, Year 4: kilograms and grams, two blanks
+  const sc4 = await page.evaluate(() => {
+    const bad = [], tops = new Set();
+    for (let i = 0; i < 400; i++) {
+      const q = scales4Q(), [kg, g] = q.ans.match(/^(\d) kg (\d{3}) g$/).slice(1).map(Number); tops.add(q.max);
+      if (kg * 1000 + g !== q.v || q.parts.join() !== `${kg},${g}` || kg < 1 || g === 0 || q.v >= q.max || q.v % q.step) bad.push(JSON.stringify(q));
+    }
+    return { bad: bad.slice(0, 3), tops: [...tops].sort().join() };
+  });
+  ok(sc4.bad.length === 0 && sc4.tops === '2000,3000,4000,5000', 'Scales Year 4: past 1 kg, on a mark between two numbers, "2 kg 300 g" ' + sc4.bad.join(' '));
+  for (const n of [6, 12]) {
+    await page.evaluate(n => { hideDone(); act = 'ruler'; buildSheet({ yr: 4, kinds: ['scales'], n }); show('sheet'); }, n);
+    ok(await page.evaluate(() => cards.every(c => {
+      const t = [...c.el.querySelectorAll('svg text')].map(x => x.textContent), [, a] = c.el.querySelector('svg').innerHTML.match(/x1="0" y1="0" x2="([-\d.]+)" y2="([-\d.]+)"/), y = +RegExp.$2;
+      const turn = (Math.atan2(+a, -y) * 180 / Math.PI + 360) % 360; // where the pointer really points
+      return t.join() === [...range(0, c.q.max / 1000), 'kg'].join() && Math.abs(turn / 300 * c.q.max - c.q.v) < c.q.step / 8 && c.el.querySelector('.ans').textContent === 'kgg';
+    })), `Scales Year 4 (${n}): numbered in kg, the pointer at the answer, "__ kg __ g"`);
+    ok((await fits()).length === 0, `Scales Year 4 (${n}) fit with room to write ` + (await fits()).join(' '));
+    const sb = await page.evaluate(() => { // kilograms on the left line, grams on the right one
+      cards.forEach(c => { const f = c.F, L = c.el.querySelectorAll('.qv .ln'), r = c.work.getBoundingClientRect(), at = i => { const b = L[i].getBoundingClientRect(); return (b.right - r.left - c.ax) / f; }; c.strokes = [...numStrokes(c.q.parts[0], at(0) - 0.2, -1.2, 1), ...numStrokes(c.q.parts[1], at(1), -1.2, 0.8)]; });
+      return cards.map(c => [c.q.ans, readAnswer(c)]).filter(([, a]) => !a.ok).map(x => JSON.stringify(x));
+    });
+    ok(sb.length === 0, `Scales Year 4 (${n}): kilograms and grams read and marked right ` + sb.slice(0, 4).join(' '));
+  }
+  ok(await page.evaluate(() => { const k = ACTS.ruler.key({ yr: 4, kinds: ['thermo', 'scales', 'jug'], n: 12 }); return k + ' / ' + labelFor(k); }) === 'ruler~4|scales,thermo|12 / Rulers · Year 4 · scales, thermometer · 12 questions', 'Scales Year 4 record key and label');
   // Thermometer (Rulers, Year 4 only)
   const th = await page.evaluate(() => {
     const bad = []; let thermo = 0;
@@ -2833,9 +2898,10 @@ const fakeSpeech = () => {
       }
     }
     if (Math.min(...Object.values(seen)) < 230 || steps.size !== 3) bad.push('mix ' + JSON.stringify(seen) + [...steps]);
-    for (const yr of [1, 4]) if (range(0, 60).some(() => { const q = rulerQ(yr, ['scales', 'jug']); return q.dial || q.jug; })) bad.push('scales or jug in Year ' + yr);
+    if (range(0, 60).some(() => { const q = rulerQ(1, ['scales', 'jug']); return q.dial || q.jug; })) bad.push('scales or jug in Year 1');
+    if (range(0, 60).some(() => rulerQ(4, ['jug']).jug)) bad.push('jug in Year 4');
     if (!range(0, 60).every(() => rulerQ(2, ['scales']).dial && rulerQ(2, ['jug']).jug)) bad.push('one kind alone');
-    if (range(0, 200).some(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo']).dial) || range(0, 400).filter(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo']).thermo).length < 140) bad.push('Year 4 thermometer share changed');
+    { const four = range(0, 600).map(() => rulerQ(4, ['pencil', 'scales', 'jug', 'thermo'])), d = four.filter(q => q.dial).length, t = four.filter(q => q.thermo).length; if (Math.min(d, t, 600 - d - t) < 140) bad.push(`Year 4 kinds not shared evenly: ${d} scales, ${t} thermometers`); }
     return bad.slice(0, 4);
   });
   ok(sj.length === 0, 'Rulers Year 2: Scales (0 at the top, pointer on a numbered mark) and Jug (water level on a numbered mark), steps of 2, 5, 10, a third each with Pencil, Year 2 only ' + sj.join(' | '));
@@ -3041,8 +3107,10 @@ const fakeSpeech = () => {
   ok((await fits()).length === 0, 'Which coin? fits ' + (await fits()).join(' '));
   ok(await page.evaluate(() => cards.every(c => [...c.el.querySelectorAll('.tt')].every(t => { const b = t.getBoundingClientRect(), s = t.querySelector('svg').getBoundingClientRect(); return b.width >= 40 && s.width <= b.width + 0.5 && s.height <= b.height + 0.5; }))), 'Which coin?: every coin and note sits inside its tile, tiles big enough to tap');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/52-coin.png' });
+  await page.evaluate(() => { setYear(1); window.__said.length = 0; }); // tiles are only read aloud up to Year 2
   await page.tap('#sheet .card:nth-child(1) .tt[data-i="0"]');
   ok((await said()).slice(-1)[0] === 'this one', 'a tapped coin says "this one", not its value');
+  await page.evaluate(() => setYear(4));
   ok((await writeAllAndMark()).length === 0, 'Which coin?: all marked right');
   await page.evaluate(() => { hideDone(); act = 'ruler'; buildSheet({ yr: 1, kinds: ['longer'], n: 12 }); show('sheet'); });
   ok(await page.evaluate(() => cards.every(c => c.q.kind === 'tap' && c.el.querySelectorAll('.tt .tsw').length === c.q.tiles.length)), 'Rulers Which is longer? sheet: a colour swatch on every tile');
@@ -3753,7 +3821,7 @@ const fakeSpeech = () => {
   ok(e1b.length === 0, 'Year 3 complements to 100: Splat hundred square (100 altogether, 10 to 90 showing, a third tens, the blot over exactly the hidden dots), Number bonds up to 100 (wholes of 100 or tens, tens first, then any) ' + e1b.join(' | '));
   ok(await page.evaluate(() => [ACTS.splat.key({ yr: 3, n: 6 }), labelFor('splat~3|12'), ACTS.bonds.key({ max: 100, n: 12 }), labelFor('bonds~100|12'), ACTS.bonds.defaults(8).max, ACTS.bonds.defaults(5).max, ACTS.splat.defaults(8).yr, ACTS.splat.defaults(5).yr, yearsOf('splat').join(''),
     [1, 2, 3, 4, 5].map(v => +onPage('bonds', v)).join('')].join(' / '))
-    === 'splat~3|6 / Splat · Year 3 · 12 questions / bonds~100|12 / Number bonds · up to 100 · 12 questions / 100 / 10 / 3 / 1 / 123 / 11100', 'Splat Year 3 and Number bonds up to 100: keys, labels, defaults; Number bonds on the Year 1 to 3 pages');
+    === 'splat~3|6 / Splat · Year 3 · 12 questions / bonds~100|12 / Number bonds · up to 100 · 12 questions / 100 / 10 / 3 / 1 / 0123 / 11100', 'Splat Year 3 and Number bonds up to 100: keys, labels, defaults; Number bonds on the Year 1 to 3 pages');
   for (const [a, c] of [['splat', { yr: 3, n: 6 }], ['splat', { yr: 3, n: 12 }], ['bonds', { max: 100, n: 12 }], ['bonds', { max: 100, n: 6 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }]]) {
     await page.evaluate((a, c) => { hideDone(); act = a; buildSheet(c); show('sheet'); }, a, c);
     ok((await fits()).length === 0, `${a} Year 3 (${c.n}) fits ` + (await fits()).join(' '));
@@ -4196,6 +4264,51 @@ const fakeSpeech = () => {
   await page.click('#actTiles [data-act="bonds"]');
   ok(await page.evaluate(() => draft.yr === 1), 'and its tile on the Year 1 page opens the Years 1 to 3 choice');
 
+  // ---- G1b: Year 0 Add and take away, Splat, Number patterns, Number lines
+  const g1b = await page.evaluate(() => {
+    const bad = [], svgOf = q => new DOMParser().parseFromString(qMarkup(q).html.replace(/^.*?<svg/s, '<svg xmlns="http://www.w3.org/2000/svg"').replace(/<\/svg>.*$/s, '</svg>'), 'image/svg+xml');
+    const seen = {}, note = (k, v) => (seen[k] = seen[k] || new Set()).add(v);
+    for (let i = 0; i < 1500; i++) {
+      for (const op of ['+', '-']) {
+        const q = ACTS.addsub.make({ yr: 0, ops: [op], n: 6 }), d = svgOf(q), all = d.querySelectorAll('.thing').length, gone = d.querySelectorAll('.gone').length;
+        note(op, `${q.a},${q.b}`);
+        if (op === '+' ? all !== q.a + q.b || q.ans !== all || gone || d.querySelectorAll('.bag').length !== 2 : all !== q.a || gone !== q.b || q.ans !== all - gone) bad.push('addsub ' + JSON.stringify(q));
+        if (all > 5 || q.ans < 1 || d.querySelector('text') || !/^\d (stars?|fish|apples?|balls?)/.test(q.say) || /^1 (stars|apples|balls)/.test(q.say)) bad.push('addsub ' + q.say);
+      }
+      const p = ACTS.splat.make({ yr: 0, n: 6 }), e = svgOf(p), dots = [...e.querySelectorAll('circle[fill="currentColor"]')], blot = e.querySelector('g path').getAttribute('d').match(/M([\d.]+) \S+H([\d.]+)/).slice(1).map(Number);
+      note('splat', `${p.total},${p.hid}`);
+      const under = dots.filter(c => +c.getAttribute('cx') >= blot[0] && +c.getAttribute('cx') <= blot[1]).length;
+      if (dots.length !== p.total || p.total > 5 || under !== p.hid || p.ans !== p.hid || p.hid >= p.total) bad.push('splat ' + JSON.stringify(p) + under);
+      const b = ACTS.seq.make({ yr: 0, n: 6 }), t = [...svgOf(b).querySelectorAll('text')].map(x => +x.textContent);
+      note(b.hide ? 'after' : 'before', b.ans);
+      if (b.terms.some((v, j) => j && v !== b.terms[j - 1] + 1) || b.terms[0] < 1 || b.terms[2] > 10 || b.ans !== b.terms[b.hide] || t.join() !== b.terms.filter((v, j) => j !== b.hide).join() || b.say !== (b.hide ? `What comes after ${b.ans - 1}?` : `What comes before ${b.ans + 1}?`)) bad.push('seq ' + JSON.stringify(b));
+      const l = ACTS.nline.make({ yr: 0, steps: [2], n: 6 }), lt = [...svgOf(l).querySelectorAll('text')].map(x => +x.textContent);
+      note('line', l.ans);
+      if (lt.length !== 10 || lt.includes(l.ans) || [...lt, l.ans].sort((x, y) => x - y).some((v, j) => v !== l.start + j)) bad.push('nline ' + JSON.stringify(l));
+    }
+    const n = Object.entries(seen).map(([k, v]) => k + v.size).sort().join();
+    if (n !== '+10,-10,after8,before8,line18,splat10') bad.push(n);
+    return [...new Set(bad)].slice(0, 5);
+  });
+  ok(g1b.length === 0, 'Year 0: things to 5 joined or taken away, blots within 5, before and after to 10, a number line to 10 or 20 with one missing ' + g1b.join(' | '));
+  ok(await page.evaluate(() => ['addsub~0|+|6', 'splat~0|6', 'seq~0|6', 'nline~y0|6'].map(labelFor).join(' / ') + ACTS.nline.key({ yr: 0, steps: [2], n: 6 }) + ACTS.nline.key({ yr: 3, steps: [2], n: 6 }))
+    === 'Add and take away · Year 0 · + · 6 questions / Splat · Year 0 · 6 questions / Number patterns · Year 0 · 6 questions / Number lines · Year 0 · 6 questionsnline~y0|6nline~2|6', 'Year 0 labels; Number lines keeps its old keys');
+  for (const [a, words, up] of [['addsub', 'How many?', 1], ['splat', 'How many are hiding?', 1], ['seq', 'What number is missing?', 1], ['nline', 'What number is missing?', 0]]) {
+    await page.click('#backBtn');
+    await page.evaluate(() => { view = 0; goHome(); });
+    await page.click(`#actTiles [data-act="${a}"]`);
+    if (a === 'addsub') await page.click('#optBlock [data-key="ops"] [data-v="-"]'); // both kinds
+    if (a === 'nline') ok(!(await visible('#optBlock [data-key="steps"]')), 'Number lines Year 0: no Counting in row');
+    await page.click('#newBtn');
+    ok(await page.evaluate(() => cfg.yr === 0) && (await said()).slice(-1)[0] === words, `${a} Year 0: opens at Year 0, read aloud`);
+    ok((await fits()).length === 0, `${a} Year 0 fits ` + (await fits()).join(' '));
+    ok((await writeAllAndMark()).length === 0, `${a} Year 0: read and marked right`);
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/60-year0-${a}.png` });
+    await wait(900);
+    ok(await page.evaluate(up => $('#dUp').hidden === !up && (!up || $('#dUp').textContent === 'Harder: Year 1'), up), `${a} Year 0: ${up ? 'Harder offers Year 1' : 'no jump to Year 3 offered'}`);
+  }
+
+  await page.evaluate(() => { view = 1; });
   // Teen numbers: a full ten and some more
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="teens"]');
@@ -4335,7 +4448,7 @@ const fakeSpeech = () => {
     for (const [a, c] of [['tf', { yr: 4, n: 12 }], ['cmp', { yr: 4, kinds: ['num', 'sum'], n: 12 }], ['pv', { kinds: ['blocks'], max: 9999, n: 12 }], ['money', { yr: 4, kinds: ['change'], n: 12 }],
       ['graph', { yr: 4, n: 12 }], ['nline', { steps: [25, 50, 1000], n: 12 }], ['muldiv', { yr: 4, ops: ['/'], n: 12 }], ['dec', { yr: 4, kinds: ['pic', 'line', 'addsub', 'ten'], n: 12 }],
       ['frac', { kinds: ['past', 'add'], parts: [2, 3, 4, 5, 6, 8, 10, 12], n: 12 }], ['cmp', { yr: 4, kinds: ['frac'], n: 12 }], ['fof', { yr: 4, kinds: ['part', 'whole'], n: 12 }],
-      ['area', { kinds: ['odd', 'cubes'], max: 12, n: 12 }], ['ruler', { yr: 4, kinds: ['pencil', 'thermo'], n: 12 }], ['ruler', { yr: 2, kinds: ['scales'], n: 12 }], ['ruler', { yr: 2, kinds: ['jug'], n: 12 }],
+      ['area', { kinds: ['odd', 'cubes'], max: 12, n: 12 }], ['ruler', { yr: 4, kinds: ['pencil', 'thermo'], n: 12 }], ['ruler', { yr: 4, kinds: ['scales'], n: 12 }], ['ruler', { yr: 4, kinds: ['scales'], n: 6 }], ['ruler', { yr: 2, kinds: ['scales'], n: 12 }], ['ruler', { yr: 2, kinds: ['jug'], n: 12 }],
       ['units', { yr: 4, n: 12 }], ['angle', { yr: 4, kinds: ['size'], n: 12 }], ['angle', { yr: 4, kinds: ['deg'], n: 12 }],
       ['map', { yr: 4, kinds: ['tap'], n: 6 }], ['map', { yr: 4, kinds: ['where'], n: 6 }], ['shape', { yr: 4, kinds: ['moves'], n: 12 }], ['money', { yr: 4, kinds: ['make'], n: 12 }],
       ['muldiv', { yr: 1, ops: ['*', '/'], n: 12 }], ['graph', { yr: 1, n: 12 }], ['howmany', { kinds: ['groups'], max: 10, n: 12 }],
@@ -4350,7 +4463,7 @@ const fakeSpeech = () => {
       ['shape', { yr: 5, kinds: ['nets'], n: 12 }], ['shape', { yr: 5, kinds: ['flat'], n: 12 }], ['shape', { yr: 5, kinds: ['solid'], n: 12 }],
       ['turn', { yr: 2, n: 12 }], ['map', { yr: 2, kinds: ['tap'], n: 6 }],
       ['tf', { yr: 3, n: 12 }], ['cmp', { yr: 3, kinds: ['num', 'sum'], n: 12 }], ['bal', { yr: 3, n: 12 }], ['round', { yr: 3, kinds: ['line', 'num'], n: 12 }],
-      ['splat', { yr: 3, n: 12 }], ['howmany', { yr: 0, n: 12 }], ['bonds', { yr: 0, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
+      ['splat', { yr: 3, n: 12 }], ['howmany', { yr: 0, n: 12 }], ['addsub', { yr: 0, ops: ['+', '-'], n: 12 }], ['splat', { yr: 0, n: 12 }], ['seq', { yr: 0, n: 12 }], ['nline', { yr: 0, n: 12 }], ['bonds', { yr: 0, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
       ['cmp', { yr: 3, kinds: ['frac'], n: 12 }], ['frac', { kinds: ['add1'], parts: [2, 3, 4, 6, 8, 10, 12], n: 12 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 12 }],
       ['money', { yr: 3, kinds: ['make'], n: 12 }], ['clock', { yr: 3, kinds: ['match'], n: 12 }], ['clock', { yr: 3, kinds: ['ampm'], n: 12 }],
       ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }], ['mirror', { yr: 4, n: 6 }], ['mirror', { yr: 6, n: 6 }],
@@ -4364,7 +4477,7 @@ const fakeSpeech = () => {
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));
       const wrong = await writeAllAndMark();
       ok(wrong.length === 0, `${name}: ${a} read and marked right ` + wrong.join(' | '));
-      if (SHOTS) await page.screenshot({ path: SHOTS + `/40-${name}-${a}${c.yr || ''}${(c.kinds || []).join('')}${(c.ops || []).map(o => ({ '+': 'p', '-': 'm', '*': 'x', '/': 'd' })[o]).join('')}.png` });
+      if (SHOTS) await page.screenshot({ path: SHOTS + `/40-${name}-${a}${c.yr ?? ''}${(c.kinds || []).join('')}${(c.ops || []).map(o => ({ '+': 'p', '-': 'm', '*': 'x', '/': 'd' })[o]).join('')}.png` });
     }
   }
 
