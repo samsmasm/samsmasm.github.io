@@ -248,7 +248,7 @@ Year 1 starts with a "first six months" stage (Year 0); those skills are marked 
 - Classify regular and irregular polygons up to 12 sides by edges, vertices and angles. ✓ partly (Shapes, Year 4: count sides and right angles). The words "quadrilateral" and "parallel line" are taught, but finding parallel lines is Year 5 and the named quadrilaterals are Year 6.
 - Count lines of symmetry in 2D shapes (a circle has infinitely many). ✓ (Shapes, Year 4)
 - Match 3D shapes to 2D drawings and views from different sides.
-- One-step reflections, translations and rotations of 2D shapes. ✓ partly (Shapes, Year 4: Moves, say which move it was: flip, slide or turn; not drawing the move)
+- One-step reflections, translations and rotations of 2D shapes. ✓ partly (Shapes, Year 4: Moves, say which move it was: flip, slide or turn; Mirror, Year 4: draw the flip over a line across or a diagonal line; not drawing a slide or a turn on its own)
 - Grid references (A1, B2) to find squares and plot positions on a map. ✓ (Map, Year 4: tap a square from its reference, or pick the reference of a shape)
 
 ### Statistics
@@ -374,7 +374,7 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-1
 - Interior angles of triangles and quadrilaterals. ✓ (Shapes, Year 6; F2c)
 - Rotational symmetry and its order (a circle's is infinite). ✓ (Shapes, Year 6: how many times it fits in a full turn; no circle; F2c)
 - Make and describe tessellations with rotation, reflection and translation.
-- Predict the result of two-step transformations.
+- Predict the result of two-step transformations. ✓ (Mirror, Year 6: tap where the shape finishes after two moves, a flip with another flip, a slide or a quarter turn)
 - Maps with grid references, a simple scale, compass points, turns in degrees and distances in m and km.
 
 ### Statistics

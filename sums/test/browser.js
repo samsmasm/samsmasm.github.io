@@ -98,7 +98,7 @@ const fakeSpeech = () => {
   ok((await page.$$eval('#yearTiles [data-year]', t => t.map(x => x.dataset.year).join())) === '0,1,2,3,4,5,6,7,8', 'Years 0 to 8 to choose from');
   await page.click('#yearTiles [data-year="4"]');
   ok(await visible('#homeS'), 'Year 4 goes to the activities');
-  const Y4 = 'Sums,Add and take away,Times and divide,Missing number,Arrays,Place value,Number lines,Area,Times bonds,Fractions,Fractions of a number,Clocks,Money,Number patterns,Doubles and halves,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance,Rounding,Decimals,Change units,Angles,Map,Times grid';
+  const Y4 = 'Sums,Add and take away,Times and divide,Missing number,Arrays,Place value,Number lines,Area,Times bonds,Fractions,Fractions of a number,Clocks,Money,Number patterns,Doubles and halves,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance,Rounding,Decimals,Change units,Angles,Map,Mirror,Times grid';
   ok((await tiles('#actTiles')).join() === Y4, 'Year 4 page: the Year 4 activities ' + (await tiles('#actTiles')).join());
   ok(await page.$eval('#title', e => e.textContent) === 'Mia · Year 4', 'title shows name and year');
   ok(await page.evaluate(() => $('#yView').textContent === 'Year 4' && $('#yMine').textContent === 'your year' && !$('#yNext').disabled && !$('#yPrev').disabled && $('#yDots').children.length === 6), 'year switcher: Year 4, your year, Years 5 and 6 above (C1, F1a)');
@@ -724,8 +724,7 @@ const fakeSpeech = () => {
   ok(await page.evaluate(() => $('#optBlock [data-key="yr"] .sug').dataset.v === '4' && /^Your year: Year 4$/.test($('.sughint').textContent)), 'the suggested year has a dot and a line saying so');
   ok(await page.evaluate(() => [...document.querySelectorAll('#optBlock .yrb')].map(b => `${b.querySelector('.yn').textContent}|${b.querySelector('.yx').textContent}`).join(' / '))
     === "Year 1|o'clock / Year 2|quarter past, half past / Year 3|5 minutes / Year 4|any minute / Year 5|24-hour, how long / Year 6|across the hour, timetables", 'Year buttons: "Year 1" on its own, the example under it (Sam: the 1 looked like part of the example)');
-  // (Mirror is Year 3 only so far, E2b: its line across and diagonal are for later years)
-  ok(await page.evaluate(() => Object.keys(ACTS).filter(a => maxYear(a) && ACTS[a].ages.includes(8) && a !== 'mirror').every(a => maxYear(a) >= 4) && maxYear('mirror') === 3), 'every activity with years on the older tiles goes up to Year 4 at least (Mirror: Year 3 so far)');
+  ok(await page.evaluate(() => Object.keys(ACTS).filter(a => maxYear(a) && ACTS[a].ages.includes(8)).every(a => maxYear(a) >= 4)), 'every activity with years on the older tiles goes up to Year 4 at least');
   ok(await page.evaluate(() => Object.keys(ACTS).filter(a => yearsOf(a).includes(5)).sort().join() === 'addsub,angle,bal,chance,clock,cmp,dec,fof,graph,map,money,muldiv,round,seq,shape,tf,units'), 'Year 5 so far (C1 to C4): Add and take away, Times and divide, Number patterns, True or false, More or less, Balance, Rounding, Decimals, Fractions of a number, Money, Clocks, Change units, Angles, Map, Shapes, Graphs, Chance');
   const ck = await page.evaluate(() => {
     const bad = [];
@@ -3575,7 +3574,58 @@ const fakeSpeech = () => {
     return none && all && short && more && slid;
   }), 'Mirror: the given half can\'t be tapped; a tap turns a square on and off; all the mirror squares are right, one short, one extra or the shape slid across is wrong');
   ok((await writeAllAndMark()).length === 0 && await page.evaluate(() => sheetDone && loadRec(current).history[0].k === 'mirror~3|6'), 'Mirror: tapped right is marked right, record mirror~3|6');
-  ok(await page.evaluate(() => ACTS.mirror.key({ yr: 3, n: 4 }) === 'mirror~3|4' && labelFor('mirror~3|4') === 'Mirror · Year 3 · 4 questions' && yearsOf('mirror').join() === '3' && ACTS.mirror.ages.join() === '8' && countsOf('mirror').join() === '4,6' && onPage('mirror', 3) && !onPage('mirror', 4) && !onPage('mirror', 2)), 'Mirror record key and label; Year 3 only, older tiles, 4 or 6 questions');
+  ok(await page.evaluate(() => ACTS.mirror.key({ yr: 3, n: 4 }) === 'mirror~3|4' && labelFor('mirror~3|4') === 'Mirror · Year 3 · 4 questions' && yearsOf('mirror').join() === '3,4,6' && ACTS.mirror.ages.join() === '8' && countsOf('mirror').join() === '4,6' && onPage('mirror', 3) && onPage('mirror', 4) && !onPage('mirror', 5) && onPage('mirror', 6) && !onPage('mirror', 2)), 'Mirror record key and label; Years 3, 4 and 6, older tiles, 4 or 6 questions');
+
+  // ---- Mirror (Years 4 and 6): a line across or diagonal; two moves. The expected squares are worked out here from the words and the line, not from the page's own moves
+  const mir46 = await page.evaluate(() => {
+    const bad = [], N = 6, rc = j => [Math.floor(j / N), j % N], id = cs => cs.map(([r, c]) => r * N + c).sort((a, b) => a - b).join();
+    const norm = cs => { const a = Math.min(...cs.map(x => x[0])), b = Math.min(...cs.map(x => x[1])); return id(cs.map(([r, c]) => [r - a, c - b])); };
+    const joined = L => { const seen = [L[0]]; for (const [r, c] of seen) for (const x of L) if (!seen.includes(x) && Math.abs(x[0] - r) + Math.abs(x[1] - c) === 1) seen.push(x); return seen.length === L.length; };
+    const over = { v: ([r, c]) => [r, 5 - c], h: ([r, c]) => [5 - r, c], d: ([r, c]) => [c, r], u: ([r, c]) => [5 - c, 5 - r] };
+    const seen4 = {}, seen6 = {}, sizes4 = new Set(), sizes6 = new Set();
+    for (let i = 0; i < 1200; i++) {
+      const q = mirror4Q(), L = q.on.map(rc), R = q.right.map(rc), at = { h: ([r]) => Math.sign(r - 2.5), d: ([r, c]) => Math.sign(r - c), u: ([r, c]) => Math.sign(r + c - 5) }[q.line], sd = at(L[0]);
+      seen4[q.line + sd] = (seen4[q.line + sd] || 0) + 1; sizes4.add(L.length);
+      if (L.length < 4 || L.length > 7 || !joined(L) || L.some(x => at(x) !== sd) || !sd || id(R) !== id(L.map(over[q.line])) || norm(L) === norm(R)) bad.push('4 ' + JSON.stringify([q.line, q.on, q.right]));
+      if (q.tiles.some((t, j) => !!t.off !== (at(rc(j)) !== -sd) || (t.cls === 'off on') !== q.on.includes(j)) || !q.quiet || q.ans !== R.map(([r, c]) => `${r + 1},${c + 1}`).join(' ')) bad.push('4 tiles ' + q.on);
+    }
+    for (let i = 0; i < 2000; i++) {
+      const q = mirror6Q(), L = q.on.map(rc), R = q.right.map(rc), text = q.top.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
+      const go = w => { let m;
+        if (/over one line/.test(w)) return over.v; if (/over the other/.test(w)) return over.h; if (/lip over the line/.test(w)) return over[q.line];
+        if ((m = w.match(/lide (\d) (\w+)/))) return ([r, c]) => [r + ({ up: -1, down: 1 }[m[2]] || 0) * m[1], c + ({ left: -1, right: 1 }[m[2]] || 0) * m[1]];
+        if (/90° clockwise/.test(w)) return ([r, c]) => [c, 5 - r]; if (/90° anticlockwise/.test(w)) return ([r, c]) => [5 - c, r]; };
+      const [a, b] = text.split(', then ').map(go), mid = L.map(a), end = mid.map(b);
+      const k = q.combo + q.line; seen6[k] = (seen6[k] || 0) + 1; sizes6.add(L.length);
+      if (L.length < 3 || L.length > 5 || !joined(L) || id(R) !== id(end) || [...mid, ...end].some(x => x.some(v => v < 0 || v > 5)) || norm(L) === norm(R) || id(mid) === id(R) || id(L.map(b)) === id(R) || q.right.some(j => q.on.includes(j))) bad.push('6 ' + JSON.stringify([text, q.line, q.on, q.right]));
+      if (q.tiles.some((t, j) => !!t.off !== q.on.includes(j)) || !q.say.endsWith('Tap the squares where the shape finishes.') || /°/.test(q.say)) bad.push('6 tiles ' + q.on);
+    }
+    if (Object.keys(seen4).length !== 6 || Object.keys(seen6).length !== 7 || Object.values(seen4).some(n => n < 60) || Object.values(seen6).some(n => n < 60) || sizes4.size !== 4 || sizes6.size !== 3) bad.push('spread ' + JSON.stringify([seen4, seen6, [...sizes4], [...sizes6]]));
+    act = 'mirror';
+    for (let i = 0; i < 60; i++) for (const n of [4, 6]) {
+      const l = makeSheet({ yr: 4, n }).map(q => q.line), t = makeSheet({ yr: 6, n }).map(q => q.combo);
+      if (l.length !== n || t.length !== n || l.filter(x => x === 'h').length !== n / 2 || new Set(l).size !== 3 || new Set(t).size !== 4) bad.push('sheet ' + l + ' ' + t);
+    }
+    return bad.slice(0, 4);
+  });
+  ok(mir46.length === 0, 'Mirror Year 4: the picture flipped over a line across or a diagonal; Year 6: where the shape finishes after the two moves in the words; never the plain copy or one move only; every sheet has each kind ' + mir46.join(' | '));
+  for (const [y, n] of [[4, 4], [4, 6], [6, 4], [6, 6]]) {
+    await page.evaluate((y, n) => { setYear(y); hideDone(); act = 'mirror'; buildSheet({ yr: y, n }); show('sheet'); }, y, n);
+    ok((await fits()).length === 0, `Mirror Year ${y} (${n}) fits, squares big enough to tap ` + (await fits()).join(' '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/46-mirror-y${y}-${n}.png` });
+    // the given squares and the squares on a diagonal do nothing; one short is wrong
+    ok(await page.evaluate(() => cards.every(c => {
+      const tt = i => c.el.querySelector(`.tt[data-i="${i}"]`), R = c.q.right;
+      c.q.tiles.forEach((t, i) => { if (t.off) tt(i).click(); });
+      const none = c.pick.length === 0;
+      R.slice(1).forEach(i => tt(i).click());
+      const short = !readAnswer(c).ok; tt(R[0]).click();
+      const all = readAnswer(c).ok; c.pick = []; paintTap(c);
+      return none && short && all;
+    })), `Mirror Year ${y} (${n}): given squares can't be tapped, one short is wrong, all of them right`);
+    ok((await writeAllAndMark()).length === 0 && await page.evaluate((y, n) => loadRec(current).history[0].k === `mirror~${y}|${n}`, y, n), `Mirror Year ${y} (${n}): marked right, record mirror~${y}|${n}`);
+  }
+  await page.evaluate(() => setYear(3));
 
   // ---- E1a: Year 3 on True or false, More or less, Balance, Rounding
   const e1 = await page.evaluate(valSrc => {
@@ -4251,7 +4301,7 @@ const fakeSpeech = () => {
       ['splat', { yr: 3, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
       ['cmp', { yr: 3, kinds: ['frac'], n: 12 }], ['frac', { kinds: ['add1'], parts: [2, 3, 4, 6, 8, 10, 12], n: 12 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 12 }],
       ['money', { yr: 3, kinds: ['make'], n: 12 }], ['clock', { yr: 3, kinds: ['match'], n: 12 }], ['clock', { yr: 3, kinds: ['ampm'], n: 12 }],
-      ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }],
+      ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }], ['mirror', { yr: 4, n: 6 }], ['mirror', { yr: 6, n: 6 }],
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
