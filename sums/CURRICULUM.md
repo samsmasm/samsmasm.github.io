@@ -25,7 +25,7 @@ Year 1 starts with a "first six months" stage (Year 0); those skills are marked 
 - Put numbers on a fully labelled number line *(6m)*, then on a partly labelled one (17 on a line marked in 5s). ✓ partly (Number lines; Year 0: every number but one, 0 to 10 or 10 to 20)
 - Subitise (see without counting) 3–5 objects *(6m)*, then smaller groups inside a bigger set (3 and 5 in 8). ✓ (How many?, Year 0: one dice pattern or one hand, 1 to 5; Kind Groups: two dice in two colours)
 - Count up to 10 objects one by one *(6m)*, then up to 20, also in pairs. ✓ (How many?; Year 0: 3 to 10 scattered things)
-- More, less or the same *(6m)*. ✓ (More or less, Year 1: two heaps of dots, "same" tile)
+- More, less or the same *(6m)*. ✓ (More or less, Year 0: two heaps of things to 10, Year 1: two heaps of dots, "same" tile)
 - Find totals to 20 by grouping in pairs, 5s or 10s. Knows: ten ones is one 10; 12 is six pairs or one 10 and two ones. ✓ (Teen numbers)
 - Numbers in te reo Māori to 30.
 
@@ -47,19 +47,19 @@ Year 1 starts with a "first six months" stage (Year 0); those skills are marked 
 ### Algebra (patterns and number sentences)
 - Open number sentences with one-digit numbers (2 + 5 = 3 + __). ✓ (Balance, Year 1, over a see-saw; Missing number)
 - True or false? (7 − 5 = 6 − 4) ✓ (True or false, Year 1, dots under the sides on about half)
-- Copy, continue and make repeating patterns: two elements *(6m)* (cat, dog, cat, dog...), then three. ✓ partly (Picture patterns, Year 1: three-part repeats, find the gap; not making, two-part is Year 0)
+- Copy, continue and make repeating patterns: two elements *(6m)* (cat, dog, cat, dog...), then three. ✓ partly (Picture patterns, Year 1: three-part repeats, find the gap; Year 0: two-part repeats; not making)
 - Find the missing element (red, green, blue, red, __, blue). ✓ (Picture patterns, Year 1: shape only, colour only, or both)
 - Ordinals to 5th for positions in a pattern.
 
 ### Measurement
-- Compare two things by length, weight or capacity, directly *(6m)*, then using a third object. Words: longer, shorter, taller, heavier, lighter. ✓ partly (Rulers, Year 1, Which is longer?: pencils that start in different places on a block grid, and towers of blocks; length and height only, not weight or capacity; no third object)
+- Compare two things by length, weight or capacity, directly *(6m)*, then using a third object. Words: longer, shorter, taller, heavier, lighter. ✓ partly (Rulers, Year 0: two pencils from the same line or two towers; Year 1, Which is longer?: pencils that start in different places on a block grid, and towers of blocks; length and height only, not weight or capacity; no third object)
 - Days of the week in order, the day before and after *(6m)*; weekdays and weekend.
 - Tell the time to the hour (o'clock) on analogue and digital clocks. ✓ (Clocks, Year 1: write the hour, and Match: tap the digital clock for a face)
 - Choose a sensible unit for how long things take (seconds, minutes, hours, days, weeks, months, years).
 - Put events of the day in order (before, after, yesterday, tomorrow); parts of the day (morning, noon, evening, midnight).
 
 ### Geometry
-- Name and sort 2D shapes by one attribute: triangle, circle, rectangle, square *(6m)*. Knows: a shape keeps its name whatever its size or colour. ✓ (Shapes, Year 1: count sides and corners; Name: "Tap the triangle" among shapes of different sizes, colours and turns)
+- Name and sort 2D shapes by one attribute: triangle, circle, rectangle, square *(6m)*. Knows: a shape keeps its name whatever its size or colour. ✓ (Shapes, Year 0: Name with the four flat shapes; Year 1: count sides and corners; Name: "Tap the triangle" among shapes of different sizes, colours and turns)
 - Name and sort 3D shapes in different positions: cube, cylinder, sphere. ✓ (Shapes, Year 1, Name: cube, cylinder, sphere, with a flat look-alike among them)
 - Make a shape from smaller shapes, and break one up.
 - Position words: above, below, left, right, in front, behind, inside, outside, next to.

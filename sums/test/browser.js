@@ -142,7 +142,7 @@ const fakeSpeech = () => {
   ok(await visible('#homeS') && (await tiles('#actTiles')).join() === 'Sums,Add and take away,Times and divide,How many?,Number bonds,Teen numbers,Make 10,Splat,Clocks,Money,Number patterns,Picture patterns,Doubles and halves,Halves and quarters,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance', 'year saved: straight to the Year 1 activities ' + (await tiles('#actTiles')).join());
   ok((await said()).slice(-1)[0] === 'What do you want to do today?', 'Year 1 home is read aloud');
   await page.click('#yPrev');
-  ok(await page.evaluate(() => view === 0 && $('#yPrev').disabled) && (await tiles('#actTiles')).join() === 'Add and take away,How many?,Number bonds,Number lines,Splat,Number patterns', 'Year 0 page below Year 1, the lowest: only what is made for Year 0 ' + (await tiles('#actTiles')).join());
+  ok(await page.evaluate(() => view === 0 && $('#yPrev').disabled) && (await tiles('#actTiles')).join() === 'Add and take away,How many?,Number bonds,Number lines,Splat,Number patterns,Picture patterns,Shapes,Rulers,More or less', 'Year 0 page below Year 1, the lowest: only what is made for Year 0 ' + (await tiles('#actTiles')).join());
   await page.click('#yNext');
   await page.click('#yNext');
   ok((await said()).slice(-1)[0] === 'Year 2', 'Year 1 reader: the new page year is said');
@@ -2166,7 +2166,7 @@ const fakeSpeech = () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + `/73-cmp6-${n}-${w}.png` });
   }
   await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
-  ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 6, kinds: ['num', 'frac'], n: 12 }), labelFor('cmp~6|mix|12'), yearsOf('cmp').join('')].join(' / ')) === 'cmp~6|mix|12 / More or less · Year 6 · fractions, decimals, percent · 12 questions / 123456', 'More or less Year 6 record key and label');
+  ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 6, kinds: ['num', 'frac'], n: 12 }), labelFor('cmp~6|mix|12'), yearsOf('cmp').join('')].join(' / ')) === 'cmp~6|mix|12 / More or less · Year 6 · fractions, decimals, percent · 12 questions / 0123456', 'More or less Year 6 record key and label');
 
   // ---- F2a: Area (Triangle, Volume) and Change units Year 6 (kg and g, L and mL)
   const ar6 = await page.evaluate(() => {
@@ -3763,7 +3763,7 @@ const fakeSpeech = () => {
   ok(e1.length === 0, 'Year 3: True or false (< > to 1,000, + − × ÷ with the 2, 3, 4, 5, 8, 10 tables), More or less (to 1,000, table facts, hundreds and tens), Balance (to 1,000, all four signs), Rounding (nearest 10 or 100) ' + e1.join(' | '));
   ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 3, kinds: ['dots', 'num', 'sum', 'dec', 'frac'], n: 12 }), ACTS.cmp.key({ yr: 3, kinds: ['frac'], n: 6 }), ACTS.round.key({ yr: 3, kinds: ['line', 'num'], n: 12 }),
     labelFor('cmp~3|num,sum|12'), labelFor('tf~3|12'), labelFor('bal~3|6'), labelFor('round~3|line|6'), ['tf', 'cmp', 'bal', 'round'].map(a => yearsOf(a).join('')).join(' ')].join(' / '))
-    === 'cmp~3|num,sum,frac|12 / cmp~3|frac|6 / round~3|line,num|12 / More or less · Year 3 · numbers, sums · 12 questions / True or false · Year 3 · 12 questions / Balance · Year 3 · 6 questions / Rounding · Year 3 · number line · 6 questions / 123456 123456 12345 2345','Year 3 record keys and labels; the Year rows (True or false and More or less have Year 6)');
+    === 'cmp~3|num,sum,frac|12 / cmp~3|frac|6 / round~3|line,num|12 / More or less · Year 3 · numbers, sums · 12 questions / True or false · Year 3 · 12 questions / Balance · Year 3 · 6 questions / Rounding · Year 3 · number line · 6 questions / 123456 0123456 12345 2345','Year 3 record keys and labels; the Year rows (True or false and More or less have Year 6)');
   await page.evaluate(() => { setYear(3); hideDone(); });
   for (const [a, c] of [['tf', { yr: 3, n: 12 }], ['cmp', { yr: 3, kinds: ['num', 'sum'], n: 12 }], ['bal', { yr: 3, n: 12 }], ['round', { yr: 3, kinds: ['line', 'num'], n: 12 }], ['tf', { yr: 3, n: 6 }], ['round', { yr: 3, kinds: ['line'], n: 6 }]]) {
     await page.evaluate((a, c) => { hideDone(); act = a; buildSheet(c); show('sheet'); }, a, c);
@@ -4308,6 +4308,43 @@ const fakeSpeech = () => {
     ok(await page.evaluate(up => $('#dUp').hidden === !up && (!up || $('#dUp').textContent === 'Harder: Year 1'), up), `${a} Year 0: ${up ? 'Harder offers Year 1' : 'no jump to Year 3 offered'}`);
   }
 
+  // ---- G1c: Year 0 More or less, Picture patterns, Shapes, Rulers
+  const g1c = await page.evaluate(() => {
+    const bad = [], doc = h => new DOMParser().parseFromString(`<div>${h}</div>`, 'text/html'), N = 1200; let same = 0; const types = new Set(), nms = new Set(), forms = new Set();
+    for (let i = 0; i < N; i++) {
+      const q = ACTS.cmp.make({ yr: 0, kinds: ['dots'], n: 6 }), a = doc(q.tiles[0].html).querySelectorAll('.thing').length, b = doc(q.tiles[2].html).querySelectorAll('.thing').length;
+      if (a !== +q.l || b !== +q.r || a < 1 || b < 1 || a > 10 || b > 10 || q.right !== (a === b ? 1 : (a > b) === q.more ? 0 : 2) || cardSay(q) !== `Which has ${q.more ? 'more' : 'fewer'} ${q.thing}? Or are they the same?`) bad.push('cmp ' + a + ' ' + b + q.say);
+      same += a === b;
+      const p = ACTS.pat.make({ yr: 0, n: 6 }), key = t => t.nm + t.col, d = doc(p.top);
+      types.add(p.type);
+      if (p.len < 6 || p.len > 8 || p.gap < 2 || p.gap >= p.len || p.tiles.length !== 3 || new Set(p.tiles.map(t => t.label)).size !== 3 || new Set(p.tiles.map(t => t.html)).size !== 3 || key(p.unit[0]) === key(p.unit[1])) bad.push('pat ' + JSON.stringify([p.type, p.len, p.gap]));
+      if (p.tiles[p.right].html !== thingSvg(p.unit[p.gap % 2], 1.4) || p.ans !== p.tiles[p.right].label || p.top !== patSvg(range(0, p.len - 1).map(j => p.unit[j % 2]), p.gap) || d.querySelectorAll('[stroke-dasharray]').length !== 1) bad.push('pat answer ' + p.ans);
+      const s = ACTS.shape.make({ yr: 0, kinds: ['name'], n: 6 });
+      nms.add(s.nm);
+      if (s.names.length !== 3 || new Set(s.names).size !== 3 || s.names[s.right] !== s.nm || s.names.some(x => !NAME_FLAT.includes(x)) || (s.nm === 'rectangle' && s.names.includes('square')) || s.tiles.some(t => t.say !== 'this one')) bad.push('shape ' + s.names);
+      const l = ACTS.ruler.make({ yr: 0, kinds: ['longer'], n: 6 }), v = l.ls || l.hs, most = l.form === 'long' ? l.most : l.tall;
+      forms.add(l.form);
+      if (v.length !== 2 || Math.abs(v[0] - v[1]) < 2 || l.right !== v.indexOf((most ? Math.max : Math.min)(...v)) || l.ans !== l.cols[l.right]) bad.push('ruler ' + v);
+      if (l.form === 'long' && (l.ss.some(Boolean) || doc(l.top).querySelectorAll('.start').length !== 1 || doc(l.top).querySelector('line'))) bad.push('ruler start ' + l.ss);
+    }
+    if (same < N * 0.14 || same > N * 0.27) bad.push('same ' + same);
+    if (types.size !== 3 || nms.size !== 4 || forms.size !== 2) bad.push('range ' + [...types, ...nms, ...forms]);
+    return [...new Set(bad)].slice(0, 5);
+  });
+  ok(g1c.length === 0, 'Year 0: heaps of things to 10, two parts taking turns, four flat shapes by name, two things from the same line ' + g1c.join(' | '));
+  const keys0 = await page.evaluate(() => ['cmp', 'pat', 'shape', 'ruler'].map(a => labelFor(ACTS[a].key(fitOpts(a, { ...ACTS[a].defaults(5), yr: 0 })))).join(' / '));
+  ok(keys0 === 'More or less · Year 0 · things · 6 questions / Picture patterns · Year 0 · 6 questions / Shapes · Year 0 · name · 6 questions / Rulers · Year 0 · 6 questions', 'Year 0 tap cards: keys and labels ' + keys0);
+  for (const [a, words] of [['cmp', 'More, less, or the same? Tap your answer.'], ['pat', 'What is missing? Tap it.'], ['shape', 'Listen for the shape, then tap it.'], ['ruler', 'Which one? Tap its colour.']]) {
+    await page.click('#backBtn');
+    await page.evaluate(() => { view = 0; goHome(); });
+    await page.click(`#actTiles [data-act="${a}"]`);
+    ok(!(await visible('#optBlock [data-key="kinds"]')), `${a} Year 0: no Kind row`);
+    await page.click('#newBtn');
+    ok(await page.evaluate(() => cfg.yr === 0) && (await said()).slice(-1)[0] === words, `${a} Year 0: opens at Year 0, read aloud`);
+    ok((await fits()).length === 0, `${a} Year 0 fits ` + (await fits()).join(' ').slice(0, 300));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/60-year0-${a}.png` });
+    ok((await writeAllAndMark()).length === 0, `${a} Year 0: tapped and marked right`);
+  }
   await page.evaluate(() => { view = 1; });
   // Teen numbers: a full ten and some more
   await page.click('#backBtn');
@@ -4463,7 +4500,7 @@ const fakeSpeech = () => {
       ['shape', { yr: 5, kinds: ['nets'], n: 12 }], ['shape', { yr: 5, kinds: ['flat'], n: 12 }], ['shape', { yr: 5, kinds: ['solid'], n: 12 }],
       ['turn', { yr: 2, n: 12 }], ['map', { yr: 2, kinds: ['tap'], n: 6 }],
       ['tf', { yr: 3, n: 12 }], ['cmp', { yr: 3, kinds: ['num', 'sum'], n: 12 }], ['bal', { yr: 3, n: 12 }], ['round', { yr: 3, kinds: ['line', 'num'], n: 12 }],
-      ['splat', { yr: 3, n: 12 }], ['howmany', { yr: 0, n: 12 }], ['addsub', { yr: 0, ops: ['+', '-'], n: 12 }], ['splat', { yr: 0, n: 12 }], ['seq', { yr: 0, n: 12 }], ['nline', { yr: 0, n: 12 }], ['bonds', { yr: 0, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
+      ['splat', { yr: 3, n: 12 }], ['howmany', { yr: 0, n: 12 }], ['addsub', { yr: 0, ops: ['+', '-'], n: 12 }], ['splat', { yr: 0, n: 12 }], ['seq', { yr: 0, n: 12 }], ['nline', { yr: 0, n: 12 }], ['cmp', { yr: 0, kinds: ['dots'], n: 12 }], ['pat', { yr: 0, n: 12 }], ['shape', { yr: 0, kinds: ['name'], n: 12 }], ['ruler', { yr: 0, kinds: ['longer'], n: 12 }], ['bonds', { yr: 0, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
       ['cmp', { yr: 3, kinds: ['frac'], n: 12 }], ['frac', { kinds: ['add1'], parts: [2, 3, 4, 6, 8, 10, 12], n: 12 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 12 }],
       ['money', { yr: 3, kinds: ['make'], n: 12 }], ['clock', { yr: 3, kinds: ['match'], n: 12 }], ['clock', { yr: 3, kinds: ['ampm'], n: 12 }],
       ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }], ['mirror', { yr: 4, n: 6 }], ['mirror', { yr: 6, n: 6 }],
