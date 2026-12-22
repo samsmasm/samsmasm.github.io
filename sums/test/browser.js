@@ -158,7 +158,7 @@ const fakeSpeech = () => {
   const sugg = await page.evaluate(() => [0, 1, 2, 3, 6, 8].map(y => {
     setYear(y); return `${y}:${view}:${group()}:${reads() ? 'r' : '-'}:${loadCfg('clock').yr}:${loadCfg('seq').yr}:${loadCfg('clock').n}`;
   }).join(' '));
-  ok(sugg === '0:1:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:5:6:12 8:6:8:-:5:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
+  ok(sugg === '0:1:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:6:6:12 8:6:8:-:6:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
   await page.click('#yearTiles [data-year="2"]');
   ok((await tiles('#actTiles')).length === 24 &&(await page.$eval('#title', e => e.textContent)) === 'Everyone · Year 2', 'Year 2: its own page');
   await page.click('#actTiles [data-act="graph"]');
@@ -168,7 +168,7 @@ const fakeSpeech = () => {
   await page.click('#yearTiles [data-year="8"]');
   ok(await page.evaluate(() => view === 6 && /highest so far/.test($('#yMine').textContent) && $('#yMine').textContent.includes('Year 8')), 'Year 8: the Year 6 page, marked the highest so far');
   const p6 = await tiles('#actTiles');
-  ok(p6.includes('Order') && p6.includes('True or false') && p6.includes('Times and divide') && p6.includes('Story sums') && p6.includes('Decimals') && p6.includes('Number patterns') && p6.includes('Sums') && p6.includes('Arrays') && !p6.includes('Add and take away') && !p6.includes('Chance'), 'Year 6 page: Order, True or false, Times and divide, Story sums, Decimals, Number patterns and the older tiles without years (F1c) ' + p6.join(', '));
+  ok(p6.includes('Order') && p6.includes('True or false') && p6.includes('Times and divide') && p6.includes('Story sums') && p6.includes('Decimals') && p6.includes('Number patterns') && p6.includes('Sums') && p6.includes('Arrays') && ['Plot', 'Angles', 'Clocks', 'Shapes', 'Graphs', 'Chance', 'Change units', 'More or less'].every(t => p6.includes(t)) && !p6.includes('Add and take away') && !p6.includes('Rounding'), 'Year 6 page: Order, True or false, Times and divide, Story sums, Decimals, Number patterns, the F1d to F2d ones (Plot is new) and the older tiles without years ' + p6.join(', '));
   await page.evaluate(() => turnPage(-1));
   const y5 = await tiles('#actTiles');
   ok(['Add and take away', 'Times and divide', 'Number patterns', 'Place value', 'Sums', 'Decimals', 'Money', 'Clocks', 'Change units', 'Angles', 'Map', 'Shapes', 'Graphs'].every(t => y5.includes(t)) && !y5.includes('Rulers'), 'Year 5 page: the activities with a Year 5 (and the older tiles without years), not the Year 4-only ones ' + y5.join(', '));
@@ -720,10 +720,10 @@ const fakeSpeech = () => {
   // ---- Mia: Clocks (Years 1–4)
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="clock"]');
-  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'face,words,ampm,long'), 'Clocks setup at age 8: Year 4 suggested, clock, words, a.m. or p.m. (Year 3 only) and How long? (Year 5 only)');
+  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'face,words,ampm,long,table'), 'Clocks setup at age 8: Year 4 suggested, clock, words, a.m. or p.m. (Year 3 only) and How long? (Year 5 only)');
   ok(await page.evaluate(() => $('#optBlock [data-key="yr"] .sug').dataset.v === '4' && /^Your year: Year 4$/.test($('.sughint').textContent)), 'the suggested year has a dot and a line saying so');
   ok(await page.evaluate(() => [...document.querySelectorAll('#optBlock .yrb')].map(b => `${b.querySelector('.yn').textContent}|${b.querySelector('.yx').textContent}`).join(' / '))
-    === "Year 1|o'clock / Year 2|quarter past, half past / Year 3|5 minutes / Year 4|any minute / Year 5|24-hour, how long", 'Year buttons: "Year 1" on its own, the example under it (Sam: the 1 looked like part of the example)');
+    === "Year 1|o'clock / Year 2|quarter past, half past / Year 3|5 minutes / Year 4|any minute / Year 5|24-hour, how long / Year 6|across the hour, timetables", 'Year buttons: "Year 1" on its own, the example under it (Sam: the 1 looked like part of the example)');
   // (Mirror is Year 3 only so far, E2b: its line across and diagonal are for later years)
   ok(await page.evaluate(() => Object.keys(ACTS).filter(a => maxYear(a) && ACTS[a].ages.includes(8) && a !== 'mirror').every(a => maxYear(a) >= 4) && maxYear('mirror') === 3), 'every activity with years on the older tiles goes up to Year 4 at least (Mirror: Year 3 so far)');
   ok(await page.evaluate(() => Object.keys(ACTS).filter(a => yearsOf(a).includes(5)).sort().join() === 'addsub,angle,bal,chance,clock,cmp,dec,fof,graph,map,money,muldiv,round,seq,shape,tf,units'), 'Year 5 so far (C1 to C4): Add and take away, Times and divide, Number patterns, True or false, More or less, Balance, Rounding, Decimals, Fractions of a number, Money, Clocks, Change units, Angles, Map, Shapes, Graphs, Chance');
@@ -2173,6 +2173,102 @@ const fakeSpeech = () => {
   ok(await page.evaluate(() => { const y = year; year = 6; const k = ACTS.area.defaults().kinds.join(); year = y; return [labelFor('area~tri,vol|12|6'), labelFor('units~6|12'), yearsOf('units').join(''), ACTS.area.key({ kinds: ['vol', 'tri'], max: 12, n: 6 }), k].join(' / '); })
     === 'Area · triangle, volume · sides up to 12 · 6 questions / Change units · Year 6 · 12 questions / 456 / area~tri,vol|12|6 / lperim,tri,vol', 'Area and Change units Year 6 record keys, labels, and what a Year 6 player starts on');
 
+  // ---- F2b to F2d: Year 6 Angles, Clocks, Plot, Shapes, Graphs, Chance
+  const f2 = await page.evaluate(() => {
+    const bad = [], seen = {}, see = k => { seen[k] = (seen[k] || 0) + 1; }, say = q => { if (!q.say || /undefined|NaN|[°/%]/.test(q.say) || /undefined|NaN/.test(q.cap || q.top || '')) bad.push('say ' + q.say + ' ' + q.cap); };
+    const el = document.createElement('div'), texts = q => { el.innerHTML = q; return [...el.querySelectorAll('text')].map(t => t.textContent); };
+    const mins = t => { const m = t.match(/^(\d+):(\d\d)(?: ([ap])\.m\.)?$/); return (m[3] ? m[1] % 12 + (m[3] === 'p' ? 12 : 0) : +m[1]) * 60 + +m[2]; };
+    for (let i = 0; i < 1200; i++) {
+      // Angles
+      let q = angleQ(6, ['size', 'measure', 'missing']); say(q);
+      if (q.full) { see('full'); if (q.ans !== q.a || q.a % 5 || q.a % 90 === 0 || q.a < 20 || q.a > 350) bad.push('full ' + q.a); if (q.a > 180) see('reflex'); }
+      else {
+        see(q.type); const total = q.type === 'line' ? 180 : 360, k = q.lab.indexOf('?'), known = q.lab.filter(v => typeof v === 'number');
+        const want = q.type === 'cross' ? (q.lab[(k + 2) % 4] || 180 - known[0]) : total - known.reduce((a, b) => a + b, 0); // from the labels alone
+        if (sumOf(q.parts) !== total || q.ans !== want || q.ans < 40 || q.ans % 5) bad.push('missing ' + JSON.stringify(q));
+        if (texts(protSvg(q)).filter(t => t !== '?').join() !== known.map(v => v + '°').join()) bad.push('labels');
+      }
+      // Clocks
+      q = ACTS.clock.make({ yr: 6, kinds: ['face', 'long', 'table'] }); say(q);
+      if (q.kind === 'unit') { see('long'); const [a, b] = q.times.map(mins); if (b - a !== q.ans || q.ans > 59 || Math.floor(a / 60) === Math.floor(b / 60)) bad.push('across ' + JSON.stringify(q)); }
+      else {
+        see('bus'); const T = texts(graphSvg(q)), at = (r, c) => mins(T[4 + r * 4 + 1 + c]); // Bus 1st 2nd 3rd, then each stop and its three times
+        const [, from, to, nth] = q.cap.match(/^(\w+) to (\w+),<br>(\d)\w\w bus/), row = x => q.stops.indexOf(x), c = nth - 1;
+        if (at(row(to), c) - at(row(from), c) !== q.ans || q.ans < 8 || q.ans > 56) bad.push('bus ' + JSON.stringify(q));
+        if ([0, 1, 2].some(o => o !== c && at(row(to), o) - at(row(from), o) === q.ans)) bad.push('two buses take the same');
+        for (const col of [0, 1, 2]) for (const r of [0, 1]) if (at(r + 1, col) <= at(r, col)) bad.push('bus runs back');
+      }
+      // Shapes
+      q = shapeQ(6, ['flat', 'solid', 'name', 'nets']); say(q);
+      if (q.form === 'quad') {
+        see('quad');
+        el.innerHTML = q.tiles.map(t => t.html).join('');
+        const got = [...el.querySelectorAll('polygon')].map((g, j) => { // decided from the drawn corners
+          const P = g.getAttribute('points').split(' ').map(z => z.split(',').map(Number)), L = P.map((v, n) => Math.hypot(v[0] - P[(n + 1) % 4][0], v[1] - P[(n + 1) % 4][1])), near = (a, b) => Math.abs(a - b) < 1.2;
+          const par = parPairs(P), right = cornerAngles(P).every(a => Math.abs(a - 90) < 1.5), same = L.every(l => near(l, L[0]));
+          return ({ square: right && same, rectangle: right, rhombus: same, parallelogram: near(L[0], L[2]) && near(L[1], L[3]), kite: (near(L[0], L[1]) && near(L[2], L[3])) || (near(L[1], L[2]) && near(L[3], L[0])), trapezium: par === 1 })[q.nm] ? j : -1;
+        }).filter(j => j >= 0);
+        if (got.join() !== q.right.join() || got.length < 2 || got.length > 4 || q.tiles.length !== 6) bad.push('quad ' + q.nm + ' ' + q.names + ' ' + got);
+      } else if (q.ask === 'turnsym') { see('turn' + q.ans); }
+      else {
+        see('inside' + q.angs.length); const A = cornerAngles(q.pts), T = texts(shapeSvg(q));
+        if (A.some((a, j) => Math.abs(a - q.angs[j]) > 0.6) || q.ans !== (q.angs.length - 2) * 180 - q.angs.filter((_, j) => j !== q.hide).reduce((a, b) => a + b, 0) || T.filter(t => t !== '?').length !== q.angs.length - 1) bad.push('inside ' + JSON.stringify(q));
+      }
+      // Plot
+      q = plotQ(['point', 'rule']); say(q);
+      if (q.form === 'point') { see(q.x && q.y ? 'point' : 'axis'); if (q.x === q.y || q.tiles[q.right].label !== q.top.slice(4)) bad.push('point ' + q.top); }
+      else if (q.form === 'rule') { see('rule'); const lab = q.right.map(j => q.tiles[j].label).sort(); if (lab.join(' ') !== [0, 1, 2, 3].map(x => `(${x}, ${q.s + q.k * x})`).join(' ')) bad.push('rule ' + lab); }
+      else { see('xy'); const T = texts(graphSvg(q)).slice(2), [s, k] = q.cap.match(/\d+/g).map(Number), x = +T[T.indexOf('?') - 1]; if (q.ans !== s + k * x || T.filter(t => t === '?').length !== 1 || T.length !== 9 || q.empty === q.hide) bad.push('xy ' + T); }
+      // Graphs
+      q = graphQ(6, ['graph', 'mean']); say(q);
+      if (q.type === 'strip') { see(q.ask); const v = texts(graphSvg(q)).map(Number), m = sumOf(v) / v.length; if (q.ans !== (q.ask === 'mean' ? m : Math.max(...v) - Math.min(...v)) || !Number.isInteger(q.ans) || q.ans < 1 || v.length < 4 || v.length > 6) bad.push('strip ' + v); }
+      else {
+        const v = q.vals.map(x => x * q.step); see(q.ask);
+        if (v.length !== 5 || q.vals.some(x => x < 1 || x > 7)) bad.push('vals');
+        if (q.ask === 'read' && q.ans !== v[q.i] || q.ask === 'change' && (q.ans !== Math.abs(v[q.i] - v[q.j]) || !q.ans || q.j <= q.i)) bad.push('line ' + JSON.stringify(q));
+        if (q.ask === 'trend') { const up = v.every((x, j) => !j || x > v[j - 1]), down = v.every((x, j) => !j || x < v[j - 1]); see('trend' + q.right); if (q.right !== (up ? 0 : down ? 1 : 2)) bad.push('trend ' + v); }
+      }
+      // Chance
+      q = chance6Q(['frac', 'out', 'words']); say(q);
+      if (q.type === 'out') { see('out'); if (q.ans !== (q.thing === 'coin' ? 2 : q.thing === 'die' ? 6 : texts(graphSvg(q)).length)) bad.push('out'); }
+      else {
+        see(q.type); const v = q.n / q.d;
+        if (q.type === 'spin' && (q.cols.length !== q.d || v !== q.cols.filter(c => q.cap === `Chance of ${c}?`).length / q.d)) bad.push('spin ' + JSON.stringify(q));
+        if (q.type === 'die') { const w = q.cap.slice(10, -1), k = +w.match(/\d/), n = [1, 2, 3, 4, 5, 6].filter(x => w[0] === 'a' ? (/even/.test(w) ? x % 2 === 0 : /odd/.test(w) ? x % 2 : x === k) : /more/.test(w) ? x > k : x < k).length; if (n !== q.n) bad.push('die ' + q.cap + q.n); }
+        if (q.type === 'rest' && Math.abs(sumOf(q.f.map(([a, b]) => a / b)) - 1) > 1e-9) bad.push('rest');
+        if (!(v > 0 && v < 1)) bad.push('chance ' + v);
+      }
+    }
+    const want = 'full reflex line point cross long bus quad turn1 turn2 turn3 turn4 turn5 turn6 turn8 inside3 inside4 axis rule xy mean range read change trend trend0 trend1 trend2 out spin die rest'.split(' ').filter(k => !(seen[k] > 8));
+    if (want.length) bad.push('rare ' + want);
+    return bad.slice(0, 5);
+  });
+  ok(f2.length === 0, 'Year 6 Angles, Clocks, Shapes, Plot, Graphs, Chance: every answer agrees with what is printed or drawn, every type comes up ' + f2.join(' | '));
+  ok(await page.evaluate(() => turnOrder(SHAPES5.square) === 4 && turnOrder(SHAPES5.rectangle) === 2 && turnOrder(SHAPES5.kite) === 1 && turnOrder(mid0(SHAPES5.trapezium)) === 1 && turnOrder(regular(8)) === 8), 'turn symmetry: square 4, rectangle 2, kite 1, octagon 8');
+  for (const [a, kinds, counts] of [['angle', ['measure', 'missing'], [12, 6]], ['clock', ['long', 'table'], [12, 6]], ['shape', ['flat', 'name'], [12, 6]], ['plot', ['point', 'rule'], [4, 6]], ['graph', ['graph', 'mean'], [12, 6]], ['chance', ['frac', 'out'], [12, 6]]]) for (const n of counts) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    for (const ks of n === 12 || a === 'plot' ? [kinds, kinds.slice(0, 1), kinds.slice(1)] : [kinds]) {
+      await page.evaluate((a, kinds, n) => { hideDone(); act = a; buildSheet({ yr: 6, kinds, n }); show('sheet'); }, a, ks, n);
+      ok((await fits()).length === 0, `Year 6 ${a} ${ks} (${n}, ${w} wide) fits ` + (await fits()).join(' ').slice(0, 300));
+      const off = await page.evaluate(() => cards.filter(c => { const W = c.work.getBoundingClientRect(); return [...c.el.querySelectorAll('.axx')].some(x => x.getBoundingClientRect().bottom > W.bottom + 1); }).length);
+      ok(off === 0, `Year 6 ${a} ${ks} (${n}, ${w} wide): the numbers under the graph paper show`);
+      if (SHOTS) await page.screenshot({ path: SHOTS + `/80-${a}6-${ks.join('-')}-${n}-${w}.png` });
+      const wr = await writeAllAndMark();
+      ok(wr.length === 0, `Year 6 ${a} ${ks} (${n}, ${w} wide): answers read and marked right ` + wr.join(' | ').slice(0, 300));
+    }
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  // a real tap lands on the crossing it is meant for, a wrong number of points is not right, and an equal fraction is
+  await page.evaluate(() => { hideDone(); act = 'plot'; buildSheet({ yr: 6, kinds: ['rule'], n: 6 }); show('sheet'); const c = cards[0]; do c.q = plotQ(['rule']); while (c.q.form !== 'rule'); layout(c); sizeCanvas(c); });
+  const taps = await page.evaluate(() => cards[0].q.right.map(i => { const r = cards[0].el.querySelectorAll('.tt')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+  for (const [x, y] of taps.slice(0, 3)) await page.mouse.click(x, y);
+  const three = await page.evaluate(() => readAnswer(cards[0]).ok); await page.mouse.click(...taps[3]);
+  ok(!three && await page.evaluate(() => readAnswer(cards[0]).ok), 'Plot rules: three of the four points is not right yet, all four is');
+  ok(await page.evaluate(() => { act = 'chance'; buildSheet({ yr: 6, kinds: ['frac'], n: 6 }); show('sheet'); const c = cards[0]; do c.q = chance6Q(['frac']); while (c.q.type !== 'die' || c.q.n !== 3); layout(c); sizeCanvas(c); writeNum(c, '1/2'); const a = readAnswer(c).ok; writeNum(c, '1/3'); return a && !readAnswer(c).ok; }), 'Chance Year 6: 1/2 is as good as 3/6, 1/3 is wrong');
+  ok(await page.evaluate(() => [ACTS.angle.key({ yr: 6, kinds: ['size', 'missing'], n: 6 }), ACTS.clock.key({ yr: 6, kinds: ['face'], n: 6 }), ACTS.shape.key({ yr: 6, kinds: ['flat', 'nets'], n: 6 }), ACTS.plot.key({ yr: 6, kinds: ['rule'], n: 4 }), ACTS.graph.key({ yr: 6, kinds: ['mean'], n: 6 }), ACTS.graph.key({ yr: 5, kinds: ['mean'], n: 6 }), ACTS.chance.key({ yr: 6, kinds: ['words', 'out'], n: 6 })].join(' ')) === 'angle~6|missing|6 clock~6|long,table|6 shape~6|flat|6 plot~6|rule|4 graph~6|mean|6 graph~5|6 chance~6|out|6', 'Year 6 record keys keep only that year\'s kinds');
+  ok(await page.evaluate(() => ['angle~6|measure,missing|12', 'clock~6|long,table|12', 'plot~6|point,rule|4', 'graph~6|graph,mean|12', 'graph~5|12', 'chance~6|frac,out|6'].map(labelFor).join(' / ')) === 'Angles · Year 6 · measure, missing angle · 12 questions / Clocks · Year 6 · how long?, timetable · 12 questions / Plot · Year 6 · points, rules · 4 questions / Graphs · Year 6 · line graphs, mean and range · 12 questions / Graphs · Year 5 · 12 questions / Chance · Year 6 · fraction, outcomes · 6 questions', 'Year 6 record labels');
+  await page.evaluate(() => hideDone());
+
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
     for (let i = 0; i < 1500; i++) {
@@ -3113,7 +3209,7 @@ const fakeSpeech = () => {
   ok(aq.length === 0, 'Angles Year 4: about a third each smaller, right and bigger, never within 12° of 90 unless 90; a quarter turn and a right angle are 90°, a half turn 180°, a full turn 360° ' + aq.join(' | '));
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="angle"]');
-  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'size,deg,name,measure' && $('#optBlock [data-key="yr"]').children.length === 2), 'Angles setup: Year 4 (of 4 and 5), every kind on');
+  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'size,deg,name,measure,missing' && $('#optBlock [data-key="yr"]').children.length === 3), 'Angles setup: Year 4 (of 4 to 6), every kind on');
   await page.click('#newBtn');
   ok(await page.evaluate(() => cards.length === 12 && cards.every(c => c.q.kind === 'tap' && c.el.querySelectorAll('.tt').length === 3 && c.el.querySelector('.tq svg'))), 'Angles sheet: a picture and three tiles on every card');
   ok((await fits()).length === 0, 'Angles fit, with tiles big enough to tap ' + (await fits()).join(' '));
@@ -3702,7 +3798,7 @@ const fakeSpeech = () => {
   ok(e1d.length === 0, 'Year 3: Money Make it ($6 to $199 with $1, $2 and the notes, seven tiles); Clocks Match (5-minute times; the hour after and a minute trap) and a.m. or p.m. (events in their hours, sun or moon never decides) ' + e1d.join(' | '));
   ok(await page.evaluate(() => [ACTS.money.key({ yr: 3, kinds: ['count', 'change', 'make'], n: 12 }), labelFor('money~3|count,make|6'), ACTS.clock.key({ yr: 3, kinds: ['face', 'words', 'match', 'ampm', 'long'], n: 12 }), ACTS.clock.key({ yr: 4, kinds: ['face', 'words', 'match', 'ampm', 'long'], n: 12 }),
     ACTS.clock.key({ yr: 2, kinds: ['face', 'match', 'ampm'], n: 6 }), ACTS.clock.key({ yr: 1, kinds: ['face', 'words'], n: 6 }), labelFor('clock~3|face,match,ampm|12'), ACTS.clock.defaults(8).kinds.join()].join(' / '))
-    === 'money~3|count,change,make|12 / Money · Year 3 · how much, make it · 6 questions / clock~3|face,words,match,ampm|12 / clock~4|face,words|12 / clock~2|face,match|6 / clock~1|face,words|6 / Clocks · Year 3 · clock, match, a.m. or p.m. · 12 questions / face,words,ampm,long', 'E1d record keys and labels; older Clocks default has a.m. or p.m.');
+    === 'money~3|count,change,make|12 / Money · Year 3 · how much, make it · 6 questions / clock~3|face,words,match,ampm|12 / clock~4|face,words|12 / clock~2|face,match|6 / clock~1|face,words|6 / Clocks · Year 3 · clock, match, a.m. or p.m. · 12 questions / face,words,ampm,long,table', 'E1d record keys and labels; older Clocks default has a.m. or p.m.');
   await page.evaluate(() => { setYear(3); hideDone(); });
   for (const n of [6, 12]) {
     await page.evaluate(n => { hideDone(); act = 'money'; buildSheet({ yr: 3, kinds: ['count', 'change', 'make'], n }); show('sheet'); cards.forEach((c, i) => { if (i < 3) { c.q = makeIt3Q(); layout(c); sizeCanvas(c); } }); cards[0].q = { ...makeIt3Q(), target: 18800, top: 'Make $188', right: [6, 5, 4, 3, 2, 1, 0] }; layout(cards[0]); sizeCanvas(cards[0]); }, n);
@@ -4159,7 +4255,8 @@ const fakeSpeech = () => {
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
-      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }], ['cmp', { yr: 6, kinds: ['num'], n: 12 }], ['area', { kinds: ['tri'], max: 12, n: 12 }], ['area', { kinds: ['vol'], max: 12, n: 12 }], ['units', { yr: 6, n: 12 }]]) {
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }], ['cmp', { yr: 6, kinds: ['num'], n: 12 }], ['area', { kinds: ['tri'], max: 12, n: 12 }], ['area', { kinds: ['vol'], max: 12, n: 12 }], ['units', { yr: 6, n: 12 }],
+      ['angle', { yr: 6, kinds: ['measure', 'missing'], n: 12 }], ['clock', { yr: 6, kinds: ['long', 'table'], n: 12 }], ['shape', { yr: 6, kinds: ['flat', 'name'], n: 12 }], ['plot', { yr: 6, kinds: ['point', 'rule'], n: 6 }], ['graph', { yr: 6, kinds: ['graph', 'mean'], n: 12 }], ['chance', { yr: 6, kinds: ['frac', 'out'], n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));

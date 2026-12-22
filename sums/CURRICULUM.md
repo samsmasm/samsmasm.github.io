@@ -326,7 +326,7 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, F1d4, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money, More or less, Change units (F2a); and Area's Kinds Triangle and Volume (F2a; no Year row); and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, F1d4, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money, More or less, Change units (F2a), Angles, Clocks (F2b), Plot (new), Shapes (F2c), Graphs, Chance (F2d); and Area's Kinds Triangle and Volume (F2a; no Year row); and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
 
 ### Number
 - Read, write, compare and order any whole number.
@@ -357,33 +357,33 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-1
 ### Algebra
 - True or false and open number sentences with all four operations, ≤ and ≥, and the order of operations (8 × 7 ≤ 8 × 5 + 4²?). ✓ partly (True or false, Year 6: an Order sum against a number or a short sum, =, ≤, ≥, < and >; open sentences not yet; F1a)
 - Put a growing pattern's rule into words and predict later terms.
-- Make a table of values from a rule and plot it as (x, y) points, including points on the axes.
+- Make a table of values from a rule and plot it as (x, y) points, including points on the axes. ✓ (Plot, to 8 each way; F2c)
 
 ### Measurement
 - Estimate length, weight, capacity, temperature and time from benchmarks. ✋
 - Change between m and cm, g and kg, L and mL, joining mixed units into decimals (10 kg and 500 g = 10.5 kg). ✓ (Change units: Year 6 kg and g, L and mL; m and cm in Year 5; F2a) Knows: milli = a thousandth, centi = a hundredth, kilo = a thousand.
 - Area of rectangles and right-angled triangles (half the rectangle), in cm² and m². ✓ partly (Area, Triangle; cm² only; F2a)
 - Volume of cubes and cuboids by multiplying, in cm³ and m³. ✓ partly (Area, Volume; cm³ only; F2a)
-- Measure and draw angles to 360° with a protractor.
-- Find unknown angles: angles at a point add to 360°, on a straight line to 180°, vertically opposite angles are equal.
-- Change between hours, minutes and seconds; durations in 12- and 24-hour time; minutes across an hour (2:53 pm to 3:28 pm).
-- Read timetables (bus, train) to find how long things take. Knows: solar calendars (Gregorian) and lunar ones (maramataka Māori, Chinese).
+- Measure and draw angles to 360° with a protractor. ✓ partly (Angles, Year 6: measuring only; F2b)
+- Find unknown angles: angles at a point add to 360°, on a straight line to 180°, vertically opposite angles are equal. ✓ (Angles, Missing angle; F2b)
+- Change between hours, minutes and seconds; durations in 12- and 24-hour time; minutes across an hour (2:53 pm to 3:28 pm). ✓ (Clocks, Year 6; hours, minutes and seconds in Change units, Year 4; F2b)
+- Read timetables (bus, train) to find how long things take. ✓ (Clocks, Timetable; F2b) Knows: solar calendars (Gregorian) and lunar ones (maramataka Māori, Chinese).
 
 ### Geometry
-- Sort and compare 2D shapes, including kinds of triangle and the quadrilaterals: trapezium (one pair of parallel sides), parallelogram (two pairs), kite (two pairs of equal sides next to each other), rectangle (four right angles), rhombus (four equal sides), square (both). Compare prisms and pyramids.
-- Interior angles of triangles and quadrilaterals.
-- Rotational symmetry and its order (a circle's is infinite).
+- Sort and compare 2D shapes, including kinds of triangle and the quadrilaterals: trapezium (one pair of parallel sides), parallelogram (two pairs), kite (two pairs of equal sides next to each other), rectangle (four right angles), rhombus (four equal sides), square (both). Compare prisms and pyramids. ✓ partly (Shapes, Year 6: the quadrilaterals; F2c)
+- Interior angles of triangles and quadrilaterals. ✓ (Shapes, Year 6; F2c)
+- Rotational symmetry and its order (a circle's is infinite). ✓ (Shapes, Year 6: how many times it fits in a full turn; no circle; F2c)
 - Make and describe tessellations with rotation, reflection and translation.
 - Predict the result of two-step transformations.
 - Maps with grid references, a simple scale, compass points, turns in degrees and distances in m and km.
 
 ### Statistics
 - Collect time-series data (the weight of a kilogram of carrots over 5 days) ✋.
-- Work out the mean and the range.
-- Make time-series (line) graphs; choose the right graph for the data.
-- Say whether a time-series graph shows a trend; read graphs from the news.
+- Work out the mean and the range. ✓ (Graphs, Mean and range; F2d)
+- Make time-series (line) graphs; choose the right graph for the data. ✓ partly (Graphs, Year 6: read a line graph; F2d)
+- Say whether a time-series graph shows a trend; read graphs from the news. ✓ partly (Graphs, Year 6: going up, going down or no trend; F2d)
 
 ### Probability
-- List the sample space (a die: 1, 2, 3, 4, 5, 6).
-- Work out the chance of one outcome, and of a spinner colour as a fraction.
-- Chances of combined outcomes; check that all the chances add to 1.
+- List the sample space (a die: 1, 2, 3, 4, 5, 6). ✓ partly (Chance, Outcomes: how many; F2d)
+- Work out the chance of one outcome, and of a spinner colour as a fraction. ✓ (Chance, Fraction; F2d)
+- Chances of combined outcomes; check that all the chances add to 1. ✓ partly (Chance, Fraction: find the third chance; F2d)

@@ -229,6 +229,7 @@
   @media (orientation: portrait) and (max-width: 560px) {
     #sheet[data-n] { --cols: 2; }
     #sheet.tall { grid-auto-rows: minmax(270px, 1fr); }
+    #sheet.wide[data-n] { --cols: 1; grid-auto-rows: minmax(390px, 1fr); }
   }
 
   .card {
@@ -296,6 +297,15 @@
   .tap .tiles.mirror::after { content: ''; position: absolute; left: calc(50% - 2px); top: -9px; bottom: -9px; border-left: 4px dashed var(--ink); pointer-events: none; }
   .tap .mirror .tt.on, .tap .mirror .tt[aria-pressed="true"] { background: #3f74d6; box-shadow: none; }
   .tap .mirror .tt.off { cursor: default; }
+  /* Plot (Year 6): a tile on every crossing of the graph paper, no borders, the lines run through its middle; a tap leaves a dot */
+  .tap .tiles.cells.plot { --tw: max(29.2px, min(calc(76cqh / var(--rows)), calc(94cqw / var(--n)), 60px)); margin-top: .2em; }
+  .tap .plot .tt { --vw: 1px; --hw: 1px; --vc: #9a9a9a; --hc: #9a9a9a; position: relative; border: 0; margin: 0; background: linear-gradient(var(--vc), var(--vc)) center / var(--vw) 100% no-repeat, linear-gradient(var(--hc), var(--hc)) center / 100% var(--hw) no-repeat; }
+  .tap .plot .tt.x0 { --vw: 3px; --vc: var(--ink); }
+  .tap .plot .tt.y0 { --hw: 3px; --hc: var(--ink); }
+  .tap .plot .tt[aria-pressed="true"] { box-shadow: none; }
+  .tap .plot .tt[aria-pressed="true"]::after { content: ''; position: absolute; left: 24%; top: 24%; width: 52%; height: 52%; border-radius: 50%; background: #3f74d6; border: 1.5px solid var(--ink); box-sizing: border-box; }
+  /* Shapes Year 6, Tap every rhombus: six shapes, three across */
+  .tap .tiles.quads { --tw: max(42px, min(31cqh, 27cqw, 110px)); display: grid; grid-template-columns: repeat(3, auto); gap: 2cqw; margin-top: .3em; }
   .tap .cells .ax { font-size: calc(var(--tw) * .4); font-weight: 700; display: flex; align-items: center; justify-content: center; width: calc(var(--tw) * .5); height: var(--tw); }
   .tap .cells .ax:not(.ay) { height: calc(var(--tw) * .5); }
   /* Money, Make it: the tray she drops coins and notes into (two rows of room) */
@@ -367,7 +377,7 @@
   .pic2 .side .ans { margin: 0 0 .4em; }
   .pic2 .ln { display: inline-block; width: 1.9em; height: 1em; border-bottom: .07em solid var(--ink); }
   .pic2 .ln.w { width: 2.5em; }
-  .pic2 .sw, .tap .sw { display: inline-block; width: .85em; height: .85em; vertical-align: -.12em; border: .06em solid var(--ink); border-radius: .12em; }
+  .pic2 .sw, .tap .sw, .frac .sw { display: inline-block; width: .85em; height: .85em; vertical-align: -.12em; border: .06em solid var(--ink); border-radius: .12em; }
   .pic2 .sw.round { border-radius: 50%; }
   .pic2 .u, .pic2 .sep { font-size: .8em; line-height: 1.1; }
   .pic2 .sep { padding: 0 .2em; }
@@ -1161,7 +1171,7 @@ function ampmQ() {
     say: `${Say} at ${DIGI_TILE(h, m).say}. Is it A M or P M?`, ans: pm ? 'p.m.' : 'a.m.' };
 }
 // which years a Clocks Kind changes (Words is in Year 1 keys too, as it always was)
-const clockKindIn = (k, yr) => k === 'match' ? yr <= 3 : k === 'ampm' ? yr === 3 : k === 'long' ? yr >= 5 : true;
+const clockKindIn = (k, yr) => k === 'table' ? yr === 6 : yr === 6 ? k === 'long' : k === 'match' ? yr <= 3 : k === 'ampm' ? yr === 3 : k === 'long' ? yr >= 5 : true;
 function clockMatchQ(yr = 1) {
   if (yr === 3) return clockMatch3Q();
   const wrap = k => (k + 11) % 12 + 1;
@@ -1201,6 +1211,26 @@ function clockLongQ() {
   const start = rnd(am ? 7 * 12 : 6 * 12, am ? 17 * 12 : 18 * 12) * 5, end = start + len; // in minutes after midnight, ending by 22:55
   const t = x => am ? ampm(Math.floor(x / 60), x % 60) : `${pad2(Math.floor(x / 60))}:${pad2(x % 60)}`, s = x => sayTime(Math.floor(x / 60), x % 60, am);
   return { kind: 'unit', form: 'long', times: [t(start), t(end)], u1: 'h', u2: 'min', two: true, parts: [h, m], ans: `${h} h ${m} min`, say: `How long is it from ${s(start)} to ${s(end)}?` };
+}
+// How long?, Year 6 (F2b): minutes only, always across the hour (2:53 p.m. to 3:28 p.m.), any minute
+function clockAcrossQ() {
+  const am = Math.random() < 0.5, before = rnd(3, 35), after = rnd(3, 59 - before), hr = rnd(am ? 8 : 7, am ? 17 : 21) * 60, a = hr - before, b = hr + after;
+  const t = x => am ? ampm(Math.floor(x / 60), x % 60) : `${pad2(Math.floor(x / 60))}:${pad2(x % 60)}`, s = x => sayTime(Math.floor(x / 60), x % 60, am);
+  return { kind: 'unit', form: 'long', yr: 6, times: [t(a), t(b)], unit: 'min', ans: before + after, say: `How many minutes is it from ${s(a)} to ${s(b)}?` };
+}
+// Timetable (Year 6, F2b): three stops down, three buses across. How many minutes from
+// one stop to another on one bus; the buses don't all take the same time, and the
+// trip asked is across the hour two times in three.
+const BUS_STOPS = ['Town', 'School', 'Pool', 'Park', 'Library', 'Beach', 'Zoo', 'Shops'], NTH = ['1st', '2nd', '3rd'], NTH_SAY = ['first', 'second', 'third'];
+function timetableQ() {
+  const stops = distinctPick(3, 0, BUS_STOPS.length - 1).map(i => BUS_STOPS[i]);
+  for (let t = 0; ; t++) {
+    const t0 = rnd(7 * 60, 17 * 60), times = range(0, 2).map(i => { const a = t0 + i * 40 + rnd(-6, 6), b = a + rnd(8, 28); return [a, b, b + rnd(8, 28)]; });
+    const bus = rnd(0, 2), [i, j] = pickOne([[0, 1], [1, 2], [0, 2]]), a = times[bus][i], b = times[bus][j];
+    if (times.some((x, k) => times.some((y, l) => l !== k && y[j] - y[i] === b - a && k === bus))) continue; // the other buses take a different time
+    if (Math.floor(a / 60) === Math.floor(b / 60) && Math.random() < 0.67 && t < 60) continue;
+    return { kind: 'graph', type: 'bus', stops, times, bus, i, j, cap: `${stops[i]} to ${stops[j]},<br>${NTH[bus]} bus. How long?`, capLen: 19, unit: 'min', say: `How many minutes from ${stops[i]} to ${stops[j]} on the ${NTH_SAY[bus]} bus?`, ans: b - a };
+  }
 }
 function timeWords(h, m) {
   const nx = h % 12 + 1, mins = k => k % 5 ? `${k} minute${k > 1 ? 's' : ''}` : String(k);
@@ -1780,7 +1810,70 @@ function graph5Q() {
   }
   return graph5Q();
 }
-function graphQ(yr) {
+// Year 6 (F2d). Graphs: a line graph over Monday to Friday, read a day, "How much did it
+// change from Monday to Friday?" (always the size of the change) or tap the trend.
+// Mean and range: four to six numbers on a strip, the mean always whole.
+const LINE_TOPICS = [
+  { name: 'Carrots, 1 kg ($)', unit: 'dollars', what: 'price', step: [1], say: 'dollars' },
+  { name: 'Midday temperature (°C)', unit: '°C', what: 'temperature', step: [2, 5], say: 'degrees' },
+  { name: 'Visitors to the zoo', unit: '', what: 'number', step: [5, 10, 20], say: 'visitors' },
+];
+const DAY5 = CBAR_DAYS.slice(0, 5), TREND_TILES = [['going up', 'going<br>up'], ['going down', 'going<br>down'], ['no trend', 'no<br>trend']].map(([w, h]) => ({ html: h, label: w, say: w }));
+function lineVals(trend) { // five heights, 1 to 7 squares
+  for (;;) {
+    const v = range(0, 4).map(() => rnd(1, 7)), d = range(1, 4).map(i => v[i] - v[i - 1]);
+    if (trend === 2 ? d.every(x => x) && d.slice(1).every((x, i) => Math.sign(x) !== Math.sign(d[i])) && Math.abs(v[4] - v[0]) <= 1 : trend === 1 ? d.every(x => x < 0) : d.every(x => x > 0)) return v;
+  }
+}
+function graph6Q(kinds) {
+  const ks = (kinds || []).filter(k => k === 'graph' || k === 'mean');
+  if (pickOne(ks.length ? ks : ['graph', 'mean']) === 'mean') {
+    const ask = pickOne(['mean', 'mean', 'range']);
+    let nums; do nums = range(1, rnd(4, 6)).map(() => rnd(1, 20)); while (sumOf(nums) % nums.length || new Set(nums).size < 3);
+    return { kind: 'graph', type: 'strip', nums, ask, cap: `What is the ${ask}?`, say: `${nums.join(', ')}. What is the ${ask}?`, ans: ask === 'mean' ? sumOf(nums) / nums.length : Math.max(...nums) - Math.min(...nums) };
+  }
+  const topic = rnd(0, LINE_TOPICS.length - 1), T = LINE_TOPICS[topic], step = pickOne(T.step), ask = pickOne(['read', 'change', 'change', 'trend']), trend = rnd(0, 2);
+  const vals = ask === 'trend' ? lineVals(trend) : range(0, 4).map(() => rnd(1, 7)), q = { kind: 'graph', type: 'line', topic, step, vals, ask };
+  if (ask === 'trend') {
+    const svg = graphSvg(q), [, pw, ph] = svg.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
+    return { ...q, kind: 'tap', form: 'graph', top: `<span class="tpic">${svg}</span>`, tc: pw, th: ph, topf: 0.62, wrap: 3, tiles: TREND_TILES, right: trend, say: `Look at the ${T.what} from Monday to Friday. Which is it?`, ans: TREND_TILES[trend].label };
+  }
+  if (ask === 'read') { const i = rnd(0, 4); return { ...q, i, unit: T.unit, cap: `How ${topic === 1 ? 'warm' : topic === 0 ? 'much' : 'many'} on ${DAY5[i][0]}?`, say: `What was the ${T.what} on ${DAY5[i][1]}, in ${T.say}?`, ans: vals[i] * step }; }
+  let i, j; do { i = rnd(0, 3); j = Math.random() < 0.6 ? 4 : rnd(i + 1, 4); } while (j <= i);
+  if (vals[i] === vals[j]) vals[j] += vals[j] < 7 ? 1 : -1;
+  return { ...q, i, j, unit: T.unit, cap: `How much did it change<br>from ${DAY5[i][0]} to ${DAY5[j][0]}?`, capLen: 23, say: `How much did the ${T.what} change from ${DAY5[i][1]} to ${DAY5[j][1]}, in ${T.say}?`, ans: Math.abs(vals[i] - vals[j]) * step };
+}
+function graph6Svg(q) {
+  const line = (x1, y1, x2, y2, w = 0.6, c = INK) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  if (q.type === 'line') {
+    const DX = 19, DY = 9, H = 7 * DY, W = 4 * DX + 12, X = i => 6 + i * DX, Y = v => H - v * DY;
+    let s = svgText(W / 2 - 4, -8, LINE_TOPICS[q.topic].name, 7.8);
+    for (let v = 0; v <= 7; v++) s += line(0, Y(v), W, Y(v), v ? 0.4 : 1, v ? '#aaa' : INK) + svgText(-3, Y(v), v * q.step, 7.8, 'end');
+    s += line(0, 0, 0, H, 1);
+    DAY5.forEach((d, i) => { s += line(X(i), H, X(i), H + 2.5, 1) + svgText(X(i), H + 8.5, d[0], 7.8); });
+    s += `<polyline points="${q.vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="${BLOCK.blue}" stroke-width="2" stroke-linejoin="round"/>` + q.vals.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="${BLOCK.blue}" stroke="${INK}" stroke-width=".7"/>`).join('');
+    return `<svg ${emBox([-18, -13, W + 20, H + 27], 0.074)}>${s}</svg>`;
+  }
+  if (q.type === 'strip') {
+    const w = 15, W = q.nums.length * w;
+    return `<svg ${emBox([-1, -1, W + 2, 16], 0.085)}><rect x="0" y="0" width="${W}" height="14" fill="#fff" stroke="${INK}" stroke-width=".9"/>${q.nums.map((n, i) => (i ? line(i * w, 0, i * w, 14) : '') + svgText((i + 0.5) * w, 7.3, n, 8.5)).join('')}</svg>`;
+  }
+  if (q.type === 'out') return `<svg ${emBox([-31, -31, 62, 62], 0.065)}>${chanceThing(q.thing, q.n)}</svg>`;
+  if (q.type === 'xy') { // the rule's table: x over y
+    const w = 16, h = 13, W = 6 * w;
+    let s = `<rect x="0" y="0" width="${w}" height="${2 * h}" fill="#eee"/>` + svgText(w / 2, h / 2, 'x', 8.5) + svgText(w / 2, h * 1.5, 'y', 8.5);
+    q.ys.forEach((y, i) => { s += line((i + 1) * w, 0, (i + 1) * w, 2 * h) + svgText((i + 1.5) * w, h / 2, i, 8.5) + (i === q.empty ? '' : svgText((i + 1.5) * w, h * 1.5, i === q.hide ? '?' : y, i === q.hide ? 10 : 8.5)); });
+    return `<svg ${emBox([-1, -1, W + 2, 2 * h + 2], 0.078)}>${s}${line(0, h, W, h)}<rect x="0" y="0" width="${W}" height="${2 * h}" fill="none" stroke="${INK}" stroke-width=".9"/></svg>`;
+  }
+  // bus timetable: stops down, buses across
+  const w0 = 32, w = 25, h = 13, W = w0 + 3 * w, H = 4 * h, tm = x => `${Math.floor(x / 60)}:${pad2(x % 60)}`;
+  let s = `<rect x="0" y="0" width="${W}" height="${h}" fill="#eee"/>` + svgText(w0 / 2, h / 2, 'Bus', 7);
+  NTH.forEach((t, b) => { s += line(w0 + b * w, 0, w0 + b * w, H) + svgText(w0 + (b + 0.5) * w, h / 2, t, 7); });
+  q.stops.forEach((t, r) => { s += line(0, (r + 1) * h, W, (r + 1) * h) + svgText(3, (r + 1.5) * h, t, 7.2, 'start') + q.times.map((c, b) => svgText(w0 + (b + 0.5) * w, (r + 1.5) * h, tm(c[r]), 7.6)).join(''); });
+  return `<svg ${emBox([-1, -1, W + 2, H + 2], 0.076)}>${s}<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${INK}" stroke-width=".9"/></svg>`;
+}
+function graphQ(yr, kinds) {
+  if (yr >= 6) return graph6Q(kinds);
   if (yr === 5) return graph5Q();
   if (yr === 4) return dotPlotQ();
   const names = shuffled(Object.keys(BLOCK)).slice(0, yr === 1 ? 3 : 4);
@@ -1818,6 +1911,7 @@ function graphTapQ(type, cats, ask, step = 1) {
 // tap the colour: tiles are the graph's colour squares, spoken by colour name
 const GRAPH_TILES =cats => cats.map(c => ({ html: `<span class="tsw" style="background:${BLOCK[c.nm]}"></span>`, label: c.nm, say: c.nm }));
 function graphSvg(q) {
+  if (['line', 'strip', 'xy', 'bus', 'out'].includes(q.type)) return graph6Svg(q);
   const C = q.cats, sw = (x, y, nm, s = 10) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.2" fill="${BLOCK[nm]}" stroke="${INK}" stroke-width=".7"/>`;
   if (q.type === 'gtab') { // a table: the band, then how many, ruled like a printed table
     const T = GTAB_TOPICS[q.topic], RH = 12, W1 = 52, W2 = 36, W = W1 + W2, H = RH * (q.counts.length + 1);
@@ -1952,7 +2046,8 @@ function flatPts(name) {
 // shrink a shape that reaches past 42 from the middle, so it fits its box
 const fitPts = pts => { const r = Math.max(...pts.map(p => Math.hypot(...p))); return r > 42 ? pts.map(([x, y]) => [x * 42 / r, y * 42 / r]) : pts; };
 function shapeQ(yr, kinds) {
-  if (yr >= 5) return shape5Q(kinds); // parallel, right angles, prisms, nets (C3c)
+  if (yr >= 6) return shape6Q(kinds);
+  if (yr === 5) return shape5Q(kinds); // parallel, right angles, prisms, nets (C3c)
   // Moves is Year 4 only (a tap card); below Year 4, or not picked, it is a written card
   if (yr === 4 && kinds.includes('moves') && (kinds.length === 1 || Math.random() < 1 / kinds.length)) return movesQ();
   // Name is Years 1 to 3 (a tap card), an equal share with the written kinds that are on (3D isn't in Year 1)
@@ -1990,6 +2085,7 @@ function shapeQ(yr, kinds) {
   return { kind: 'shape', pts, fill, ask, cap: `How many ${ask}?`, say: `How many ${ask}?`, ans: pts.length };
 }
 function shapeSvg(q) {
+  if (q.angs) return insideSvg(q);
   const E = 0.048, f = BLOCK[q.fill];
   if (!q.solid) return `<svg ${emBox([-46, -46, 92, 92], E)}><polygon points="${q.pts.map(v => v.map(z => z.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
   return `<svg ${emBox([-46, -46, 92, 92], E)}>${solidBody(q.solid, f)}</svg>`;
@@ -3279,12 +3375,14 @@ function turnsQ() {
 // Year 5 (C3a): Name (tap the word: acute, right, obtuse, straight, reflex) and
 // Measure (a half-circle protractor over the angle, one arm on its zero line,
 // write the degrees: multiples of 5 to 180). A year uses only its own kinds.
-const ANGLE_KINDS = { 4: ['size', 'deg'], 5: ['name', 'measure'] };
+const ANGLE_KINDS = { 4: ['size', 'deg'], 5: ['name', 'measure'], 6: ['measure', 'missing'] };
 const ANGLE_NAMES = ['acute', 'right', 'obtuse', 'straight', 'reflex'];
 const NAME_TILES = ANGLE_NAMES.map(w => ({ html: w, label: w, say: w }));
 // the protractor: radius 50, marks every 5° (longer every 10°), labels every 10°
 // outside the edge. q.a is the angle; q.left puts the zero on the left.
 function protSvg(q) {
+  if (q.rays) return raysSvg(q);
+  if (q.full) return protFullSvg(q);
   const rad = d => d * Math.PI / 180, f = v => v.toFixed(1), P = (r, d) => `${f(r * Math.cos(rad(d)))} ${f(-r * Math.sin(rad(d)))}`, G = '#8a8a8a';
   let s = `<path d="M-50 0A50 50 0 0 1 50 0Z" fill="none" stroke="${G}" stroke-width=".8"/>`;
   for (let d = 0; d <= 180; d += 5) s += `<path d="M${P(d % 10 ? 45.5 : 42, d)}L${P(50, d)}" stroke="${G}" stroke-width="${d % 10 ? .5 : .8}"/>`;
@@ -3295,12 +3393,61 @@ function protSvg(q) {
   s += `<path d="M${P(r, Math.min(zero, dir))}A${r} ${r} 0 0 0 ${P(r, Math.max(zero, dir))}" stroke="currentColor" stroke-width="1.4" fill="none"/>`;
   return `<svg ${emBox([-66, -66, 132, 72], 0.085)}>${s}</svg>`;
 }
+// Measure, Year 6 (F2b): a full circle, 0 on the right and round anticlockwise to 360,
+// marks every 5°, numbers every 30°; the arc goes the way it is measured
+function protFullSvg(q) {
+  const rad = d => d * Math.PI / 180, f = v => v.toFixed(1), P = (r, d) => `${f(r * Math.cos(rad(d)))} ${f(-r * Math.sin(rad(d)))}`, G = '#8a8a8a', r = 11;
+  let s = `<circle r="50" fill="none" stroke="${G}" stroke-width=".8"/>`;
+  for (let d = 0; d < 360; d += 5) s += `<path d="M${P(d % 30 === 0 ? 40 : d % 10 ? 46 : 43, d)}L${P(50, d)}" stroke="${G}" stroke-width="${d % 10 ? .6 : 1}"/>`;
+  for (let d = 0; d < 360; d += 30) { const [x, y] = P(59, d).split(' '); s += svgText(+x, +y, d, 8).replace('font-weight="700"', 'font-weight="600"'); }
+  s += `<path d="M${P(50, 0)}L0 0L${P(50, q.a)}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="M${P(r, 0)}A${r} ${r} 0 ${q.a > 180 ? 1 : 0} 0 ${P(r, q.a)}" stroke="currentColor" stroke-width="1.6" fill="none"/>`;
+  return `<svg ${emBox([-68, -65, 136, 130], 0.052)}>${s}</svg>`;
+}
+// Missing angle (Year 6, F2b): angles on a straight line (180), round a point (360), or two
+// lines crossing (the opposite one is equal, the one beside makes 180). q.rays: the
+// directions in order; q.lab: the angle after each ray, "?" the one asked, null not labelled.
+function missingQ() {
+  const type = pickOne(['line', 'line', 'point', 'point', 'cross']), five = (lo, hi) => rnd(lo / 5, hi / 5) * 5;
+  for (;;) {
+    let parts, lab, r0, ans;
+    if (type === 'line') {
+      const a = five(40, 140), b = five(40, 100);
+      parts = Math.random() < 0.5 ? [a, 180 - a] : [a, b, 180 - a - b]; r0 = 0;
+    } else if (type === 'point') {
+      const a = five(60, 170), b = five(60, 170);
+      parts = [a, b, 360 - a - b]; r0 = rnd(0, 71) * 5;
+      if (Math.random() < 0.35) { const c = five(50, 120); parts = [a, b, c, 360 - a - b - c]; }
+    } else { const a = five(40, 140); if (a === 90) continue; parts = [a, 180 - a, a, 180 - a]; r0 = rnd(0, 35) * 5; }
+    if (Math.min(...parts) < 40 || Math.max(...parts) > 175) continue;
+    if (type === 'cross') { const g = rnd(0, 3), k = (g + pickOne([1, 2, 3])) % 4; lab = parts.map((v, i) => i === g ? v : i === k ? '?' : null); ans = parts[k]; }
+    else { const k = rnd(0, parts.length - 1); lab = parts.map((v, i) => i === k ? '?' : v); ans = parts[k]; }
+    const known = lab.filter(v => typeof v === 'number').map(v => `${v} degrees`).join(', ');
+    let d = r0; const rays = parts.map(v => { const x = d; d += v; return x; }); if (type === 'line') rays.push(180);
+    return { kind: 'prot', form: 'missing', type, rays, lab, parts, cap: 'Missing angle?', unit: '°', ans, say: `${{ line: 'Angles on a straight line', point: 'Angles round a point', cross: 'Two straight lines cross' }[type]}: ${known}. What is the missing angle, in degrees?` };
+  }
+}
+function raysSvg(q) {
+  const rad = d => d * Math.PI / 180, f = v => v.toFixed(1), X = (r, d) => r * Math.cos(rad(d)), Y = (r, d) => -r * Math.sin(rad(d)), P = (r, d) => `${f(X(r, d))} ${f(Y(r, d))}`;
+  let s = q.rays.map(d => `<path d="M0 0L${P(46, d)}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`).join('') + '<circle r="1.8" fill="currentColor"/>';
+  q.lab.forEach((v, i) => {
+    if (v === null) return;
+    const a = q.parts[i], d0 = q.rays[i], mid = d0 + a / 2, r = v === '?' ? 12 : 9, R = a < 60 ? 33 : a < 90 ? 28 : 24;
+    s += `<path d="M${P(r, d0)}A${r} ${r} 0 0 0 ${P(r, d0 + a)}" stroke="currentColor" stroke-width="1.2" fill="none"/>` + svgText(+f(X(R, mid)), +f(Y(R, mid)), v === '?' ? '?' : `${v}°`, v === '?' ? 12 : 9.5);
+  });
+  return `<svg ${emBox(q.type === 'line' ? [-49, -49, 98, 53] : [-49, -49, 98, 98], q.type === 'line' ? 0.075 : 0.06)}>${s}</svg>`;
+}
 function angleQ(yr, kinds) {
   const own = ANGLE_KINDS[yr] || ANGLE_KINDS[4], ks = kinds.filter(k => own.includes(k)), kind = pickOne(ks.length ? ks : own);
   if (kind === 'name') {
     const w = pickOne(['acute', 'acute', 'right', 'obtuse', 'obtuse', 'straight', 'reflex', 'reflex']);
     const a = { acute: rnd(20, 75), right: 90, obtuse: rnd(105, 165), straight: 180, reflex: rnd(200, 340) }[w];
     return { kind: 'tap', form: 'name', a, top: angleSvg(a, rnd(0, 359), 4), tc: 4, th: 4, topf: 0.5, wrap: 3, tiles: NAME_TILES, right: ANGLE_NAMES.indexOf(w), say: 'What kind of angle is it?', ans: w };
+  }
+  if (kind === 'missing') return missingQ();
+  if (kind === 'measure' && yr === 6) { // most of them past a half turn
+    let a; do a = Math.random() < 0.7 ? rnd(37, 70) * 5 : rnd(4, 35) * 5; while (a % 90 === 0);
+    return { kind: 'prot', full: true, a, cap: 'How many degrees?', unit: '°', ans: a, say: 'How many degrees is the angle?' };
   }
   if (kind === 'measure') {
     const a = rnd(2, 36) * 5;
@@ -3655,6 +3802,107 @@ function cornerAngles(P) {
 }
 const rightCount = P => cornerAngles(P).filter(a => Math.abs(a - 90) < 1).length;
 const SHAPE5_KINDS = ['flat', 'solid', 'nets'];
+// ---- Shapes Year 6 (F2c). Name: "Tap every rhombus" (q.multi) among six quadrilaterals;
+// a square counts as a rhombus, a rectangle and a parallelogram. Squares and rhombuses are
+// left out of a kite card (they are kites too, by some books). Flat: how many times a shape
+// fits on itself in a full turn, or the missing angle inside a triangle or quadrilateral.
+const QUAD_IS = {
+  square: ['square'], rectangle: ['rectangle', 'square'], rhombus: ['rhombus', 'square'], parallelogram: ['parallelogram', 'rhombus', 'rectangle', 'square'],
+  kite: ['kite'], trapezium: ['trapezium', 'right trapezium'],
+};
+const QUAD_ALL = ['square', 'rectangle', 'rhombus', 'parallelogram', 'kite', 'trapezium', 'right trapezium', 'quadrilateral'];
+function quadQ() {
+  const nm = pickOne(['rhombus', 'rhombus', 'rectangle', 'parallelogram', 'kite', 'trapezium', 'square']), yes = QUAD_IS[nm];
+  const no = QUAD_ALL.filter(x => !yes.includes(x) && !(nm === 'kite' && ['square', 'rhombus'].includes(x)));
+  const k = nm === 'parallelogram' ? rnd(2, 4) : rnd(2, 3), got = [...shuffled(yes).slice(0, k)];
+  while (got.length < k) got.push(pickOne(yes)); // two kites, turned differently
+  const wrong = shuffled(no).slice(0, 6 - k); while (wrong.length < 6 - k) wrong.push(pickOne(no));
+  const names = shuffled([...got, ...wrong]), cols = Object.keys(BLOCK), c0 = rnd(0, 4), turns = shuffled(range(0, 11)).slice(0, 6);
+  const tiles = names.map((x, i) => {
+    const pts = turn(SHAPES5[x], turns[i] * 30 + (x === 'square' ? 15 : 0)), r = 42 / Math.max(...pts.map(p => Math.hypot(...p))) * pickOne([0.85, 1]);
+    return { html: `<svg viewBox="-46 -46 92 92" style="width:1.65em;height:1.65em"><polygon points="${pts.map(p => p.map(z => (z * r).toFixed(1)).join()).join(' ')}" fill="${BLOCK[cols[(c0 + i) % 5]]}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></svg>`, label: x, say: 'this one' };
+  });
+  const right = names.map((x, i) => yes.includes(x) ? i : -1).filter(i => i >= 0), top = `Tap every ${nm}`;
+  return { kind: 'tap', form: 'quad', yr: 6, multi: true, quiet: true, nm, names, top, tc: top.length * 0.5, topf: 0.28, tcls: 'quads', tiles, right, say: `Tap every ${nm}. There is more than one.`, ans: right.map(i => names[i]).join(' ') };
+}
+// how many turns of less than or exactly 360° put the shape back on itself
+function turnOrder(pts) {
+  const on = Q => Q.every(p => pts.some(v => Math.hypot(v[0] - p[0], v[1] - p[1]) < 0.5));
+  for (let n = 12; n > 1; n--) if (on(turn(pts, 360 / n))) return n;
+  return 1;
+}
+const mid0 = P => { const cx = sumOf(P.map(p => p[0])) / P.length, cy = sumOf(P.map(p => p[1])) / P.length; return P.map(([x, y]) => [x - cx, y - cy]); };
+const TURN_SHAPES = [() => SHAPES5.square, () => SHAPES5.rectangle, () => SHAPES5.parallelogram, () => SHAPES5.rhombus, () => SHAPES5.kite, () => regular(3), () => regular(5), () => regular(6), () => regular(8),
+  () => regular(10).map(([x, y], i) => i % 2 ? [x * 0.45, y * 0.45] : [x, y]), // a five-pointed star
+  () => [[-13, -40], [13, -40], [13, -13], [40, -13], [40, 13], [13, 13], [13, 40], [-13, 40], [-13, 13], [-40, 13], [-40, -13], [-13, -13]], // a plus
+  () => [[-35, -30], [10, -30], [10, 5], [35, 5], [35, 30], [-10, 30], [-10, -5], [-35, -5]]]; // a Z
+function turnSymQ() {
+  const pts = fitPts(turn(mid0(pickOne(TURN_SHAPES)()), rnd(0, 11) * 30));
+  return { kind: 'shape', yr: 6, pts, fill: pickOne(Object.keys(BLOCK)), ask: 'turnsym', cap: 'How many times does it<br>fit in a full turn?', capLen: 23, say: 'Turn the shape all the way round. How many times does it fit on itself in a full turn?', ans: turnOrder(pts) };
+}
+// a triangle or quadrilateral with every angle a multiple of 5, drawn true, all but one labelled
+function insideQ() {
+  const S = d => Math.sin(d * Math.PI / 180), C = d => Math.cos(d * Math.PI / 180), five = (lo, hi) => rnd(lo / 5, hi / 5) * 5;
+  for (;;) {
+    let A, P;
+    if (Math.random() < 0.5) {
+      const a = five(35, 100), b = five(35, 100), c = 180 - a - b;
+      if (c < 35 || c > 110) continue;
+      A = [a, b, c]; const len = S(b) / S(c); // the side from the first corner to the third
+      P = [[0, 0], [1, 0], [len * C(a), -len * S(a)]];
+    } else {
+      const a = five(60, 125), b = five(60, 125), d = five(60, 125), c = 360 - a - b - d;
+      if (c < 60 || c > 125 || new Set([a, b, c, d]).size < 3) continue;
+      const m = rnd(6, 12) / 10, D = [m * C(a), -m * S(a)]; // corners in order: a, b, c, d
+      // from D the side turns by d; from B by b: where the two meet is c
+      const u = [C(a + 180 + d), -S(a + 180 + d)], v = [-C(b), -S(b)], det = u[0] * -v[1] + v[0] * u[1];
+      const t = ((1 - D[0]) * -v[1] + v[0] * (0 - D[1])) / det, C1 = [D[0] + t * u[0], D[1] + t * u[1]], side = Math.hypot(C1[0] - 1, C1[1]);
+      if (!(t > 0.5 && t < 1.8 && side > 0.5 && side < 1.8) || (1 - C1[0]) * v[0] + (0 - C1[1]) * v[1] > 0) continue;
+      A = [a, b, c, d]; P = [[0, 0], [1, 0], C1, D];
+    }
+    if (cornerAngles(P).some((x, i) => Math.abs(x - A[i]) > 0.5)) continue;
+    P = turn(P, rnd(0, 11) * 30);
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), k = 88 / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), ox = (Math.max(...xs) + Math.min(...xs)) / 2, oy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const h = rnd(0, A.length - 1), known = A.filter((_, i) => i !== h);
+    return { kind: 'shape', yr: 6, pts: P.map(([x, y]) => [(x - ox) * k, (y - oy) * k]), fill: pickOne(Object.keys(BLOCK)), ask: 'inside', angs: A, hide: h, unit: '°', cap: 'Missing angle?', say: `A ${A.length === 3 ? 'triangle' : 'shape with four sides'} has angles of ${known.map(x => `${x} degrees`).join(', ')}. What is the missing angle, in degrees?`, ans: A[h] };
+  }
+}
+function insideSvg(q) {
+  const n = q.pts.length;
+  let s = `<polygon points="${q.pts.map(v => v.map(z => z.toFixed(1)).join(',')).join(' ')}" fill="${tint(BLOCK[q.fill], 0.6)}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  q.pts.forEach((p, i) => { // the label sits inside its corner, further in when the corner is sharp
+    const u = [q.pts[(i + n - 1) % n], q.pts[(i + 1) % n]].map(o => { const l = Math.hypot(o[0] - p[0], o[1] - p[1]); return [(o[0] - p[0]) / l, (o[1] - p[1]) / l]; });
+    const b = [u[0][0] + u[1][0], u[0][1] + u[1][1]], l = Math.hypot(...b), r = Math.min(32, (q.angs[i] < 100 || i === q.hide ? 8.5 : 12) / Math.sin(q.angs[i] * Math.PI / 360) + 2);
+    s += svgText(+(p[0] + b[0] / l * r).toFixed(1), +(p[1] + b[1] / l * r).toFixed(1), i === q.hide ? '?' : `${q.angs[i]}°`, i === q.hide ? 11 : 8.5);
+  });
+  return `<svg ${emBox([-46, -46, 92, 92], 0.068)}>${s}</svg>`;
+}
+function shape6Q(kinds) {
+  const ks = kinds.filter(k => k === 'flat' || k === 'name'), kind = pickOne(ks.length ? ks : ['flat', 'name']);
+  return kind === 'name' ? quadQ() : Math.random() < 0.5 ? turnSymQ() : insideQ();
+}
+// ---- Plot (new, Year 6, F2c): graph paper with x and y from 0 to 8 (9 lines each way is
+// what a finger can hit on a card), a tile on every crossing. Points: "Tap (3, 2)", one in
+// four on an axis, never the same number twice. Rules: a rule in words, then either a table
+// with a "?" to write, or the four points for x = 0 to 3 to tap (q.multi).
+const PLOT_N = 8, PLOT_KINDS = ['point', 'rule'];
+const plotTiles = range(0, PLOT_N).flatMap(r => range(0, PLOT_N).map(x => ({ html: '', label: `(${x}, ${PLOT_N - r})`, say: 'this one', cls: `${x ? '' : 'x0 '}${r === PLOT_N ? 'y0' : ''}`.trim() })));
+const plotAt = (x, y) => (PLOT_N - y) * (PLOT_N + 1) + x;
+const PLOT_BASE = { kind: 'tap', yr: 6, quiet: true, cells: PLOT_N + 1, tcls: 'plot', tiles: plotTiles, axes: { x: range(0, PLOT_N), y: range(0, PLOT_N).reverse() } };
+function plotQ(kinds) {
+  const ks = kinds.filter(k => PLOT_KINDS.includes(k));
+  if (pickOne(ks.length ? ks : PLOT_KINDS) === 'point') {
+    let x = rnd(1, PLOT_N), y; do y = rnd(1, PLOT_N); while (y === x);
+    if (Math.random() < 0.25) { if (Math.random() < 0.5) x = 0; else y = 0; }
+    return { ...PLOT_BASE, form: 'point', x, y, top: `Tap (${x}, ${y})`, tc: 5, topf: 0.2, right: plotAt(x, y), say: `Tap the point ${x}, ${y}.`, ans: `(${x}, ${y})` };
+  }
+  if (Math.random() < 0.5) { // the table: x 0 to 4, "?" the value asked, one more left empty
+    const s = rnd(0, 10), k = rnd(2, 9), ys = range(0, 4).map(i => s + k * i), [h, e] = distinctPick(2, 1, 4);
+    return { kind: 'graph', type: 'xy', ys, hide: h, empty: e, s, k, cap: `Start at ${s},<br>add ${k} each time`, capLen: 16, say: `The rule is start at ${s}, and add ${k} each time. What is y when x is ${h}?`, ans: ys[h] };
+  }
+  const [s, k] = pickOne([[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [0, 2], [0, 2], [1, 2], [1, 2], [2, 2], [2, 2]]), right = range(0, 3).map(x => plotAt(x, s + k * x)).sort((a, b) => a - b);
+  return { ...PLOT_BASE, form: 'rule', multi: true, s, k, top: `<span class="tw">Start at ${s}, add ${k} each time.<br>Tap the points for x = 0, 1, 2, 3.</span>`, tc: 12, th: 1.9, topf: 0.2, right, say: `Start at ${s} when x is 0, and add ${k} each time. Tap the four points for x equals 0, 1, 2 and 3.`, ans: right.map(i => plotTiles[i].label).join(' ') };
+}
 function shape5Q(kinds) {
   const ks = kinds.filter(k => SHAPE5_KINDS.includes(k)), kind = pickOne(ks.length ? ks : SHAPE5_KINDS), fill = pickOne(Object.keys(BLOCK));
   if (kind === 'nets') return netQ();
@@ -4101,6 +4349,40 @@ function towersSvg(hs, cols) {
 // a tie for most means any of the tied colours is right (q.any).
 const CHANCE_WORDS = ['impossible', 'unlikely', 'even chance', 'likely', 'certain'];
 const CHANCE_KINDS = ['words', 'line', 'try'];
+// Year 6 (F2d). Chance as a fraction (frac card, any equal fraction counts): a spinner in equal
+// slices ("Chance of red?"), a die ("Chance of more than 4?"), or two chances given and the
+// third to find (they add up to 1). Outcomes: how many for a coin, a die or a numbered spinner.
+const CHANCE6_KINDS = ['frac', 'out'];
+function chanceThing(thing, n, cols) {
+  if (thing === 'coin') return `<circle r="24" fill="#d9b64a" stroke="${INK}" stroke-width="1.6"/><circle r="19.5" fill="none" stroke="${INK}" stroke-width=".8"/>` + svgText(0, 0.5, 'heads', 9.5);
+  if (thing === 'die') return `<rect x="-22" y="-22" width="44" height="44" rx="7" fill="#fff" stroke="${INK}" stroke-width="1.8"/>` + PIPS[5].map(([x, y]) => `<circle cx="${(x - 1) * 12}" cy="${(y - 1) * 12}" r="4" fill="${INK}"/>`).join('');
+  const P = (r, k) => `${(r * Math.sin(2 * Math.PI * k / n)).toFixed(1)} ${(-r * Math.cos(2 * Math.PI * k / n)).toFixed(1)}`; // clockwise from the top
+  return range(0, n - 1).map(k => `<path d="M0 0L${P(29, k)}A29 29 0 0 1 ${P(29, k + 1)}Z" fill="${cols ? BLOCK[cols[k]] : '#fff'}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`).join('')
+    + (cols ? '' : range(0, n - 1).map(k => { const [x, y] = P(21, k + 0.5).split(' '); return svgText(+x, +y, k + 1, n > 8 ? 8 : 9.5); }).join(''))
+    + `<g transform="rotate(${180 / n})"><path d="M-3 0L0 -14L3 0Z" fill="${INK}"/></g><circle r="3.4" fill="${INK}"/>`; // the pointer, over the first slice
+}
+function chance6Q(kinds) {
+  const ks = kinds.filter(k => CHANCE6_KINDS.includes(k));
+  if (pickOne(ks.length ? ks : ['frac', 'frac', 'out']) === 'out') {
+    const thing = pickOne(['coin', 'die', 'spin', 'spin', 'spin', 'spin']), n = { coin: 2, die: 6 }[thing] || rnd(3, 10);
+    return { kind: 'graph', type: 'out', thing, n, cap: 'How many outcomes?', say: `You ${{ coin: 'toss a coin', die: 'roll a die', spin: 'spin the spinner' }[thing]}. How many different outcomes can there be?`, ans: n };
+  }
+  const base = { kind: 'frac', form: 'chance', yr: 6 }, r = Math.random();
+  if (r < 0.5) { // the spinner
+    const d = pickOne([3, 4, 5, 6, 6, 8, 8, 10]), nms = shuffled(Object.keys(BLOCK)).slice(0, d < 4 ? 2 : 3);
+    let ns; do ns = nms.map(() => rnd(1, d - 1)); while (sumOf(ns) !== d);
+    const cols = shuffled(nms.flatMap((c, i) => Array(ns[i]).fill(c))), i = rnd(0, nms.length - 1);
+    return { ...base, type: 'spin', cols, n: ns[i], d, cap: `Chance of ${nms[i]}?`, say: `Spin the spinner. What is the chance of ${nms[i]}, as a fraction?`, ans: `${ns[i]}/${d}` };
+  }
+  if (r < 0.72) { // the die
+    const k = rnd(2, 5), [w, n] = pickOne([[`a ${rnd(1, 6)}`, 1], ['an even number', 3], ['an odd number', 3], [`more than ${k}`, 6 - k], [`less than ${k}`, k - 1]]);
+    return { ...base, type: 'die', n, d: 6, cap: `Chance of ${w}?`, say: `Roll a die. What is the chance of ${w}, as a fraction?`, ans: `${n}/6` };
+  }
+  const N = pickOne([4, 6, 8, 10, 12]), nms = shuffled(Object.keys(BLOCK)).slice(0, 3); // two chances given, the rest is the third
+  let ns; do ns = nms.map(() => rnd(1, N - 2)); while (sumOf(ns) !== N);
+  const f = ns.map(x => { const g = gcdOf(x, N); return [x / g, N / g]; }), fw = ([a, b]) => `${a} over ${b}`;
+  return { ...base, type: 'rest', nms, f, n: f[2][0], d: f[2][1], cap: `Chance of ${nms[2]}?`, say: `The chance of ${nms[0]} is ${fw(f[0])}, and of ${nms[1]} is ${fw(f[1])}. Every other time it is ${nms[2]}. What is the chance of ${nms[2]}?`, ans: f[2].join('/') };
+}
 const CHANCE_TILES = CHANCE_WORDS.map(w => ({ html: w.replace(' ', '<br>'), label: w, say: w }));
 const TICK = '<span class="tick"></span>';
 const CHANCE_LINE = [
@@ -4466,15 +4748,16 @@ const ACTS = {
     name: 'Clocks', ages: [5, 8], setup: 'opts', say: 'What time is it?',
     pic: clockSvg({ h: 10, m: 10 }),
     options: [
-      { key: 'yr', label: 'Year', values: [[1, "1 · o'clock"], [2, '2 · quarter past, half past'], [3, '3 · 5 minutes'], [4, '4 · any minute'], [5, '5 · 24-hour, how long']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5)']] },
+      { key: 'yr', label: 'Year', values: [[1, "1 · o'clock"], [2, '2 · quarter past, half past'], [3, '3 · 5 minutes'], [4, '4 · any minute'], [5, '5 · 24-hour, how long'], [6, '6 · across the hour, timetables']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5 up)'], ['table', 'Timetable (Year 6)']] },
     ],
-    defaults: age => age === 5 ? { yr: 1, kinds: ['face', 'match'], n: 6 } : { yr: 3, kinds: ['face', 'words', 'ampm', 'long'], n: 12 },
+    defaults: age => age === 5 ? { yr: 1, kinds: ['face', 'match'], n: 6 } : { yr: 3, kinds: ['face', 'words', 'ampm', 'long', 'table'], n: 12 },
     // Year 1: on the hour, write the hour before "o'clock", or Match (tap the
     // digital clock). Then "h : mm": Year 2 o'clock, quarter past and half past
     // ("quarter to" is Year 3), 5 minutes (minute ticks on), any minute. Words
     // from Year 2; Match in Years 1 to 3, a.m. or p.m. in Year 3. Year 5: face and words in 24-hour time, and How long? ("__ h __ min").
     make: c => {
+      if (c.yr === 6) { const own = ['long', 'table'].filter(k => c.kinds.includes(k)); return pickOne(own.length ? own : ['long', 'table']) === 'long' ? clockAcrossQ() : timetableQ(); }
       const yr = c.yr, h = rnd(1, 12), kinds = c.kinds.filter(k => (k !== 'words' || yr > 1) && clockKindIn(k, yr)), k = pickOne(kinds.length ? kinds : ['face']);
       if (k === 'match') return clockMatchQ(yr);
       if (k === 'ampm') return ampmQ();
@@ -4486,8 +4769,8 @@ const ACTS = {
       return { kind: 'clock', h, m, words, ticks: yr >= 3, two: true, parts: [h, m], ans: `${h}:${String(m).padStart(2, '0')}` };
     },
     // a kind that doesn't change that year is left out of the record key
-    key: c => `clock~${c.yr}|${['face', 'words', 'match', 'ampm', 'long'].filter(k => c.kinds.includes(k) && clockKindIn(k, c.yr)).join(',') || 'face'}|${c.n}`,
-    label: k => { const [y, kinds, n] = k.split('|'); return `Clocks · Year ${y} · ${kinds.replace('face', 'clock').replace('ampm', 'a.m. or p.m.').replace('long', 'how long?').split(',').join(', ')} · ${n} questions`; },
+    key: c => `clock~${c.yr}|${['face', 'words', 'match', 'ampm', 'long', 'table'].filter(k => c.kinds.includes(k) && clockKindIn(k, c.yr)).join(',') || (c.yr === 6 ? 'long,table' : 'face')}|${c.n}`,
+    label: k => { const [y, kinds, n] = k.split('|'); return `Clocks · Year ${y} · ${kinds.replace('face', 'clock').replace('ampm', 'a.m. or p.m.').replace('long', 'how long?').replace('table', 'timetable').split(',').join(', ')} · ${n} questions`; },
   },
   money: {
     name: 'Money', ages: [5, 8], setup: 'opts', say: 'How much money?',
@@ -4569,23 +4852,25 @@ const ACTS = {
   graph: {
     name: 'Graphs', ages: [5, 8], setup: 'opts', say: 'Look at the graph and answer the question.',
     pic: graphSvg({ type: 'bar', step: 2, cats: [{ nm: 'red', n: 8 }, { nm: 'blue', n: 4 }, { nm: 'green', n: 10 }, { nm: 'yellow', n: 6 }] }),
-    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · picture graphs'], [2, '2 · tally charts, dot plots'], [3, '3 · bar graphs'], [4, '4 · dot plots'], [5, '5 · grouped bars, tables']] }],
-    defaults: age => ({ yr: age === 5 ? 1 : 3, n: age === 5 ? 6 : 12 }),
-    make: c => graphQ(c.yr),
-    key: c => `graph~${c.yr}|${c.n}`,
-    label: k => { const [y, n] = k.split('|'); return `Graphs · Year ${y} · ${n} questions`; },
+    options: [{ key: 'yr', label: 'Year', values: [[1, '1 · picture graphs'], [2, '2 · tally charts, dot plots'], [3, '3 · bar graphs'], [4, '4 · dot plots'], [5, '5 · grouped bars, tables'], [6, '6 · line graphs, mean and range']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['graph', 'Graphs'], ['mean', 'Mean and range (Year 6)']] }],
+    defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: ['graph', 'mean'], n: age === 5 ? 6 : 12 }),
+    make: c => graphQ(c.yr, c.kinds),
+    // the Kind row only changes Year 6, so only Year 6 has it in its record key
+    key: c => `graph~${c.yr}|${c.yr === 6 ? (['graph', 'mean'].filter(k => (c.kinds || []).includes(k)).join(',') || 'graph,mean') + '|' : ''}${c.n}`,
+    label: k => { const p = k.split('|'), n = p.pop(); return `Graphs · Year ${p[0]}${p[1] ? ' · ' + p[1].replace('graph', 'line graphs').replace('mean', 'mean and range').split(',').join(', ') : ''} · ${n} questions`; },
   },
   shape: {
     name: 'Shapes', ages: [5, 8], setup: 'opts', say: 'Count them and write how many.',
     pic: `<svg viewBox="0 0 120 84"><polygon points="8,74 52,74 30,30" fill="${BLOCK.yellow}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="62" y="34" width="40" height="40" fill="${BLOCK.blue}" stroke="${INK}" stroke-width="3"/></svg>`,
     options: [
-      { key: 'yr', label: 'Year', values: [[1, '1 · triangles, squares, names'], [2, '2 · up to 6 sides, 3D, names'], [3, '3 · up to 10 sides, symmetry, names'], [4, '4 · up to 12 sides, right angles'], [5, '5 · parallel, prisms, nets']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3)'],['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']] },
+      { key: 'yr', label: 'Year', values: [[1, '1 · triangles, squares, names'], [2, '2 · up to 6 sides, 3D, names'], [3, '3 · up to 10 sides, symmetry, names'], [4, '4 · up to 12 sides, right angles'], [5, '5 · parallel, prisms, nets'], [6, '6 · four-sided shapes, turns, angles']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3, 6)'], ['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']] },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['flat', 'solid', 'name'] : ['flat', 'solid', 'name', 'moves', 'nets'], n: age === 5 ? 6 : 12 }),
     make: c => shapeQ(c.yr, c.kinds),
     // Moves only changes Year 4, Name only Years 1–3 and Nets only Year 5, so the other years leave them out of the record key
-    key: c => `shape~${c.yr}|${['flat', 'solid', 'name', 'moves', 'nets'].filter(k => c.kinds.includes(k) && (k !== 'moves' || c.yr === 4) && (k !== 'name' || c.yr <= 3) && (k !== 'nets' || c.yr === 5)).join(',') || 'flat'}|${c.n}`,
+    key: c => c.yr === 6 ? `shape~6|${['flat', 'name'].filter(k => c.kinds.includes(k)).join(',') || 'flat,name'}|${c.n}` : `shape~${c.yr}|${['flat', 'solid', 'name', 'moves', 'nets'].filter(k => c.kinds.includes(k) && (k !== 'moves' || c.yr === 4) && (k !== 'name' || c.yr <= 3) && (k !== 'nets' || c.yr === 5)).join(',') || 'flat'}|${c.n}`,
     label: k => { const [y, kinds, n] = k.split('|'); return `Shapes · Year ${y} · ${kinds.replace('solid', '3D').split(',').join(', ')} · ${n} questions`; },
   },
   ruler: {
@@ -4688,14 +4973,14 @@ const ACTS = {
     name: 'Angles', ages: [8], setup: 'opts', say: 'Compare the angle with a right angle, or choose the degrees. Tap it.',
     pic: `<svg viewBox="0 0 120 84" ${ANGLE_INK}><path d="M100 72H26L70 14" stroke-width="5"/><path d="M48 72A22 22 0 0 0 39.3 54.5" stroke-width="3.5"/></svg>`,
     options: [
-      { key: 'yr', label: 'Year', values: [[4, '4 · right angles, turns'], [5, '5 · names, measure']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5)']] },
+      { key: 'yr', label: 'Year', values: [[4, '4 · right angles, turns'], [5, '5 · names, measure'], [6, '6 · to 360°, missing angles']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5 up)'], ['missing', 'Missing angle (Year 6)']] },
     ],
-    defaults: () => ({ yr: 4, kinds: ['size', 'deg', 'name', 'measure'], n: 12 }),
+    defaults: () => ({ yr: 4, kinds: ['size', 'deg', 'name', 'measure', 'missing'], n: 12 }),
     make: c => angleQ(c.yr, c.kinds),
     // a year keeps only its own kinds in the key (none chosen: all of them)
     key: c => { const own = ANGLE_KINDS[c.yr] || ANGLE_KINDS[4]; return `angle~${c.yr}|${own.filter(k => c.kinds.includes(k)).join(',') || own.join(',')}|${c.n}`; },
-    label: k => { const [y, kinds, n] = k.split('|'); return `Angles · Year ${y} · ${kinds.split(',').map(x => ({ size: 'right angle?', deg: 'degrees', name: 'names', measure: 'measure' })[x]).join(', ')} · ${n} questions`; },
+    label: k => { const [y, kinds, n] = k.split('|'); return `Angles · Year ${y} · ${kinds.split(',').map(x => ({ size: 'right angle?', deg: 'degrees', name: 'names', measure: 'measure', missing: 'missing angle' })[x]).join(', ')} · ${n} questions`; },
   },
   turn: { // a tap card: which turn was it, or where does the arrow point now
     name: 'Turns', ages: [5], setup: 'opts', say: 'Which turn was it? Tap it.',
@@ -4726,6 +5011,24 @@ const ACTS = {
     key: c => `map~${c.yr}|${({ 2: 'walk', 3: 'nsew', 5: 'go' })[c.yr] || ['tap', 'where'].filter(k => c.kinds.includes(k)).join(',')}|${c.n}`,
     label: k => { const [y, kinds, n] = k.split('|'); return `Map · Year ${y} · ${kinds.split(',').map(x => ({ tap: 'tap C4', where: 'where is it?', go: 'compass moves', walk: 'steps and turns', nsew: 'north, south, east, west' })[x]).join(', ')} · ${n} questions`; },
   },
+  plot: { // graph paper to tap: 4 or 6 like Map, one card across on a phone (wide)
+    name: 'Plot', ages: [8], setup: 'opts', say: 'Find the point. Go across first, then up.', counts: [4, 6], tall: true, wide: true,
+    pic: (() => {
+      let s = `<svg viewBox="0 0 120 84"><g stroke="#999" stroke-width="1">`;
+      for (let i = 1; i <= 5; i++) s += `<line x1="${30 + i * 13}" y1="6" x2="${30 + i * 13}" y2="76"/><line x1="26" y1="${72 - i * 13}" x2="99" y2="${72 - i * 13}"/>`;
+      s += `</g><path d="M30 4V76M26 72H101" stroke="${INK}" stroke-width="3" fill="none"/>`;
+      for (const [x, y] of [[0, 1], [1, 2], [2, 3], [3, 4]]) s += `<circle cx="${30 + x * 13}" cy="${72 - y * 13}" r="4.2" fill="${BLOCK.blue}" stroke="${INK}" stroke-width="1.2"/>`;
+      return s + '</svg>';
+    })(),
+    options: [
+      { key: 'yr', label: 'Year', values: [[6, '6 · x and y, rules']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['point', 'Points'], ['rule', 'Rules']] },
+    ],
+    defaults: () => ({ yr: 6, kinds: [...PLOT_KINDS], n: 4 }),
+    make: c => plotQ(c.kinds),
+    key: c => `plot~${c.yr}|${PLOT_KINDS.filter(k => c.kinds.includes(k)).join(',') || PLOT_KINDS.join(',')}|${c.n}`,
+    label: k => { const [y, kinds, n] = k.split('|'); return `Plot · Year ${y} · ${kinds.replace('point', 'points').replace('rule', 'rules').split(',').join(', ')} · ${n} questions`; },
+  },
   mirror: { // a tap card: finish the mirror picture on a 6 × 6 grid (4 or 6, like Map: a tappable grid doesn't fit 12)
     name: 'Mirror', ages: [8], setup: 'opts', say: 'Finish the mirror picture. Tap the squares.', counts: [4, 6], tall: true,
     pic: (() => { // the shape on the left, the mirror picture half done on the right
@@ -4746,13 +5049,13 @@ const ACTS = {
     name: 'Chance', ages: [8], setup: 'opts', say: 'How likely is it? Tap it.',
     pic: `<svg viewBox="-30 -11 120 84">${bagBody(['red', 'blue', 'red', 'yellow', 'red', 'blue', 'red'])}</svg>`,
     options: [
-      { key: 'yr', label: 'Year', values: [[5, '5 · likely, unlikely']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words'], ['line', '0 to 1 line'], ['try', 'Try it']] },
+      { key: 'yr', label: 'Year', values: [[5, '5 · likely, unlikely'], [6, '6 · as a fraction, spinners']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words (Year 5)'], ['line', '0 to 1 line (Year 5)'], ['try', 'Try it (Year 5)'], ['frac', 'Fraction (Year 6)'], ['out', 'Outcomes (Year 6)']] },
     ],
-    defaults: () => ({ yr: 5, kinds: [...CHANCE_KINDS], n: 6 }),
-    make: c => chanceQ(c.kinds),
-    key: c => `chance~${c.yr}|${CHANCE_KINDS.filter(k => c.kinds.includes(k)).join(',') || CHANCE_KINDS.join(',')}|${c.n}`,
-    label: k => { const [y, kinds, n] = k.split('|'); return `Chance · Year ${y} · ${kinds.split(',').map(x => ({ words: 'words', line: '0 to 1 line', try: 'try it' })[x]).join(', ')} · ${n} questions`; },
+    defaults: () => ({ yr: 5, kinds: [...CHANCE_KINDS, ...CHANCE6_KINDS], n: 6 }),
+    make: c => c.yr === 6 ? chance6Q(c.kinds) : chanceQ(c.kinds),
+    key: c => { const own = c.yr === 6 ? CHANCE6_KINDS : CHANCE_KINDS; return `chance~${c.yr}|${own.filter(k => c.kinds.includes(k)).join(',') || own.join(',')}|${c.n}`; },
+    label: k => { const [y, kinds, n] = k.split('|'); return `Chance · Year ${y} · ${kinds.split(',').map(x => ({ words: 'words', line: '0 to 1 line', try: 'try it', frac: 'fraction', out: 'outcomes' })[x]).join(', ')} · ${n} questions`; },
   },
   tgrid: {
     name: 'Times grid', ages: [8], setup: 'opts', grid: true, noCount: true, say: 'Drag the number to its place on the grid.',
@@ -5236,6 +5539,10 @@ function qMarkup(q) {
       const rw = q.from ? 1.4 : sumOf(q.mix.map(([w, , d]) => (w ? 0.7 : 0) + (d > 9 ? 1.4 : 0.8))) + (q.op ? 1.2 : 0);
       return { cls: 'frac', html: `<div class="cap">${q.cap}</div><div class="fsum">${row}<span class="op">=</span></div><div class="fbar"></div>`, vars: { '--h': 1.15 + 2.2 + 0.5 + 1.9 + 2.3, '--c': Math.max(rw + 1.2, q.cap.length * 0.42, 4) + 1.4 } };
     }
+    if (q.form === 'chance') { // Chance, Year 6: the spinner or die, or the chances given, then the answer bar
+      const rest = q.type === 'rest', pic = rest ? `<div class="fsum" style="gap:.35em">${q.nms.map((c, i) => `${swatch(c)}${i < 2 ? frHtml(...q.f[i]) : '<span class="op">?</span>'}`).join(' ')}</div>` : `<svg ${emBox([-31, -31, 62, 62], 0.058)}>${chanceThing(q.type, q.d, q.cols)}</svg>`;
+      return { cls: 'frac', html: `<div class="cap">${q.cap}</div>${pic}<div class="fbar"></div>`, vars: { '--h': 1.15 + (rest ? 2.2 : 3.6) + 0.5 + 1.9 + 2.3, '--c': Math.max(rest ? 7.4 : 3.6, q.cap.length * 0.42, 4) + 1.4 } };
+    }
     // the picture, then a short printed bar: top number above it, bottom number below
     const svg = fracSvg(q), [, wEm, hEm] = svg.match(/width:([\d.]+)em;height:([\d.]+)em/).map(Number);
     const cap = q.cap ? `<div class="cap">${q.cap}</div>` : '';
@@ -5476,6 +5783,7 @@ function buildSheet(c) {
   for (const k of cards) ro.unobserve(k.work);
   sheet.innerHTML = ''; sheet.dataset.n = c.n; sheet.scrollTop = 0;
   sheet.classList.toggle('tall', !!ACTS[act].tall); // Map: a 5 × 5 grid needs taller cards on a phone
+  sheet.classList.toggle('wide', !!ACTS[act].wide); // Plot: 9 lines across need the whole width of a phone
   sheetKey = ACTS[act].key(c); sheetStart = null; sheetDone = false; lastResult = null;
   W.strokes = []; drawWork(); // a fresh working area for each sheet
   hideDone();
