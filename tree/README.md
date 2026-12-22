@@ -8,4 +8,4 @@ The family museum at /tree/museum/: index.html is the entrance, then one page pe
 crossing, land). Not linked from the tree's menu while Sam is choosing a format. Plain HTML, no build step; it doesn't
 read the JSON, so update it by hand if the research changes. A new room or story also needs adding to the entrance, and
 a new room to the nav.legend and "Next room" links on every page. To restyle it, change the variables at the top of
-museum/museum.css. All the wording is AI generated and labelled so on every page.
+museum/museum.css, and raise the ?v= number on the stylesheet link in every page so browsers fetch it. All the wording is AI generated and labelled so on every page.
