@@ -138,6 +138,7 @@
         return;
       }
       c.options.forEach(function (o) {
+        if (o.off) return;
         var w = 'Option "' + o.label + '" in ' + where;
         var inPair = (bank.pairs || []).some(function (pr) { return pr.cats.indexOf(c.id) >= 0; });
         if (!String(o.text).trim()) { if (!inPair) errors.push(w + ' has no wording yet.'); return; }
@@ -154,6 +155,137 @@
       if (c.mode === 'list' && !c.lead.trim()) warnings.push(where + ' joins choices into one sentence but has no lead-in words (for example "[NAME] would benefit from").');
     });
     return { errors: errors, warnings: warnings };
+  }
+
+  // ── Two groups that can swap places ───────────────────────────────────────
+  // 'class' (effort and class disposition) and 'academic' (academic performance). Either group can lead a comment.
+  // Everything else ('none', for example next steps and outlook) comes after both, unless the bank puts it before them.
+  // A category's group is its own `group` setting, or is worked out from its name.
+  function groupOf(cat, bank) {
+    if (cat.group === 'class' || cat.group === 'academic' || cat.group === 'none') return cat.group;
+    var host = cat.blend_into && bank && bank.categories.filter(function (c) { return c.id === cat.blend_into && c !== cat; })[0];
+    if (host && !host.blend_into) return groupOf(host, bank);
+    var n = (cat.id + ' ' + cat.label).toLowerCase().replace(/_/g, ' ');
+    if (/next step|to develop|skill develop|target|outlook|predicted/.test(n)) return 'none';
+    if (/understand|performance|academic|knowledge|attainment|achievement|progress|skill/.test(n)) return 'academic';
+    if (/approach|disposition|effort|work ?ethic|attitude|behaviou?r|participat|engagement|homework|qualit|organi[sz]ation|collaborat|attendance/.test(n)) return 'class';
+    return 'none';
+  }
+  // Which group the bank puts first, or null when it does not have both groups (so there is nothing to swap).
+  function naturalLead(bank) {
+    var g = bank.categories.map(function (c) { return groupOf(c, bank); });
+    if (g.indexOf('class') < 0 || g.indexOf('academic') < 0) return null;
+    return g.filter(function (x) { return x !== 'none'; })[0];
+  }
+  // The bank with its categories in the order the comment will use.
+  function arrange(bank, lead) {
+    var usual = naturalLead(bank), out = {}, first = null, g;
+    if (!usual) return bank;
+    lead = lead === 'class' || lead === 'academic' ? lead : usual;
+    for (var k in bank) out[k] = bank[k];
+    g = bank.categories.map(function (c, i) { var x = groupOf(c, bank); if (x !== 'none' && first === null) first = i; return x; });
+    var take = function (want) { return bank.categories.filter(function (c, i) { return want(g[i], i); }); };
+    var part = function (name) { return take(function (x) { return x === name; }); };
+    var inOrder = function (a, b) {
+      return take(function (x, i) { return x === 'none' && i < first; }).concat(part(a), part(b), take(function (x, i) { return x === 'none' && i > first; }));
+    };
+    var other = lead === 'class' ? 'academic' : 'class';
+    out.categories = inOrder(lead, other);
+    if (lead !== usual) out.usualOrder = inOrder(other, lead);
+    return out;
+  }
+  // Combined wording that is in use. A sentence covering both groups would tie them together, so it is only used
+  // for choices that have no wording of their own (banks from the older tool).
+  function livePairs(bank) {
+    var cat = function (id) { return bank.categories.filter(function (c) { return c.id === id; })[0]; };
+    return (bank.pairs || []).map(function (pr) {
+      var a = cat(pr.cats[0]), b = cat(pr.cats[1]);
+      if (!a || !b) return null;
+      var ga = groupOf(a, bank), gb = groupOf(b, bank);
+      if (ga === gb || ga === 'none' || gb === 'none') return pr;
+      var said = {}, texts = {}, any = false;
+      [a, b].forEach(function (c, i) { c.options.forEach(function (o) { said[i + o.id] = !!String(o.text || '').trim(); }); });
+      Object.keys(pr.texts || {}).forEach(function (k) {
+        var ids = k.split('+');
+        if (pr.texts[k] && !(said['0' + ids[0]] && said['1' + ids[1]])) { texts[k] = pr.texts[k]; any = true; }
+      });
+      return any ? { cats: pr.cats, texts: texts, alts: pr.alts } : null;
+    }).filter(Boolean);
+  }
+
+  // When the groups swap, the sentence that now opens the comment needs the name, and the usual opening needs a pronoun.
+  function withName(t) {
+    var m = /\[(NAME|THEIR_CAP|THEY_CAP|THEIR|THEY|THEM)\]/.exec(t);
+    if (!m || m[1] === 'NAME') return t;
+    if (m[1] === 'THEM') return t.replace('[THEM]', '[NAME]');
+    if (m[1].indexOf('THEIR') === 0) return t.replace(m[0], "[NAME]'s");
+    // A name takes a singular verb ("Ari has"), up to the next pronoun in the sentence
+    var rest = t.slice(m.index + m[0].length), cut = rest.search(/\[THEY|[.!?]/), end = cut < 0 ? rest.length : cut;
+    return t.slice(0, m.index) + agree(m[0] + rest.slice(0, end), PRON.F).replace(m[0], '[NAME]') + rest.slice(end);
+  }
+  var PLURAL = { has: 'have', is: 'are', was: 'were', does: 'do' };
+  REG.forEach(function (v) { PLURAL[thirdPerson(v)] = v; });
+  function withPronoun(t, p, inClass) {
+    if (/^\[NAME\]'s\s/.test(t)) return t.replace("[NAME]'s", '[THEIR_CAP]');
+    var m = new RegExp('^\\[NAME\\]((?:\\s+' + ADV + ')?\\s+)([a-z]+)').exec(t);
+    if (!m) return t;
+    var end = t.search(/[.!?](\s|$)/), one = end < 0 ? t : t.slice(0, end), after = end < 0 ? '' : t.slice(end);
+    var place = inClass && !/\b(class|classroom|classmates|lessons?)\b/i.test(one) ? 'In class, ' : '';
+    if (p.sub !== 'they') return place + (place ? '[THEY]' : '[THEY_CAP]') + one.slice(6) + after;
+    // "They" needs plural verbs. Where that is not safe to work out, the name stays.
+    var rest = one.slice(m[0].length).replace(/(\band\s+(?:also\s+)?)(has|is|was)\b/g, function (x, pre, v) { return pre + PLURAL[v]; });
+    var unsure = (/s$/.test(m[2]) && !PLURAL[m[2]]) || (rest.match(/\b(?:and|but)\s+(?:also\s+)?[a-z]+s\b/g) || []).some(function (x) { return PLURAL[x.split(/\s+/).pop()]; });
+    if (unsure) return place + t;
+    return place + (place ? '[THEY]' : '[THEY_CAP]') + m[1] + (PLURAL[m[2]] || m[2]) + rest + after;
+  }
+  function reword(cat, picked, fn) {
+    var c = {}, map = function (o) { var r = {}; for (var k in o) r[k] = typeof o[k] === 'string' ? fn(o[k]) : o[k]; return r; };
+    for (var k in cat) c[k] = cat[k];
+    c.combos = map(cat.combos || {});
+    c.lead = fn(cat.lead || ''); if (cat.leads) c.leads = cat.leads.map(fn);
+    c.options = cat.options.map(function (o) {
+      if (!picked || o.id !== picked.id || cat.mode === 'list') return o;
+      var n = {}; for (var k in o) n[k] = o[k];
+      n.text = fn(o.text); if (o.alts) n.alts = o.alts.map(fn); if (o.short) n.short = fn(o.short); if (o.blends) n.blends = map(o.blends);
+      return n;
+    });
+    return c;
+  }
+  function fixOpenings(bank, picks, ctx) {
+    if (!bank.usualOrder) return bank;
+    var ticked = function (c) { return optionsFor(c, picks[c.id] || []).length; };
+    var now = bank.categories.filter(ticked)[0], was = bank.usualOrder.filter(ticked)[0];
+    if (!now || now.id === was.id) return bank;
+    var toName = withName, inClass = groupOf(was, bank) === 'class';
+    var toPronoun = function (t) { return withPronoun(t, ctx.p, inClass); };
+    var out = {}; for (var k in bank) out[k] = bank[k];
+    out.categories = bank.categories.map(function (c) {
+      if (c.id !== now.id && c.id !== was.id) return c;
+      return reword(c, optionsFor(c, picks[c.id])[0], c.id === now.id ? toName : toPronoun);
+    });
+    out.pairs = livePairs(bank).map(function (pr) {
+      var fn = pr.cats.indexOf(now.id) >= 0 ? toName : pr.cats.indexOf(was.id) >= 0 ? toPronoun : null;
+      if (!fn) return pr;
+      var r = { cats: pr.cats, texts: {}, alts: {} };
+      Object.keys(pr.texts).forEach(function (k) { r.texts[k] = fn(pr.texts[k]); r.alts[k] = ((pr.alts && pr.alts[k]) || []).map(fn); });
+      return r;
+    });
+    return out;
+  }
+  // A bank without the choices that are switched off (for the bank checks; students who have one ticked keep it).
+  function activeBank(bank) {
+    if (!bank.categories.some(function (c) { return c.options.some(function (o) { return o.off; }); })) return bank;
+    var out = {}; for (var k in bank) out[k] = bank[k];
+    out.categories = bank.categories.map(function (c) {
+      var n = {}; for (var k in c) n[k] = c[k];
+      n.options = c.options.filter(function (o) { return !o.off; }); return n;
+    });
+    var on = function (id, oid) { return out.categories.some(function (c) { return c.id === id && c.options.some(function (o) { return o.id === oid; }); }); };
+    out.pairs = (bank.pairs || []).map(function (pr) {
+      var t = {}; Object.keys(pr.texts || {}).forEach(function (k) { var ids = k.split('+'); if (on(pr.cats[0], ids[0]) && on(pr.cats[1], ids[1])) t[k] = pr.texts[k]; });
+      return { cats: pr.cats, texts: t, alts: pr.alts };
+    });
+    return out;
   }
 
   // ── Assemble parts from a set of picks ────────────────────────────────────
@@ -261,7 +393,7 @@
     var base = combo ? String(combo).trim().replace(/[.!]$/, '') : a[0].short;
     if (!base || !from.blend_join) return out;
     var join = function (used) {
-      out.push({ text: T(base) + (/\band\b|,/.test(base) ? ', ' : ' ') + T(from.blend_join) + ' ' + joinList(used.map(function (o) { return T(o.text); })) + '.', rest: rest(used) });
+      out.push({ text: T(base) + (/\band\b|,/.test(base) ? ', ' : ' ') + T(/^(In class, )?\[THEY(_CAP)?\]/.test(base) && ctx.p.sub === 'they' ? from.blend_join.replace(/\b(has|is|was)\b/, function (v) { return PLURAL[v]; }) : from.blend_join) + ' ' + joinList(used.map(function (o) { return T(o.text); })) + '.', rest: rest(used) });
     };
     if (q.length === 2) join(q);
     if (q.length > 2) join(q.slice(0, 2));
@@ -287,7 +419,7 @@
       return { catId: cat.id, label: cat.label, ids: ids, versions: versions(cat, ids, ctx) };
     });
     // Combined wording for two categories at once (for example understanding and effort)
-    (bank.pairs || []).forEach(function (pr) {
+    livePairs(bank).forEach(function (pr) {
       var a = slots.filter(function (x) { return x.catId === pr.cats[0]; })[0];
       var b = slots.filter(function (x) { return x.catId === pr.cats[1]; })[0];
       if (!a || !b || a.ids.length !== 1 || b.ids.length !== 1) return;
@@ -319,6 +451,7 @@
   }
 
   function assemble(bank, picks, ctx) {
+    bank = fixOpenings(bank, picks, ctx);
     var slots = slotsFor(bank, picks, ctx), bl = blendsAt(bank, picks, ctx);
     if (!bl) return smoothest(slots, ctx).parts;
     var best = null;
@@ -342,9 +475,11 @@
     return o;
   }
 
-  // generate(student, bank, {trim}) -> {comment, parts, dropped, max}
+  // generate(student, bank, {trim, lead}) -> {comment, parts, dropped, max}
+  // lead: 'class' or 'academic' says which group opens the comment; left out, the bank's own order decides.
   function generate(student, bank, opts) {
     opts = opts || {};
+    bank = arrange(bank, opts.lead);
     var p = PRON[student.gender] || PRON.N;
     var max = (bank.meta && bank.meta.max_chars) || 500;
     var ctx = { name: student.first, p: p, sk: bank.meta && bank.meta.skills_phrase, max: max };
@@ -395,10 +530,11 @@
   // Words that two choices share and that no other version of the wording avoids, so ticking both repeats the word.
   // Returns [{ word, choices: ['Effort: Consistent', ...] }], most widespread first.
   function repeatReport(bank) {
+    bank = activeBank(bank);
     var ctx = { name: 'Charlie', p: PRON.N, sk: '' }, items = [], found = {};
     var add = function (cats, label, texts) { if (texts.length) items.push({ cats: cats, label: label, texts: texts }); };
     var paired = {};
-    (bank.pairs || []).forEach(function (pr) {
+    livePairs(bank).forEach(function (pr) {
       Object.keys(pr.texts).forEach(function (k) {
         if (!pr.texts[k]) return;
         var names = k.split('+').map(function (id, i) {
@@ -446,11 +582,12 @@
   // Longest wording in each part of a comment when one choice is ticked per category (sample name of 7 letters),
   // counting combined wording for two categories, and a quality joined into the opening, as the one sentence they become.
   function partLengths(bank) {
+    bank = activeBank(bank);
     var ctx = { name: 'Charlie', p: PRON.N, sk: bank.meta && bank.meta.skills_phrase };
     var cats = bank.categories.filter(function (c) { return c.options.length; }), used = {}, parts = [];
     var most = function (list) { return list.reduce(function (m, n) { return Math.max(m, n); }, 0); };
     var one = function (c, o) { return categoryText(c, [o.id], ctx).length; };
-    (bank.pairs || []).forEach(function (pr) {
+    livePairs(bank).forEach(function (pr) {
       var a = cats.filter(function (c) { return c.id === pr.cats[0]; })[0], b = cats.filter(function (c) { return c.id === pr.cats[1]; })[0];
       if (!a || !b || used[a.id] || used[b.id]) return;
       used[a.id] = used[b.id] = 1;
@@ -487,6 +624,7 @@
 
   // Longest comment this bank could produce in its usual wording, roughly
   function longestPossible(bank) {
+    bank = activeBank(bank);
     var parts = partLengths(bank);
     return sum(parts) + Math.max(0, parts.length - 1) + sum(bank.categories.map(function (c) { return extraFor(c, Math.min(c.max || 3, c.options.length)); }));
   }
@@ -494,6 +632,7 @@
   // Longest "typical" comment: one choice in every category, and two in the one category where a
   // second choice adds the most. This is the length the AI prompt asks a bank to stay under.
   function typicalLength(bank) {
+    bank = activeBank(bank);
     var parts = partLengths(bank);
     return sum(parts) + Math.max(0, parts.length - 1) + bank.categories.reduce(function (m, c) { return Math.max(m, extraFor(c, 2)); }, 0);
   }
@@ -633,7 +772,7 @@
   root.RCG = {
     PRON: PRON, KNOWN_TOKENS: KNOWN_TOKENS, MODES: MODES,
     applyTokens: applyTokens, normaliseBank: normaliseBank, validateBank: validateBank,
-    generate: generate, repeats: repeats, repeatReport: repeatReport, longestPossible: longestPossible, typicalLength: typicalLength, categoryText: categoryText,
+    generate: generate, groupOf: groupOf, naturalLead: naturalLead, livePairs: livePairs, activeBank: activeBank, repeats: repeats, repeatReport: repeatReport, longestPossible: longestPossible, typicalLength: typicalLength, categoryText: categoryText,
     parseStudents: parseStudents, studentId: studentId, normGender: normGender,
     isV2: isV2, convertV2: convertV2, slug: slug, comboKey: comboKey
   };

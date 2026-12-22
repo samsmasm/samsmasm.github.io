@@ -42,6 +42,18 @@ Sam's ask: comments should flow as `/reports` did, without its repeats. In `engi
 
 Measured on 5,000 random sets of ticks with the default set: comments with two or more repeated words went from 64% to under 1%. `engine.test.mjs` guards this, so rewording `bank.js` carelessly fails the tests.
 
+## Two groups that swap places (2026-12-22)
+
+Sam's ask: flip any student between leading with **effort and class disposition** (`group: 'class'`: approach, effort, qualities) and leading with **academic performance** (`group: 'academic'`: understanding, progress, skill strengths). Everything else (`'none'`: next steps, outlook) comes after both. One bank does both orders.
+- `groupOf()` uses a category's own `group`, or guesses from its name (a blended category takes its host's group). Set it in "Settings and order" ("Which part of the comment is it?"). `naturalLead()` is null when a bank lacks one of the groups; then nothing is reordered and no switch shows.
+- `generate(student, bank, { lead })`. In the app `leadFor()` is the student's `lead`, else the class's (`S.classes[code].lead`), else the bank's order. The switch ("Comes first") is on steps 2 and 3; the class default is on step 1. Picking the class's own setting clears the student's.
+- `fixOpenings()`: when the order is not the bank's usual one, the sentence that now opens gets the name ("Maya's understanding") and the usual opening becomes "In class, she has been". For they/them it makes verbs plural, or keeps the name if it cannot do so safely.
+- **Understanding + effort `pairs` across the two groups are no longer used** (they tied the groups together), except where a choice has no wording of its own (old v2 banks). They are kept in the bank, and the default set and AI prompt no longer have them.
+
+## Changing the buttons over the years (2026-12-22)
+
+On the Banks page: **On/Off** per choice (`option.off`; hidden in step 2 unless that student has it ticked, left out of checks and prompts through `activeBank()`), **Up/Down**, "+ Add a choice", and Delete says how many students have it ticked. **Freshen the wording** (`freshPrompt`, `freshMerge`) gives a prompt holding the current wording plus an optional note; the reply is matched by id into a copy of the bank, so buttons, settings, ticks and resting choices are kept and the old bank is untouched. Not yet tried with a real chatbot.
+
 ## Layout
 
 The students page is fitted to Sam's 13-inch MacBook Air (screen 1470 x 956, so about 1470 x 830 in a browser window): full width, a slim one-line step header, no status bar (Save and Backup are in the menu), ticks in auto-fit columns, the comment in a 360px column on the right. `smoke.mjs` fails if any tick button or the comment box needs scrolling at 1470 x 830.
