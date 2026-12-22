@@ -693,6 +693,8 @@ function areaSvg(q) {
   if (q.mode === 'odd') return oddSvg(q);
   if (q.mode === 'cubes' || q.mode === 'layers') return cubesSvg(q);
   if (q.mode === 'lperim') return lshapeSvg(q);
+  if (q.mode === 'tri') return triSvg(q);
+  if (q.mode === 'vol') return volSvg(q);
   const { w, h } = q, s = Math.min(0.42, 5.2 / Math.max(w, h)), u = 10;
   const fs = 7.2 / s; // label font, in viewBox units, about 0.72em on screen
   const L = 1.5 * fs, T = 1.4 * fs, R = 2.2 * fs, B = 4;
@@ -781,6 +783,54 @@ function layersQ() {
   let w, d, h;
   do { w = rnd(3, 5); d = rnd(2, 4); h = rnd(2, 4); } while (w * d * h < 16);
   return { kind: 'area', mode: 'layers', w, d, h, gap: true, col: pickOne(Object.keys(BLOCK)), cap: 'How many cubes?', ans: w * d * h };
+}
+// Area, Triangle (Year 6, F2a): a right-angled triangle, half its rectangle. Either on
+// a grid with the rectangle dashed round it (count or halve), or with the two short
+// sides labelled in cm. Base × height is always even, so the area is whole.
+function triQ() {
+  const grid = Math.random() < 0.5;
+  let w, h;
+  do { w = rnd(2, grid ? 8 : 12); h = rnd(2, grid ? 6 : 12); } while (w * h % 2 || w * h < 6 || Math.max(w, h) > 4 * Math.min(w, h));
+  return {
+    kind: 'area', mode: 'tri', grid, w, h, fx: Math.random() < 0.5, fy: Math.random() < 0.5, col: pickOne(Object.keys(BLOCK)), cap: grid ? 'How many squares?' : 'Area in cm²?', ans: w * h / 2,
+    say: grid ? 'How many squares does the triangle cover?' : `A triangle with a right angle. The sides beside it are ${w} centimetres and ${h} centimetres. What is its area, in square centimetres?`,
+  };
+}
+function triSvg(q) {
+  const { w, h, grid } = q, u = 10, W = w * u, H = h * u, s = grid ? Math.min(0.75, 4.6 / (h + 2), 6.5 / (w + 2)) : Math.min(0.5, 4.6 / Math.max(w, h)), fs = 7.2 / s; // s: em for each unit, fs: a 0.72em label
+  const X = x => q.fx ? W - x : x, Y = y => q.fy ? H - y : y; // the right angle: bottom left, flipped by fx and fy
+  let o = '';
+  if (grid) {
+    for (let i = 0; i <= w + 2; i++) o += `<line x1="${(i - 1) * u}" y1="${-u}" x2="${(i - 1) * u}" y2="${H + u}" stroke="${INK}" stroke-width=".5" stroke-opacity=".35"/>`;
+    for (let j = 0; j <= h + 2; j++) o += `<line x1="${-u}" y1="${(j - 1) * u}" x2="${W + u}" y2="${(j - 1) * u}" stroke="${INK}" stroke-width=".5" stroke-opacity=".35"/>`;
+  }
+  o += `<polygon points="${X(0)},${Y(0)} ${X(0)},${Y(H)} ${X(W)},${Y(H)}" fill="${tint(BLOCK[q.col], 0.45)}" ${grid ? 'fill-opacity=".75" ' : ''}stroke="${INK}" stroke-width="${0.12 * 7.2 / s}" stroke-linejoin="round"/>`;
+  if (grid) {
+    o += `<path d="M${X(0)} ${Y(0)}H${X(W)}V${Y(H)}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    return `<svg ${emBox([-u - 1, -u - 1, W + 2 * u + 2, H + 2 * u + 2], s / u)}>${o}</svg>`;
+  }
+  const m = 0.55 * fs, sx = q.fx ? -1 : 1, sy = q.fy ? 1 : -1; // the square corner mark
+  o += `<path d="M${X(0) + sx * m} ${Y(H)}v${sy * m}h${-sx * m}" fill="none" stroke="${INK}" stroke-width="${0.08 * fs}"/>`;
+  o += svgText(W / 2, q.fy ? -0.75 * fs : H + 0.75 * fs, `${w} cm`, fs) + svgText(X(0) - sx * 0.45 * fs, H / 2, `${h} cm`, fs, q.fx ? 'start' : 'end');
+  const thin = Math.max(0.3 * fs, 1.9 * fs - W / 2), L = q.fx ? thin : 3.7 * fs, R = q.fx ? 3.7 * fs : thin, T = q.fy ? 1.3 * fs : 0.3 * fs, B = q.fy ? 0.3 * fs : 1.3 * fs;
+  return `<svg ${emBox([-L, -T, W + L + R, H + T + B], s / u)}>${o}</svg>`;
+}
+// Area, Volume (Year 6, F2a): a box with its three side lengths and no cubes drawn;
+// length × width × height, 500 cm³ at most. About one in five is a cube.
+function volQ() {
+  let w, d, h;
+  if (Math.random() < 0.2) w = d = h = rnd(2, 6);
+  else do { w = rnd(2, 10); d = rnd(2, 10); h = rnd(2, 10); } while (w * d * h > 500 || w * d * h < 12 || Math.max(w, d, h) > 4 * Math.min(w, d, h));
+  return { kind: 'area', mode: 'vol', w, d, h, col: pickOne(Object.keys(BLOCK)), cap: 'Volume in cm³?', ans: w * d * h, say: `A box ${w} centimetres long, ${d} centimetres wide and ${h} centimetres high. What is its volume, in cubic centimetres?` };
+}
+function volSvg(q) {
+  const { w, d, h } = q, u = 10, dx = d * 5.5, dy = d * 4, W = w * u, H = h * u, f = BLOCK[q.col];
+  const s = Math.min(0.7, 4.4 / Math.max((W + dx) / u, (H + dy) / u)), fs = 7.2 / s, P = a => a.map(p => p.join()).join(' ');
+  const face = (pts, fill) => `<polygon points="${P(pts)}" fill="${fill}" stroke="${INK}" stroke-width="${0.1 * fs}" stroke-linejoin="round"/>`;
+  const o = face([[0, dy], [W, dy], [W, dy + H], [0, dy + H]], f) + face([[0, dy], [W, dy], [W + dx, 0], [dx, 0]], tint(f, 0.45)) + face([[W, dy], [W + dx, 0], [W + dx, H], [W, dy + H]], tint(f, -0.25))
+    + svgText(W / 2, dy + H + 0.75 * fs, `${w} cm`, fs) + svgText(-0.4 * fs, dy + H / 2, `${h} cm`, fs, 'end') + svgText(W + dx / 2 + 0.4 * fs, H + dy / 2 + 0.55 * fs, `${d} cm`, fs, 'start');
+  const L = 3.6 * fs, R = Math.max(0.3 * fs, 4 * fs - dx / 2), B = 1.35 * fs;
+  return `<svg ${emBox([-L, -0.2 * fs, W + dx + L + R, H + dy + 0.2 * fs + B], s / u)}>${o}</svg>`;
 }
 // Area, L-shapes (Year 5): a rectangle with one corner cut away (an L), two
 // opposite corners (a step) or two corners on one side (a T); every side labelled
@@ -3128,8 +3178,26 @@ function units5Q() {
   if (form === 'mixdec') return pt(`${a} ${B} ${b} ${S}`);
   return one(`${dec} ${B}`, S, v);
 }
+// Year 6 (F2a): g and kg, mL and L, a thousand to one. Mixed units joined into a decimal
+// (10 kg 500 g = 10.5 kg, 3 L 40 mL = 3.04 L), a big number of small units as a decimal
+// (1250 g = 1.25 kg), and back to the small unit (2.4 L = 2400 mL). A decimal answer is
+// two blanks with q.dp = 3: 1.05 needs its 0, 10.500 is as good as 10.5.
+const UNIT6_SAY = { kg: 'kilograms', g: 'grams', L: 'litres', mL: 'millilitres' };
+const unit6Words = t => t.replace(/(\d+(?:\.\d+)?) (kg|g|mL|L)\b/g, (_, n, u) => `${n} ${n === '1' ? UNIT6_SAY[u].slice(0, -1) : UNIT6_SAY[u]}`);
+function units6Q() {
+  const [B, S] = pickOne([['kg', 'g'], ['L', 'mL']]), a = rnd(1, 12), t = Math.random();
+  const b = t < 0.45 ? rnd(1, 9) * 100 : t < 0.7 ? rnd(1, 19) * 50 : t < 0.85 ? rnd(1, 9) * 10 : rnd(1, 99) * 10; // 500, 250, 40, 370
+  const v = a * 1000 + b, dec = tstr(v), form = pickOne(['join', 'join', 'todec', 'fromdec', 'small']);
+  if (form === 'join' || form === 'todec') {
+    const text = form === 'join' ? `${a} ${B} ${b} ${S}` : `${v} ${S}`;
+    return { kind: 'unit', yr: 6, text, unit: B, two: true, dp: 3, parts: [a, b], ans: dec, say: `${unit6Words(text)}. How many ${UNIT6_SAY[B]}? Use a decimal point.` };
+  }
+  const text = form === 'small' ? `${a} ${B} ${b} ${S}` : `${dec} ${B}`;
+  return { kind: 'unit', yr: 6, text, unit: S, ans: v, say: `${unit6Words(text)}. How many ${UNIT6_SAY[S]}?` };
+}
 function unitsQ(yr) {
-  if (yr >= 5) return units5Q();
+  if (yr >= 6) return units6Q();
+  if (yr === 5) return units5Q();
   if (Math.random() < 1 / 3) { // mixed: 100 minutes = 1 h 40 min, or back again
     const [big, small] = pickOne([['hours', 'minutes'], ['minutes', 'seconds']]), B = UNIT_SHORT[big], S = UNIT_SHORT[small];
     let m = rnd(61, 299); while (m % 60 === 0) m = rnd(61, 299);
@@ -4305,11 +4373,12 @@ const ACTS = {
     name: 'Area', ages: [8], setup: 'opts', say: 'Work out the area or the perimeter.',
     pic: areaSvg({ w: 5, h: 3, mode: 'squares' }),
     options: [
-      { key: 'kinds', label: 'Kind', multi: true, values: [['squares', 'Count squares'], ['area', 'Area'], ['perim', 'Perimeter'], ['side', 'Missing side'], ['odd', 'Odd shapes'], ['cubes', 'Cubes'], ['lperim', 'L-shapes (Year 5)'], ['same', 'Same area (Year 5)'], ['layers', 'Cube layers (Year 5)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['squares', 'Count squares'], ['area', 'Area'], ['perim', 'Perimeter'], ['side', 'Missing side'], ['odd', 'Odd shapes'], ['cubes', 'Cubes'], ['lperim', 'L-shapes (Year 5)'], ['same', 'Same area (Year 5)'], ['layers', 'Cube layers (Year 5)'], ['tri', 'Triangle (Year 6)'], ['vol', 'Volume (Year 6)']] },
       { key: 'max', label: 'Sides up to', values: [5, 10, 12] },
     ],
-    defaults: () => ({ kinds: ['area', 'perim', 'side', 'odd', 'cubes'], max: 12, n: 12 }),
-    // the caption says what to find; counting squares keeps sides to 10 ("Sides up to" leaves the Year 4 and 5 kinds alone)
+    // no Year row: a player in Year 6 up starts on the Year 5 and 6 kinds (F2a), as in Fractions
+    defaults: () => ({ kinds: year >= 6 ? ['lperim', 'tri', 'vol'] : ['area', 'perim', 'side', 'odd', 'cubes'], max: 12, n: 12 }),
+    // the caption says what to find; counting squares keeps sides to 10 ("Sides up to" leaves the Year 4 to 6 kinds alone)
     make: c => {
       const mode = pickOne(c.kinds), top = mode === 'squares' ? Math.min(c.max, 10) : c.max;
       if (mode === 'odd') return oddQ();
@@ -4317,14 +4386,16 @@ const ACTS = {
       if (mode === 'layers') return layersQ();
       if (mode === 'lperim') return lshapeQ();
       if (mode === 'same') return sameQ();
+      if (mode === 'tri') return triQ();
+      if (mode === 'vol') return volQ();
       const w = rnd(2, top), h = rnd(2, top);
       if (mode === 'side') { const hide = pickOne(['w', 'h']); return { kind: 'area', mode, w, h, hide, cap: `Area ${w * h}`, ans: hide === 'w' ? w : h }; }
       if (mode === 'perim') return { kind: 'area', mode, w, h, cap: 'Perimeter?', ans: 2 * (w + h) };
       return { kind: 'area', mode, w, h, cap: mode === 'squares' ? 'How many squares?' : 'Area?', ans: w * h };
     },
-    key: c => `area~${['squares', 'area', 'perim', 'side', 'odd', 'cubes', 'lperim', 'same', 'layers'].filter(k => c.kinds.includes(k)).join(',')}|${c.max}|${c.n}`,
+    key: c => `area~${['squares', 'area', 'perim', 'side', 'odd', 'cubes', 'lperim', 'same', 'layers', 'tri', 'vol'].filter(k => c.kinds.includes(k)).join(',')}|${c.max}|${c.n}`,
     label: k => {
-      const [kinds, m, n] = k.split('|'), nm = { squares: 'count squares', area: 'area', perim: 'perimeter', side: 'missing side', odd: 'odd shapes', cubes: 'cubes', lperim: 'L-shapes', same: 'same area', layers: 'cube layers' };
+      const [kinds, m, n] = k.split('|'), nm = { squares: 'count squares', area: 'area', perim: 'perimeter', side: 'missing side', odd: 'odd shapes', cubes: 'cubes', lperim: 'L-shapes', same: 'same area', layers: 'cube layers', tri: 'triangle', vol: 'volume' };
       return `Area · ${kinds.split(',').map(x => nm[x]).join(', ')} · sides up to ${m} · ${n} questions`;
     },
   },
@@ -4607,7 +4678,7 @@ const ACTS = {
   units: {
     name: 'Change units', ages: [8], setup: 'opts', say: 'Change it to the other unit.',
     pic: textSvg(['1 h =', '60 min']),
-    options: [{ key: 'yr', label: 'Year', values: [[4, '4 · time'], [5, '5 · length']] }],
+    options: [{ key: 'yr', label: 'Year', values: [[4, '4 · time'], [5, '5 · length'], [6, '6 · kg and g, L and mL']] }],
     defaults: () => ({ yr: 4, n: 12 }),
     make: c => unitsQ(c.yr),
     key: c => `units~${c.yr}|${c.n}`,
@@ -5228,8 +5299,8 @@ function qMarkup(q) {
   if (q.kind === 'unit') {
     const ln = '<span class="ln"></span>', u = t => `<span class="u">${t}</span>`;
     const eq = q.times ? '' : u('='); // How long? has no "="
-    const [row, rw] = q.dp // Year 5: "= __ . __ m"
-      ? [eq + ln + '<span class="sep pt">.</span>' + ln + u(q.unit), 0.6 + 1.9 * 2 + 0.5 + q.unit.length * 0.45 + 0.45]
+    const [row, rw] = q.dp // Year 5: "= __ . __ m"; Year 6: a longer blank for three places
+      ? [eq + ln + '<span class="sep pt">.</span>' + (q.dp === 3 ? '<span class="ln w"></span>' : ln) + u(q.unit), 0.6 + 1.9 * 2 + (q.dp === 3 ? 0.6 : 0) + 0.5 + q.unit.length * 0.45 + 0.45]
       : q.two
       ? [eq + ln + `<span class="sep">${q.u1}</span>` + ln + u(q.u2), 0.6 + 1.9 * 2 + (q.u1.length + 0.5) * 0.45 + q.u2.length * 0.45 + 0.6]
       : [eq + '<span class="ln w"></span>' + u(q.unit), 0.6 + 2.5 + q.unit.length * 0.45 + 0.45];

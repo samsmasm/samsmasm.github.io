@@ -326,7 +326,7 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, F1d4, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money, More or less; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, F1d4, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money, More or less, Change units (F2a); and Area's Kinds Triangle and Volume (F2a; no Year row); and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
 
 ### Number
 - Read, write, compare and order any whole number.
@@ -361,9 +361,9 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-1
 
 ### Measurement
 - Estimate length, weight, capacity, temperature and time from benchmarks. ✋
-- Change between m and cm, g and kg, L and mL, joining mixed units into decimals (10 kg and 500 g = 10.5 kg). Knows: milli = a thousandth, centi = a hundredth, kilo = a thousand.
-- Area of rectangles and right-angled triangles (half the rectangle), in cm² and m².
-- Volume of cubes and cuboids by multiplying, in cm³ and m³.
+- Change between m and cm, g and kg, L and mL, joining mixed units into decimals (10 kg and 500 g = 10.5 kg). ✓ (Change units: Year 6 kg and g, L and mL; m and cm in Year 5; F2a) Knows: milli = a thousandth, centi = a hundredth, kilo = a thousand.
+- Area of rectangles and right-angled triangles (half the rectangle), in cm² and m². ✓ partly (Area, Triangle; cm² only; F2a)
+- Volume of cubes and cuboids by multiplying, in cm³ and m³. ✓ partly (Area, Volume; cm³ only; F2a)
 - Measure and draw angles to 360° with a protractor.
 - Find unknown angles: angles at a point add to 360°, on a straight line to 180°, vertically opposite angles are equal.
 - Change between hours, minutes and seconds; durations in 12- and 24-hour time; minutes across an hour (2:53 pm to 3:28 pm).

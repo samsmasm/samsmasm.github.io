@@ -2102,6 +2102,77 @@ const fakeSpeech = () => {
   await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
   ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 6, kinds: ['num', 'frac'], n: 12 }), labelFor('cmp~6|mix|12'), yearsOf('cmp').join('')].join(' / ')) === 'cmp~6|mix|12 / More or less · Year 6 · fractions, decimals, percent · 12 questions / 123456', 'More or less Year 6 record key and label');
 
+  // ---- F2a: Area (Triangle, Volume) and Change units Year 6 (kg and g, L and mL)
+  const ar6 = await page.evaluate(() => {
+    const bad = [], grids = new Set();
+    let cubes = 0;
+    for (let i = 0; i < 800; i++) {
+      const q = ACTS.area.make({ kinds: ['tri'], max: 5 }), v = ACTS.area.make({ kinds: ['vol'], max: 5 });
+      grids.add(q.grid + '' + q.fx + q.fy);
+      if (q.mode !== 'tri' || !Number.isInteger(q.ans) || q.ans * 2 !== q.w * q.h || q.ans < 3 || q.w > (q.grid ? 8 : 12) || q.h > (q.grid ? 6 : 12)) bad.push('tri ' + JSON.stringify(q));
+      const el = document.createElement('div'); el.innerHTML = areaSvg(q);
+      // the drawn triangle really is half of base × height, and its labels are the two short sides
+      const P = el.querySelector('polygon').getAttribute('points').split(' ').map(p => p.split(',').map(Number)), A = Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1])) / 200;
+      const t = [...el.querySelectorAll('text')].map(x => x.textContent).join();
+      if (Math.abs(A - q.ans) > 1e-6 || t !== (q.grid ? '' : `${q.w} cm,${q.h} cm`)) bad.push(`tri drawn ${A} ${t} ` + JSON.stringify(q));
+      cubes += v.w === v.d && v.d === v.h;
+      el.innerHTML = areaSvg(v);
+      if (v.mode !== 'vol' || v.ans !== v.w * v.d * v.h || v.ans > 500 || v.ans < 8 || [...el.querySelectorAll('text')].map(x => x.textContent).join() !== `${v.w} cm,${v.h} cm,${v.d} cm`) bad.push('vol ' + JSON.stringify(v));
+    }
+    if (grids.size !== 8 || cubes < 90 || cubes > 260) bad.push(`spread ${[...grids]} cubes ${cubes}`);
+    return bad.slice(0, 4);
+  });
+  ok(ar6.length === 0, 'Area Year 6: triangles on a grid or labelled, every way round, half of base × height and whole; boxes length × width × height to 500 ' + ar6.join(' | '));
+  const un6 = await page.evaluate(() => {
+    const bad = [], G = { kg: 1000, g: 1, L: 1000, mL: 1 }, seen = { dp: 0, small: 0 };
+    const val = t => { const p = t.split(' '); let v = 0; for (let i = 0; i < p.length; i += 2) v += +p[i] * G[p[i + 1]]; return Math.round(v); };
+    for (let i = 0; i < 1500; i++) {
+      const q = unitsQ(6), have = val(q.text);
+      if (q.dp) { seen.dp++; if (q.dp !== 3 || Math.round(+q.ans * G[q.unit]) !== have || q.parts[0] * 1000 + q.parts[1] !== have || !q.say.endsWith('Use a decimal point.')) bad.push('dp ' + JSON.stringify(q)); }
+      else { seen.small++; if (q.ans !== have || G[q.unit] !== 1) bad.push('small ' + JSON.stringify(q)); }
+      if (/kg|\bg\b/.test(q.text) !== /g$/.test(q.unit) || /\d (kg|g|L|mL)\b/.test(q.say)) bad.push('units ' + JSON.stringify(q));
+    }
+    if (seen.dp < 700 || seen.small < 400) bad.push(JSON.stringify(seen));
+    return bad.slice(0, 4);
+  });
+  ok(un6.length === 0, 'Change units Year 6: kg and g, L and mL, joined into decimals and back, every answer right ' + un6.join(' | '));
+  for (const [a, c, shot] of [['area', { kinds: ['tri'], max: 12 }, '74-tri'], ['area', { kinds: ['vol'], max: 12 }, '75-vol'], ['units', { yr: 6 }, '76-units6']]) for (const n of [12, 6]) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    await page.evaluate((a, c) => { hideDone(); act = a; buildSheet(c); show('sheet'); }, a, { ...c, n });
+    ok((await fits()).length === 0, `${shot.slice(3)} (${n}, ${w} wide) fits ` + (await fits()).join(' '));
+    const wr = await writeAllAndMark();
+    ok(wr.length === 0, `${shot.slice(3)} (${n}, ${w} wide): answers read and marked right ` + wr.join(' | '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/${shot}-${n}-${w}.png` });
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  // no label runs off its picture or into another label
+  const lab6 = await page.evaluate(() => {
+    const bad = []; hideDone(); act = 'area'; buildSheet({ kinds: ['tri', 'vol'], max: 12, n: 12 }); show('sheet');
+    for (let i = 0; i < 200; i++) {
+      const c = cards[0]; c.q = i % 2 ? volQ() : triQ(); layout(c);
+      const S = c.el.querySelector('svg').getBoundingClientRect(), R = [...c.el.querySelectorAll('svg text')].map(t => t.getBoundingClientRect());
+      if (R.some(r => r.left < S.left - 1 || r.right > S.right + 1 || r.top < S.top - 2 || r.bottom > S.bottom + 2)) bad.push('off ' + JSON.stringify(c.q));
+      for (let a = 0; a < R.length; a++) for (let b = a + 1; b < R.length; b++) if (R[a].left < R[b].right - 1 && R[b].left < R[a].right - 1 && R[a].top < R[b].bottom - 3 && R[b].top < R[a].bottom - 3) bad.push('overlap ' + JSON.stringify(c.q));
+    }
+    return bad.slice(0, 3);
+  });
+  ok(lab6.length === 0, 'Triangle and Volume: side labels stay inside the picture and apart ' + lab6.join(' | '));
+  const ur6 = await page.evaluate(() => {
+    hideDone(); act = 'units'; buildSheet({ yr: 6, n: 6 }); show('sheet');
+    const c = cards[0], out = {}, set = (text, a, b, ans) => { c.q = { kind: 'unit', yr: 6, text, unit: 'kg', two: true, dp: 3, parts: [a, b], ans, say: '' }; layout(c); sizeCanvas(c); };
+    set('10 kg 500 g', 10, 500, '10.5');
+    writeNum(c, ['10', '5']); out.short = readAnswer(c).ok;
+    writeNum(c, ['10', '500']); out.zeros = readAnswer(c).ok;
+    writeNum(c, ['10', '05']); out.wrong = !readAnswer(c).ok;
+    set('3 kg 40 g', 3, 40, '3.04');
+    writeNum(c, ['3', '04']); out.place = readAnswer(c).ok;
+    writeNum(c, ['3', '4']); out.notFour = !readAnswer(c).ok;
+    return out;
+  });
+  ok(Object.values(ur6).every(Boolean), 'Change units Year 6 reading: 10.5 and 10.500 right, 10.05 wrong; 3.04 needs the 0 ' + JSON.stringify(ur6));
+  ok(await page.evaluate(() => { const y = year; year = 6; const k = ACTS.area.defaults().kinds.join(); year = y; return [labelFor('area~tri,vol|12|6'), labelFor('units~6|12'), yearsOf('units').join(''), ACTS.area.key({ kinds: ['vol', 'tri'], max: 12, n: 6 }), k].join(' / '); })
+    === 'Area · triangle, volume · sides up to 12 · 6 questions / Change units · Year 6 · 12 questions / 456 / area~tri,vol|12|6 / lperim,tri,vol', 'Area and Change units Year 6 record keys, labels, and what a Year 6 player starts on');
+
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
     for (let i = 0; i < 1500; i++) {
@@ -2997,7 +3068,7 @@ const fakeSpeech = () => {
   ok(uq.length === 0, 'Change units Year 4: weeks, days, hours, minutes, seconds, months and years both ways, whole answers; about a third mixed (100 minutes = 1 h 40 min, and back) ' + uq.join(' | '));
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="units"]');
-  ok(await page.evaluate(() => draft.yr === 4 && $('#optBlock [data-key="yr"]').children.length === 2 && !$('#optBlock [data-key="kinds"]')), 'Change units setup: just a Year row (Years 4 and 5), on Year 4');
+  ok(await page.evaluate(() => draft.yr === 4 && $('#optBlock [data-key="yr"]').children.length === 3 && !$('#optBlock [data-key="kinds"]')), 'Change units setup: just a Year row (Years 4 to 6), on Year 4');
   await page.click('#newBtn');
   ok(await page.evaluate(() => cards.every(c => c.q.two ? c.el.querySelectorAll('.ans .ln').length === 2 && c.el.querySelector('.ans .sep').textContent === c.q.u1 : c.el.querySelectorAll('.ans .ln').length === 1 && c.el.querySelector('.ans .u:last-child').textContent === c.q.unit)), 'Change units cards: "= ___ days", or "= __ h __ min"');
   ok((await fits()).length === 0, 'Change units fit ' + (await fits()).join(' '));
@@ -3476,7 +3547,7 @@ const fakeSpeech = () => {
   ok(e1.length === 0, 'Year 3: True or false (< > to 1,000, + − × ÷ with the 2, 3, 4, 5, 8, 10 tables), More or less (to 1,000, table facts, hundreds and tens), Balance (to 1,000, all four signs), Rounding (nearest 10 or 100) ' + e1.join(' | '));
   ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 3, kinds: ['dots', 'num', 'sum', 'dec', 'frac'], n: 12 }), ACTS.cmp.key({ yr: 3, kinds: ['frac'], n: 6 }), ACTS.round.key({ yr: 3, kinds: ['line', 'num'], n: 12 }),
     labelFor('cmp~3|num,sum|12'), labelFor('tf~3|12'), labelFor('bal~3|6'), labelFor('round~3|line|6'), ['tf', 'cmp', 'bal', 'round'].map(a => yearsOf(a).join('')).join(' ')].join(' / '))
-    === 'cmp~3|num,sum,frac|12 / cmp~3|frac|6 / round~3|line,num|12 / More or less · Year 3 · numbers, sums · 12 questions / True or false · Year 3 · 12 questions / Balance · Year 3 · 6 questions / Rounding · Year 3 · number line · 6 questions / 123456 12345 12345 2345','Year 3 record keys and labels; the Year rows (True or false has Year 6 since F1a)');
+    === 'cmp~3|num,sum,frac|12 / cmp~3|frac|6 / round~3|line,num|12 / More or less · Year 3 · numbers, sums · 12 questions / True or false · Year 3 · 12 questions / Balance · Year 3 · 6 questions / Rounding · Year 3 · number line · 6 questions / 123456 123456 12345 2345','Year 3 record keys and labels; the Year rows (True or false and More or less have Year 6)');
   await page.evaluate(() => { setYear(3); hideDone(); });
   for (const [a, c] of [['tf', { yr: 3, n: 12 }], ['cmp', { yr: 3, kinds: ['num', 'sum'], n: 12 }], ['bal', { yr: 3, n: 12 }], ['round', { yr: 3, kinds: ['line', 'num'], n: 12 }], ['tf', { yr: 3, n: 6 }], ['round', { yr: 3, kinds: ['line'], n: 6 }]]) {
     await page.evaluate((a, c) => { hideDone(); act = a; buildSheet(c); show('sheet'); }, a, c);
@@ -4088,7 +4159,7 @@ const fakeSpeech = () => {
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
-      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }], ['cmp', { yr: 6, kinds: ['num'], n: 12 }]]) {
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }], ['cmp', { yr: 6, kinds: ['num'], n: 12 }], ['area', { kinds: ['tri'], max: 12, n: 12 }], ['area', { kinds: ['vol'], max: 12, n: 12 }], ['units', { yr: 6, n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));
