@@ -73,6 +73,11 @@
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'x';
   }
 
+  // Other versions of a sentence: a list of non-empty strings (a single string is accepted too).
+  function cleanList(v) {
+    return (Array.isArray(v) ? v : [v]).map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  }
+
   // ── Normalise: fill defaults so the rest of the code can trust the shape ──
   function normaliseBank(b) {
     var out = JSON.parse(JSON.stringify(b || {}));
@@ -84,7 +89,10 @@
     out.class_codes = Array.isArray(out.class_codes) ? out.class_codes : [];
     out.categories = Array.isArray(out.categories) ? out.categories : [];
     out.pairs = (Array.isArray(out.pairs) ? out.pairs : []).filter(function (pr) { return pr && Array.isArray(pr.cats) && pr.cats.length === 2; });
-    out.pairs.forEach(function (pr) { pr.texts = pr.texts || {}; });
+    out.pairs.forEach(function (pr) {
+      pr.texts = pr.texts || {};
+      if (pr.alts) Object.keys(pr.alts).forEach(function (k) { pr.alts[k] = cleanList(pr.alts[k]); });
+    });
     var seenCat = {};
     out.categories.forEach(function (c, i) {
       c.label = c.label || ('Category ' + (i + 1));
@@ -98,6 +106,8 @@
       c.tail = c.tail || '';
       c.drop = (c.drop === null || c.drop === undefined || c.drop === '') ? null : Number(c.drop);
       c.combos = c.combos || {};
+      if (c.leads !== undefined) c.leads = cleanList(c.leads);
+      if (c.blend_into && !out.categories.some(function (x) { return x && x.id === c.blend_into; })) delete c.blend_into;
       c.options = Array.isArray(c.options) ? c.options : [];
       var seenOpt = {};
       c.options.forEach(function (o, j) {
@@ -106,6 +116,8 @@
         while (seenOpt[oid]) oid += '_';
         o.id = oid; seenOpt[oid] = true;
         o.text = o.text || '';
+        if (o.alts !== undefined) o.alts = cleanList(o.alts);
+        if (o.short !== undefined) o.short = String(o.short || '').trim().replace(/[.,;]+$/, '');
       });
     });
     return out;
@@ -166,22 +178,160 @@
     return opts.map(function (o) { return T(o.text); }).join(' ');
   }
 
-  function assemble(bank, picks, ctx) {
-    var parts = bank.categories.map(function (cat) {
+  // ── Repeats ───────────────────────────────────────────────────────────────
+  // Words that carry no idea of their own, so repeating them is not noticed.
+  var PLAIN = {};
+  ('about after again also always another around because been before being both could does doing done down each even every from ' +
+    'good have having here into just last like made make makes making many more most much must need needs next once only other over real same ' +
+    'shown shows show some still such take takes taking than that their them then there these they this those through very well were what when ' +
+    'where which while will with within would your year term').split(' ').forEach(function (w) { PLAIN[w] = 1; });
+  // Rough word family: steady, steadier and steadily all become "steadi"; engage and engagement become "engag".
+  function family(w) {
+    return w.replace(/(ements?|ments?|ings?|ed|ly|ers?|es|e|s)$/, '').replace(/y$/, 'i').slice(0, 7);
+  }
+  var seenText = {}, seenCount = 0;
+  function analyse(t) {
+    var key = '$' + t;
+    if (seenText[key]) return seenText[key];
+    if (seenCount++ > 4000) { seenText = {}; seenCount = 0; }
+    var words = t.toLowerCase().match(/[a-z']+/g) || [], fams = [], runs = [];
+    words.forEach(function (w, i) {
+      if (w.length > 3 && !PLAIN[w]) fams.push(family(w));
+      if (i > 1) runs.push(words[i - 2] + ' ' + words[i - 1] + ' ' + w);
+    });
+    return (seenText[key] = { fams: fams, runs: runs, starts: t.split(/[.!?]\s+/).filter(Boolean).map(function (x) { return x.split(' ')[0]; }) });
+  }
+  // Word families used more than once in a set of sentences. The student's name does not count.
+  function repeats(texts, name) {
+    var n = {}, skip = family(String(name || '').toLowerCase());
+    texts.forEach(function (t) { analyse(t).fams.forEach(function (f) { if (f !== skip) n[f] = (n[f] || 0) + 1; }); });
+    return Object.keys(n).filter(function (f) { return n[f] > 1; });
+  }
+  // How repetitive a paragraph is: repeated words, repeated phrases, and neighbouring sentences that start the same way.
+  function roughness(texts, ctx) {
+    var score = repeats(texts, ctx.name).length * 3, runs = {}, prev = null, len = 0;
+    texts.forEach(function (t) {
+      var a = analyse(t); len += t.length + 1;
+      a.runs.forEach(function (r) { if (runs[r]) score += 2; runs[r] = 1; });
+      a.starts.forEach(function (w) { if (w === prev) score += 3; prev = w; });
+    });
+    return score + (ctx.max && len - 1 > ctx.max ? 20 + (len - 1 - ctx.max) / 10 : 0);
+  }
+
+  // ── Putting a comment together ────────────────────────────────────────────
+  // Used when a bank's next-steps sentence has the usual lead and no other versions of its own.
+  var STEP_LEADS = ['The next focus for [NAME] is', 'From here, [NAME] can build on this by'];
+  function gerunds(opts) { return opts.every(function (o) { return /^[a-z]+ing\b/i.test(String(o.text).trim()); }); }
+  function leadsOf(cat, opts) {
+    if (cat.leads && cat.leads.length) return [cat.lead].concat(cat.leads);
+    return cat.lead === '[NAME] would benefit from' && gerunds(opts) ? [cat.lead].concat(STEP_LEADS) : [cat.lead];
+  }
+
+  // Every way to word one category on its own, usual wording first.
+  function versions(cat, ids, ctx) {
+    var opts = optionsFor(cat, ids), main = categoryText(cat, ids, ctx);
+    if (!main) return [];
+    var T = function (s) { return applyTokens(s, ctx.name, ctx.p, ctx.sk); };
+    if (opts.length > 1 && cat.combos && cat.combos[comboKey(opts.map(function (o) { return o.id; }))]) return [main];
+    if (cat.mode === 'list') {
+      var body = joinList(opts.map(function (o) { return T(o.text); })) + T(cat.tail || '') + '.';
+      return leadsOf(cat, opts).map(function (l) { return (l ? T(l) + ' ' : '') + body; });
+    }
+    if (cat.mode === 'first' || opts.length === 1) return [main].concat((opts[0].alts || []).map(T));
+    var out = [main];
+    opts.forEach(function (o, i) {
+      (o.alts || []).forEach(function (alt) { out.push(opts.map(function (x, j) { return T(i === j ? alt : x.text); }).join(' ')); });
+    });
+    return out;
+  }
+
+  // Ways to say a list category's choices (for example qualities) inside another category's sentence (the opening).
+  // Each way is { text, rest }: the joined sentence, and the choices still to be said in their own sentence.
+  function blends(into, intoIds, from, fromIds, ctx) {
+    var a = optionsFor(into, intoIds), q = optionsFor(from, fromIds), out = [];
+    if (!a.length || !q.length) return out;
+    var T = function (s) { return applyTokens(s, ctx.name, ctx.p, ctx.sk); };
+    var rest = function (used) { return q.filter(function (o) { return used.indexOf(o) < 0; }).map(function (o) { return o.id; }); };
+    var combo = a.length > 1 && into.combos && into.combos[comboKey(a.map(function (o) { return o.id; }))];
+    // Sentences written by hand for this approach and this quality (old banks have these)
+    if (!combo && a[0].blends) {
+      q.forEach(function (o) { if (!out.length && a[0].blends[o.id]) out.push({ text: T(a[0].blends[o.id]), rest: rest([o]) }); });
+      if (out.length) return out;
+    }
+    var base = combo ? String(combo).trim().replace(/[.!]$/, '') : a[0].short;
+    if (!base || !from.blend_join) return out;
+    var join = function (used) {
+      out.push({ text: T(base) + (/\band\b|,/.test(base) ? ', ' : ' ') + T(from.blend_join) + ' ' + joinList(used.map(function (o) { return T(o.text); })) + '.', rest: rest(used) });
+    };
+    if (q.length === 2) join(q);
+    if (q.length > 2) join(q.slice(0, 2));
+    q.forEach(function (o) { join([o]); });
+    return out;
+  }
+  function blendsAt(bank, picks, ctx) {
+    for (var i = 0; i < bank.categories.length; i++) {
+      var from = bank.categories[i];
+      if (!from.blend_into || from.mode !== 'list') continue;
+      var into = bank.categories.filter(function (c) { return c.id === from.blend_into; })[0];
+      if (!into) continue;
+      var ways = blends(into, picks[into.id] || [], from, picks[from.id] || [], ctx);
+      if (ways.length) return { from: from, into: into, ways: ways };
+    }
+    return null;
+  }
+
+  // One slot per category that has something to say, each with its possible versions.
+  function slotsFor(bank, picks, ctx) {
+    var slots = bank.categories.map(function (cat) {
       var ids = picks[cat.id] || [];
-      return { catId: cat.id, label: cat.label, ids: ids, text: categoryText(cat, ids, ctx) };
+      return { catId: cat.id, label: cat.label, ids: ids, versions: versions(cat, ids, ctx) };
     });
-    // Combined wording for two categories at once (used when converting old banks)
+    // Combined wording for two categories at once (for example understanding and effort)
     (bank.pairs || []).forEach(function (pr) {
-      var a = parts.filter(function (x) { return x.catId === pr.cats[0]; })[0];
-      var b = parts.filter(function (x) { return x.catId === pr.cats[1]; })[0];
+      var a = slots.filter(function (x) { return x.catId === pr.cats[0]; })[0];
+      var b = slots.filter(function (x) { return x.catId === pr.cats[1]; })[0];
       if (!a || !b || a.ids.length !== 1 || b.ids.length !== 1) return;
-      var txt = pr.texts && pr.texts[a.ids[0] + '+' + b.ids[0]];
+      var key = a.ids[0] + '+' + b.ids[0], txt = pr.texts && pr.texts[key];
       if (!txt) return;
-      a.text = applyTokens(txt, ctx.name, ctx.p, ctx.sk);
-      b.text = '';
+      a.versions = [txt].concat((pr.alts && pr.alts[key]) || []).map(function (t) { return applyTokens(t, ctx.name, ctx.p, ctx.sk); });
+      b.versions = [];
     });
-    return parts.filter(function (x) { return x.text; });
+    return slots;
+  }
+
+  // Pick one version per slot so the whole paragraph repeats as little as possible. The usual wording wins ties,
+  // and nothing is random, so the same ticks always give the same comment.
+  function smoothest(slots, ctx) {
+    var live = slots.filter(function (s) { return s.versions.length; });
+    var beam = [{ texts: [], cost: 0, score: 0 }];
+    live.forEach(function (s) {
+      var grown = [];
+      beam.forEach(function (b) {
+        s.versions.forEach(function (v, i) {
+          var texts = b.texts.concat(v), cost = b.cost + (i ? 0.5 + i / 100 : 0);
+          grown.push({ texts: texts, cost: cost, score: cost + roughness(texts, ctx) });
+        });
+      });
+      grown.sort(function (x, y) { return x.score - y.score; });
+      beam = grown.slice(0, 16);
+    });
+    return { score: beam[0].score, parts: live.map(function (s, i) { return { catId: s.catId, label: s.label, ids: s.ids, text: beam[0].texts[i] }; }) };
+  }
+
+  function assemble(bank, picks, ctx) {
+    var slots = slotsFor(bank, picks, ctx), bl = blendsAt(bank, picks, ctx);
+    if (!bl) return smoothest(slots, ctx).parts;
+    var best = null;
+    bl.ways.forEach(function (w, i) {
+      var r = smoothest(slots.map(function (s) {
+        if (s.catId === bl.into.id) return { catId: s.catId, label: s.label, ids: s.ids, versions: [w.text] };
+        if (s.catId === bl.from.id) return { catId: s.catId, label: s.label, ids: w.rest, versions: versions(bl.from, w.rest, ctx) };
+        return s;
+      }), ctx);
+      r.score += i * 0.6;
+      if (!best || r.score < best.score) best = r;
+    });
+    return best.parts;
   }
 
   function joinParts(parts) { return parts.map(function (x) { return x.text; }).join(' '); }
@@ -196,8 +346,8 @@
   function generate(student, bank, opts) {
     opts = opts || {};
     var p = PRON[student.gender] || PRON.N;
-    var ctx = { name: student.first, p: p, sk: bank.meta && bank.meta.skills_phrase };
     var max = (bank.meta && bank.meta.max_chars) || 500;
+    var ctx = { name: student.first, p: p, sk: bank.meta && bank.meta.skills_phrase, max: max };
     var picks = clonePicks(student.picks);
     var parts = assemble(bank, picks, ctx);
     var comment = joinParts(parts);
@@ -219,12 +369,13 @@
         dropped.push(shrink.label + ': ' + last.label);
         comment = joinParts(assemble(bank, picks, ctx));
       }
-      // Phase B: remove whole categories, highest drop number first
+      // Phase B: remove whole categories, highest drop number first. A quality said inside the opening goes last.
       guard = 200;
       while (comment.length > max && guard-- > 0) {
+        var bl = blendsAt(bank, picks, ctx), kept = bl ? bl.from.id : null;
         var gone = bank.categories.filter(function (c) {
           return c.drop !== null && (picks[c.id] || []).length;
-        }).sort(function (a, b) { return b.drop - a.drop; })[0];
+        }).sort(function (a, b) { return (a.id === kept) - (b.id === kept) || b.drop - a.drop; })[0];
         if (!gone) break;
         picks[gone.id] = [];
         dropped.push(gone.label);
@@ -241,39 +392,110 @@
     return { comment: comment, parts: parts, dropped: dropped, max: max };
   }
 
-  // Longest comment this bank could produce, roughly (sample name of 7 letters)
-  function longestPossible(bank) {
-    var ctx = { name: 'Charlie', p: PRON.N, sk: bank.meta && bank.meta.skills_phrase };
-    var total = 0, n = 0;
-    bank.categories.forEach(function (c) {
-      if (!c.options.length) return;
-      var m = c.select === 'one' ? 1 : Math.min(c.max || 3, c.options.length);
-      if (c.mode === 'first') m = 1;
-      var ranked = c.options.map(function (o) {
-        return { id: o.id, len: categoryText(c, [o.id], ctx).length };
-      }).sort(function (a, b) { return b.len - a.len; }).slice(0, m);
-      var len = categoryText(c, ranked.map(function (r) { return r.id; }), ctx).length;
-      if (len) { total += len; n++; }
+  // Words that two choices share and that no other version of the wording avoids, so ticking both repeats the word.
+  // Returns [{ word, choices: ['Effort: Consistent', ...] }], most widespread first.
+  function repeatReport(bank) {
+    var ctx = { name: 'Charlie', p: PRON.N, sk: '' }, items = [], found = {};
+    var add = function (cats, label, texts) { if (texts.length) items.push({ cats: cats, label: label, texts: texts }); };
+    var paired = {};
+    (bank.pairs || []).forEach(function (pr) {
+      Object.keys(pr.texts).forEach(function (k) {
+        if (!pr.texts[k]) return;
+        var names = k.split('+').map(function (id, i) {
+          var c = bank.categories.filter(function (x) { return x.id === pr.cats[i]; })[0];
+          var o = c && c.options.filter(function (x) { return x.id === id; })[0];
+          return o ? o.label : id;
+        });
+        pr.cats.forEach(function (id) { paired[id] = 1; });
+        add(pr.cats, names.join(' + '), [pr.texts[k]].concat((pr.alts && pr.alts[k]) || []));
+      });
     });
-    return total + Math.max(0, n - 1);
+    bank.categories.forEach(function (c) {
+      if (paired[c.id]) return;
+      Object.keys(c.combos || {}).forEach(function (k) { if (c.combos[k]) add([c.id], c.label + ': ' + k.split('+').join(' and '), [c.combos[k]]); });
+      c.options.forEach(function (o) { if (o.text) add([c.id], c.label + ': ' + o.label, [o.text].concat(o.alts || [])); });
+    });
+    var many = {}; bank.categories.forEach(function (c) { many[c.id] = c.select === 'many' && c.mode !== 'first'; });
+    var clean = items.map(function (it) { return it.texts.map(function (t) { return applyTokens(t.replace(/\[SUBJECT_SKILLS\]/g, ''), ctx.name, ctx.p, ''); }); });
+    var note = function (words, labels) {
+      words.forEach(function (w) { found[w] = found[w] || []; labels.forEach(function (l) { if (found[w].indexOf(l) < 0) found[w].push(l); }); });
+    };
+    var common = function (ta, tb) { // words repeated in every pairing of versions
+      var out = null;
+      ta.forEach(function (a) { (tb || [null]).forEach(function (b) {
+        var r = repeats(b === null ? [a] : [a, b], ctx.name);
+        out = out ? out.filter(function (w) { return r.indexOf(w) >= 0; }) : r;
+      }); });
+      return out || [];
+    };
+    items.forEach(function (a, i) {
+      note(common(clean[i], null), [a.label]);
+      for (var j = i + 1; j < items.length; j++) {
+        var same = a.cats[0] === items[j].cats[0];
+        if (same && !many[a.cats[0]]) continue;
+        note(common(clean[i], clean[j]), [a.label, items[j].label]);
+      }
+    });
+    return Object.keys(found).map(function (f) {
+      var word = f;
+      clean.some(function (ts) { return ts.some(function (t) { return (t.toLowerCase().match(/[a-z']+/g) || []).some(function (w) { if (w.length > 3 && family(w) === f) { word = w; return true; } return false; }); }); });
+      return { word: word, choices: found[f] };
+    }).sort(function (a, b) { return b.choices.length - a.choices.length; });
+  }
+
+  // Longest wording in each part of a comment when one choice is ticked per category (sample name of 7 letters),
+  // counting combined wording for two categories, and a quality joined into the opening, as the one sentence they become.
+  function partLengths(bank) {
+    var ctx = { name: 'Charlie', p: PRON.N, sk: bank.meta && bank.meta.skills_phrase };
+    var cats = bank.categories.filter(function (c) { return c.options.length; }), used = {}, parts = [];
+    var most = function (list) { return list.reduce(function (m, n) { return Math.max(m, n); }, 0); };
+    var one = function (c, o) { return categoryText(c, [o.id], ctx).length; };
+    (bank.pairs || []).forEach(function (pr) {
+      var a = cats.filter(function (c) { return c.id === pr.cats[0]; })[0], b = cats.filter(function (c) { return c.id === pr.cats[1]; })[0];
+      if (!a || !b || used[a.id] || used[b.id]) return;
+      used[a.id] = used[b.id] = 1;
+      parts.push(most([].concat.apply([], a.options.map(function (x) {
+        return b.options.map(function (y) {
+          var t = pr.texts[x.id + '+' + y.id];
+          return t ? applyTokens(t, ctx.name, ctx.p, ctx.sk).length : one(a, x) + one(b, y) + 1;
+        });
+      }))));
+    });
+    cats.forEach(function (c) {
+      var into = c.blend_into && c.mode === 'list' && cats.filter(function (x) { return x.id === c.blend_into; })[0];
+      if (!into || used[c.id] || used[into.id]) return;
+      used[c.id] = used[into.id] = 1;
+      parts.push(most([].concat.apply([], into.options.map(function (x) {
+        return c.options.map(function (y) {
+          var w = blends(into, [x.id], c, [y.id], ctx)[0];
+          return w ? w.text.length : one(into, x) + one(c, y) + 1;
+        });
+      }))));
+    });
+    cats.forEach(function (c) { if (!used[c.id]) parts.push(most(c.options.map(function (o) { return one(c, o); }))); });
+    return parts.filter(Boolean);
+  }
+  // Extra length from ticking up to n choices in a category instead of one
+  function extraFor(c, n) {
+    var ctx = { name: 'Charlie', p: PRON.N, sk: '' };
+    if (c.select !== 'many' || c.mode === 'first' || c.options.length < 2) return 0;
+    var ids = c.options.map(function (o) { return { id: o.id, len: categoryText(c, [o.id], ctx).length }; })
+      .sort(function (a, b) { return b.len - a.len; }).slice(0, n).map(function (x) { return x.id; });
+    return categoryText(c, ids, ctx).length - categoryText(c, ids.slice(0, 1), ctx).length;
+  }
+  function sum(list) { return list.reduce(function (a, n) { return a + n; }, 0); }
+
+  // Longest comment this bank could produce in its usual wording, roughly
+  function longestPossible(bank) {
+    var parts = partLengths(bank);
+    return sum(parts) + Math.max(0, parts.length - 1) + sum(bank.categories.map(function (c) { return extraFor(c, Math.min(c.max || 3, c.options.length)); }));
   }
 
   // Longest "typical" comment: one choice in every category, and two in the one category where a
   // second choice adds the most. This is the length the AI prompt asks a bank to stay under.
   function typicalLength(bank) {
-    var ctx = { name: 'Charlie', p: PRON.N, sk: bank.meta && bank.meta.skills_phrase };
-    var total = 0, n = 0, extra = 0;
-    bank.categories.forEach(function (c) {
-      if (!c.options.length) return;
-      var ranked = c.options.map(function (o) { return { id: o.id, len: categoryText(c, [o.id], ctx).length }; })
-        .sort(function (a, b) { return b.len - a.len; });
-      var one = ranked[0].len;
-      if (one) { total += one; n++; }
-      if (c.select === 'many' && c.mode !== 'first' && ranked.length > 1) {
-        extra = Math.max(extra, categoryText(c, [ranked[0].id, ranked[1].id], ctx).length - one);
-      }
-    });
-    return total + Math.max(0, n - 1) + extra;
+    var parts = partLengths(bank);
+    return sum(parts) + Math.max(0, parts.length - 1) + bank.categories.reduce(function (m, c) { return Math.max(m, extraFor(c, 2)); }, 0);
   }
 
   // ── Students ──────────────────────────────────────────────────────────────
@@ -355,7 +577,13 @@
     };
     // Approach in class
     var disp = opt(V2_LABELS.disposition);
-    disp.forEach(function (o) { o.text = (old.opening && old.opening[o.id] && old.opening[o.id].default) || ''; });
+    disp.forEach(function (o) { o.text = (old.opening && old.opening[o.id] && old.opening[o.id].default) || '';
+      // The old tool's openings for each quality ("quiet and analytical") carry over as hand-written blends
+      Object.keys(V2_LABELS.qualities).forEach(function (q) {
+        var t = old.opening && old.opening[o.id] && old.opening[o.id][q];
+        if (t) { o.blends = o.blends || {}; o.blends[q] = t; }
+      });
+    });
     var combos = {};
     Object.keys(old.opening_double || {}).forEach(function (k) {
       combos[k.split('+').sort().join('+')] = old.opening_double[k];
@@ -373,7 +601,7 @@
     // Qualities
     var q = opt(V2_LABELS.qualities, old.qual_phrases, true);
     q.forEach(function (o) { o.text = old.qual_phrases[o.id]; });
-    cats.push({ id: 'qualities', label: 'Standout qualities', select: 'many', max: 3, mode: 'list', lead: '[THEIR_CAP] work shows', tail: ', enriching [THEIR] engagement with the subject', drop: 4, options: q });
+    cats.push({ id: 'qualities', label: 'Standout qualities', select: 'many', max: 3, mode: 'list', lead: '[THEIR_CAP] work shows', blend_into: 'disposition', drop: 4, options: q });
     // Next steps
     var s = opt(V2_LABELS.nextSteps, old.next_steps, true);
     s.forEach(function (o) { o.text = old.next_steps[o.id]; });
@@ -405,7 +633,7 @@
   root.RCG = {
     PRON: PRON, KNOWN_TOKENS: KNOWN_TOKENS, MODES: MODES,
     applyTokens: applyTokens, normaliseBank: normaliseBank, validateBank: validateBank,
-    generate: generate, longestPossible: longestPossible, typicalLength: typicalLength, categoryText: categoryText,
+    generate: generate, repeats: repeats, repeatReport: repeatReport, longestPossible: longestPossible, typicalLength: typicalLength, categoryText: categoryText,
     parseStudents: parseStudents, studentId: studentId, normGender: normGender,
     isV2: isV2, convertV2: convertV2, slug: slug, comboKey: comboKey
   };

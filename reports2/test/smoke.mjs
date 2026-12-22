@@ -236,6 +236,8 @@ if (!prompt.includes('"label": "Drawing and explaining diagrams"')) fail('ECON c
 if ((await page.inputValue('#b-skills')) !== 'ib') fail('skill set should follow the ECON class');
 if (/ask me for the skills/i.test(prompt)) fail('prompt should not ask for skills now that they are in the JSON');
 if (!prompt.includes('the options are skills I have already chosen') || !prompt.includes('"[NAME] is now developing"')) fail('prompt should explain the skill categories');
+if (!prompt.includes('"blend_into": "approach"') || !prompt.includes('"short": ""') || !prompt.includes('"alts": {}')) fail('prompt should ask for short openings and other versions');
+if (!prompt.includes('Avoid repeats')) fail('prompt should tell the chatbot to avoid repeats');
 // Pretend to be the chatbot: fill in every text and paste the reply back for ECON
 const skel = JSON.parse(prompt.slice(prompt.indexOf('{\n')));
 skel.meta.subject_label = 'Built Bank'; skel.meta.skills_phrase = 'core skills';
@@ -297,6 +299,16 @@ await page.fill('#x-name', 'Jo'); await page.click('[data-action=xG][data-g=M]')
 if (!(await page.textContent('#xp-0-0')).includes('Jo listens carefully')) fail('explorer preview should read the edit with the sample name');
 await page.fill('#x-q', 'listens');
 if ((await page.locator('.xtable tbody tr:not([hidden])').count()) !== 1) fail('find should narrow to one row');
+
+await page.fill('#x-q', '');
+// Other versions of a sentence are edited one per line
+const more = page.locator('textarea[data-xbind="categories.1.options.0.alts"]');
+await more.evaluate(e => { e.closest('details').open = true; });
+await more.fill('First other version.\n\nSecond other version.');
+const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('rcg2_state_v1')).banks.flatMap(b => ((b.categories[1] || { options: [{}] }).options[0].alts || [])).filter(x => /other version/.test(x)));
+if (kept.length !== 2) fail('other versions should save as a list: ' + JSON.stringify(kept));
+if (!(await page.locator('.xshort').count())) fail('short form box missing for the opening');
+await snap('9-banks');
 
 // Google: sign in, save to Drive, restore from Drive, export a Google Doc
 await page.click('#nav [data-action=backupMenu]');

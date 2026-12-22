@@ -30,6 +30,18 @@ A rebuild of the report comment generator (`/reports`, which stays untouched and
 - No fixed trait list in the code: the chips on screen come from the bank assigned to the student's class.
 - The engine is its own file so it can be tested without a browser (the old tool's single file broke silently once; `smoke.mjs` fails on any console error).
 
+## How a comment is worded (2026-12-22)
+
+Sam's ask: comments should flow as `/reports` did, without its repeats. In `engine.js`:
+- **Blending.** A list category with `blend_into` (Standout qualities into Approach in class) is said inside the opening: the approach's `short` form (or its two-approach combo without the full stop) + `blend_join` + the quality wording. A quality is said once only. Old (v2) banks keep their hand-written openings per quality as `blends` on each approach.
+- **Other versions.** Choices and pairs can have `alts`, list categories `leads`. `smoothest()` picks one version per sentence so the paragraph has the fewest repeated word families, repeated phrases and neighbouring sentences starting with the same word. Nothing is random: same ticks, same comment. The usual wording wins ties. Next-steps lists with the usual "[NAME] would benefit from" lead and no `leads` use the built-in `STEP_LEADS`.
+- **No "This will help him..." line.** `/reports` had one; left out on purpose (vague, and repeated "help").
+- **Repeat check.** `repeatReport()` lists words two choices share that no version avoids; shown on the Banks page and in the bank editor.
+- The AI prompt asks for `short`, `blend_join`, `alts` and `leads`, and has an "Avoid repeats" section.
+- Shortening drops the blended quality last.
+
+Measured on 5,000 random sets of ticks with the default set: comments with two or more repeated words went from 64% to under 1%. `engine.test.mjs` guards this, so rewording `bank.js` carelessly fails the tests.
+
 ## Layout
 
 The students page is fitted to Sam's 13-inch MacBook Air (screen 1470 x 956, so about 1470 x 830 in a browser window): full width, a slim one-line step header, no status bar (Save and Backup are in the menu), ticks in auto-fit columns, the comment in a 360px column on the right. `smoke.mjs` fails if any tick button or the comment box needs scrolling at 1470 x 830.
@@ -94,10 +106,14 @@ Save and Backup are also in the top menu on every page (Save confirms; Backup sh
 
 ## Not built yet
 
-- **Blending, reordering and splitting.** The welcome page picture (`compareHTML` in `app.js`) shows choices flowing into each other, and one idea appearing in two places in the paragraph. The engine does not do that yet. Today it joins each category's sentence in the bank's fixed order; the only blending is `combos` (wording for two choices ticked together in one category) and `pairs` (one sentence covering a choice from each of two categories). Reordering a paragraph and splitting one choice across two places would need a new bank format (wording in pieces with places they can go) and a smarter composer. The picture is ahead of the product until that exists.
+- **Reordering and splitting.** The welcome page picture (`compareHTML` in `app.js`) also shows ideas moving to a different order and one idea appearing in two places. The engine keeps the bank's order. The picture is ahead of the product on that part.
 - Repeat detector across a class, worst-case length per class, and the grade-scale presets from the monetisation plan.
 - Importing a student's saved data from the old tool.
 - A licence or free-tier cap (only matters if it is sold).
+
+## Before committing
+
+The site caches files for hours. When any of `styles.css`, `engine.js`, `bank.js` or `app.js` changes, change the `?v=` date on all four in `index.html`, so nobody runs a mix of old and new files.
 
 ## Testing
 

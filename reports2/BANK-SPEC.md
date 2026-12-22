@@ -47,6 +47,10 @@ Banks are per subject. One file can hold several banks (a JSON array), one per s
 | `drop` | `null` means never removed when shortening. Otherwise a number; the bigger the number, the sooner it goes. Lists lose extra items first, then whole categories go. |
 | `combos` (optional, on a category) | Special wording when particular choices are ticked together, keyed by sorted ids joined with `+`, for example `"group+quiet": "..."`. |
 | `pairs` (optional, on the bank) | Combined wording for two categories at once, for example understanding x effort. Editable in the app under the categories. `{ "cats": ["performance","workEthic"], "texts": { "strong+diligent": "..." } }`. Only used when exactly one choice is ticked in each. |
+| `short` (optional, on a choice in the opening category) | The opening cut to its first clause, no full stop: `[NAME] has been quiet and focused`. A quality is joined on to it. |
+| `blend_into`, `blend_join` (optional, on a `list` category) | Say these choices inside another category's sentence: the id of that category, and the joining words, for example `"approach"` and `"and has shown"`. |
+| `alts` (optional, on a choice; on `pairs`, keyed like `texts`) | A list of other versions of the wording. The tool picks whichever repeats least in each comment. |
+| `leads` (optional, on a `list` category) | Other ways to start the sentence. Every phrase must read correctly after each. |
 
 Placeholders: `[NAME]` `[THEY]` `[THEY_CAP]` `[THEIR]` `[THEIR_CAP]` `[THEM]` `[SUBJECT_SKILLS]`. Students can be he, she or they, so never write "he" or "she" directly, and never start a sentence with `[THEIR]` or `[THEY]` (use the `_CAP` forms there).
 
@@ -56,12 +60,13 @@ Placeholders: `[NAME]` `[THEY]` `[THEY_CAP]` `[THEIR]` `[THEIR_CAP]` `[THEM]` `[
 2. About 15 to 30 words per sentence. A typical comment with one choice per category should come to about 70 to 80 percent of `max_chars`.
 3. Warm, strengths-based wording: weaknesses framed as next steps. Avoid "is distracted", "needs to try harder".
 4. Use the student's name two or three times in a comment, and avoid consecutive sentences that start with the name.
-5. No em dashes. Commas, semicolons or new sentences instead.
-6. Original wording, not copied from course documents.
-7. Every `id` unique within its category; labels short enough for a button (about 2 to 4 words).
+5. Give each category its own words: the sentences sit side by side, so a key word used in two categories gets repeated.
+6. No em dashes. Commas, semicolons or new sentences instead.
+7. Original wording, not copied from course documents.
+8. Every `id` unique within its category; labels short enough for a button (about 2 to 4 words).
 
 The app's Edit screen checks the bank and flags unknown placeholders, empty wording, missing full stops and sentence-start problems, and shows the longest comment the bank could make.
 
 ## Old banks (version 2)
 
-The older tool's banks (with `opening`, `performance`, `qual_phrases`, `next_steps` and so on) can be loaded as they are. The app converts them to this format: openings per disposition, the double-disposition wording, the 4 x 4 understanding and effort wording, qualities, next steps, progress and predicted grade all carry over. The old quality-specific opening sentences (for example "quiet and analytical") are not carried over; the quality shows up in the standout qualities sentence instead.
+The older tool's banks (with `opening`, `performance`, `qual_phrases`, `next_steps` and so on) can be loaded as they are. The app converts them to this format: openings per disposition, the double-disposition wording, the 4 x 4 understanding and effort wording, qualities, next steps, progress and predicted grade all carry over. The old quality-specific opening sentences (for example "quiet and analytical") carry over as `blends` on each approach, and are used when that quality is ticked.

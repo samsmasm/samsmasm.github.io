@@ -54,12 +54,18 @@ function personView(key) {
   const b = S.ev(p, 'BIRT'), d = S.ev(p, 'DEAT'), bu = S.ev(p, 'BURI');
   const par = S.parents(p), sibs = sortByBirth(S.siblings(p)), un = S.unions(p);
   const fact = (lab, e) => e ? `<tr><td class="k">${lab}</td><td class="d">${esc(e.date)}</td><td>${esc(e.place)}</td></tr>` : '';
+  // Marriages sit between Born and Died, one row each, with the partner named. Undated ones show only
+  // beside a dated one, so a second marriage to a known partner is not hidden. Remove ${married} below to take them off the top.
+  const wed = un.filter(u => !(u.spouse && u.spouse.private)).map(u => ({ e: S.ev(u.fam, 'MARR'), sp: u.spouse })).filter(m => m.e && (m.e.date || m.sp))
+    .sort((x, y) => (x.e.year || 9999) - (y.e.year || 9999));
+  const married = wed.some(m => m.e.date) ? wed.map(({ e, sp }) => `<tr><td class="k">Married</td><td class="d">${e.date ? esc(e.date) : '<span class="empty">no date</span>'}</td><td>${
+    [sp ? `<a href="${pHref(sp)}">${esc(S.name(sp))}</a>` : '', esc(e.place)].filter(Boolean).join(', ')}</td></tr>`).join('') : '';
   const rest = p.events.filter(e => !['BIRT', 'DEAT', 'BURI'].includes(e.type));
   const famEvents = un.map(u => u.fam.events.map(e => ({ ...e, _with: u.spouse }))).flat();
   return `<div class="card ${p.sex === 'F' ? 'rust' : p.sex === 'M' ? 'olive' : 'slate'}">
     <div class="head"><span class="k">${esc(ref(p))}</span><span class="k">${p.sex === 'F' ? 'Female' : p.sex === 'M' ? 'Male' : 'Sex not recorded'}</span></div>
     <div class="body"><h1 class="person-name">${esc(S.name(p))}</h1><div class="dates">${esc(S.span(p))}</div>
-      <table class="ledger" style="margin-top:10px">${fact('Born', b)}${fact('Died', d)}${fact('Buried', bu)}</table></div></div>
+      <table class="ledger" style="margin-top:10px">${fact('Born', b)}${married}${fact('Died', d)}${fact('Buried', bu)}</table></div></div>
     <div class="section"><h2>Parents</h2><div class="cols">${mini(par.father, 'Father')}${mini(par.mother, 'Mother')}</div>
       <p style="margin-top:10px"><a href="#/chart/${esc(key)}">Family chart →</a></p></div>
     ${sibs.length ? `<div class="section"><h2>Siblings</h2><div class="cols">${sibs.map(s => mini(s)).join('')}</div></div>` : ''}
