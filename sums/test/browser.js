@@ -385,6 +385,45 @@ const fakeSpeech = () => {
     return page.evaluate(() => cards.filter(c => c.el.dataset.state !== 'right').map(c => `${JSON.stringify(c.q)} read ${read(c)}`));
   };
 
+  // ---- Kinds that only some years have: the setup shows just the ones that work, and all of those mix
+  // (Scales and Thermometer were both ticked in Year 4, but Year 4 has no Scales, so only thermometers came)
+  const mixed = await page.evaluate(() => {
+    const sig = q => [q.kind, q.type, q.form, q.mode, q.shape, q.op, /\d\.\d/.test(JSON.stringify([q.l, q.r, q.top, q.say])), Object.keys(q).filter(k => q[k]).sort(), ...['text', 'cap', 'top', 'say', 'unit'].map(k => String(q[k] || '').replace(/<[^>]*>|[^a-z?+−×÷ ]/gi, '').split(' ').slice(0, 3))].join('/');
+    const bad = [], was = act; let pairs = 0;
+    for (const [a, A] of Object.entries(ACTS)) for (const o of A.options || []) {
+      if (!o.multi || !A.make || !['kinds', 'ops'].includes(o.key)) continue;
+      act = a;
+      const by = A.options.find(x => !x.multi) || { key: '_', values: [0] };
+      for (const w of optVals(by)) {
+        const base = fitOpts(a, { ...A.defaults(8), [by.key]: w }), own = fitting(o, base), deal = (ks, n) => Array.from({ length: n }, () => sig(A.make({ ...base, [o.key]: ks })));
+        const S = own.map(k => new Set(deal([k], 300)));
+        own.forEach((x, i) => own.forEach((y, j) => {
+          if (j <= i) return; pairs++;
+          const d = deal([x, y], 120), only = (p, q) => d.some(s => S[p].has(s) && !S[q].has(s));
+          if (!only(i, j) || !only(j, i)) bad.push(`${a} ${by.key} ${w}: ${x} + ${y}`);
+        }));
+      }
+    }
+    act = was; return { bad, pairs };
+  });
+  ok(mixed.pairs > 300 && mixed.bad.length === 0, `any two kinds a setup shows are both asked (${mixed.pairs} pairs) ` + mixed.bad.slice(0, 5).join(' | '));
+  const kindFit = await page.evaluate(() => {
+    const keep = { act, draft, view }, was = screen, bad = [], shown = () => [...document.querySelectorAll('#optBlock [data-key="kinds"] button')].filter(b => !b.hidden).map(b => b.dataset.v + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join();
+    const want = (got, exp, m) => { if (got !== exp) bad.push(`${m}: ${got}`); };
+    const tap = (k, v) => $(`#optBlock [data-key="${k}"] [data-v="${v}"]`).click();
+    act = 'ruler'; view = 3; goSetup();
+    draft.yr = 3; draft.kinds = ['scales']; syncOpts(); want(shown(), 'pencil,scales*,jug', 'Rulers Year 3');
+    tap('yr', 4); want(shown(), 'pencil*,thermo*', 'Scales alone, then Year 4');
+    tap('kinds', 'pencil'); tap('kinds', 'thermo'); want(shown(), 'pencil,thermo*', 'the last one that shows stays on');
+    act = 'pv'; goSetup(); draft.kinds = ['blocks']; draft.max = 999; syncOpts(); tap('max', 999999);
+    want(shown(), 'expanded*,more*', 'Blocks alone, then 999,999');
+    want($('#warn').textContent + $('#newBtn').disabled + $('#optBlock .fitnote:not([hidden])').textContent, 'falseBlocks only go up to 9,999.', 'no warning, Start on, a note');
+    tap('max', 9999); want(shown(), 'blocks*,expanded*,more*', 'back to 9,999');
+    act = 'map'; goSetup(); draft.yr = 5; syncOpts(); if (!$('#optBlock [data-key="kinds"]').parentElement.hidden) bad.push('Map Year 5 has one kind, so no Kind row');
+    ({ act, draft, view } = keep); show(was); return bad;
+  });
+  ok(kindFit.length === 0, 'setup shows only the kinds that work with the year or size ' + kindFit.join(' | '));
+
   // ---- Mia: Arrays
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="arrays"]');

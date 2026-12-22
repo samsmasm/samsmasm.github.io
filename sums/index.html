@@ -2051,11 +2051,13 @@ function flatPts(name) {
 }
 // shrink a shape that reaches past 42 from the middle, so it fits its box
 const fitPts = pts => { const r = Math.max(...pts.map(p => Math.hypot(...p))); return r > 42 ? pts.map(([x, y]) => [x * 42 / r, y * 42 / r]) : pts; };
+const shapeKindIn = (k, yr) => k === 'flat' ? true : k === 'solid' ? yr >= 2 && yr <= 5 : k === 'name' ? yr <= 3 || yr === 6 : k === 'moves' ? yr === 4 : yr === 5;
 function shapeQ(yr, kinds) {
   if (yr >= 6) return shape6Q(kinds);
   if (yr === 5) return shape5Q(kinds); // parallel, right angles, prisms, nets (C3c)
   // Moves is Year 4 only (a tap card); below Year 4, or not picked, it is a written card
-  if (yr === 4 && kinds.includes('moves') && (kinds.length === 1 || Math.random() < 1 / kinds.length)) return movesQ();
+  if (yr === 4) kinds = kinds.filter(k => shapeKindIn(k, yr)); // so Moves gets its full share
+  if (yr === 4 && kinds.includes('moves') && Math.random() < 1 / kinds.length) return movesQ();
   // Name is Years 1 to 3 (a tap card), an equal share with the written kinds that are on (3D isn't in Year 1)
   if (yr <= 3 && kinds.includes('name')) {
     const others = kinds.filter(k => k === 'flat' || (k === 'solid' && yr >= 2)).length;
@@ -2740,6 +2742,8 @@ function cmp6Q() {
     };
   }
 }
+// the kinds each year has (Year 6 is always its one mix)
+const CMP_KINDS = { 1: ['dots', 'num'], 2: ['num'], 3: ['num', 'sum', 'frac'], 4: ['num', 'sum', 'frac'], 5: ['num', 'sum', 'dec', 'frac'] };
 function cmpQ(yr, kinds) {
   if (yr === 1) { const k = kinds.filter(x => x === 'dots' || x === 'num'); return cmp1Q(k.length ? k : ['dots']); }
   if (yr === 2) return cmp2Q();
@@ -4697,7 +4701,7 @@ const ACTS = {
     name: 'Place value', ages: [8], setup: 'opts', say: 'What number is it?',
     pic: pvSvg(1, 3, 4),
     options: [
-      { key: 'kinds', label: 'Kind', multi: true, values: [['blocks', 'Blocks'], ['expanded', '300 + 40 + 7'], ['more', '10 more, 10 less']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['blocks', 'Blocks'], ['expanded', '300 + 40 + 7'], ['more', '10 more, 10 less']], fits: (k, c) => k !== 'blocks' || c.max <= 9999, note: c => c.max > 9999 ? 'Blocks only go up to 9,999.' : '' },
       { key: 'max', label: 'Up to', values: [99, 999, [9999, '9,999'], [999999, '999,999']] },
     ],
     // Up to 999,999 (Year 5) has no blocks (too many to draw): expanded form and more / less only
@@ -4813,7 +4817,7 @@ const ACTS = {
     pic: fofSvg({ d: 4, part: true, whole: 28, k: 7 }),
     options: [
       { key: 'yr', label: 'Year', values: [[3, '3 · 1/3 of 15'], [4, '4 · 1/3 of 300'],[5, '5 · 2/3 of 24, percent'], [6, '6 · 2/3 of 240, 1% to 75%']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5 up)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['part', 'Find the part'], ['whole', 'Find the whole'], ['pct', 'Percent (Year 5 up)']], fits: (k, c) => k !== 'pct' || c.yr >= 5 },
     ],
     defaults: () => ({ yr: 4, kinds: ['part', 'whole', 'pct'], n: 12 }),
     make: c => fofQ(c.yr, c.kinds),
@@ -4837,7 +4841,7 @@ const ACTS = {
     pic: clockSvg({ h: 10, m: 10 }),
     options: [
       { key: 'yr', label: 'Year', values: [[1, "1 · o'clock"], [2, '2 · quarter past, half past'], [3, '3 · 5 minutes'], [4, '4 · any minute'], [5, '5 · 24-hour, how long'], [6, '6 · across the hour, timetables']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5 up)'], ['table', 'Timetable (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['face', 'Clock'], ['words', 'Words (Year 2 up)'], ['match', 'Match (Years 1–3)'], ['ampm', 'a.m. or p.m. (Year 3)'], ['long', 'How long? (Year 5 up)'], ['table', 'Timetable (Year 6)']], fits: (k, c) => clockKindIn(k, c.yr) && (k !== 'words' || c.yr > 1) },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['face', 'match'], n: 6 } : { yr: 3, kinds: ['face', 'words', 'ampm', 'long', 'table'], n: 12 },
     // Year 1: on the hour, write the hour before "o'clock", or Match (tap the
@@ -4865,7 +4869,7 @@ const ACTS = {
     pic: moneySvg([200, 100, 50, 20]),
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · dollars to $10'], [2, '2 · coins or notes'], [3, '3 · dollars and cents'], [4, '4 · bigger amounts, buying several'], [5, '5 · $3.45, with a point'], [6, '6 · sale prices, 25% off']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)'], ['sale', 'Sale (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)'], ['sale', 'Sale (Year 6)']], fits: (k, c) => c.yr === 6 ? k === 'sale' : k === 'make' ? MAKE_YRS.includes(c.yr) : k === 'coin' ? c.yr === 1 : k !== 'sale' },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['count', 'coin', 'make'], n: 6 } : { yr: 3, kinds: ['count', 'change', 'make', 'sale'], n: 12 },
     sheet: c => c.yr === 6 ? saleSheet(c.n) : null, // Year 6 is Sale only, in pairs
@@ -4941,7 +4945,7 @@ const ACTS = {
     name: 'Graphs', ages: [5, 8], setup: 'opts', say: 'Look at the graph and answer the question.',
     pic: graphSvg({ type: 'bar', step: 2, cats: [{ nm: 'red', n: 8 }, { nm: 'blue', n: 4 }, { nm: 'green', n: 10 }, { nm: 'yellow', n: 6 }] }),
     options: [{ key: 'yr', label: 'Year', values: [[1, '1 · picture graphs'], [2, '2 · tally charts, dot plots'], [3, '3 · bar graphs'], [4, '4 · dot plots'], [5, '5 · grouped bars, tables'], [6, '6 · line graphs, mean and range']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['graph', 'Graphs'], ['mean', 'Mean and range (Year 6)']] }],
+      { key: 'kinds', label: 'Kind', multi: true, values: [['graph', 'Graphs'], ['mean', 'Mean and range (Year 6)']], fits: (k, c) => c.yr === 6 }],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: ['graph', 'mean'], n: age === 5 ? 6 : 12 }),
     make: c => graphQ(c.yr, c.kinds),
     // the Kind row only changes Year 6, so only Year 6 has it in its record key
@@ -4953,7 +4957,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84"><polygon points="8,74 52,74 30,30" fill="${BLOCK.yellow}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="62" y="34" width="40" height="40" fill="${BLOCK.blue}" stroke="${INK}" stroke-width="3"/></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · triangles, squares, names'], [2, '2 · up to 6 sides, 3D, names'], [3, '3 · up to 10 sides, symmetry, names'], [4, '4 · up to 12 sides, right angles'], [5, '5 · parallel, prisms, nets'], [6, '6 · four-sided shapes, turns, angles']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3, 6)'], ['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['flat', 'Flat'], ['solid', '3D (Year 2 up)'], ['name', 'Name (Years 1–3, 6)'], ['moves', 'Moves (Year 4)'], ['nets', 'Nets (Year 5)']], fits: (k, c) => shapeKindIn(k, c.yr) },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['flat', 'solid', 'name'] : ['flat', 'solid', 'name', 'moves', 'nets'], n: age === 5 ? 6 : 12 }),
     make: c => shapeQ(c.yr, c.kinds),
@@ -4966,7 +4970,7 @@ const ACTS = {
     pic: rulerSvg({ yr: 2, s: 0, e: 9, col: 'red' }),
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · blocks'], [2, '2 · cm, grams, mL'], [3, '3 · cm not from 0, kg, L'], [4, '4 · millimetres, °C']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–3)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['pencil', 'Pencil'], ['longer', 'Which is longer? (Year 1)'], ['scales', 'Scales (Years 2–3)'], ['jug', 'Jug (Years 2–3)'], ['thermo', 'Thermometer (Year 4)']], fits: (k, c) => (RULER_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: age => ({ yr: age === 5 ? 1 : 3, kinds: age === 5 ? ['pencil', 'longer', 'scales', 'jug'] : ['pencil', 'scales', 'jug', 'thermo'], n: age === 5 ? 6 : 12 }),
     make: c => rulerQ(c.yr, c.kinds),
@@ -5007,7 +5011,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84" font-family="system-ui, sans-serif" font-weight="700" fill="currentColor"><text x="34" y="34" text-anchor="middle" font-size="24">47</text><rect x="50" y="14" width="22" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><text x="90" y="34" text-anchor="middle" font-size="24">74</text><text x="60" y="72" text-anchor="middle" font-size="24">&lt;  =  &gt;</text></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[1, '1 · dots, numbers to 20'], [2, '2 · numbers to 120, < = >'], [3, '3 · to 1,000, 1/6 and 1/12'], [4, '4 · to 10,000, fractions'], [5, '5 · to 999,999, decimals'], [6, '6 · 3/4, 0.7 and 70%']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['dots', 'Dots (Year 1)'], ['num', 'Numbers'], ['sum', 'Sums (Year 3 up)'], ['dec', 'Decimals (Year 5)'], ['frac', 'Fractions (Year 3 up)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['dots', 'Dots (Year 1)'], ['num', 'Numbers'], ['sum', 'Sums (Year 3 up)'], ['dec', 'Decimals (Year 5)'], ['frac', 'Fractions (Year 3 up)']], fits: (k, c) => (CMP_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: age => age === 5 ? { yr: 1, kinds: ['dots', 'num'], n: 6 } : { yr: 4, kinds: ['num', 'sum', 'dec', 'frac'], n: 12 },
     make: c => cmpQ(c.yr, c.kinds),
@@ -5062,7 +5066,7 @@ const ACTS = {
     pic: `<svg viewBox="0 0 120 84" ${ANGLE_INK}><path d="M100 72H26L70 14" stroke-width="5"/><path d="M48 72A22 22 0 0 0 39.3 54.5" stroke-width="3.5"/></svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[4, '4 · right angles, turns'], [5, '5 · names, measure'], [6, '6 · to 360°, missing angles']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5 up)'], ['missing', 'Missing angle (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['size', 'Right angle? (Year 4)'], ['deg', 'Degrees (Year 4)'], ['name', 'Name (Year 5)'], ['measure', 'Measure (Year 5 up)'], ['missing', 'Missing angle (Year 6)']], fits: (k, c) => (ANGLE_KINDS[c.yr] || []).includes(k) },
     ],
     defaults: () => ({ yr: 4, kinds: ['size', 'deg', 'name', 'measure', 'missing'], n: 12 }),
     make: c => angleQ(c.yr, c.kinds),
@@ -5091,7 +5095,7 @@ const ACTS = {
     })(),
     options: [
       { key: 'yr', label: 'Year', values: [[2, '2 · steps and turns'], [3, '3 · north, south, east, west'], [4, '4 · grid references'], [5, '5 · compass moves']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['tap', 'Tap C4 (Year 4)'], ['where', 'Where is it? (Year 4)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['tap', 'Tap C4 (Year 4)'], ['where', 'Where is it? (Year 4)']], fits: (k, c) => c.yr === 4 },
     ],
     defaults: age => ({ yr: age === 5 ? 2 : 4, kinds: ['tap', 'where'], n: 6 }),
     make: c => mapQ(c.yr, c.kinds),
@@ -5139,7 +5143,7 @@ const ACTS = {
     pic: `<svg viewBox="-30 -11 120 84">${bagBody(['red', 'blue', 'red', 'yellow', 'red', 'blue', 'red'])}</svg>`,
     options: [
       { key: 'yr', label: 'Year', values: [[5, '5 · likely, unlikely'], [6, '6 · as a fraction, spinners']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words (Year 5)'], ['line', '0 to 1 line (Year 5)'], ['try', 'Try it (Year 5)'], ['frac', 'Fraction (Year 6)'], ['out', 'Outcomes (Year 6)']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['words', 'Words (Year 5)'], ['line', '0 to 1 line (Year 5)'], ['try', 'Try it (Year 5)'], ['frac', 'Fraction (Year 6)'], ['out', 'Outcomes (Year 6)']], fits: (k, c) => (c.yr === 6 ? CHANCE6_KINDS : CHANCE_KINDS).includes(k) },
     ],
     defaults: () => ({ yr: 5, kinds: [...CHANCE_KINDS, ...CHANCE6_KINDS], n: 6 }),
     make: c => c.yr === 6 ? chance6Q(c.kinds) : chanceQ(c.kinds),
@@ -5182,6 +5186,19 @@ const loadRec = id => store.get(recKey(id), { best: {}, history: [] });
 
 // settings per player, per activity (Everyone also per year)
 const cfgStoreKey = a => `sums-cfg-${current}${current === 'guest' ? '-y' + year : ''}-${a}`;
+// Kinds that only some years (or sizes) have: an option's `fits(value, cfg)`. The setup
+// shows only those, so everything ticked is really asked. If none of the ticked ones
+// fit (Scales alone, then Year 4), all of that year's kinds are ticked.
+const optVals = o => o.values.map(v => Array.isArray(v) ? v[0] : v);
+const fitting = (o, c) => o.fits ? optVals(o).filter(v => o.fits(v, c)) : optVals(o);
+function fitOpts(a, c) {
+  for (const o of ACTS[a].options || []) {
+    if (!o.fits) continue;
+    const own = fitting(o, c), cur = c[o.key] || [];
+    if (!cur.some(v => own.includes(v))) c[o.key] = [...cur, ...own];
+  }
+  return c;
+}
 function loadCfg(a) {
   const d = ACTS[a].defaults(group());
   if (maxYear(a)) d.yr = suggestedYear(a); // start at the year page she is on
@@ -5194,7 +5211,7 @@ function loadCfg(a) {
   // a saved count this activity no longer offers (20, from before) goes to the nearest one it has
   const cs = countsOf(a);
   if (!ACTS[a].noCount && !cs.includes(c.n)) c.n = cs.reduce((b, x) => Math.abs(x - c.n) < Math.abs(b - c.n) ? x : b);
-  return c;
+  return fitOpts(a, c);
 }
 // how many questions an activity offers (Sam: 20 is too many almost everywhere)
 const countsOf = a => ACTS[a].counts || [6, 12];
@@ -5301,7 +5318,7 @@ function drawHome() {
   $('#yDots').innerHTML = ys.map(y => `<i class="${y === view ? 'on' : ''}"></i>`).join('');
   $('#yMine').textContent = view === year ? 'your year' : year > ys[ys.length - 1] && view === ys[ys.length - 1] ? `the highest so far (you're in Year ${year})` : year < ys[0] && view === ys[0] ? `you're in Year ${year}` : '';
   $('#actTiles').innerHTML = ACTS_FOR().map(a => {
-    const c = loadCfg(a); if (maxYear(a)) c.yr = view;   // best time at this page's year
+    const c = loadCfg(a); if (maxYear(a)) { c.yr = view; fitOpts(a, c); }   // best time at this page's year
     const best = r.best[ACTS[a].key(c)];
     return `<button class="tile" data-act="${a}"><span class="pic">${ACTS[a].pic}</span><span class="nm">${ACTS[a].name}</span><span class="sub">${best ? 'Best ' + fmtTime(best.ms) : ''}</span></button>`;
   }).join('');
@@ -5463,10 +5480,19 @@ $('#setupBtn').onclick = () => goSetup('sheet');
 // option values are numbers where they look like numbers ("10" → 10, "blocks" stays)
 const optVal = v => /^\d+$/.test(v) ? +v : v;
 function syncOpts() {
+  fitOpts(act, draft);
   if (draft.ops) for (const b of $('#opsOpts').children) b.setAttribute('aria-pressed', draft.ops.includes(b.dataset.v));
   for (const g of document.querySelectorAll('#optBlock .opts')) {
     const cur = draft[g.dataset.key];
     for (const b of g.children) b.setAttribute('aria-pressed', Array.isArray(cur) ? cur.includes(optVal(b.dataset.v)) : cur === optVal(b.dataset.v));
+    const o = ACTS[act].options.find(o => o.key === g.dataset.key);
+    if (!o.fits) continue;
+    const own = fitting(o, draft), note = o.note ? o.note(draft) : '';
+    for (const b of g.children) b.hidden = !own.includes(optVal(b.dataset.v));
+    g.parentElement.hidden = own.length < 2; // nothing to choose
+    let p = g.parentElement.querySelector('.fitnote');
+    if (!p) { p = document.createElement('p'); p.className = 'hint fitnote'; g.after(p); }
+    p.textContent = note; p.hidden = !note;
   }
   if (draft.pa) {
     for (const line of ['a', 'b']) {
@@ -5494,7 +5520,9 @@ $('#optBlock').addEventListener('click', e => {
   const g = b.parentElement, key = g.dataset.key, v = optVal(b.dataset.v);
   if (g.dataset.multi) {
     const cur = draft[key];
-    if (cur.includes(v)) { if (cur.length > 1) draft[key] = cur.filter(x => x !== v); }
+    // at least one that shows stays on (one that doesn't fit this year may be ticked but hidden)
+    const own = fitting(ACTS[act].options.find(o => o.key === key), draft);
+    if (cur.includes(v)) { if (cur.filter(x => own.includes(x)).length > 1) draft[key] = cur.filter(x => x !== v); }
     else draft[key] = [...cur, v];
   } else draft[key] = v;
   syncOpts();
