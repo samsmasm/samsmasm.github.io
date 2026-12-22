@@ -113,7 +113,7 @@ Order within a status is the order shown.
 - folder: tree
 - url: /tree
 - summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
-- last: 2026-12-22 added AI research on the 16 great-great-grandparents, with copies of four wills and the court file on Henry Walker's disappearance.
+- last: 2026-12-22 added AI research on the 16 great-great-grandparents, with copies of four wills and the court file on Henry Walker's disappearance. Land page: added how Linburn passed from its Māori owners to Gray.
 - functional: Sam to say what it needs.
 - features:
 - added: 2026-12-18
