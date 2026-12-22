@@ -113,7 +113,7 @@ Order within a status is the order shown.
 - folder: tree
 - url: /tree
 - summary: Read-only family tree viewer, with transcribed documents and photos; data exported from the SQLite master in ~/tools/family-tree.
-- last: 2026-12-22 copies of wills, a 1909 passport and an army file, with links to the originals, and English index finds, added to the AI research sections on person pages.
+- last: 2026-12-22 added a Dods and Mander land page under AI research, linked from their person pages.
 - functional: Sam to say what it needs.
 - features:
 - added: 2026-12-18

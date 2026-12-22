@@ -66,7 +66,8 @@ function personView(key) {
     <div class="head"><span class="k">${esc(ref(p))}</span><span class="k">${p.sex === 'F' ? 'Female' : p.sex === 'M' ? 'Male' : 'Sex not recorded'}</span></div>
     <div class="body"><h1 class="person-name">${esc(S.name(p))}</h1><div class="dates">${esc(S.span(p))}</div>
       <table class="ledger" style="margin-top:10px">${fact('Born', b)}${married}${fact('Died', d)}${fact('Buried', bu)}</table>
-      ${S.ai(p.id) ? '<p class="aijump"><a href="#" data-goto="ai-research">AI research on this person ↓</a></p>' : ''}</div></div>
+      ${S.ai(p.id) ? '<p class="aijump"><a href="#" data-goto="ai-research">AI research on this person ↓</a></p>' : ''}
+      ${S.aiTopics(p.id).map(t => `<p class="aijump"><a href="#/ai/${esc(t.slug)}">AI research: ${esc(t.title)} →</a></p>`).join('')}</div></div>
     <div class="section"><h2>Parents</h2><div class="cols">${mini(par.father, 'Father')}${mini(par.mother, 'Mother')}</div>
       <p style="margin-top:10px"><a href="#/chart/${esc(key)}">Family chart →</a></p></div>
     ${sibs.length ? `<div class="section"><h2>Siblings</h2><div class="cols">${sibs.map(s => mini(s)).join('')}</div></div>` : ''}
@@ -101,6 +102,21 @@ function aiView(p) {
       <p class="aisrc">Copies are from Archives New Zealand, and the English probate index (Open Government Licence). The links go to the full files. The pages are originals, but the AI chose and described them.</p>` : ''}
       ${r.still_to_find.length ? `<h3>Notes and still to find</h3><ul>${r.still_to_find.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
 }
+/* A subject page, such as land, that covers several people. Same dashed box as the person pages. */
+function aiTopic(slug) {
+  const t = S.aiTopics().find(x => x.slug === slug), m = S.aiMeta(); if (!t) return notFound();
+  const sure = c => c ? `<span title="${esc(m.confidence[c])}">${esc(c)}</span>` : 'background';
+  return `<div class="ai" style="margin-top:0">
+    <div class="aihead"><span>AI generated</span><span>Not checked by a person</span></div>
+    <div class="aibody"><h2>${esc(t.title)}</h2>
+      <p class="aiabout">Found and written by ${esc(m.made_by)}, ${esc(m.run)}. It is kept apart from the family's own records, and may be wrong. <a href="#/ai">What is AI and what isn't →</a></p>
+      <p class="aisum">${esc(t.summary)}</p>
+      <h3>The holdings</h3><table class="ledger">${t.holdings.map(h => `<tr><td class="d">${esc(h.when)}</td><td><b>${esc(h.land)}</b><br>${esc(h.family)}<br><span class="k">From</span> ${esc(h.whom)}<div class="aisrc">${sure(h.sure)}</div></td></tr>`).join('')}</table>
+      ${t.sections.map(s => `<h3>${esc(s.heading)}</h3>${s.intro ? `<p>${esc(s.intro)}</p>` : ''}<table class="ledger">${s.findings.map(f =>
+        `<tr><td class="d">${esc(f.date)}</td><td>${esc(f.text)}<div class="aisrc">${sure(f.confidence)} · ${srcLinks(f.sources)} · <span class="mono">${esc(f.id)}</span></div></td></tr>`).join('')}</table>`).join('')}
+      <h3>Still to find</h3><ul>${t.still_to_find.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="section"><h2>People</h2><div class="cols">${t.people.map(S.person).filter(p => p && !p.private).map(p => mini(p)).join('')}</div></div>`;
+}
 function aiPage() {
   const m = S.aiMeta(); if (!m) return notFound();
   return `<div class="section" style="margin-top:0"><h2>What is AI and what isn't</h2>
@@ -111,6 +127,7 @@ function aiPage() {
       <tr><td class="k">Mixed</td><td>Place names were tidied and put on the map with AI help, from the places in the family's records.</td></tr></table></div>
     <div class="section"><h2>How sure is it?</h2><table class="ledger">${Object.entries(m.confidence).map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
       <p>Where AI research disagrees with the family's records, the records are left alone and the difference is listed.</p></div>
+    ${S.aiTopics().length ? `<div class="section"><h2>Subjects with AI research</h2>${S.aiTopics().map(t => `<p><a href="#/ai/${esc(t.slug)}">${esc(t.title)} →</a></p>`).join('')}</div>` : ''}
     <div class="section"><h2>People with AI research</h2><div class="cols">${S.aiPeople().map(p => mini(p)).join('')}</div></div>`;
 }
 
@@ -200,7 +217,7 @@ function route() {
   else if (a === 'search') html = searchView(h.slice(7));
   else if (a === 'map') html = TreeMap.view();
   else if (a === 'records') html = Records.view();
-  else if (a === 'ai') html = aiPage();
+  else if (a === 'ai') html = b ? aiTopic(b) : aiPage();
   else if (a === 'given') html = Records.givenView(b);
   else html = notFound();
   TreeMap.unmount(); TreeChart.unmount();

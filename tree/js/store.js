@@ -29,6 +29,7 @@ const Store = (() => {
   const ai = id => (AI && AI.people[id]) || null;
   const aiMeta = () => AI && AI.meta;
   const aiPeople = () => AI ? Object.keys(AI.people).map(person).filter(p => p && !p.private) : [];
+  const aiTopics = id => ((AI && AI.topics) || []).filter(t => !id || t.people.includes(id));   // subject pages, all or for one person
   const transcriptBy = file => (AI && AI.transcripts[file]) || null;   // 'ai', 'ocr' or null
   const attachments = id => ATT[id] || [];
   const mediaUrl = a => (a.kind === 'pic' ? MEDIA.pics : MEDIA.text) + encodeURIComponent(a.file);
@@ -81,5 +82,5 @@ const Store = (() => {
   // clean place hierarchy from the export: { name, parent, precision, lat, lng, approx }
   const placeInfo = n => (D.places || {})[n] || null;
   function placeChain(n) { const out = []; let i; while (n && (i = placeInfo(n))) { out.unshift([n, i]); n = i.parent; } return out; }
-  return { load, ai, aiMeta, aiPeople, transcriptBy, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
+  return { load, ai, aiMeta, aiPeople, aiTopics, transcriptBy, attachments, mediaUrl, person, family, families, placeInfo, placeChain, all, ev, name, span, parents, siblings, unions, surnames, places, search, meta, EV, idKey, keyId };
 })();
