@@ -326,7 +326,7 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
 
 ### Number
 - Read, write, compare and order any whole number.
@@ -352,7 +352,7 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-1
 - A non-unit fraction of a number (⅔ of 240); the whole from a non-unit fraction (¾ of a set is 90). ✓ (Fractions of a number, Year 6; F1d2)
 - 1%, 10%, 20%, 25%, 50% and 75% of a number; the whole from a percentage (75% is 24). ✓ (Fractions of a number, Year 6: Percent, the whole from all but 1%; F1d2)
 - Compare two amounts and find missing values with fractions, decimals and percentages.
-- 10%, 25% and 50% of whole dollar amounts (50% of $280); is there enough money?
+- 10%, 25% and 50% of whole dollar amounts (50% of $280); is there enough money? ✓ partly (Money, Year 6: Sale, how much off and what she pays, with 20% and 75% too; "is there enough money?" not yet; F1d3)
 
 ### Algebra
 - True or false and open number sentences with all four operations, ≤ and ≥, and the order of operations (8 × 7 ≤ 8 × 5 + 4²?). ✓ partly (True or false, Year 6: an Order sum against a number or a short sum, =, ≤, ≥, < and >; open sentences not yet; F1a)

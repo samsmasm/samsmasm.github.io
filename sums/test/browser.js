@@ -815,7 +815,7 @@ const fakeSpeech = () => {
   // ---- Mia: Money (Years 1–3)
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="money"]');
-  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'count,change,make' && $('.sughint').textContent === 'Your year: Year 4'), 'Money setup at age 8: Year 4, all three kinds');
+  ok(await page.evaluate(() => draft.yr === 4 && draft.kinds.join() === 'count,change,make,sale' && $('.sughint').textContent === 'Your year: Year 4'), 'Money setup at age 8: Year 4, all three kinds');
   const mo = await page.evaluate(() => {
     const bad = [], seen4 = new Set();
     for (const yr of [1, 2, 3, 4]) for (let i = 0; i < 400; i++) {
@@ -2041,6 +2041,37 @@ const fakeSpeech = () => {
   }
   await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
   ok(await page.evaluate(() => [ACTS.fof.key({ yr: 6, kinds: ['pct', 'part'], n: 6 }), labelFor('fof~6|part,pct|6')].join(' / ')) === 'fof~6|part,pct|6 / Fractions of a number · Year 6 · part, percent · 6 questions', 'Fractions of a number Year 6 record key and label');
+
+  // ---- F1d: Money, Sale (Year 6)
+  const sl6 = await page.evaluate(() => {
+    const bad = [], pcts = new Set();
+    for (let i = 0; i < 400; i++) {
+      const qs = ACTS.money.sheet({ yr: 6, kinds: ['sale'], n: 12 });
+      if (qs.length !== 12 || new Set(qs.map(q => q.price)).size !== 6 || new Set(qs.map(q => q.sale)).size !== 5) bad.push('sheet ' + JSON.stringify(qs.map(q => [q.price, q.sale])));
+      for (let j = 0; j < 12; j += 2) {
+        const [a, b] = [qs[j], qs[j + 1]], d = a.price / 100;
+        pcts.add(a.sale);
+        if (a.pays || !b.pays || a.price !== b.price || a.sale !== b.sale) bad.push('pair ' + JSON.stringify([a, b]));
+        if (!Number.isInteger(a.ans) || a.ans * 100 !== d * a.sale || a.ans + b.ans !== d || d < 20 || d > 500) bad.push('sum ' + JSON.stringify([a, b]));
+      }
+    }
+    if ([...pcts].sort((a, b) => a - b).join() !== '10,20,25,50,75') bad.push('percents ' + [...pcts]);
+    if (ACTS.money.sheet({ yr: 5, kinds: ['sale'], n: 12 })) bad.push('Year 5 has a sale sheet');
+    if (range(0, 50).some(() => ACTS.money.make({ yr: 4, kinds: ['sale'] }).sale) || !ACTS.money.make({ yr: 6, kinds: ['count'] }).sale) bad.push('years');
+    return bad.slice(0, 4);
+  });
+  ok(sl6.length === 0, 'Money Sale: pairs with the same tag, how much off then what she pays, whole dollars, all five percents on a sheet, Year 6 only ' + sl6.join(' | '));
+  for (const n of [12, 6]) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    await page.evaluate(n => { hideDone(); act = 'money'; buildSheet({ yr: 6, kinds: ['sale'], n }); show('sheet'); }, n);
+    ok(await page.evaluate(() => cards.every(({ q, el }) => [...el.querySelectorAll('svg text')].map(t => t.textContent).join() === `$${q.price / 100},${q.sale}% off` && el.querySelector('.cap').textContent === (q.pays ? 'What do you pay?' : 'How much off?'))), `Money Sale (${n}, ${w} wide): tag, sticker and question agree`);
+    ok((await fits()).length === 0, `Money Sale (${n}, ${w} wide) fits ` + (await fits()).join(' '));
+    const wr = await writeAllAndMark();
+    ok(wr.length === 0, `Money Sale (${n}, ${w} wide): answers read and marked right ` + wr.join(' | '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/72-sale6-${n}-${w}.png` });
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  ok(await page.evaluate(() => [ACTS.money.key({ yr: 6, kinds: ['count', 'change'], n: 6 }), labelFor('money~6|sale|6'), cardSay({ kind: 'money', change: true, sale: 25, price: 28000 }), cardSay({ kind: 'money', change: true, sale: 25, pays: true, price: 28000 })].join(' / ')) === 'money~6|sale|6 / Money · Year 6 · sale · 6 questions / It costs 280 dollars, with 25 percent off. How much off? / It costs 280 dollars, with 25 percent off. What do you pay?', 'Money Sale record key, label and read aloud');
 
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
@@ -4028,7 +4059,7 @@ const fakeSpeech = () => {
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
-      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }]]) {
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));

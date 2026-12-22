@@ -1198,12 +1198,36 @@ function changeSvg(q) {
     if (q.pay) s += moneyItem(q.pay, W / 2 - 30, 36.5) + mtext(W / 2 + 16, 36.5, 'you pay', 6);
     return `<svg viewBox="-1 -1 ${W + 2} ${H + 2}" style="width:${((W + 2) * MONEY_EM).toFixed(3)}em;height:${((H + 2) * MONEY_EM).toFixed(3)}em" fill="none" stroke="currentColor">${s}</svg>`;
   }
+  if (q.sale) { // the sticker: a rounded box beside the tag
+    return `<svg viewBox="-1 -1 80 24" style="width:${(80 * MONEY_EM).toFixed(3)}em;height:${(24 * MONEY_EM).toFixed(3)}em" fill="none" stroke="currentColor">${TAG}${mtext(21.5, 11, '$' + q.price / 100, 9)}<rect x="41" y="2" width="37" height="18" rx="4" fill="#dcdcdc" stroke-width="1.2"/>${mtext(59.5, 11, q.sale + '% off', 8)}</svg>`;
+  }
   const tag = q.qty ? q.each * 100 : q.price, d = Math.floor(tag / 100), c = tag % 100; // buying several: the tag shows one
   let s = TAG;
   s += c ? mtext(21.5, 6.5, '$' + d, 8) + mtext(21.5, 15.5, c + 'c', 8) : mtext(21.5, 11, '$' + d, 9.5);
   s += moneyItem(q.pay, 44, 11);
   s += mtext(18, 28.5, q.qty ? 'each' : 'costs', 6) + mtext(59, 28.5, 'you pay', 6);
   return `<svg viewBox="-1 -1 77 34" style="width:${(77 * MONEY_EM).toFixed(3)}em;height:${(34 * MONEY_EM).toFixed(3)}em" fill="none" stroke="currentColor">${s}</svg>`;
+}
+// Sale (Money, Year 6, F1d): the price tag and a "25% off" sticker, "How much off?" or
+// "What do you pay?". A sheet is pairs next to each other: the same tag, first how
+// much off, then what she pays. Whole dollars, $20 to $500; no percent comes round
+// again until all five have been used.
+const SALE_PCTS = [10, 20, 25, 50, 75];
+function salePair(p) {
+  const step = { 10: 10, 20: 5, 25: 4, 50: 2, 75: 4 }[p]; // the smallest price that keeps the answer whole
+  let d; do d = Math.random() < 0.7 ? rnd(2, 50) * 10 : rnd(20, 200); while (d % step);
+  return [false, true].map(pays => moneyQ({ change: true, sale: p, pays, price: d * 100, unit: '$' }, d * (pays ? 100 - p : p)));
+}
+function saleSheet(n) {
+  const out = [], seen = new Set();
+  let ps = [];
+  while (out.length < n) {
+    if (!ps.length) ps = shuffled(SALE_PCTS);
+    const pr = salePair(ps[0]);
+    if (seen.has(pr[0].price)) continue; // a new price for every pair
+    seen.add(pr[0].price); ps.shift(); out.push(...pr);
+  }
+  return out.slice(0, n);
 }
 const moneyWords = v => { const d = Math.floor(v / 100), c = v % 100; return [d ? `${d} dollar${d > 1 ? 's' : ''}` : '', c ? `${c} cents` : ''].filter(Boolean).join(' and '); };
 const sumOf = a => a.reduce((x, y) => x + y, 0);
@@ -4367,21 +4391,23 @@ const ACTS = {
     name: 'Money', ages: [5, 8], setup: 'opts', say: 'How much money?',
     pic: moneySvg([200, 100, 50, 20]),
     options: [
-      { key: 'yr', label: 'Year', values: [[1, '1 · dollars to $10'], [2, '2 · coins or notes'], [3, '3 · dollars and cents'], [4, '4 · bigger amounts, buying several'], [5, '5 · $3.45, with a point']] },
-      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)']] },
+      { key: 'yr', label: 'Year', values: [[1, '1 · dollars to $10'], [2, '2 · coins or notes'], [3, '3 · dollars and cents'], [4, '4 · bigger amounts, buying several'], [5, '5 · $3.45, with a point'], [6, '6 · sale prices, 25% off']] },
+      { key: 'kinds', label: 'Kind', multi: true, values: [['count', 'How much?'], ['change', 'Change'], ['coin', 'Which coin? (Year 1)'], ['make', 'Make it (Years 2 to 4)'], ['sale', 'Sale (Year 6)']] },
     ],
-    defaults: age => age === 5 ? { yr: 1, kinds: ['count', 'coin', 'make'], n: 6 } : { yr: 3, kinds: ['count', 'change', 'make'], n: 12 },
+    defaults: age => age === 5 ? { yr: 1, kinds: ['count', 'coin', 'make'], n: 6 } : { yr: 3, kinds: ['count', 'change', 'make', 'sale'], n: 12 },
+    sheet: c => c.yr === 6 ? saleSheet(c.n) : null, // Year 6 is Sale only, in pairs
     make: c => {
+      if (c.yr === 6) return pickOne(salePair(pickOne(SALE_PCTS)));
       // Make it is Years 2 to 4 (a tap card with a tray) and Which coin? Year 1 only (a tap card); elsewhere they are left out
-      const kinds = c.kinds.filter(k => (k !== 'make' || MAKE_YRS.includes(c.yr)) && (k !== 'coin' || c.yr === 1)), k = pickOne(kinds.length ? kinds : ['count']);
+      const kinds = c.kinds.filter(k => k !== 'sale' && (k !== 'make' || MAKE_YRS.includes(c.yr)) && (k !== 'coin' || c.yr === 1)), k = pickOne(kinds.length ? kinds : ['count']);
       if (k === 'make') return c.yr === 2 ? makeIt2Q() : c.yr === 3 ? makeIt3Q() : makeItQ();
       if (k === 'coin') return coinQ();
       if (k === 'change') { const q = moneyChange(c.yr); return moneyQ({ ...q, change: true }, q.total ? q.price : q.pay - q.price); }
       const q = moneyCount(c.yr);
       return moneyQ(q, sumOf(q.items));
     },
-    // Make it only changes Years 2 to 4 and Which coin? only Year 1, so the other years leave them out of the record key
-    key: c => `money~${c.yr}|${['count', 'change', 'coin', 'make'].filter(k => c.kinds.includes(k) && (k !== 'make' || MAKE_YRS.includes(c.yr)) && (k !== 'coin' || c.yr === 1)).join(',') || 'count'}|${c.n}`,
+    // Make it only changes Years 2 to 4 and Which coin? only Year 1, so the other years leave them out of the record key; Year 6 is always Sale
+    key: c => `money~${c.yr}|${c.yr === 6 ? 'sale' : ['count', 'change', 'coin', 'make'].filter(k => c.kinds.includes(k) && (k !== 'make' || MAKE_YRS.includes(c.yr)) && (k !== 'coin' || c.yr === 1)).join(',') || 'count'}|${c.n}`,
     label: k => { const [y, kinds, n] = k.split('|'); return `Money · Year ${y} · ${kinds.replace('count', 'how much').replace('coin', 'which coin').replace('make', 'make it').split(',').join(', ')} · ${n} questions`; },
   },
   seq: {
@@ -5128,8 +5154,8 @@ function qMarkup(q) {
       if (q.period) { const c2 = q.words ? '24-hour time' : `${q.period}<br>24-hour time`; cap = `<div class="cap">${c2}</div>`; capW = Math.max(...c2.split('<br>').map(l => l.length)) * 0.42; }
     }
     else if (q.change) {
-      const txt = q.qty ? `Buy ${q.qty}. Change?` : q.total ? 'How much altogether?' : q.tags || q.ctags ? 'Buy them all. Change?' : 'Change?';
-      cap = `<div class="cap">${txt}</div>`; capW = txt.length * 0.42; pic = changeSvg(q);
+      const txt = q.sale ? (q.pays ? 'What do you pay?' : 'How much off?') : q.qty ? `Buy ${q.qty}. Change?` : q.total ? 'How much altogether?' : q.tags || q.ctags ? 'Buy them all. Change?' : 'Change?';
+      cap = `<div class="cap">${txt}</div>`; capW = (q.sale ? 16 : txt.length) * 0.42; pic = changeSvg(q); // a sale pair prints at one size
     }
     else pic = moneySvg(q.items);
     const sz = pic.match(/width:([\d.]+)em;height:([\d.]+)em/);
@@ -5141,6 +5167,7 @@ function qMarkup(q) {
       ? (q.two ? [ln + '<span class="sep">:</span>' + ln, 4.6] : [ln + u("o'clock"), 5.2])
       : q.unit === '$c' ? [u('$') + ln + '<span class="sep">and</span>' + ln + u('c'), 7.4]
       : q.unit === '$.' ? [u('$') + ln + '<span class="sep pt">.</span>' + ln, 5.6]
+      : q.sale ? [u('$') + '<span class="ln w"></span>', 3.4] // room for three digits
       : q.unit === '$' ? [u('$') + ln, 2.8] : [ln + u('c'), 2.8];
     return { cls: 'pic2', html: `${cap}${pic}<div class="ans">${row}</div>`, anchor: q.two ? '.sep' : '.ln', vars: { '--h': ph + capH + 3.3, '--c': Math.max(pw, rw, capW) + 1.2 } };
   }
@@ -5308,6 +5335,7 @@ function cardSay(q) {
   if (q.kind === 'bond') return q.hide === 'w' ? `${q.p} and ${q.q2} make what?` : `${q.w} is ${q.hide === 'p' ? q.q2 : q.p} and what?`;
   if (q.kind === 'clock') return q.words ? `${q.words}. Write the time.` : "What time is it?";
   if (q.kind === 'money') return !q.change ? 'How much money?'
+    : q.sale ? `It costs ${moneyWords(q.price)}, with ${q.sale} percent off. ${q.pays ? 'What do you pay?' : 'How much off?'}`
     : q.qty ? `You buy ${q.qty}, at ${moneyWords(q.each * 100)} each. You pay ${moneyWords(q.pay)}. How much change?`
     : q.tags || q.ctags ? `You buy things that cost ${(q.ctags || q.tags.map(d => d * 100)).map(moneyWords).join(', ')}. ${q.total ? 'How much altogether?' : `You pay ${moneyWords(q.pay)}. How much change?`}`
     : `It costs ${moneyWords(q.price)}. You pay ${moneyWords(q.pay)}. How much change?`;
@@ -5330,7 +5358,8 @@ let penSeen = false; // once a stylus is used, ignore fingers and palms
 const ro = new ResizeObserver(entries => { for (const en of entries) en.target._card && sizeCanvas(en.target._card); });
 
 function makeSheet(c) {
-  if (ACTS[act].sheet) return ACTS[act].sheet(c); // the activity makes its whole sheet (Order: pairs)
+  const whole = ACTS[act].sheet?.(c); // the activity makes its whole sheet (Order, and Money's Sale: pairs)
+  if (whole) return whole;
   const seen = new Set(), qs = [];
   for (let i = 0; i < c.n; i++) {
     let q;
