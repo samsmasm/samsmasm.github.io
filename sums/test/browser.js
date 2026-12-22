@@ -101,7 +101,7 @@ const fakeSpeech = () => {
   const Y4 = 'Sums,Add and take away,Times and divide,Missing number,Arrays,Place value,Number lines,Area,Times bonds,Fractions,Fractions of a number,Clocks,Money,Number patterns,Doubles and halves,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance,Rounding,Decimals,Change units,Angles,Map,Times grid';
   ok((await tiles('#actTiles')).join() === Y4, 'Year 4 page: the Year 4 activities ' + (await tiles('#actTiles')).join());
   ok(await page.$eval('#title', e => e.textContent) === 'Mia · Year 4', 'title shows name and year');
-  ok(await page.evaluate(() => $('#yView').textContent === 'Year 4' && $('#yMine').textContent === 'your year' && !$('#yNext').disabled && !$('#yPrev').disabled && $('#yDots').children.length === 6), 'year switcher: Year 4, your year, Years 5 and 6 above (C1, F1a)');
+  ok(await page.evaluate(() => $('#yView').textContent === 'Year 4' && $('#yMine').textContent === 'your year' && !$('#yNext').disabled && !$('#yPrev').disabled && $('#yDots').children.length === 7), 'year switcher: Year 4, your year, Years 5 and 6 above, 0 to 3 below (C1, F1a, G1)');
   // ‹ goes down a year: Year 3 has no Year-4-only activities
   await page.click('#yPrev');
   const y3 = await tiles('#actTiles');
@@ -141,7 +141,9 @@ const fakeSpeech = () => {
   await page.click('#nameTiles [data-id="old1"]');
   ok(await visible('#homeS') && (await tiles('#actTiles')).join() === 'Sums,Add and take away,Times and divide,How many?,Number bonds,Teen numbers,Make 10,Splat,Clocks,Money,Number patterns,Picture patterns,Doubles and halves,Halves and quarters,Story sums,Graphs,Shapes,Rulers,True or false,More or less,Balance', 'year saved: straight to the Year 1 activities ' + (await tiles('#actTiles')).join());
   ok((await said()).slice(-1)[0] === 'What do you want to do today?', 'Year 1 home is read aloud');
-  ok(await page.evaluate(() => $('#yPrev').disabled), 'no page below Year 1');
+  await page.click('#yPrev');
+  ok(await page.evaluate(() => view === 0 && $('#yPrev').disabled) && (await tiles('#actTiles')).join() === 'How many?,Number bonds', 'Year 0 page below Year 1, the lowest: only what is made for Year 0 ' + (await tiles('#actTiles')).join());
+  await page.click('#yNext');
   await page.click('#yNext');
   ok((await said()).slice(-1)[0] === 'Year 2', 'Year 1 reader: the new page year is said');
   await page.click('#backBtn');
@@ -158,7 +160,7 @@ const fakeSpeech = () => {
   const sugg = await page.evaluate(() => [0, 1, 2, 3, 6, 8].map(y => {
     setYear(y); return `${y}:${view}:${group()}:${reads() ? 'r' : '-'}:${loadCfg('clock').yr}:${loadCfg('seq').yr}:${loadCfg('clock').n}`;
   }).join(' '));
-  ok(sugg === '0:1:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:6:6:12 8:6:8:-:6:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
+  ok(sugg === '0:0:5:r:1:1:6 1:1:5:r:1:1:6 2:2:5:r:2:2:6 3:3:8:-:3:3:12 6:6:8:-:6:6:12 8:6:8:-:6:6:12', 'year → page, tiles, read aloud, starting year (Number patterns has Year 6 since F1c): ' + sugg);
   await page.click('#yearTiles [data-year="2"]');
   ok((await tiles('#actTiles')).length === 24 &&(await page.$eval('#title', e => e.textContent)) === 'Everyone · Year 2', 'Year 2: its own page');
   await page.click('#actTiles [data-act="graph"]');
@@ -725,7 +727,7 @@ const fakeSpeech = () => {
   ok(await page.evaluate(() => [...document.querySelectorAll('#optBlock .yrb')].map(b => `${b.querySelector('.yn').textContent}|${b.querySelector('.yx').textContent}`).join(' / '))
     === "Year 1|o'clock / Year 2|quarter past, half past / Year 3|5 minutes / Year 4|any minute / Year 5|24-hour, how long / Year 6|across the hour, timetables", 'Year buttons: "Year 1" on its own, the example under it (Sam: the 1 looked like part of the example)');
   // (Mirror is Year 3 only so far, E2b: its line across and diagonal are for later years)
-  ok(await page.evaluate(() => Object.keys(ACTS).filter(a => maxYear(a) && ACTS[a].ages.includes(8) && a !== 'mirror').every(a => maxYear(a) >= 4) && maxYear('mirror') === 3), 'every activity with years on the older tiles goes up to Year 4 at least (Mirror: Year 3 so far)');
+  ok(await page.evaluate(() => Object.keys(ACTS).filter(a => maxYear(a) && ACTS[a].ages.includes(8) && !ACTS[a].pages && a !== 'mirror').every(a => maxYear(a) >= 4) && maxYear('mirror') === 3), 'every activity with years on the older tiles goes up to Year 4 at least (Mirror: Year 3 so far)');
   ok(await page.evaluate(() => Object.keys(ACTS).filter(a => yearsOf(a).includes(5)).sort().join() === 'addsub,angle,bal,chance,clock,cmp,dec,fof,graph,map,money,muldiv,round,seq,shape,tf,units'), 'Year 5 so far (C1 to C4): Add and take away, Times and divide, Number patterns, True or false, More or less, Balance, Rounding, Decimals, Fractions of a number, Money, Clocks, Change units, Angles, Map, Shapes, Graphs, Chance');
   const ck = await page.evaluate(() => {
     const bad = [];
@@ -4094,6 +4096,56 @@ const fakeSpeech = () => {
   ok(bs.join(' / ') === '3 and 4 make what? / 7 is 3 and what?', 'bond cards are read as "3 and 4 make what?" / "7 is 3 and what?"');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/10-bonds.png' });
 
+  // ---- G1: Year 0 (first six months of school): How many? and Number bonds
+  const g1 = await page.evaluate(() => {
+    const bad = [], seen = { dice: new Set(), hand: new Set(), things: new Set() }, bonds = new Set(), svgOf = h => new DOMParser().parseFromString(h.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'), 'image/svg+xml');
+    for (let i = 0; i < 1500; i++) {
+      const q = ACTS.howmany.make({ yr: 0, kinds: ['frame'], max: 20, n: 6 }), d = svgOf(qMarkup(q).html);
+      seen[q.form].add(q.ans);
+      const shown = q.form === 'dice' ? d.querySelectorAll('circle').length : q.form === 'hand' ? d.querySelectorAll('.skin .up').length : d.querySelectorAll('.thing').length;
+      if (shown !== q.ans) bad.push(q.form + ' shows ' + shown + ' for ' + q.ans);
+      if (q.form === 'things') {
+        q.at.forEach(([x, y], j) => { if (x < 6 || x > 74 || y < 6 || y > 36) bad.push('off the picture'); q.at.slice(0, j).forEach(([a, b]) => { if (Math.hypot(a - x, b - y) < 12) bad.push('touching'); }); });
+        if (cardSay(q) !== `How many ${q.thing}?`) bad.push('say ' + cardSay(q));
+      } else if (cardSay(q) !== (q.form === 'dice' ? 'How many dots?' : 'How many fingers?')) bad.push('say ' + cardSay(q));
+      const b = ACTS.bonds.make({ yr: 0, max: 100, n: 6 }), e = svgOf(bondSvg(b));
+      bonds.add(`${b.p}+${b.q2}`);
+      if (b.w !== b.p + b.q2 || b.w > 5 || b.p < 1 || b.q2 < 1 || b.ans !== b[b.hide]) bad.push(JSON.stringify(b));
+      const want = b.pips ? b.w + b.p + b.q2 - b.ans : 0;
+      if (e.querySelectorAll('.pip').length !== want || e.querySelectorAll('text').length !== (b.pips ? 0 : 2) || e.querySelectorAll('.hole').length !== 1) bad.push('bond picture ' + JSON.stringify(b));
+    }
+    const has = f => [...seen[f]].sort((a, b) => a - b).join();
+    if (has('dice') !== '1,2,3,4,5' || has('hand') !== '1,2,3,4,5' || has('things') !== '3,4,5,6,7,8,9,10') bad.push('range ' + ['dice', 'hand', 'things'].map(has).join(' / '));
+    if (bonds.size !== 10) bad.push('bonds ' + [...bonds].join());
+    return [...new Set(bad)].slice(0, 5);
+  });
+  ok(g1.length === 0, 'Year 0: dice and fingers 1 to 5, 3 to 10 things not touching, the picture shows the answer; bonds within 5, dots or numbers, no 0 ' + g1.join(' | '));
+  ok(await page.evaluate(() => [ACTS.howmany.key({ yr: 0, max: 10, kinds: ['frame'], n: 6 }), labelFor('howmany~y0|6'), ACTS.bonds.key({ yr: 0, max: 10, n: 12 }), labelFor('bonds~y0|12'), ACTS.bonds.key({ yr: 1, max: 10, n: 6 }), ACTS.howmany.key({ yr: 1, max: 10, kinds: ['frame'], n: 6 })].join(' / '))
+    === 'howmany~y0|6 / How many? · Year 0 · 6 questions / bonds~y0|12 / Number bonds · Year 0 · 12 questions / bonds~10|6 / howmany~10|6', 'Year 0 record keys and labels; the other years keep their old keys');
+  for (const a of ['howmany', 'bonds']) {
+    await page.click('#backBtn');
+    await page.evaluate(() => { turnPage(0 - view); });
+    await page.click(`#actTiles [data-act="${a}"]`);
+    ok(await page.evaluate(() => draft.yr === 0 && $('.sughint').textContent === 'From the page for: Year 0') && !(await visible('#optBlock [data-key="max"]')) && !(await visible('#optBlock [data-key="kinds"]')), `${a}: Year 0 chosen from the Year 0 page, no Kind or Up to`);
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/60-setup-${a}.png` });
+    await page.click('#optBlock [data-key="yr"] [data-v="1"]');
+    ok(await visible('#optBlock [data-key="max"]'), `${a}: Up to comes back for the later years`);
+    await page.click('#optBlock [data-key="yr"] [data-v="0"]');
+    await page.click('#newBtn');
+    ok((await said()).slice(-1)[0] === (a === 'howmany' ? 'How many?' : 'What number goes in the empty circle?'), `${a} Year 0: read aloud when the sheet opens`);
+    ok((await fits()).length === 0, `${a} Year 0 fits`);
+    ok((await writeAllAndMark()).length === 0, `${a} Year 0: read and marked right`);
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/60-year0-${a}.png` });
+    await wait(900);
+    ok(await page.evaluate(() => !$('#dUp').hidden && $('#dUp').textContent === 'Harder: Year 1'), `${a} Year 0: the finish panel offers Year 1`);
+  }
+  await page.click('#backBtn');
+  await page.evaluate(() => { turnPage(1); act = 'bonds'; goSetup(); });
+  ok(await page.evaluate(() => [1, 2, 3].map(v => { view = v; goSetup(); return `${draft.yr}${$('.sughint').textContent.includes('here so far')}`; }).join() === '0false,0false,0false'), 'Number bonds remembers Year 0, and no page from 1 to 3 calls itself out of range');
+  await page.evaluate(() => { view = 1; goHome(); });
+  await page.click('#actTiles [data-act="bonds"]');
+  ok(await page.evaluate(() => draft.yr === 1), 'and its tile on the Year 1 page opens the Years 1 to 3 choice');
+
   // Teen numbers: a full ten and some more
   await page.click('#backBtn');
   await page.click('#actTiles [data-act="teens"]');
@@ -4248,7 +4300,7 @@ const fakeSpeech = () => {
       ['shape', { yr: 5, kinds: ['nets'], n: 12 }], ['shape', { yr: 5, kinds: ['flat'], n: 12 }], ['shape', { yr: 5, kinds: ['solid'], n: 12 }],
       ['turn', { yr: 2, n: 12 }], ['map', { yr: 2, kinds: ['tap'], n: 6 }],
       ['tf', { yr: 3, n: 12 }], ['cmp', { yr: 3, kinds: ['num', 'sum'], n: 12 }], ['bal', { yr: 3, n: 12 }], ['round', { yr: 3, kinds: ['line', 'num'], n: 12 }],
-      ['splat', { yr: 3, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
+      ['splat', { yr: 3, n: 12 }], ['howmany', { yr: 0, n: 12 }], ['bonds', { yr: 0, n: 12 }], ['bonds', { max: 100, n: 12 }], ['addsub', { yr: 3, ops: ['+', '-'], n: 12 }],
       ['cmp', { yr: 3, kinds: ['frac'], n: 12 }], ['frac', { kinds: ['add1'], parts: [2, 3, 4, 6, 8, 10, 12], n: 12 }], ['fof', { yr: 3, kinds: ['part', 'whole'], n: 12 }],
       ['money', { yr: 3, kinds: ['make'], n: 12 }], ['clock', { yr: 3, kinds: ['match'], n: 12 }], ['clock', { yr: 3, kinds: ['ampm'], n: 12 }],
       ['ruler', { yr: 3, kinds: ['scales'], n: 12 }], ['ruler', { yr: 3, kinds: ['jug'], n: 12 }], ['graph', { yr: 3, n: 12 }], ['mirror', { yr: 3, n: 6 }],

@@ -23,14 +23,14 @@ Year 1 starts with a "first six months" stage (Year 0); those skills are marked 
 - Say the number before or after, to 10 *(6m)* then 20.
 - Compare and order numbers to 20 *(6m)*, then to 100; ordinals 1st to 5th *(6m)*, then with suffixes (1st, 2nd, 3rd...) to 100. ✓ partly (More or less, Year 1: two numbers to 20; not ordering, ordinals or to 100)
 - Put numbers on a fully labelled number line *(6m)*, then on a partly labelled one (17 on a line marked in 5s). ✓ partly (Number lines)
-- Subitise (see without counting) 3–5 objects *(6m)*, then smaller groups inside a bigger set (3 and 5 in 8). ✓ (How many?, Kind Groups: two dice in two colours)
-- Count up to 10 objects one by one *(6m)*, then up to 20, also in pairs. ✓ (How many?)
+- Subitise (see without counting) 3–5 objects *(6m)*, then smaller groups inside a bigger set (3 and 5 in 8). ✓ (How many?, Year 0: one dice pattern or one hand, 1 to 5; Kind Groups: two dice in two colours)
+- Count up to 10 objects one by one *(6m)*, then up to 20, also in pairs. ✓ (How many?; Year 0: 3 to 10 scattered things)
 - More, less or the same *(6m)*. ✓ (More or less, Year 1: two heaps of dots, "same" tile)
 - Find totals to 20 by grouping in pairs, 5s or 10s. Knows: ten ones is one 10; 12 is six pairs or one 10 and two ones. ✓ (Teen numbers)
 - Numbers in te reo Māori to 30.
 
 ### Operations
-- Addition and subtraction facts to 5 *(6m)*, then to 10 (including 10 + 0). ✓ (Sums, Number bonds, Make 10)
+- Addition and subtraction facts to 5 *(6m)*, then to 10 (including 10 + 0). ✓ (Sums, Number bonds, Make 10; Number bonds Year 0: within 5, dots or numbers)
 - Doubles and halves to 10. ✓ (Doubles and halves, Year 1)
 - Add and subtract one- and two-digit numbers within 20, including 0. ✓ (Sums, Add and take away Year 1)
 - Join and separate groups to 20 (9 + 6, 7 + __ = 11). ✓ (Missing number, Number bonds; Splat: "8 altogether", some dots under a blot, how many are hiding, totals 6 to 20)
