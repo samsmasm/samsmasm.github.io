@@ -107,6 +107,51 @@ assert.ok(E.isV2(old));
 const nb = E.normaliseBank(E.convertV2(old));
 assert.deepEqual(E.validateBank(nb).errors, []);
 const oc = E.generate({ first: 'Zed', gender: 'M', picks: { disposition: ['quiet', 'group'], performance: ['strong'], workEthic: ['diligent'], nextSteps: ['read'], predictedGrade: ['high'] } }, nb).comment;
-assert.equal(oc, 'Zed is quiet and works well in groups. His understanding is strong and diligent. Zed would benefit from reading widely. Zed is predicted high.');
+assert.equal(oc, 'Zed is quiet and works well in groups. His understanding is strong and diligent. The next focus for Zed is reading widely. Zed is predicted high.');
+
+// old banks: the opening written for a quality is used, and that quality is not said again
+old.opening.quiet.analytical = '[NAME] is quiet, with careful analytical thinking.';
+old.qual_phrases.bold = 'a willingness to take risks';
+const nb2 = E.normaliseBank(E.convertV2(old));
+const v2c = E.generate({ first: 'Zed', gender: 'M', picks: { disposition: ['quiet'], qualities: ['analytical', 'bold'] } }, nb2).comment;
+assert.equal(v2c, 'Zed is quiet, with careful analytical thinking. His work shows a willingness to take risks.');
+
+// blending: qualities join the opening's short form, once each, for one approach or two
+const say = (picks, o) => E.generate({ first: 'Tom', gender: 'M', picks }, live0, o).comment;
+assert.equal(say({ approach: ['quiet'] }), 'Tom has been quiet and focused, thinking things through before sharing a view.');
+assert.equal(say({ approach: ['quiet'], strengths: ['curious'] }), 'Tom has been quiet and focused, and has shown a habit of asking good questions.');
+assert.match(say({ approach: ['quiet', 'group'], strengths: ['curious'] }), /working quietly alone, and has shown a habit of asking good questions\.$/);
+assert.equal(say({ strengths: ['curious'] }), 'His work shows a habit of asking good questions.'); // no opening to join
+const three = say({ approach: ['social'], strengths: ['analytical', 'bold', 'curious'] });
+for (const w of ['well-reasoned', 'take risks', 'good questions']) assert.equal(three.split(w).length, 2, w + ' should appear once: ' + three);
+
+// "would benefit from" is not said twice, and the same ticks always give the same comment
+const np = { approach: ['social'], understanding: ['secure'], effort: ['prompting'], strengths: ['curious'], steps: ['read'] };
+assert.equal(say(np).split('would benefit from').length, 2, say(np));
+assert.equal(say(np), say(np));
+
+// shortening keeps the quality in the opening until everything else that can go has gone
+const small = JSON.parse(JSON.stringify(live0)); small.meta.max_chars = 300;
+const sh = E.generate({ first: 'Tom', gender: 'M', picks: { ...np, strengths: ['curious', 'bold'], progress: ['strong_progress'], outlook: ['high'] } }, small, { trim: true });
+assert.ok(sh.comment.length <= 300 && /has shown/.test(sh.comment), sh.comment);
+
+// a bank with no blending set keeps the quality in its own sentence
+const plainBank = JSON.parse(JSON.stringify(live0)); plainBank.categories.forEach(c => { delete c.blend_into; });
+assert.match(E.generate({ first: 'Tom', gender: 'M', picks: { approach: ['quiet'], strengths: ['curious'] } }, plainBank).comment, /sharing a view\. His work shows a habit/);
+
+// repeats: word families, and the default bank stays nearly free of them for one choice per category
+assert.deepEqual(E.repeats(['Growing steadily, thanks to steady effort.'], 'Tom'), ['steadi']);
+const [ap, un, ef, stg, sp, ou] = ['approach', 'understanding', 'effort', 'strengths', 'steps', 'outlook'].map(id => live0.categories.find(c => c.id === id).options.map(o => o.id));
+let made = 0, rough = 0, startsSame = 0;
+for (const a of ap) for (const u of un) for (const e of ef) for (const q of stg) for (const n of sp) {
+  const c = say({ approach: [a], understanding: [u], effort: [e], strengths: [q], steps: [n], outlook: [ou[made % ou.length]] });
+  const sents = c.split(/(?<=\.) /);
+  made++; if (E.repeats(sents, 'Tom').length > 1) rough++;
+  if (sents.some((x, i) => i && x.split(' ')[0] === sents[i - 1].split(' ')[0])) startsSame++;
+  assert.ok(!/\[|\bthey\b|\bthem\b|  /.test(c.replace('secure them', '')), 'bad wording: ' + c);
+}
+assert.ok(rough / made < 0.02, 'comments with two or more repeated words: ' + rough + ' of ' + made);
+assert.ok(startsSame / made < 0.02, 'neighbouring sentences starting the same: ' + startsSame + ' of ' + made);
+assert.ok(E.repeatReport(live0).length < 6, 'default bank repeats: ' + JSON.stringify(E.repeatReport(live0)));
 
 console.log('ENGINE OK');

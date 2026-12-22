@@ -400,6 +400,24 @@
     return h;
   }
 
+  // A list category (for example Standout qualities) can be said inside another category's sentence, usually the opening.
+  function blendSettingHTML(b, c, p) {
+    var hosts = b.categories.filter(function (x) { return x.id !== c.id && x.mode === 'first'; });
+    if (!hosts.length) return '';
+    return '<div><label class="f">Join these into the sentence for</label><select data-bind="' + p + 'blend_into" data-rerender="1"><option value="">Keep in their own sentence</option>' +
+      hosts.map(function (x) { return '<option value="' + esc(x.id) + '"' + (c.blend_into === x.id ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select></div>' +
+      (c.blend_into ? '<div><label class="f">Words that join them</label><input type="text" data-bind="' + p + 'blend_join" value="' + esc(c.blend_join || '') + '" placeholder="and has shown"></div>' : '');
+  }
+  // Words that can turn up twice in one comment, with the choices that cause it
+  function repeatNoteHTML(b) {
+    var r = E.repeatReport(b);
+    if (!r.length) return '<div class="notice ok">No repeated words: any mix of ticks can avoid saying the same word twice.</div>';
+    return '<details class="repeats"><summary>' + plural(r.length, 'word', 'words') + ' could appear twice in a comment</summary>' +
+      '<p class="small muted">These choices share a word, and no other version of their wording avoids it. Reword one of them, or add another version under it on the Banks page. The odd repeat is fine.</p><ul class="small">' +
+      r.slice(0, 15).map(function (x) { return '<li><b>' + esc(x.word) + '</b>: ' + esc(x.choices.slice(0, 6).join('; ')) + (x.choices.length > 6 ? ' and ' + (x.choices.length - 6) + ' more' : '') + '</li>'; }).join('') +
+      (r.length > 15 ? '<li>and ' + (r.length - 15) + ' more words</li>' : '') + '</ul></details>';
+  }
+
   function dropBucket(d) { return d === null || d === undefined ? '' : (d >= 7 ? '9' : d >= 4 ? '6' : '3'); }
   function catEditorHTML(b, c, i) {
     var p = 'categories.' + i + '.';
@@ -415,7 +433,7 @@
       '<option value="list"' + (c.mode === 'list' ? ' selected' : '') + '>Join them in one sentence, as a list</option>' +
       '<option value="first"' + (c.mode === 'first' ? ' selected' : '') + '>Use only the first one in the list</option></select></div>';
     if (c.mode === 'list') h += '<div><label class="f">Sentence starts with</label><input type="text" data-bind="' + p + 'lead" value="' + esc(c.lead) + '" placeholder="[NAME] would benefit from"></div>' +
-      '<div><label class="f">Sentence ends with (before the full stop)</label><input type="text" data-bind="' + p + 'tail" value="' + esc(c.tail) + '" placeholder="optional"></div>';
+      '<div><label class="f">Sentence ends with (before the full stop)</label><input type="text" data-bind="' + p + 'tail" value="' + esc(c.tail) + '" placeholder="optional"></div>' + blendSettingHTML(b, c, p);
     h += '<div><label class="f">If the comment is too long</label><select data-bind="' + p + 'drop" data-type="drop">' +
       [['', 'Never remove this'], ['9', 'Remove this first'], ['6', 'Remove this next'], ['3', 'Remove this last']].map(function (o) {
         return '<option value="' + o[0] + '"' + (dropBucket(c.drop) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
@@ -440,6 +458,7 @@
     if (!v.errors.length && !v.warnings.length) h += '<div class="notice ok">No problems found.</div>';
     v.errors.forEach(function (m) { h += '<div class="notice bad">Fix: ' + esc(m) + '</div>'; });
     v.warnings.forEach(function (m) { h += '<div class="notice warn">Check: ' + esc(m) + '</div>'; });
+    h += repeatNoteHTML(b);
     if (!v.errors.length) {
       var longest = E.longestPossible(b), typical = E.typicalLength(b), r = E.generate(demo, b), lim = b.meta.max_chars;
       h += '<p class="small">A typical comment (one choice in every category, two in one) comes to about <b>' + typical + '</b> characters at most. ' +
@@ -596,6 +615,21 @@
     var t = (!whole && cat && cat.mode === 'list') ? (cat.lead ? cat.lead + ' ' : '') + text + (cat.tail || '') + '.' : text;
     return esc(E.applyTokens(t, x.first, x.p, sk));
   }
+  // Extra wording under a choice: other versions of the sentence, and the short form a quality joins on to
+  function xLines(b, path, list, label) {
+    list = list || [];
+    return '<details class="xmore"><summary class="small">Other versions (' + list.length + ')</summary><textarea data-type="lines" data-xbind="' + esc(path) + '" data-bank="' + esc(b.id) + '" aria-label="' + esc(label) + '" placeholder="One per line. The tool picks the version that repeats least.">' + esc(list.join('\n')) + '</textarea></details>';
+  }
+  function xExtras(b, c, o, p) {
+    var h = '';
+    if (b.categories.some(function (x) { return x.blend_into === c.id && x.mode === 'list'; })) {
+      h += '<label class="small muted xshort">Short form, for joining a quality on (no full stop)<input type="text" data-xbind="' + p + 'short" data-bank="' + esc(b.id) + '" value="' + esc(o.short || '') + '" placeholder="[NAME] has been quiet and focused"></label>';
+      Object.keys(o.blends || {}).forEach(function (q) {
+        h += '<label class="small muted xshort">With ' + esc(q.replace(/_/g, ' ')) + '<textarea data-xbind="' + p + 'blends.' + esc(q) + '" data-bank="' + esc(b.id) + '">' + esc(o.blends[q]) + '</textarea></label>';
+      });
+    }
+    return c.mode === 'list' ? h : h + xLines(b, p + 'alts', o.alts, 'Other versions for ' + o.label);
+  }
   function viewBanks() {
     var b = exploreBank(), codes = classCodes();
     var html = msgHTML() + stepHead('', 'Banks', 'See and edit the wording behind every button. Changes save as you type.');
@@ -614,14 +648,14 @@
       '<button class="btn ghost small" data-action="downloadBank" data-id="' + esc(b.id) + '">Download</button></div></div>' +
       '<div class="row" style="margin-top:8px"><label class="small" for="x-name">Read it as</label><input id="x-name" type="text" class="inline" style="width:120px" value="' + esc(UI.xName || 'Alex') + '">' +
       ['M', 'F', 'N'].map(function (g) { return '<button type="button" class="chip" data-action="xG" data-g="' + g + '" aria-pressed="' + ((UI.xG || 'F') === g) + '">' + { M: 'he', F: 'she', N: 'they' }[g] + '</button>'; }).join('') +
-      '<input id="x-q" type="search" class="inline" style="width:220px;margin-left:auto" placeholder="Find wording" aria-label="Find wording"></div></div>';
+      '<input id="x-q" type="search" class="inline" style="width:220px;margin-left:auto" placeholder="Find wording" aria-label="Find wording"></div>' + repeatNoteHTML(b) + '</div>';
     b.categories.forEach(function (c, i) {
       var how = (c.select === 'one' ? 'tick one' : 'tick up to ' + c.max) + ', ' + (c.mode === 'list' ? 'joined after "' + c.lead + '"' : c.mode === 'first' ? 'first ticked is used' : 'each its own sentence');
-      html += '<section class="xcat"><h3>' + esc(c.label) + ' <span class="small muted">' + esc(how) + '</span></h3><table class="xtable"><thead><tr><th>Button</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
+      html += '<section class="xcat"><h3>' + esc(c.label) + ' <span class="small muted">' + esc(how) + '</span></h3>' + (c.mode === 'list' ? '<div class="xlead">' + xLines(b, 'categories.' + i + '.leads', c.leads, 'Other ways to start the sentence for ' + c.label).replace('Other versions (', 'Other ways to start the sentence (') + '</div>' : '') + '<table class="xtable"><thead><tr><th>Button</th><th>Wording</th><th>How it reads</th><th></th></tr></thead><tbody>';
       c.options.forEach(function (o, j) {
         var p = 'categories.' + i + '.options.' + j + '.';
         html += '<tr data-q="' + esc((o.label + ' ' + o.text).toLowerCase()) + '"><td><input type="text" data-xbind="' + p + 'label" data-bank="' + esc(b.id) + '" value="' + esc(o.label) + '" aria-label="Button label"></td>' +
-          '<td><textarea data-xbind="' + p + 'text" data-bank="' + esc(b.id) + '" data-ci="' + i + '" data-prev="xp-' + i + '-' + j + '" aria-label="Wording for ' + esc(o.label) + '">' + esc(o.text) + '</textarea></td>' +
+          '<td><textarea data-xbind="' + p + 'text" data-bank="' + esc(b.id) + '" data-ci="' + i + '" data-prev="xp-' + i + '-' + j + '" aria-label="Wording for ' + esc(o.label) + '">' + esc(o.text) + '</textarea>' + xExtras(b, c, o, p) + '</td>' +
           '<td class="xprev" id="xp-' + i + '-' + j + '">' + xRead(c, o.text) + '</td>' +
           '<td><button class="btn danger small" data-action="xDelOpt" data-i="' + i + '" data-j="' + j + '" aria-label="Delete ' + esc(o.label) + '">Delete</button></td></tr>';
       });
@@ -641,7 +675,7 @@
         B.options.forEach(function (o) {
           var k = a.id + '+' + o.id, tx = pr.texts[k] || '';
           html += '<tr data-q="' + esc((a.label + ' ' + o.label + ' ' + tx).toLowerCase()) + '"><td>' + esc(a.label + ' + ' + o.label) + '</td>' +
-            '<td><textarea data-xbind="pairs.' + pi + '.texts.' + esc(k) + '" data-bank="' + esc(b.id) + '" data-whole="1" data-prev="xq-' + pi + '-' + esc(k) + '">' + esc(tx) + '</textarea></td>' +
+            '<td><textarea data-xbind="pairs.' + pi + '.texts.' + esc(k) + '" data-bank="' + esc(b.id) + '" data-whole="1" data-prev="xq-' + pi + '-' + esc(k) + '">' + esc(tx) + '</textarea>' + xLines(b, 'pairs.' + pi + '.alts.' + k, pr.alts && pr.alts[k], 'Other versions for ' + a.label + ' and ' + o.label) + '</td>' +
             '<td class="xprev" id="xq-' + pi + '-' + esc(k) + '">' + (tx ? xRead(null, tx, true) : '<span class="muted">(empty: uses the two separate sentences)</span>') + '</td><td></td></tr>';
         });
       });
@@ -746,7 +780,7 @@
       n.class_codes.map(up).forEach(function (code) { if (S.classes[code]) { S.classes[code].bankId = n.id; used.push(code); } });
     });
     if (!names.length) { UI.msg = { t: 'bad', m: 'I could not find any banks in that file.' }; return; }
-    UI.msg = { t: converted ? 'warn' : 'ok', m: 'Added: ' + names.join(', ') + '.' + (converted ? ' ' + plural(converted, 'bank was', 'banks were') + ' converted from the old format. The old quality-specific opening sentences are not carried over; open Edit to check the result.' : '') + (skipped ? ' ' + skipped + ' entries were skipped.' : '') +
+    UI.msg = { t: converted ? 'warn' : 'ok', m: 'Added: ' + names.join(', ') + '.' + (converted ? ' ' + plural(converted, 'bank was', 'banks were') + ' converted from the old format. Its opening sentences for each quality came across too; open Banks to check the result.' : '') + (skipped ? ' ' + skipped + ' entries were skipped.' : '') +
       (used.length ? ' Now used by ' + used.join(', ') + '.' : ' Choose which class uses it under "Your classes".') };
   }
 
@@ -801,26 +835,39 @@
   }
   function builderSkeleton() {
     var B = builder(), target = Number(B.target) > 0 ? Math.round(Number(B.target)) : 500;
-    var cats = builderCats().map(function (c) {
+    var chosen = builderCats(), opener = chosen.filter(function (c) { return c.mode === 'first'; })[0];
+    var blended = chosen.some(function (c) { return c.id === 'strengths' && c.mode === 'list'; });
+    var cats = chosen.map(function (c) {
       var types = c.types.filter(function (t) { return t.on; });
       var o = { id: c.id, label: c.label, select: c.select };
       if (c.select === 'many') o.max = Math.min(c.max || 3, types.length);
       o.mode = c.mode; o.drop = c.drop;
-      if (c.mode === 'list') { o.lead = c.lead || '[NAME] would benefit from'; if (c.tail) o.tail = c.tail; }
+      if (c.mode === 'list') {
+        o.lead = c.lead || '[NAME] would benefit from'; if (c.tail) o.tail = c.tail;
+        if (opener && c.id === 'strengths') { o.blend_into = opener.id; o.blend_join = 'and has shown'; }
+        else o.leads = ['', ''];
+      }
       if (c.mode === 'first' && c.select === 'many') o.combos = {};
-      o.options = types.map(function (t) { return { id: t.id, label: t.label, text: '' }; });
+      o.options = types.map(function (t) {
+        var x = { id: t.id, label: t.label, text: '' };
+        if (blended && opener && c.id === opener.id) x.short = '';
+        if (c.mode === 'sentences') x.alts = [''];
+        return x;
+      });
       return o;
     });
     var cls = up(B.cls || B.subject || '');
     var bank = { class_codes: cls ? [cls] : [], meta: { version: '3', subject_label: '', skills_phrase: '', max_chars: target }, categories: cats };
     var ids = cats.map(function (c) { return c.id; });
-    if (ids.indexOf('understanding') >= 0 && ids.indexOf('effort') >= 0) bank.pairs = [{ cats: ['understanding', 'effort'], texts: {} }];
+    if (ids.indexOf('understanding') >= 0 && ids.indexOf('effort') >= 0) bank.pairs = [{ cats: ['understanding', 'effort'], texts: {}, alts: {} }];
     return bank;
   }
   function builderPrompt() {
     var B = builder(), sk = builderSkeleton(), target = sk.meta.max_chars;
     var firstMany = sk.categories.filter(function (c) { return c.combos; }).map(function (c) { return '"' + c.label + '"'; });
     var skillCats = sk.categories.filter(function (c) { return c.id === 'skill_strengths' || c.id === 'skill_develop'; });
+    var joined = sk.categories.filter(function (c) { return c.blend_into; })[0];
+    var opening = joined && sk.categories.filter(function (c) { return c.id === joined.blend_into; })[0];
     var skillNote = '';
     if (skillCats.length) {
       var ex = skillCats[0].options.slice(0, 2).map(function (o) { return '"' + o.label + '"'; }).join(' and ');
@@ -832,7 +879,7 @@
     return 'I am a teacher writing end-of-term report comments. Please write the wording for my comment bank.\n\n' +
       (up(B.cls || B.subject) ? 'This bank is for my class "' + up(B.cls || B.subject) + '". If that is a code rather than a subject name, ask me what the subject is first.' : 'First ask me which subject this is for.') +
       ' Then offer to match my style if I paste two or three of my own past report comments. Ask me nothing else: everything else you need is below.\n\n' +
-      'Fill in the JSON below. Write the "text" for every option, and fill in "subject_label" (the subject name) and "skills_phrase" (4 to 8 words on the skills this subject builds, for example "economic analysis and evaluation"; it fills [SUBJECT_SKILLS]). ' +
+      'Fill in the JSON below. Write the wording for every option, and fill in "subject_label" (the subject name) and "skills_phrase" (4 to 8 words on the skills this subject builds, for example "economic analysis and evaluation"; it fills [SUBJECT_SKILLS]). ' +
       'Keep every category, option, id, label, class code and setting exactly as given: do not add, remove, rename or reorder anything. You may reword "lead" and "tail" to suit the style.\n\n' +
       'How the text is used:\n' +
       '- mode "sentences": each ticked option is its own full sentence.\n' +
@@ -840,7 +887,16 @@
       '- mode "first": only one option is used, so each is a full sentence.\n' +
       skillNote +
       (firstMany.length ? '- For ' + firstMany.join(', ') + ', also fill "combos": one sentence for each pair of options ticked together, keyed by the two ids in alphabetical order joined with + (for example "group+quiet").\n' : '') +
-      (sk.pairs ? '- Fill "pairs": one sentence for every combination of an Understanding option and an Effort option, keyed "understandingId+effortId" (for example "strong+consistent"). It is used instead of the two separate sentences.\n' : '') +
+      (sk.pairs ? '- Fill "pairs": one sentence for every combination of an Understanding option and an Effort option, keyed "understandingId+effortId" (for example "strong+consistent"). It is used instead of the two separate sentences. In "alts" under "pairs", use the same keys, each with a list of one other version of that sentence.\n' : '') +
+      (joined ? '- "short" in "' + opening.label + '": the same idea as "text" cut to its first clause, with no full stop, for example "[NAME] has been quiet and focused". The tool joins a choice from "' + joined.label + '" on to it with "blend_join", giving "[NAME] has been quiet and focused, and has shown careful thinking." ' +
+        'Reword "blend_join" if needed so every "short" + "blend_join" + "' + joined.label + '" phrase reads as one correct sentence in the same tense.\n' : '') +
+      '- "alts" and "leads": other versions with the same meaning as "text" and "lead", but built from different words and, where you can, starting with a different word. The tool picks whichever version repeats least in each comment. Fill every one. The phrases in a list must read correctly after its "lead" and after each of its "leads".\n' +
+      '\nAvoid repeats. The sentences from different categories sit side by side in one comment, so:\n' +
+      '- Give each category its own words. Do not reuse a key word or its family (steady, steadier, steadily) in two categories, or twice in one sentence. Words to watch: ideas, work, class, effort, progress, understanding, engage, consistent, confidence, help.\n' +
+      '- Do not make the same point in two categories, for example enthusiasm in both the opening and a quality.\n' +
+      '- Use "would benefit from" in one category only.\n' +
+      '- No filler endings such as "This will help [THEM] improve" or "enriching [THEIR] engagement with the subject".\n' +
+      '- Before you finish, build three sample comments with different choices, look for repeated words, and fix the wording that caused them. Do not show me the samples.\n' +
       '\nLength: a typical comment has one option ticked in every category and two options ticked in one category. That typical comment must be no longer than ' + target +
       ' characters, including the student\'s name. Aim for about ' + Math.round(target * 0.9) + ', and check the longest options against this before you finish.\n\n' +
       'Placeholders: [NAME] [THEY] [THEY_CAP] [THEIR] [THEIR_CAP] [THEM] [SUBJECT_SKILLS]. Students may be he, she or they, so never write he, she, his or her. ' +
@@ -1356,9 +1412,10 @@
   };
 
   // ── Wiring ─────────────────────────────────────────────────────────────────
+  function toLines(v) { return String(v || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
   function setPath(obj, path, val) {
     var k = path.split('.'), o = obj;
-    for (var i = 0; i < k.length - 1; i++) o = o[k[i]];
+    for (var i = 0; i < k.length - 1; i++) { if (o[k[i]] == null) o[k[i]] = {}; o = o[k[i]]; }
     o[k[k.length - 1]] = val;
   }
 
@@ -1391,7 +1448,7 @@
       if (S.step === 'students') renderList();
     } else if (t.dataset.xbind) {
       var xb = bankById(t.dataset.bank); if (!xb) return;
-      setPath(xb, t.dataset.xbind, t.value); save();
+      setPath(xb, t.dataset.xbind, t.dataset.type === 'lines' ? toLines(t.value) : t.value); save();
       var row = t.closest('tr'); if (row) row.dataset.q = (row.cells[0].textContent + ' ' + [].map.call(row.querySelectorAll('input,textarea'), function (x) { return x.value; }).join(' ')).toLowerCase();
       if (t.dataset.prev) { var pe = document.getElementById(t.dataset.prev); if (pe) pe.innerHTML = xRead(t.dataset.ci != null ? xb.categories[+t.dataset.ci] : null, t.value, !!t.dataset.whole); }
     } else if (t.id === 'x-name') {
@@ -1413,6 +1470,7 @@
     if (type === 'number') { v = Number(v); if (!(v > 0)) return; }
     else if (type === 'codes') v = v.split(',').map(up).filter(Boolean);
     else if (type === 'drop') v = v === '' ? null : Number(v);
+    else if (type === 'lines') v = toLines(v);
     setPath(b, t.dataset.bind, v);
     save();
     if (fromChange && t.dataset.rerender) { var y = window.scrollY; render(); window.scrollTo(0, y); }

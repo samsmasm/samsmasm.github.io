@@ -54,7 +54,7 @@ Order within a status is the order shown.
 - note: Projects/Report comment generator/Reports overview.md
 - url: /reports2
 - summary: Rebuild of the report comment generator for any teacher: pitch page, three steps with a colour each, a live editable comment beside the ticks, categories per class.
-- last: 2026-12-10 built: welcome page, class, students, comments and bank editor, default bank in Sam's style, skill strengths and skills to develop, Google Drive backup that saves on every change, classes can be renamed.
+- last: 2026-12-22 smoother wording: qualities blend into the opening, repeated words and phrases avoided, default set and AI bank prompt updated, repeat check on banks.
 - functional: Google Drive console setup (Drive API, consent screen, OAuth client) not done or tested against real Google; then use it for one real set of reports.
 - features: Remove noindex and link it when Sam is happy; Then retire /reports
 
