@@ -297,6 +297,12 @@
   .tap .tiles.mirror::after { content: ''; position: absolute; left: calc(50% - 2px); top: -9px; bottom: -9px; border-left: 4px dashed var(--ink); pointer-events: none; }
   .tap .mirror .tt.on, .tap .mirror .tt[aria-pressed="true"] { background: #3f74d6; box-shadow: none; }
   .tap .mirror .tt.off { cursor: default; }
+  /* Year 4: the line across (mh) or corner to corner (md, mu); Year 6: both lines (mvh) or a turning dot on the line (mdot), and her taps a lighter blue than the shape she starts from */
+  .tap .tiles.mh::after, .tap .tiles.mvh::before { content: ''; position: absolute; left: -9px; right: -9px; top: calc(50% - 2px); bottom: auto; border-left: 0; border-top: 4px dashed var(--ink); pointer-events: none; }
+  .tap .tiles.md::after, .tap .tiles.mu::after { left: -20.7%; right: -20.7%; top: calc(50% - 2px); bottom: auto; border-left: 0; border-top: 4px dashed var(--ink); transform: rotate(45deg); }
+  .tap .tiles.mu::after { transform: rotate(-45deg); }
+  .tap .tiles.mdot::before { content: ''; position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 2px solid #fff; box-sizing: border-box; z-index: 1; pointer-events: none; }
+  .tap .mirror.two .tt[aria-pressed="true"] { background: #a9c0ed; }
   /* Plot (Year 6): a tile on every crossing of the graph paper, no borders, the lines run through its middle; a tap leaves a dot */
   .tap .tiles.cells.plot { --tw: max(29.2px, min(calc(76cqh / var(--rows)), calc(94cqw / var(--n)), 60px)); margin-top: .2em; }
   .tap .plot .tt { --vw: 1px; --hw: 1px; --vc: #9a9a9a; --hc: #9a9a9a; position: relative; border: 0; margin: 0; background: linear-gradient(var(--vc), var(--vc)) center / var(--vw) 100% no-repeat, linear-gradient(var(--hc), var(--hc)) center / 100% var(--hw) no-repeat; }
@@ -3638,6 +3644,88 @@ function mirrorQ() {
     };
   }
 }
+// Years 4 and 6 use the same grid. A move takes [row, column] to where it lands.
+const GRID_MOVE = {
+  v: ([r, c]) => [r, MIRROR_N - 1 - c], h: ([r, c]) => [MIRROR_N - 1 - r, c],               // flip over the upright line, the line across
+  d: ([r, c]) => [c, r], u: ([r, c]) => [MIRROR_N - 1 - c, MIRROR_N - 1 - r],               // flip over the diagonal: down to the right, up to the right
+  cw: ([r, c]) => [c, MIRROR_N - 1 - r], acw: ([r, c]) => [MIRROR_N - 1 - c, r],            // a quarter turn about the middle of the grid
+};
+const cellIds = cs => cs.map(([r, c]) => r * MIRROR_N + c).sort((a, b) => a - b);
+// k joined squares, all of them where `inside` allows
+function joinedCells(k, inside) {
+  const N = MIRROR_N, free = range(0, N * N - 1).map(i => [Math.floor(i / N), i % N]).filter(inside);
+  const cells = new Set([pickOne(free).join()]);
+  for (let t = 0; cells.size < k && t < 200; t++) {
+    const [r, c] = pickOne([...cells]).split(',').map(Number), [dr, dc] = pickOne([[0, 1], [0, -1], [1, 0], [-1, 0]]), to = [r + dr, c + dc];
+    if (free.some(f => f.join() === to.join())) cells.add(to.join());
+  }
+  return [...cells].map(s => s.split(',').map(Number));
+}
+// the same shape the same way round, wherever it is: copying the shape would then be right
+const sameWay = (a, b) => cellIds(normCells(a)).join() === cellIds(normCells(b)).join();
+const mirrorTiles = off => range(0, MIRROR_N * MIRROR_N - 1).map(i => off(i) || { html: '', label: `${Math.floor(i / MIRROR_N) + 1},${i % MIRROR_N + 1}`, say: 'this one' });
+// Year 4: the mirror line goes across, or corner to corner (d down to the right, u
+// up to the right), with 4 to 7 squares on either side of it. The squares a diagonal
+// line runs through are left empty and can't be tapped. Copying the shape without
+// flipping it is always wrong.
+function mirror4Q(line = pickOne(['h', 'd', 'u'])) {
+  const N = MIRROR_N, side = Math.random() < 0.5 ? 1 : -1;
+  const at = ([r, c]) => Math.sign(line === 'h' ? r - (N - 1) / 2 : line === 'd' ? r - c : r + c - (N - 1)); // which side of the line; 0 is on it
+  for (;;) {
+    const shape = joinedCells(rnd(4, 7), x => at(x) === side), to = shape.map(GRID_MOVE[line]);
+    if (shape.length < 4 || sameWay(shape, to)) continue;
+    const on = cellIds(shape), right = cellIds(to);
+    const tiles = mirrorTiles(i => at([Math.floor(i / N), i % N]) !== -side && { html: '', label: '', off: true, cls: on.includes(i) ? 'off on' : 'off' });
+    return {
+      kind: 'tap', form: 'mirror', yr: 4, line, multi: true, quiet: true, on, top: '<span class="tw">Finish the<br>mirror picture.</span>', tc: 7.4, th: 2.1,
+      tiles, right, cells: N, tcls: `mirror m${line}`, say: 'Tap the squares that finish the mirror picture.', ans: right.map(i => tiles[i].label).join(' '),
+    };
+  }
+}
+// Year 6: two moves, one after the other; she taps where the shape finishes. The
+// shape (3 to 5 squares) starts in one quarter of the grid. flips: over one line,
+// then the other; flipslide and slideflip: one line and 1 to 3 squares; turnflip: a
+// quarter turn about the dot in the middle, then over the line. Doing only one of the
+// moves, or copying the shape without flipping or turning it, is always wrong, and
+// the shape never finishes on a square it started on (those can't be tapped).
+const TWO_MOVES = ['flips', 'flipslide', 'slideflip', 'turnflip'];
+const SLIDE_V = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+function mirror6Q(two = pickOne(TWO_MOVES)) {
+  const N = MIRROR_N, h = N / 2;
+  for (;;) {
+    const qr = rnd(0, 1), qc = rnd(0, 1), line = pickOne(['v', 'h']), dir = pickOne(Object.keys(SLIDE_V)), n = rnd(1, 3), t = pickOne(['cw', 'acw']);
+    const shape = joinedCells(rnd(3, 5), ([r, c]) => Math.floor(r / h) === qr && Math.floor(c / h) === qc);
+    const flip = GRID_MOVE[line], slide = ([r, c]) => [r + SLIDE_V[dir][0] * n, c + SLIDE_V[dir][1] * n];
+    const [m1, m2] = { flips: [GRID_MOVE.v, GRID_MOVE.h], flipslide: [flip, slide], slideflip: [slide, flip], turnflip: [GRID_MOVE[t], flip] }[two];
+    const mid = shape.map(m1), end = mid.map(m2), inGrid = cs => cs.every(x => x.every(v => v >= 0 && v < N));
+    if (!inGrid(mid) || !inGrid(end) || sameWay(shape, end)) continue;
+    // a shape lying across the line is hard to flip in the head: after a slide it is still all on one side
+    if (two === 'slideflip' && new Set(mid.map(x => x[line === 'v' ? 1 : 0] < h)).size > 1) continue;
+    const on = cellIds(shape), right = cellIds(end);
+    if (right.some(i => on.includes(i)) || right.join() === cellIds(mid).join() || right.join() === cellIds(shape.map(m2)).join()) continue;
+    const words = {
+      flips: ['Flip over one line,', 'then over the other.'], flipslide: ['Flip over the line,', `then slide ${n} ${dir}.`],
+      slideflip: [`Slide ${n} ${dir},`, 'then flip over the line.'], turnflip: [`Turn 90° ${t === 'cw' ? 'clockwise' : 'anticlockwise'},`, 'then flip over the line.'],
+    }[two];
+    const tiles = mirrorTiles(i => on.includes(i) && { html: '', label: '', off: true, cls: 'off on' });
+    return {
+      kind: 'tap', form: 'mirror', yr: 6, combo: two, line: two === 'flips' ? 'vh' : line, multi: true, quiet: true, on, top: `<span class="tw">${words.join('<br>')}</span>`, tc: 10.6, th: 2.1,
+      tiles, right, cells: N, tcls: `mirror two${two === 'flips' ? ' mvh' : line === 'h' ? ' mh' : ''}${two === 'turnflip' ? ' mdot' : ''}`,
+      say: `${words.join(' ').replace(/90° (\w+)/, '90 degrees $1 around the dot')} Tap the squares where the shape finishes.`, ans: right.map(i => tiles[i].label).join(' '),
+    };
+  }
+}
+// a sheet of Year 4 or 6 has every kind of line or pair of moves, in any order: half
+// of Year 4 across and half diagonal, Year 6 one of each before any comes twice
+function mirrorSheet(c) {
+  if (c.yr === 3) return null;
+  const kinds = [];
+  while (kinds.length < c.n) kinds.push(...(c.yr === 4 ? ['h', 'd', 'h', 'u'] : shuffled(TWO_MOVES)));
+  const seen = new Set();
+  return shuffled(kinds.slice(0, c.n)).map(k => {
+    for (;;) { const q = c.yr === 4 ? mirror4Q(k) : mirror6Q(k), id = q.on + q.top + q.right; if (!seen.has(id)) { seen.add(id); return q; } }
+  });
+}
 // ---- Shapes, Moves (Year 4, A7): an L shape of four squares and the same shape
 // after one move, to its right. The L has no symmetry, so a flip never looks like a
 // turn and a turn never looks like a slide. No mirror line or turning dot: one
@@ -5084,9 +5172,10 @@ const ACTS = {
       for (let i = 0; i <= 6; i++) s += `<line x1="${24 + i * 12}" y1="6" x2="${24 + i * 12}" y2="78"/><line x1="24" y1="${6 + i * 12}" x2="96" y2="${6 + i * 12}"/>`;
       return s + `</g><line x1="60" y1="1" x2="60" y2="83" stroke="${INK}" stroke-width="3" stroke-dasharray="5 4"/></svg>`;
     })(),
-    options: [{ key: 'yr', label: 'Year', values: [[3, '3 · upright mirror line']] }],
+    options: [{ key: 'yr', label: 'Year', values: [[3, '3 · upright mirror line'], [4, '4 · line across or diagonal'], [6, '6 · two moves']] }],
     defaults: () => ({ yr: 3, n: 4 }),
-    make: () => mirrorQ(),
+    make: c => c.yr === 6 ? mirror6Q() : c.yr === 4 ? mirror4Q() : mirrorQ(),
+    sheet: mirrorSheet,
     key: c => `mirror~${c.yr}|${c.n}`,
     label: k => { const [y, n] = k.split('|'); return `Mirror · Year ${y} · ${n} questions`; },
   },
