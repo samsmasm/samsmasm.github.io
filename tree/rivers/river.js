@@ -1,6 +1,5 @@
-/* Family rivers. Draws the river down the left of the page, fills in each "How we know this" list
-   from ../data/ai_research.json (so it always matches the AI research pages), and sets up the small maps.
-   The stories themselves are plain HTML and read fine without this file. */
+/* Family rivers. Draws the river down the left of the page and sets up the small maps.
+   The stories and their footnotes are plain HTML (styled by ../css/notes.css) and read fine without this file. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,19 +28,6 @@
     river.prepend(svg);
   }
   if (river) { draw(); let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(draw, 80); }).observe(river); }
-
-  /* ---------- how we know this ---------- */
-  const lists = document.querySelectorAll('details.how[data-f]');
-  if (lists.length) fetch('../data/ai_research.json').then(r => r.json()).then(R => {
-    const by = {};
-    Object.values(R.people).forEach(p => { p.findings.forEach(f => by[f.id] = f); (p.differences || []).forEach(d => by[d.id] = { ...d, date: d.field, text: d.found }); });
-    (R.topics || []).forEach(t => t.sections.forEach(s => s.findings.forEach(f => by[f.id] = f)));
-    lists.forEach(el => {
-      const rows = el.dataset.f.split(' ').map(id => by[id]).filter(Boolean).map(f => `<tr><td>${esc(f.date)}</td><td>${esc(f.text)}<div class="aisrc">${
-        f.confidence ? `<span title="${esc(R.meta.confidence[f.confidence])}">${esc(f.confidence)}</span> · ` : ''}${f.sources.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join('; ')} · <span class="mono">${esc(f.id)}</span></div></td></tr>`);
-      if (rows.length) el.insertAdjacentHTML('beforeend', `<table class="ledger">${rows.join('')}</table>`); else if (!el.querySelector('p')) el.remove();
-    });
-  }).catch(() => lists.forEach(el => el.insertAdjacentHTML('beforeend', '<p>The sources could not be loaded. They are on each person\u2019s page in the full tree.</p>')));
 
   /* ---------- small maps: data sits in the page, in <script type="application/json" id="maps"> ---------- */
   const md = document.getElementById('maps'); if (!md) return;
