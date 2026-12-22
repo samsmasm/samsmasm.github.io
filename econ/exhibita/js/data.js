@@ -287,7 +287,7 @@ window.CASEBANK = {
           ["Theory", "Firms could expand more freely and faced more competition from imports, so they had to cut costs and raise productivity. Higher productivity increases productive capacity, shown by LRAS shifting right."],
           ["Link", "Growth averaged about 6.4% a year from 1992 to 2019 and poverty fell, so India can be used to support the view that market-based policies promote growth and development."]
         ],
-        missing: "This paragraph has no evaluation, so it would not reach the top band. One figure in \"All the data\" below makes its last sentence look too confident. Find it, then write two sentences that use it.",
+        missing: "This paragraph has no evaluation, so it would not reach the top band. One figure in \"More data\" below makes its last sentence look too confident. Find it, then write two sentences that use it.",
         own: {
           question: "q-protection",
           prompt: "Use India again, but for this question. Write one paragraph with a point, the case, the theory and a link back to the question.",

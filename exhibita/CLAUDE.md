@@ -34,7 +34,7 @@ Put `{ type, title, url, note }` in an example's `resources` array. type is vide
 
 ## New case page (trial from 2026-12-22, India 1991 and fisheries-quotas only)
 
-A case with a `know` block gets the new layout (`viewCase` in app.js): Know this, Check yourself, Use it, Go deeper. Cases without one keep the old page. Sam reviews these two before the other 15 are converted; the start page, progress stages and week-later rechecks come after that.
+A case with a `know` block gets the new layout (`viewCase` in app.js): Know this, Check yourself, A fuller overview (folded; `overview.text`, or `what` if there is no overview), Use it, Go deeper. The `further` line sits in Go deeper with the resources, so it does not give away the "What is missing?" task. Cases without one keep the old page. Sam reviews these two before the other 15 are converted; the start page, progress stages and week-later rechecks come after that.
 
 - Visuals replace text here, they do not add to it (Sam, 2026-12-22: "it's just a wall of text")
 - `know`: `flow` (three or four boxes, heading plus a few words; `compare: true` when the last two are alternatives), `claims` (three figures, see below), `best` (one or two topic ids), `time`, and for supporting cases `start` (index of the one resource shown open)

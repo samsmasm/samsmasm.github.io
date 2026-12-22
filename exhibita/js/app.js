@@ -187,10 +187,13 @@
       return "<li>" + esc(d.t) + (d.src ? ' <span class="meta">(' + (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.src) + "</a>" : esc(d.src)) + ")</span>" : ' <span class="needs-src">needs source</span>') + "</li>";
     }).join("") + "</ul>";
   }
-  function overviewHtml(e) {
-    return e.overview.text.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
-      '<p class="further"><strong>For a top-band answer:</strong> ' + esc(e.overview.further) + "</p>";
+  function furtherHtml(e) {
+    return e.overview ? '<p class="further"><strong>For a top-band answer:</strong> ' + esc(e.overview.further) + "</p>" : "";
   }
+  function overviewText(e) {
+    return e.overview ? e.overview.text.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") : "";
+  }
+  function overviewHtml(e) { return overviewText(e) + furtherHtml(e); }
 
   /* ---------- new case page: Know this, Check yourself, Use it, Go deeper. Used when a case has "know" ---------- */
   function claimHtml(c, blank) {
@@ -249,8 +252,9 @@
         '<ul class="figs">' + k.claims.map(function (c) { return figCard(c); }).join("") + "</ul>" +
         '<button type="button" class="btn ghost unhide" data-action="recall-stop">Show the figures again</button>' +
         '<p class="best"><strong>Best for:</strong> ' + best.map(function (id) { return '<a href="#topic-' + esc(id) + '">' + esc(topicById[id].name) + "</a>"; }).join("; ") + "</p>" +
-        '<p class="meta">Figures are rounded for learning. The exact ones and their sources are under "All the data".</p></section>' +
+        '<p class="meta">Figures are rounded for learning. The exact ones and their sources are under "More data".</p></section>' +
       '<section class="panel reflect"><h2>Check yourself</h2><div id="recall" tabindex="-1">' + checkIntro(e) + "</div></section>" +
+      '<section class="panel deeper">' + fold("A fuller overview", e.overview ? plural(e.overview.text.length, "short paragraph") : plural(e.what.length, "key point"), e.overview ? overviewText(e) : bullets(e.what)) + "</section>" +
       (u ? '<section class="panel task"><h2>Use it</h2><p>Here is the case in one paragraph, for this question:</p>' + questionLink(u.question) +
         '<div class="duo">' + ExhibitDiagram(u.diagram, esc(u.caption)) + '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div></div>" +
         '<p class="further"><strong>What is missing?</strong> ' + esc(u.missing) + "</p>" +
@@ -261,11 +265,10 @@
       (k.start != null ? '<section class="panel task"><h2>See why it happens</h2><div class="duo">' + ExhibitDiagram(k.diagram, esc(k.caption)) + resourcesHtml({ resources: [res[k.start]] }) + "</div></section>" : "") +
       '<section class="panel"><h2>Where are you with this case?</h2>' + stateControl(e.id) + "</section>" +
       '<section class="panel deeper"><h2>Go deeper</h2><p class="meta">Optional. Open what you need, for stronger evaluation or a different question.</p>' +
-        fold(k.start == null ? "Watch and read" : "More to watch and read", resourceNote(rest), resourcesHtml({ resources: rest })) +
-        fold("The full story", e.overview ? "a short overview and " + plural(e.what.length, "key point") : plural(e.what.length, "key point"), (e.overview ? '<div class="overview">' + overviewHtml(e) + "</div>" : "") + bullets(e.what)) +
-        fold("All the data", plural(e.data.length, "sourced fact"), dataList(e)) +
+        fold(k.start == null ? "Watch and read" : "More to watch and read", resourceNote(rest), furtherHtml(e) + resourcesHtml({ resources: rest })) +
+        fold("More data", plural(e.data.length, "sourced fact"), dataList(e)) +
         fold("Every way to use it", plural(Object.keys(n).length, "topic") + ", " + plural(e.serves.length, "angle"), useTable(e)) +
-        fold("One more question", "with a model answer", '<p class="q">' + esc(e.check.q) + "</p><details><summary>Show a model answer</summary><p>" + esc(e.check.a) + "</p></details>") +
+        fold("One more question", "and what you might include", '<p class="q">' + esc(e.check.q) + "</p><details><summary>What you might include</summary><p>" + esc(e.check.a) + "</p></details>") +
       "</section>";
   }
 
