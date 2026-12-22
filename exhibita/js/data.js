@@ -259,10 +259,10 @@ window.CASEBANK = {
       know: {
         /* panels cut from one image Sam made in Gemini, 2026-12-22 */
         comic: [
-          ["images/india-1991-1.webp", "An economist stands worried in a bank vault with almost empty shelves", "1991: a closed economy almost runs out of foreign currency."],
-          ["images/india-1991-2.webp", "Crates of gold bars are loaded onto a plane at night while she watches", "India pledges gold abroad to raise emergency loans."],
-          ["images/india-1991-3.webp", "She cuts red tape off a factory gate as a barrier lifts for a container truck", "It devalues the rupee, ends most licences and cuts tariffs."],
-          ["images/india-1991-4.webp", "Years later she stands between a busy port with offices and a small farm", "Growth is faster and poverty falls, but does everyone gain equally?"]
+          ["images/india-1991-1.webp?v=2", "An economist stands worried in a bank vault with almost empty shelves", "1991: a closed economy almost runs out of foreign currency."],
+          ["images/india-1991-2.webp?v=2", "Crates of gold bars are loaded onto a plane at night while she watches", "India pledges gold abroad to raise emergency loans."],
+          ["images/india-1991-3.webp?v=2", "She cuts red tape off a factory gate as a barrier lifts for a container truck", "It devalues the rupee, ends most licences and cuts tariffs."],
+          ["images/india-1991-4.webp?v=2", "Years later she stands between a growing city with stacked containers and small farms", "Growth is faster and poverty falls, but does everyone gain equally?"]
         ],
         claims: [
           { t: "By the end of 1990, India's reserves covered only about {3 weeks} of imports, so it faced a balance of payments crisis.",
