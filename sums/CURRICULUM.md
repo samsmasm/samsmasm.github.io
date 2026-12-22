@@ -326,7 +326,7 @@ Year 5 buttons so far (C1, C2a, C2b, C3a, C3b, C3c, 2026-11-17): Add and take aw
 
 ## Year 6
 
-Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
+Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-12-21; F1d3, F1d4, 2026-12-22): Order (new), True or false, Times and divide, Story sums, Decimals, Number patterns, Fractions of a number, Money, More or less; and Times bonds' Kind Squares and cubes (Times bonds has no Year row); and Fractions' Kinds Simplest form and Mixed numbers (no Year row either).
 
 ### Number
 - Read, write, compare and order any whole number.
@@ -344,14 +344,14 @@ Year 6 buttons so far (F1a, F1b, 2026-11-19; F1c, 2026-12-01; F1d1, F1d2, 2026-1
 
 ### Fractions, decimals, percentages and money
 - Tenths, hundredths and thousandths; compare and order numbers to three decimal places. ✓ partly (Decimals, Year 6: thousandths as fractions, 45/1000 = 0.045, expanded form 3 + 0.4 + 0.007, and on a line from 0.23 to 0.24; comparing to three places not yet; F1c)
-- Know ½, ¼, ¾, ⅕, ⅖, ⅗, ⅘ as decimals and percentages; change decimals to fractions and percentages (0.31 = ³¹⁄₁₀₀ = 31%).
+- Know ½, ¼, ¾, ⅕, ⅖, ⅗, ⅘ as decimals and percentages; change decimals to fractions and percentages (0.31 = ³¹⁄₁₀₀ = 31%). ✓ partly (More or less, Year 6: compared, not written; F1d4)
 - Multiply and divide by 10, 100 and 1,000 (1.3 × 10 = 13). ✓ (Decimals, Year 6: 7 ÷ 1000 = 0.007, 3.5 ÷ 100 = 0.035, 0.045 × 100 = 4.5; F1c)
 - Find equal fractions and simplify them; compare and order fractions where one bottom number is a multiple of all the others; change between mixed numbers and improper fractions. ✓ partly (Fractions, Simplest form: 18/24 = 3/4 only; Mixed numbers: 2 3/4 as one fraction, not yet the other way; F1d1)
 - Add and subtract fractions and mixed numbers where one bottom number is a multiple of the other. ✓ (Fractions, Mixed numbers: 1 1/2 + 3/4, the answer as one fraction; F1d1)
 - Add and subtract decimals to three places. ✓ (Decimals, Year 6: 2.345 + 1.27, 0.4 − 0.125; F1c)
 - A non-unit fraction of a number (⅔ of 240); the whole from a non-unit fraction (¾ of a set is 90). ✓ (Fractions of a number, Year 6; F1d2)
 - 1%, 10%, 20%, 25%, 50% and 75% of a number; the whole from a percentage (75% is 24). ✓ (Fractions of a number, Year 6: Percent, the whole from all but 1%; F1d2)
-- Compare two amounts and find missing values with fractions, decimals and percentages.
+- Compare two amounts and find missing values with fractions, decimals and percentages. ✓ partly (More or less, Year 6: 3/4 and 0.7, 31% and 0.31; missing values not yet; F1d4)
 - 10%, 25% and 50% of whole dollar amounts (50% of $280); is there enough money? ✓ partly (Money, Year 6: Sale, how much off and what she pays, with 20% and 75% too; "is there enough money?" not yet; F1d3)
 
 ### Algebra

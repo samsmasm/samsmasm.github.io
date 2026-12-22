@@ -2073,6 +2073,35 @@ const fakeSpeech = () => {
   await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
   ok(await page.evaluate(() => [ACTS.money.key({ yr: 6, kinds: ['count', 'change'], n: 6 }), labelFor('money~6|sale|6'), cardSay({ kind: 'money', change: true, sale: 25, price: 28000 }), cardSay({ kind: 'money', change: true, sale: 25, pays: true, price: 28000 })].join(' / ')) === 'money~6|sale|6 / Money · Year 6 · sale · 6 questions / It costs 280 dollars, with 25 percent off. How much off? / It costs 280 dollars, with 25 percent off. What do you pay?', 'Money Sale record key, label and read aloud');
 
+  // ---- F1d: More or less Year 6 (fractions, decimals, percents)
+  const c6 = await page.evaluate(() => {
+    const bad = [], pairs = new Set(), form = s => s.includes('/') ? 'f' : s.includes('%') ? 'p' : 'd';
+    const val = s => form(s) === 'f' ? s.split('/')[0] / s.split('/')[1] : form(s) === 'p' ? parseInt(s, 10) / 100 : +s; // worked out from the printed text
+    let same = 0;
+    for (let i = 0; i < 2000; i++) {
+      const q = cmpQ(6, ['num', 'frac']), d = val(q.r) - val(q.l);
+      if (q.right !== (d > 1e-9 ? 0 : Math.abs(d) < 1e-9 ? 1 : 2) || q.ans !== q.tiles[q.right].label) bad.push('wrong ' + q.l + ' ' + q.r);
+      if (form(q.l) === form(q.r)) bad.push('same form ' + q.l + ' ' + q.r);
+      for (const s of [q.l, q.r]) if (!/^(\d+\/\d+|0\.\d?[1-9]|[1-9]\d?%)$/.test(s) || val(s) <= 0 || val(s) >= 1) bad.push('print ' + s);
+      if (!/^.+, and .+\. Which sign goes in the box\?$/.test(q.say) || /[/%]/.test(q.say)) bad.push('say ' + q.say);
+      pairs.add(form(q.l) + form(q.r)); same += q.right === 1;
+    }
+    if (pairs.size !== 6) bad.push('pairs ' + [...pairs]);
+    if (same < 380 || same > 800) bad.push('equal ' + same + ' of 2000');
+    return bad.slice(0, 4);
+  });
+  ok(c6.length === 0, 'More or less Year 6: a fraction, decimal or percent against another form, every pair both ways round, about one in four equal ' + c6.join(' | '));
+  for (const n of [12, 6]) for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) {
+    await page.setViewport({ width: w, height: h, hasTouch: true });
+    await page.evaluate(n => { hideDone(); act = 'cmp'; buildSheet({ yr: 6, kinds: ['num'], n }); show('sheet'); }, n);
+    ok((await fits()).length === 0, `More or less Year 6 (${n}, ${w} wide) fits ` + (await fits()).join(' '));
+    const wr = await writeAllAndMark();
+    ok(wr.length === 0, `More or less Year 6 (${n}, ${w} wide): marked right ` + wr.join(' | '));
+    if (SHOTS) await page.screenshot({ path: SHOTS + `/73-cmp6-${n}-${w}.png` });
+  }
+  await page.setViewport({ width: 1180, height: 820, hasTouch: true }); // back to landscape, as the tests after this expect
+  ok(await page.evaluate(() => [ACTS.cmp.key({ yr: 6, kinds: ['num', 'frac'], n: 12 }), labelFor('cmp~6|mix|12'), yearsOf('cmp').join('')].join(' / ')) === 'cmp~6|mix|12 / More or less · Year 6 · fractions, decimals, percent · 12 questions / 123456', 'More or less Year 6 record key and label');
+
   const f5 = await page.evaluate(() => {
     const bad = [], types = {};
     for (let i = 0; i < 1500; i++) {
@@ -4059,7 +4088,7 @@ const fakeSpeech = () => {
       ['map', { yr: 3, kinds: ['tap'], n: 6 }], ['shape', { yr: 3, kinds: ['name'], n: 12 }],
       ['order', { yr: 6, n: 12 }], ['tf', { yr: 6, n: 12 }],
       ['muldiv', { yr: 6, ops: ['*'], n: 12 }], ['muldiv', { yr: 6, ops: ['/'], n: 12 }], ['tbond', { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], upto: 12, kinds: ['sq'], n: 12 }], ['story', { yr: 6, kinds: ['muldiv'], n: 6 }],
-      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }]]) {
+      ['dec', { yr: 6, kinds: ['pic'], n: 12 }], ['dec', { yr: 6, kinds: ['line', 'addsub', 'ten'], n: 12 }], ['seq', { yr: 6, n: 12 }], ['fof', { yr: 6, kinds: ['part', 'whole', 'pct'], n: 12 }], ['money', { yr: 6, kinds: ['sale'], n: 12 }], ['cmp', { yr: 6, kinds: ['num'], n: 12 }]]) {
       await page.evaluate((a, c) => { act = a; buildSheet(c); show('sheet'); }, a, c);
       const bad = await fits();
       ok(bad.length === 0, `${name}: ${a} (Year 4 additions) fits ` + bad.join(' '));
