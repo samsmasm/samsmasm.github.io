@@ -381,3 +381,61 @@ South Korea: protection and export-led growth:
 180. GDP per person rose from about $100 in the early 1960s to about $36,000 in 2024, so South Korea went from poor to rich. US$94 in 1961, US$107 in 1962, US$36,239 in 2024, not adjusted for inflation.
 
 Comic captions: South Korea protects its young industries from foreign rivals. Firms get cheap loans, but they must meet export targets. Exports soar and incomes climb. Was it the protection that worked, or the pressure to export?
+
+## Rounded figures for the other nine cases, shown on /exhibitb (2026-12-24)
+
+Rounded copies of figures already sourced above, kept in `exhibitb/js/more.js`.
+
+Google and Big Tech: market power:
+
+181. Google handled about 89% of general searches in the US in 2020, so it dominated the market. 89.2% in 2020.
+182. Google paid more than $26 billion in 2021 to be the default search engine on phones and browsers, so rivals found it hard to reach users.
+183. Google Services kept about 41% of its revenue as operating profit in 2025, so it is a very profitable firm. $139.4 billion on $342.7 billion = 41%.
+
+Berlin: the rent cap:
+
+184. In the first month of the cap, advertised rents on capped flats fell by about 7 to 11% compared with uncapped flats, so tenants who found one paid less.
+185. By late 2021, adverts for capped flats on one property portal were about 70% below their mid 2017 level, so far fewer flats were on offer. Adverts on immowelt.de; the bar for 2021 is drawn at 30.
+186. Only about 1 in 4 adverts kept to the cap, so most landlords who advertised asked for more than it allowed. "About a quarter" in the source.
+
+Scotland: minimum unit pricing for alcohol:
+
+187. Scotland's minimum price for a unit of alcohol rose from 50p to 65p in 2024, so the cheapest drinks cost more.
+188. Alcohol sales per adult fell by about 3% after minimum pricing began, so people bought only a little less overall.
+189. Deaths wholly caused by alcohol were an estimated 13% lower than they would have been, compared with England, so it can be used as a success case. 13.4%, first 32 months, May 2018 to December 2020.
+
+Turkey: cutting rates during high inflation:
+
+190. Turkey cut its interest rate from 19% to 14% in late 2021 while inflation was rising, so it did the opposite of the standard advice. Inflation was 19.6% in September and 36.1% in December 2021.
+191. The price of a US dollar rose from about 8 to 17 lira between September and December 2021, so the lira lost about half its value. 8.29 on 1 September, 17.47 on 20 December.
+192. Inflation peaked at about 86% in October 2022, so it was far above the central bank's 5% target. 85.51%.
+
+Greece: austerity after 2010:
+
+193. By 2013, Greece's real GDP was about 27% below its 2008 level, so the economy shrank by more than a quarter.
+194. Unemployment rose from about 10% in 2009 to 28% in 2013, so more than one in four workers had no job. 9.8% and 27.8%.
+195. Government debt rose from about 129% of GDP in 2009 to 183% in 2016, so the debt ratio rose even though the deficit was closed. 128.5% and 183.1%.
+
+United States: the American Rescue Plan:
+
+196. The plan was expected to add about $1.8 trillion to the US deficit over 2021 to 2031, so it was a very large fiscal stimulus. $1.84 trillion.
+197. Unemployment fell from 6.1% in March 2021 to 3.5% in July 2022, so it was back to its level before the pandemic.
+198. Prices rose by 9.1% in the year to June 2022, so inflation was the highest for about 40 years. Largest 12 month rise since November 1981.
+
+US and China: the tariff war:
+
+199. US soybean exports to China fell from about $12 billion in 2017 to $3 billion in 2018, so US farmers lost sales when China hit back. $12.2 billion and $3.1 billion.
+200. The US government paid farmers about $23 billion for 2018 and 2019, so taxpayers covered part of the cost.
+201. The total US goods deficit grew from about $870 billion in 2018 to $1,235 billion in 2025, so it did not shrink even though the deficit with China did.
+
+US Federal Reserve after 2008: zero rates and quantitative easing:
+
+202. The Fed kept its interest rate near zero for 7 years, from December 2008 to December 2015, so it had almost no room to cut further. 16 December 2008 to 16 December 2015.
+203. The Fed's total assets grew from about $0.9 trillion in June 2008 to $4.5 trillion at the end of 2014, so it bought bonds on a huge scale.
+204. Unemployment fell from 10% in October 2009 to 5% in December 2015, so the economy recovered, but slowly.
+
+New Zealand supermarkets: a duopoly:
+
+205. The major retailers had about 82% of grocery sales in 2025, so the market is close to a duopoly.
+206. The major retailers earned returns of about 13% a year from 2015 to 2019, against a normal return of about 5.5%, so they made abnormal profit. 12.7% to 13.1% a year; the bar is drawn at the middle, 12.9.
+207. The regulator found about 90 land covenants, and over 100 lease deals, that kept rival supermarkets off sites, so it was hard for new firms to enter.

@@ -80,7 +80,7 @@ Read the folder's own CLAUDE.md before working in any of these.
 
 **Teaching tools (IB / classroom)**
 - `exhibita/`: Exhibit A, real-world examples for IB Econ Paper 1 (b) with progress ticking. Every figure sourced and fact-checked; launched 2026-12-21 (indexed, linked from the homepage Economics menu and panel and /find). Read its CLAUDE.md.
-- `exhibitb/`: trial of the Handout look on two Exhibit A cases, for Sam to compare. Uses Exhibit A's data and diagrams, own localStorage key. Noindex, unlinked. Read its CLAUDE.md.
+- `exhibitb/`: all 17 Exhibit A cases in the Handout look, for Sam to compare. Uses Exhibit A's data and diagrams, own localStorage key. Noindex, unlinked. Read its CLAUDE.md.
 - `econia/`: step-by-step IB Economics IA commentary guide with stage progress tracking
 - `ibeconinequality/`: tax and redistribution simulation (Lorenz curve, Gini)
 - `slopstudy/`: Slop Study (CaseGen), slot-machine IB BM case study + exam question generator

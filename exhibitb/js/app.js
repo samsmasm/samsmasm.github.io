@@ -1,10 +1,9 @@
-/* Exhibit B: a trial of the Handout look on Exhibit A's cases. Vanilla JS, no build step.
+/* Exhibit B: the Handout look on Exhibit A's cases. Vanilla JS, no build step.
    Everything factual comes from /exhibita/js/data.js. Definitions come from /definitions/data/economics.json. */
 (function () {
   "use strict";
   var D = window.CASEBANK, E = window.CaseEmbed, esc = E.esc;
   var KEY = "exhibitb.v1"; /* never exhibita.v1: that is students' real progress */
-  var READY = ["india-1991", "fisheries-quotas"]; /* cases in the new look; the rest open in Exhibit A */
   var STATE = ["Not started", "Read or watched", "I can use this"];
   var $ = function (id) { return document.getElementById(id); };
   var view = $("view"), tip = $("tip"), root = document.documentElement;
@@ -18,6 +17,12 @@
     ["foreign exchange reserves", "Foreign exchange reserves"], ["reserves", "Foreign exchange reserves"],
     ["devaluation", "Devaluation"], ["devalued", "Devaluation"], ["devalues", "Devaluation"],
     ["tariffs", "Tariff"], ["tariff", "Tariff"],
+    ["deflation", "Deflation"], ["cost-push inflation", "Cost-push inflation"], ["quantitative easing", "Quantitative easing"], ["QE", "Quantitative easing"],
+    ["monetary policy", "Monetary policy"], ["fiscal policy", "Fiscal policy"], ["fiscal stimulus", "Fiscal policy"], ["multiplier", "Keynesian multiplier"], ["aggregate demand", "Aggregate demand"], ["AD", "Aggregate demand"],
+    ["foreign direct investment", "Foreign direct investment (FDI)"], ["FDI", "Foreign direct investment (FDI)"], ["minimum wage", "Minimum wage"], ["microfinance", "Microfinance"],
+    ["abnormal profit", "Abnormal profit"], ["barriers to entry", "Barriers to entry"], ["economies of scale", "Economies of scale"], ["oligopoly", "Oligopoly"], ["indirect tax", "Indirect taxes"],
+    ["maximum rent", "Price ceiling (maximum price)"], ["rent ceiling", "Price ceiling (maximum price)"], ["price ceiling", "Price ceiling (maximum price)"],
+    ["minimum price", "Price floor (minimum price)"], ["price floor", "Price floor (minimum price)"],
     ["productivity", "Productivity"], ["welfare loss", "Welfare loss"],
     ["LRAS", "Long run aggregate supply (LRAS)"], ["productive capacity", "Productive capacity"], ["non-excludable", "Non-excludable"], ["rivalrous", "Rivalrous"],
     ["IMF", "International Monetary Fund (IMF)"]
@@ -46,9 +51,8 @@
   }
   function contents(list, letter) {
     return "<ol>" + list.map(function (e, i) {
-      var ready = READY.indexOf(e.id) >= 0;
-      var note = !ready ? "Exhibit A" : st.s[e.id] ? ["", "Read", "Can use"][st.s[e.id]] : caseMinutes(e) + " min";
-      return '<li><a href="' + (ready ? "#ex-" : "/exhibita/#ex-") + esc(e.id) + '"' + (ready ? ' class="ready"' : "") + '><span class="id">' + letter + (i + 1) +
+      var note = st.s[e.id] ? ["", "Read", "Can use"][st.s[e.id]] : caseMinutes(e) + " min";
+      return '<li><a href="#ex-' + esc(e.id) + '"><span class="id">' + letter + (i + 1) +
         '</span><span class="t">' + esc(e.title) + hl(e) + '</span><i></i><span class="m">' + note + "</span></a></li>";
     }).join("") + "</ol>";
   }
@@ -57,7 +61,7 @@
     var others = D.examples.filter(function (e) { return e.tier !== "anchor"; });
     return '<div class="home"><div class="cover"><h1>Real-world examples for Paper 1</h1>' +
       "<p>Part (b) answers need real cases. You can't learn eighty, so learn a few that each do several jobs.</p>" +
-      "<p>The two cases in bold are in this new look. The others open in Exhibit A.</p></div>" +
+      "<p>For each one, know the story and three figures. Then write.</p></div>" +
       '<div class="list"><section><h2>Learn these six well</h2><p>Each one works for three or more topics.</p>' + contents(anchors, "A") + "</section>" +
       "<section><h2>Learn these lightly</h2><p>Each one fills a gap, often a policy that failed.</p>" + contents(others, "S") + "</section></div></div>";
   }
@@ -76,9 +80,9 @@
     if (c.people) g = '<div class="people" aria-hidden="true">' + times(c.people[1], function (i) {
       return '<svg viewBox="0 0 20 40"' + (i < c.people[0] ? ' class="on"' : "") + '><circle cx="10" cy="7" r="6"/><path d="M2 40V22a8 7 0 0 1 16 0V40z"/></svg>';
     }) + "</div>";
-    return '<li class="fig' + (hide ? " hid" : "") + '"><div><p class="fig-label">' + esc(c.label) + "</p>" +
+    return '<li class="fig' + (hide ? " hid" : "") + (g ? "" : " plain") + '"><div><p class="fig-label">' + esc(c.label) + "</p>" +
       (c.num ? '<p class="fig-num">' + num(c.num) + esc(c.of) + "</p>" : "") + '<p class="so">' + esc(c.so) + "</p></div>" +
-      "<div>" + g + (c.key ? '<p class="key">' + esc(c.key) + "</p>" : "") + "</div></li>";
+      (g ? "<div>" + g + (c.key ? '<p class="key">' + esc(c.key) + "</p>" : "") + "</div>" : "") + "</li>";
   }
   function figures(e, hide) { return e.know.claims.map(function (c) { return figure(c, hide); }).join(""); }
   function story(k) {
@@ -129,20 +133,21 @@
   }
   function workHtml(e) {
     var k = e.know, u = e.use, main = u && question[u.question], t = topic[main ? main.topics[0] : k.best[0]];
+    var essay = !!main || /evaluate|discuss/i.test(e.check.q); /* some supporting cases have a short question instead */
     var saved = '<p class="small">Saved in this browser only.</p>';
     var steps = [["Remember the three figures", '<div id="recall" tabindex="-1">' + recallIntro(e) + "</div>"]];
     if (k.start != null) steps.push(["See why it happens", ExhibitDiagram(k.diagram, esc(k.caption)) + resources([e.resources[k.start]])]);
     if (u) steps.push(
-      ["Read one paragraph that uses the case", '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div>" + ExhibitDiagram(u.diagram, esc(u.caption))],
-      ["Find what is missing", write(e.id, "missing", u.missing.replace('"More data" below', '"More data"'), 4) + saved],
+      ["Read one paragraph, then find what is missing", '<div class="para">' + u.para.map(function (p) { return "<p><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></p>"; }).join("") + "</div>" + ExhibitDiagram(u.diagram, esc(u.caption)) +
+        write(e.id, "missing", u.missing.replace('"More data" below', '"More data"').replace('"Know this"', '"Three figures to know"'), 4) + saved],
       ["Write your own paragraph", '<p class="q">' + esc(question[u.own.question].text) + "</p>" + write(e.id, "own", u.own.prompt, 9) + saved +
         hint("Show a hint", "<p>" + esc(u.own.hint) + "</p>" + ExhibitDiagram(u.own.diagram, esc(u.own.caption)))]);
-    steps.push([u ? "Try one more question" : "Plan an answer", (u ? '<p class="q">' + esc(e.check.q) + "</p>" : "") +
-      write(e.id, "check", u ? "Answer in a few sentences." : "Note the points you would make, and the evidence for each one.", 6) + saved + hint("Show what you might include", "<p>" + esc(e.check.a) + "</p>")]);
+    steps.push([u ? "Try one more question" : essay ? "Plan an answer" : "Write an answer", (u ? '<p class="q">' + esc(e.check.q) + "</p>" : "") +
+      write(e.id, "check", !u && essay ? "Note the points you would make, and the evidence for each one." : "Answer in a few sentences, and use a figure from the case.", 6) + saved + hint("Show what you might include", "<p>" + esc(e.check.a) + "</p>")]);
     steps.push(["Say where you are with this case", '<div class="state" role="group" aria-label="Your progress">' + STATE.map(function (s, i) {
       return '<button type="button" data-action="state" data-id="' + esc(e.id) + '" data-v="' + i + '" aria-pressed="' + ((st.s[e.id] || 0) === i) + '">' + s + "</button>";
     }).join("") + "</div>"]);
-    return '<p class="unit">' + esc(D.units[t.unit].replace(/^.*?: /, "")) + '</p><p class="topic">' + esc(t.name) + '</p><p class="code">Paper 1, part (b)</p>' +
+    return '<p class="unit">' + esc(D.units[t.unit].replace(/^.*?: /, "")) + '</p><p class="topic">' + esc(t.name) + '</p><p class="code">' + (essay ? "Paper 1, part (b)" : "Short question") + "</p>" +
       '<h2 class="question">' + esc(main ? main.text : e.check.q) + "</h2>" +
       '<div class="rows" id="steps"><p class="steps"><button type="button" class="under" data-action="all">Open all</button></p>' + steps.map(function (s, i) {
         return '<details name="step"' + (i ? "" : " open") + '><summary><span class="n">' + (i + 1) + '</span><span class="s">' + s[0] + "</span></summary><div>" + s[1] + "</div></details>";
@@ -246,7 +251,6 @@
   /* ---------- routing and events ---------- */
   function route() {
     var h = location.hash.slice(1), e = h.indexOf("ex-") === 0 && cases[h.slice(3)];
-    if (e && READY.indexOf(e.id) < 0) { location.replace("/exhibita/#" + h); return; }
     rc = null;
     closeTip();
     view.classList.remove("testing");

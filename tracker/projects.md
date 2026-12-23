@@ -31,9 +31,9 @@ Order within a status is the order shown.
 - folder: exhibitb
 - url: /exhibitb
 - summary: Trial of the black, white and yellow Handout look on Exhibit A, to compare the two.
-- last: 2026-12-24 built: front page, India 1991 (two windows on laptops) and fishing quotas (one column). Noindex, not linked.
+- last: 2026-12-24 all 17 cases moved to the new look (six anchors in two windows on laptops, the rest in one column); nine supporting cases given a story, three figures and a diagram. Noindex, not linked.
 - functional: nothing
-- features: Sam to compare with Exhibit A and choose a look; then the other cases, or drop it
+- features: Sam to review the nine new case summaries and choose between A and B; comics for the nine
 
 ## Real Economics
 - status: needs-work
