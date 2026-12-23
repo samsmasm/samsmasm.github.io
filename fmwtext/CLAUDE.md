@@ -53,7 +53,7 @@ Pack codes: REV (Atlantic Revolutions), IND (Industrial Revolution), AFR and ASI
 
 **Two copies.** The work began in the shared files of Sam's "FMW Textbook" Claude project, folder `homework-packs/`, and was copied here on 2026-12-23. Other sessions may still change that copy, and Sam may edit either workbook. Before any edit, compare the two workbooks and start from the newer one. If both have changed, ask Sam.
 
-**Not here:** the 2025-26 daily planner, held back until Sam answers a question about it.
+**Not here:** the 2025-26 daily planner. Sam chose to leave it out (2026-12-23). Do not add it.
 
 ## How it is built
 `Homework packs master.xlsx` is the only place to edit content. Its tabs: Packs (one row per pack), Shared wording, Rules (time limits and reading speed), Book design (every size in the printed book), Note types, Units, Replaced readings, How to use. Sam may have edited it, so read it fresh, change cells in place and never regenerate it. The Word files and the website are replaced by each build, so edits made in them are lost.
