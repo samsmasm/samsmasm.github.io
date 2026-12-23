@@ -12,7 +12,7 @@ museum/museum.css, and raise the ?v= number on the stylesheet link in every page
 down each page (style and pattern in css/notes.css, shared with rivers/); give every new claim one.
 
 ## fronts/
-A trial of front and back person pages, started with Henry Walker (I256) and Dinah Clark (I15). The front tells the
+Front and back person pages: Henry Walker (I256), Dinah Clark (I15) and the four grandparents (I62, I63, I6, I5). The front tells the
 story and is what #/person/ID opens; the back, #/person/ID/back, is the ordinary person page. To add someone: write
 fronts/ID.html (copy an existing one) and add the ID to FRONTS near personView in js/app.js. After editing a story,
 raise FRONTS_V there so browsers fetch it. Plain HTML, not built from the JSON, so if a finding changes, edit the
