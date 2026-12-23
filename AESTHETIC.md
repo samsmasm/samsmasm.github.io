@@ -4,9 +4,9 @@ This document is the long-term reference for the visual language of unisam.nz an
 
 ---
 
-## Two looks (decided 2026-10-30)
+## Two looks (decided 2026-10-30), and a third for handouts
 
-The site has two looks. **Option B is the direction Sam wants the site to move to.** Use it for every new page, and when restyling an old page. Option A is the original pastel look, kept here because most existing pages still use it; do not start new pages in it.
+The site has two looks, plus **Option C: Handout** (December 2026), used by `/fmwtext` and described after Option B. **Option B is the direction Sam wants the site to move to.** Use it for every new page, and when restyling an old page. Option A is the original pastel look, kept here because most existing pages still use it; do not start new pages in it.
 
 **Names Sam uses:** Option B is **"sophisticated"** (also "paper and ink"). When Sam says "the sophisticated aesthetic", he means Option B. Option A is the pastel or watercolour look.
 
@@ -78,6 +78,187 @@ Solid `--masthead` background, `border-bottom: 4px solid var(--amber)`. Logo, th
 **Dark mode** is optional in Option B. If a page has it, follow the system setting (`prefers-color-scheme`) through the CSS variables, as asia does. Pages do not need it.
 
 **Still applies from Option A:** no pill tags or labels, no Tailwind starter-kit look, no emoji in navigation, the tone section, and the footer.
+
+### Option C: Handout (black, white and three working colours)
+
+The look of the FMW homework: the printed student book and the website at `/fmwtext`. Sam likes it and may reuse it for websites, worksheets and other resources (December 2026). "Handout" is only a working name. Option B is still the default for new pages; use this one when Sam asks for it, or for things students read and write on, especially if they will also be printed.
+
+**The idea:** a very good classroom handout. Minimalist and sophisticated, nothing decorative. One typeface, black on white, thick rules, open boxes. Structure comes from type size, weight and lines. Colour appears only when it has a job.
+
+#### Principles
+
+1. **Every colour has one job.** If you can't say what a colour tells the reader, take it out.
+2. **It has to work in black and white first.** Then add colour.
+3. **Lines and space, not boxes of tint.** Group things with a rule, a heading or a gap.
+4. **The big question is the biggest thing on the page.** Labels around it stay small and plain.
+5. **Make hard text easier with design, not by cutting it.** Short pieces, paragraph numbers, key words, places to stop.
+6. **Show the reader what is ours.** Help we added never looks like the source text.
+
+#### Colours
+
+```css
+:root {
+  --ink: #000;        /* all text, rules and boxes */
+  --paper: #fff;      /* page. Pure white, not cream */
+  --mark: #ffdc3c;    /* yellow: key words, hover, and one cover panel */
+  --help: #0b3fb8;    /* blue: help we added, always as text or lines */
+  --write: #a9e5b4;   /* green: stop and write. Always a flat band */
+  --quiet: #595959;   /* grey: small map credits only */
+}
+```
+
+| Colour | Its one job | Never |
+|---|---|---|
+| Yellow | "This word has a meaning you can open." Also marks what the pointer is on, and fills the cover panel | Yellow text, or yellow for warnings |
+| Blue | "This is our help, not the source": added headings, help tabs, timelines | General links or decoration |
+| Green | "Stop and write now" | "Correct" or "done" |
+
+Black on the yellow has a contrast of 15.6 to 1, black on the green 14.6 to 1, and the blue on white 8.7 to 1, so all are safe for text.
+
+#### Type
+
+One typeface for everything, in regular and bold, with italic only where the source uses it. No serif and sans pairing.
+
+- **Print:** Century Gothic.
+- **Web:** TeX Gyre Adventor, its free close relative (Century Gothic can't be put on a website). Files and licences are in `/fmwtext/fonts/`.
+- **Dyslexia-friendly choice:** OpenDyslexic, switched on by the reader, never by default.
+
+| Piece | Web | Print |
+|---|---|---|
+| Site or cover title | 30 to 46px, bold, line-height 1.12 | |
+| Unit line, in capitals | 14.5px, bold | 12pt, bold |
+| Topic | 21.5px, bold | 19pt, bold |
+| Homework code | 15.5px, regular | 12pt, regular |
+| Big question | 29px, bold, line-height 1.24 | 24pt, bold |
+| Section or reading title | 27px, bold, with a rule under it | 20pt, bold, with a rule under it |
+| Step heading | 18px, bold when open | 13pt, bold |
+| Body text | 16.5px, line-height 1.6 | 11.5pt, spacing 1.2 (never under 11pt) |
+| Captions | 13px | 9pt |
+| Times and small labels | 13.5px | 10pt |
+
+Text is always left-aligned. Capitals are for the unit line only. Reading lines stop at 43em wide.
+
+**The heading stack** is the signature of the look. Four plain lines with no boxes round them:
+
+> **FIRST WORLD WAR**
+> **Causes of the war**
+> Homework WW1-2
+>
+> **Was the First World War an accident, or was it built over decades?**
+
+#### Rules and boxes
+
+- 3px black: the line under the top bar, the edge of the cover panel, boxes to write in, pop-up panels. In print, 2.25pt.
+- 2px black: under a reading title. Dashed 2px divides the two halves of a writing box.
+- 1px black: between steps, between columns, above the source note.
+- A thick 5px bar under a word means "this one is on".
+- Corners are square. Boxes are open (black outline, white inside).
+
+#### Layout on screen
+
+- A slim 52px top bar with plain words in it. No logo, no icons.
+- **Front page:** a yellow cover panel about a quarter of the width, holding the title, beside a book-style contents list: code, title, dotted leader, minutes. Two columns with a thin line between them, one column under 1000px. No cards.
+- **Working page:** the source on the left and the questions on the right. Each side scrolls by itself, and the divider can be dragged (30% to 70%).
+- Steps are plain rows with a line between them. One opens at a time, with an underlined "Open all" above.
+- 32px side margins. Paragraph numbers hang in the left margin.
+- Under 760px, the two sides stack.
+
+#### Tab icon
+
+A blocky black F, drawn on a 16 by 16 grid so its edges stay sharp when tiny, on a full square of the yellow. No rounded corners, no outline, no picture. For another resource, keep the yellow square and change the letter.
+
+```html
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#ffdc3c" d="M0 0h16v16H0z"/><path d="M4 2h9v3H7v2h5v3H7v4H4z"/></svg>
+```
+
+#### On paper
+
+- A4, 1.6cm margins, black only. Photographs and maps may stay in colour.
+- Yellow, blue and green all disappear. Their jobs move to **bold** (key words, in a "Words to know" list), headings, and boxes with a thick outline (write here).
+- Reading in two columns with a thin line between them.
+- Every prompt that asks for writing gets lines: at least two for each sentence asked for, 0.85cm apart (0.8cm at the tightest).
+- Fill pages properly. No empty pages, and no page with only a few lines on it.
+- Footer: code and topic on the left, page number on the right. Source, licence and a 2.2cm QR code under the reading.
+- No "Name, Class, Due" line.
+
+#### Accessibility
+
+- Readers control text size (80% to 200%), line spacing, letter spacing and font, and the page remembers.
+- Colour never works alone: green bands say "Stop and write", key words are buttons, and the control that is on is bold with a bar.
+- Everything works from the keyboard, with a 3px black focus outline.
+- Animation is almost nothing, and off for people who ask for reduced motion.
+- An optional reading focus greys out all but the piece being read. It starts off.
+
+#### Code to copy
+
+```html
+<p class="unit">First World War</p>
+<p class="topic">Causes of the war</p>
+<p class="code">Homework WW1-2</p>
+<h2 class="question">Was the First World War an accident, or was it built over decades?</h2>
+
+<p>The area called the <button class="word">Balkans</button> was claimed by three empires.</p>
+<p class="pause"><b>Stop and write</b> Add any causes from this part to your table.</p>
+<div class="box"><b>Alliances</b><div><span>What happened</span><span>Why it mattered</span></div></div>
+```
+
+```css
+@font-face { font-family: Adventor; font-weight: 400; src: url(/fmwtext/fonts/texgyreadventor-regular.woff2); }
+@font-face { font-family: Adventor; font-weight: 700; src: url(/fmwtext/fonts/texgyreadventor-bold.woff2); }
+
+body { margin: 0; background: var(--paper); color: var(--ink);
+       font: 16.5px/1.6 Adventor, "Century Gothic", Verdana, sans-serif; }
+
+/* Heading stack */
+.unit, .topic, .code { margin: 0; }
+.unit { font-weight: 700; text-transform: uppercase; font-size: .88em; }
+.topic { font-weight: 700; font-size: 1.3em; line-height: 1.3; }
+.code { font-size: .94em; }
+.question { font-size: 1.75em; line-height: 1.24; margin: .65em 0 .5em; text-wrap: balance; }
+
+/* Key word: a highlighter stroke across the lower part of the word */
+.word { display: inline; font: inherit; color: inherit; border: 0; padding: 0; cursor: pointer;
+        background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); }
+.word:hover { background: var(--mark); }
+
+/* Stop and write */
+.pause { background: var(--write); padding: .8em 1em; margin: 1.6em 0 2.4em; }
+.pause b { display: block; }
+
+/* A box to write in */
+.box { border: 3px solid var(--ink); padding: .5em .8em; }
+.box > div { display: flex; min-height: 4.6em; }
+.box span { flex: 1; font-size: .86em; }
+.box span + span { border-left: 2px dashed var(--ink); padding-left: .8em; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+@media print {
+  .word, .pause { background: none; }
+  .word { font-weight: 700; }
+  .pause { border: 2.25pt solid #000; }
+}
+```
+
+#### What to avoid
+
+Sam's test: it must not look "like it's been made by Claude".
+
+- Rounded corners, pills, badges, shadows, gradients as decoration.
+- Tinted cards, card grids, coloured stripes down the left of a box.
+- Numbers in circles, icons beside headings, emoji.
+- Solid black blocks as buttons (Sam had the "Next" ones removed).
+- Cream paper with a serif heading and one warm accent. That is Option B's territory, so don't blend the two.
+- A second typeface, or a fourth colour.
+- Notes on the page about how it was made.
+
+#### Where the values live
+
+On screen: the `<style>` block at the top of `fmwtext/index.html`. That page is built elsewhere, so change this section when the design changes.
 
 ---
 

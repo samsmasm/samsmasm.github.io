@@ -430,12 +430,14 @@ Order within a status is the order shown.
 - features: Copyright audit; Branding and shared CSS; Navigation and catalogue
 
 ## FMW textbook replacement
-- status: idea
+- status: works
 - area: work
-- summary: Replace the out-of-print Grade 9 FMW textbook: lesson documents that point to open textbook sections and wrap Sam's own sources, notes and questions around them; website as a view of the documents.
-- last: 2026-12-08 planning; a sample lesson on the causes of WWI drafted as the first template.
-- functional: Everything: only a sample lesson so far.
-- features: Find the open history textbook a colleague mentioned; Lesson template from the WWI sample; One unit end to end
+- folder: fmwtext
+- url: /fmwtext
+- summary: Replace the out-of-print Grade 9 FMW textbook: 37 homework readings from two open textbooks for 2027-28, as a website with the reading beside the questions and as a printed student book.
+- last: 2026-12-23 reading website added at /fmwtext (noindex, not linked); its look written up as Option C in AESTHETIC.md.
+- functional: nothing
+- features: Fact-check the headings, dates and captions; Colleagues' comments on the printed book; Decide when students get the link
 
 ## Tracker and Obsidian coordination
 - status: idea
