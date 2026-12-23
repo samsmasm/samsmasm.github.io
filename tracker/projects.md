@@ -435,7 +435,7 @@ Order within a status is the order shown.
 - folder: fmwtext
 - url: /fmwtext
 - summary: Replace the out-of-print Grade 9 FMW textbook: 37 homework readings from two open textbooks for 2027-28, as a website with the reading beside the questions and as a printed student book.
-- last: 2026-12-23 reading website added at /fmwtext (noindex, not linked); its look written up as Option C in AESTHETIC.md.
+- last: 2026-12-23 reading website added at /fmwtext (noindex, not linked); its look written up as Option C in AESTHETIC.md; new tab icon (globe on two blocks).
 - functional: nothing
 - features: Fact-check the headings, dates and captions; Colleagues' comments on the printed book; Decide when students get the link
 

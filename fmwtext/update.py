@@ -4,9 +4,10 @@
     python3 fmwtext/update.py PATH_TO_STUDENT_SITE
 
 PATH_TO_STUDENT_SITE is the folder the build script writes: index.html, img/ and the tab icons.
-The only change made to the page is in its <head>: search engines are asked not to list it.
+The only changes made to the page are in its <head>: search engines are asked not to list it, and
+each tab icon's address gets a version, so browsers fetch a new icon when it changes.
 """
-import re, shutil, sys
+import hashlib, re, shutil, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +30,8 @@ icons = set(re.findall(r'<link rel="[a-z -]*icon"[^>]*href="([^"/:]+)"', page))
 lost = sorted(x for x in icons if not (src / x).is_file())
 if lost or not icons:
     sys.exit(f"Tab icons missing from the build: {lost or 'all'}")
+for x in icons:  # a new icon gets a new address, so browsers do not keep showing the old one
+    page = page.replace(f'href="{x}"', f'href="{x}?v={hashlib.sha256((src / x).read_bytes()).hexdigest()[:8]}"')
 packs, credits = page.count("<article "), page.count("<b>License:</b>")
 if not packs or credits != packs:
     sys.exit(f"{packs} readings but {credits} license notes. Every reading needs its credit.")

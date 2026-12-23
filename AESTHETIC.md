@@ -165,14 +165,14 @@ Text is always left-aligned. Capitals are for the unit line only. Reading lines 
 
 #### Tab icon
 
-A blocky black F, drawn on a 16 by 16 grid so its edges stay sharp when tiny, on a full square of the yellow. No rounded corners, no outline, no picture. For another resource, keep the yellow square and change the letter.
+The world on its foundations: a solid black globe sitting on two black blocks, the lower one wider, on a full square of the yellow. It is the course title as a picture. Keep it to three or four solid shapes, because it is shown at 16 pixels. No outline, no detail, no rounded corners on the square. For another resource, keep the yellow square and the solid black, and draw that resource's own idea. Sam did not want a letter.
 
 ```html
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 ```
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#ffdc3c" d="M0 0h16v16H0z"/><path d="M4 2h9v3H7v2h5v3H7v4H4z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#ffdc3c" d="M0 0h32v32H0z"/><circle cx="16" cy="10" r="8"/><path d="M8 20h16v4H8zM2 26h28v4H2z"/></svg>
 ```
 
 #### On paper
