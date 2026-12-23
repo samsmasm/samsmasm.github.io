@@ -12,6 +12,8 @@ Status (2026-12-21): launched with Sam's approval. Indexed, and linked from the 
 - `js/embed.js`: turns resource links into click to load players or link cards
 - `FACTCHECK.md`: log of every sourced claim, for Sam to check with other LLMs in one run at the end
 
+`/exhibitb` (a trial of the Handout look) also loads `data.js`, `embed.js`, `diagrams.js` and `images/`, so check it after changing their structure.
+
 ## Adding resources
 
 Put `{ type, title, url, note }` in an example's `resources` array. type is video, article, data, audio or slides.

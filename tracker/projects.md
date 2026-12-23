@@ -25,6 +25,16 @@ Order within a status is the order shown.
 - functional: nothing
 - features: Review the 8 redesigned cases; comics and new pages for the other 9; then the start page and progress; Full test of every page and player (Sam, or later); Recheck Bangladesh wage (final order), Turkey (after 21 Jan 2027), the Google appeal (after 28 Jan 2027) and NZ supermarkets (once a government forms)
 
+## Exhibit B
+- status: check
+- area: work
+- folder: exhibitb
+- url: /exhibitb
+- summary: Trial of the black, white and yellow Handout look on Exhibit A, to compare the two.
+- last: 2026-12-24 built: front page, India 1991 (two windows on laptops) and fishing quotas (one column). Noindex, not linked.
+- functional: nothing
+- features: Sam to compare with Exhibit A and choose a look; then the other cases, or drop it
+
 ## Real Economics
 - status: needs-work
 - area: work
