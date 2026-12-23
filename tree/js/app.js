@@ -51,7 +51,7 @@ function home() {
 /* ---------- front and back ----------
    A person listed here opens on a front page that tells their story, kept as plain HTML in fronts/ID.html.
    The back, at #/person/ID/back, is the ordinary person page. Everyone else has only the ordinary page. */
-const FRONTS = ['I256', 'I15', 'I62', 'I63', 'I6', 'I5'], FRONTS_V = '20261223c';
+const FRONTS = ['I256', 'I15', 'I62', 'I63', 'I6', 'I5'], FRONTS_V = '20261223d';
 const hasFront = key => FRONTS.includes(key);
 const sideTabs = (key, on) => `<nav class="sides-tabs" aria-label="Two sides of this page">${[['', 'Front', 'the story'], ['/back', 'Back', 'the full record']].map(([u, t, s]) =>
   (on === t ? `<b aria-current="page">${t}<small>${s}</small></b>` : `<a href="#/person/${esc(key)}${u}">${t}<small>${s}</small></a>`)).join('')}</nav>`;
