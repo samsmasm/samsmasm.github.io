@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Foundations of the Modern World</title>
+<meta name="claude:search" content="Reading homework website for a grade 9 modern world history class. The front page is a timeline and a list of readings by unit. Each reading opens with textbook text on the left and questions on the right, with text size, dyslexia-friendly font and spacing controls. Students write in notebooks.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(data:font/woff2;base64,[[A400]])}
+@font-face{font-family:Atkinson;font-weight:700;src:url(data:font/woff2;base64,[[A700]])}
+@font-face{font-family:OpenDyslexic;font-weight:400;src:url(data:font/woff2;base64,[[D400]])}
+@font-face{font-family:OpenDyslexic;font-weight:700;src:url(data:font/woff2;base64,[[D700]])}
+/* Colors follow the class slides: purple = information, blue = task, dark red = big question, green = homework */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181a);--ink:light-dark(#1a1d1c,#eceeed);--soft:light-dark(#54605a,#aab5af);--line:light-dark(#c2cdc7,#46514b);
+--home:#1e5b3a;--green:light-dark(#1e5b3a,#93d3ae);--read:light-dark(#5b3a8c,#c5aef0);--readbg:light-dark(#eee8f7,#2a2140);--do:light-dark(#1b4f9c,#9cc3fa);--dobg:light-dark(#e4edfa,#1b2a42);
+--big:light-dark(#8b1a1a,#5e1717);--care:light-dark(#fbeded,#3a1d1d);
+--size:1;--lines:1.6;--letters:0em;--split:55%;--face:Atkinson,Verdana,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.dys{--face:OpenDyslexic,Verdana,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 var(--face)}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}a{color:inherit}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Top bar */
+#top{flex:none;display:flex;align-items:center;gap:8px 16px;padding:6px 16px;background:var(--home);color:#fff;min-height:56px;position:relative;z-index:5}
+#top>a{font-weight:700;text-decoration:none;padding:10px 0;flex:none}#top>a:hover{text-decoration:underline}
+#name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{min-height:44px;border:1px solid #ffffff8c;background:none;color:#fff;padding:0 14px;border-radius:6px}
+#top button:hover{background:#ffffff26}#top button[aria-pressed=true],#top button[aria-expanded=true]{background:#fff;color:var(--home);font-weight:700}
+.seg{display:flex;flex:none}#top .seg button{border-radius:0;margin-left:-1px}#top .seg button:first-child{border-radius:6px 0 0 6px}#top .seg button:last-child{border-radius:0 6px 6px 0}
+#set{position:absolute;right:16px;top:calc(100% + 6px);width:min(380px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:2px solid var(--home);border-radius:8px;padding:16px;display:grid;gap:14px;box-shadow:0 8px 24px #0004;font:16px/1.4 Atkinson,Verdana,sans-serif}
+#set>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#set button{color:var(--ink);border-color:var(--line)}#set button:hover{background:var(--dobg)}#set button[aria-pressed=true]{background:var(--home);color:#fff}
+.step{display:flex;align-items:center;gap:6px}.step output{width:5.4em;text-align:center}#set .step button{width:44px;padding:0;font-size:22px}#set button:disabled{opacity:.4;cursor:default}
+#set .fonts{flex-direction:column;align-items:stretch;gap:6px}#set .fonts .seg button{flex:1;padding:6px}#dys{font-family:OpenDyslexic}
+
+/* Reading page */
+article{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--split)) 12px minmax(0,1fr)}
+.pane{overflow-y:auto;overflow-x:hidden;font-size:calc(17px*var(--size));line-height:var(--lines);letter-spacing:var(--letters);word-spacing:calc(var(--letters)*2)}
+.pane:focus-visible{outline-offset:-3px}
+.in{max-width:44em;margin-inline:auto;padding:28px clamp(16px,3vw,44px) 80px;overflow-wrap:break-word}
+.bar{cursor:col-resize;background:var(--line);touch-action:none;position:relative}.bar:hover,.bar.drag{background:var(--home)}
+.bar::after{content:"";position:absolute;inset:calc(50% - 20px) 4px;height:40px;border-inline:1px solid var(--ink)}.bar:hover::after{border-color:#fff}
+[data-view=text] article,[data-view=ask] article{grid-template-columns:minmax(0,1fr)}
+[data-view=text] :is(.bar,.ask),[data-view=ask] :is(.bar,.text){display:none}
+.text h2{font-size:1.75em;line-height:1.2;color:var(--read)}.from{color:var(--soft);font-size:.88em;margin:.3em 0 1.6em}
+.text h3{font-size:1.25em;line-height:1.3;color:var(--read);margin:1.7em 0 .6em 2.1em}
+.para{position:relative;padding-left:2.6em;margin-bottom:calc(var(--lines)*.7em)}
+.n{position:absolute;left:0;width:1.7em;text-align:right;color:var(--read);font-weight:700;letter-spacing:0}
+.word{display:inline;padding:0;border:0;background:var(--readbg);border-bottom:2px dotted var(--read);letter-spacing:inherit;word-spacing:inherit;line-height:inherit}
+.word:hover,.word[aria-expanded=true]{background:var(--read);color:var(--bg)}
+#tip{position:fixed;z-index:9;max-width:320px;background:var(--read);color:var(--bg);padding:10px 14px;border-radius:6px;font-size:calc(16px*var(--size));line-height:1.45}
+.care{background:var(--care);padding:.8em 1em;margin-bottom:1.6em}
+.gap,.cap{color:var(--soft);font-size:.9em;margin:0 0 1.2em 2.9em}.gap{border-block:1px solid var(--line);padding:.4em 0}
+.scroll{overflow-x:auto;margin-bottom:1em}.data{border-collapse:collapse;font-size:.88em}.data :is(td,th){border:1px solid var(--line);padding:.4em .6em;text-align:left}
+.text footer{margin-top:2.6em;padding-top:1em;border-top:1px solid var(--line);font-size:.82em;color:var(--soft)}.text footer p{margin-bottom:.6em}
+.ask .in{padding-top:0}.big{background:var(--big);color:#fff;font-size:1.45em;line-height:1.3;margin-inline:-50vw;padding:.95em 50vw}
+.lead{margin:1em 0 1.4em;font-weight:700;color:var(--green)}
+.vocab{background:var(--readbg);padding:.9em 1em}.ask .vocab h3{color:var(--read)}dl div{margin-top:.4em}dt{display:inline;font-weight:700}dt::after{content:": "}dd{display:inline}
+.ask section{margin-bottom:1.9em}.ask h3{font-size:1.2em;line-height:1.35;margin-bottom:.45em;color:var(--do)}.ask .read h3{color:var(--read)}
+.ask h3 span{display:inline-grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;margin-right:.45em;background:var(--do);color:var(--bg);font-size:.88em;letter-spacing:0}.ask .read h3 span{background:var(--read)}
+.ask h3 small{font-weight:400;font-size:.75em;color:var(--soft);white-space:nowrap}.ask section>:is(p,ul){margin-bottom:.6em}.ask ul{padding-left:1.3em}
+.copy{font-weight:700}.model{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:.8em;font-size:.88em;line-height:1.4}
+.model :is(td,th){border:1px solid var(--do);padding:.55em .65em;text-align:left;vertical-align:top;font-weight:400}.model thead th{background:var(--dobg);font-weight:700}.model tbody tr{height:4.4em}
+.cornell th:first-child,.cornell td:first-child{width:34%}.model small{display:block;color:var(--soft)}
+.bring{font-weight:700;color:var(--green)}
+
+/* Front page */
+#home{flex:1;min-height:0;overflow-y:auto;font-size:calc(16px*var(--size));letter-spacing:var(--letters);word-spacing:calc(var(--letters)*2);line-height:calc(var(--lines) - .1)}
+.hero{background:var(--home);color:#fff;padding:20px max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px 48px;align-items:center}
+h1{font-size:clamp(30px,3.6vw,50px);line-height:1.08;text-wrap:balance}.hero p{margin-top:.8em}.hero .note{font-weight:700;color:#ffe08a}
+.time{position:relative;font-size:16px;letter-spacing:0;word-spacing:0;line-height:1.3;padding-bottom:26px}
+.time a{display:block;position:relative;height:32px;text-decoration:none;border-top:1px solid #ffffff2e}.time i{position:absolute;top:4px;bottom:4px;min-width:7px;background:#ffe08a}
+.time a span{position:absolute;top:5px;padding:0 10px;white-space:nowrap}.time a:hover{background:#ffffff1f}.time a:hover span{text-decoration:underline}
+.ticks span{position:absolute;bottom:0;font-size:14px;transform:translateX(-50%)}.ticks span:first-child{transform:none}
+.list{padding:8px max(4vw,16px) 64px}
+.list section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line)}
+.list h2{font-size:1.4em;line-height:1.2;color:var(--green)}.list h2 small{display:block;font-size:.68em;font-weight:400;color:var(--soft);margin-top:.35em}
+.list ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:8px 16px}
+.list li>a,.soon{display:flex;flex-direction:column;gap:.2em;padding:12px 14px;border-radius:6px}
+.list li>a{background:var(--home);color:#fff;text-decoration:none;height:100%}.list li>a:hover b{text-decoration:underline}.list li>a:hover{background:#17482d}
+.list b{line-height:1.3;font-size:1.06em}.list li span{line-height:1.4;font-size:.94em}.list li small{font-size:.86em}.soon{color:var(--soft)}
+@media(max-width:1000px){#name{display:none}#top{justify-content:space-between}}
+@media(max-width:760px){.hero,.list section{grid-template-columns:minmax(0,1fr)}#top{flex-wrap:wrap}#top button{padding:0 10px}
+article{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 8px minmax(0,1fr)}.bar{pointer-events:none}.bar::after{display:none}[data-view=text] article,[data-view=ask] article{grid-template-rows:minmax(0,1fr)}}
+</style></head><body data-view="both">
+<header id="top"><a href="#home" id="back">All readings</a><span id="name"></span>
+<div class="seg" id="views" role="group" aria-label="What to show"><button id="v-text" data-v="text" aria-pressed="false">Text</button><button id="v-both" data-v="both" aria-pressed="true">Both</button><button id="v-ask" data-v="ask" aria-pressed="false">Questions</button></div>
+<button id="open-set" aria-expanded="false" aria-controls="set">Text settings</button>
+<div id="set" role="group" aria-label="Text settings" hidden>
+<div><span>Text size</span><div class="step" data-k="size"><button id="size-less" aria-label="Smaller text">−</button><output></output><button id="size-more" aria-label="Larger text">+</button></div></div>
+<div><span>Line spacing</span><div class="step" data-k="lines"><button id="lines-less" aria-label="Less line spacing">−</button><output></output><button id="lines-more" aria-label="More line spacing">+</button></div></div>
+<div><span>Letter spacing</span><div class="step" data-k="letters"><button id="letters-less" aria-label="Less letter spacing">−</button><output></output><button id="letters-more" aria-label="More letter spacing">+</button></div></div>
+<div class="fonts"><span>Font</span><div class="seg"><button id="std" aria-pressed="true">Standard</button><button id="dys" aria-pressed="false">Dyslexia-friendly</button></div></div>
+<button id="reset">Reset</button></div></header>
+<main id="home"><div class="hero"><div><h1>Foundations of the Modern World</h1><p>Find the class you are getting ready for and open its reading.</p>[[NOTE]]</div>
+<nav class="time" aria-label="Units">[[BARS]]<div class="ticks" aria-hidden="true">[[TICKS]]</div></nav></div>
+<div class="list">[[LISTS]]</div></main>
+[[PACKS]]
+<div id="tip" role="status" hidden></div>
+<script>{
+const $=id=>document.getElementById(id),root=document.documentElement,packs=[...document.querySelectorAll('article')];
+// Reading preferences only: nothing about a student's work is stored
+const KEY='fmw-text-settings',START={size:1,lines:1.6,letters:0,dys:false,split:55};
+const STEPS={size:[.8,.9,1,1.1,1.25,1.4,1.6,1.8,2],lines:[1.4,1.6,1.8,2,2.3,2.6],letters:[0,.03,.06,.09,.12,.16]};
+const LABEL={size:v=>Math.round(v*100)+'%',lines:v=>v.toFixed(1),letters:v=>['Normal','+1','+2','+3','+4','+5'][STEPS.letters.indexOf(v)]};
+let set={...START};
+try{const old=JSON.parse(localStorage.getItem(KEY))||{};for(const k in STEPS)if(STEPS[k].includes(old[k]))set[k]=old[k];
+set.dys=old.dys===true;if(old.split>=30&&old.split<=70)set.split=old.split}catch{}
+const apply=()=>{
+root.style.setProperty('--size',set.size);root.style.setProperty('--lines',set.lines);root.style.setProperty('--letters',set.letters+'em');root.style.setProperty('--split',set.split+'%');
+root.classList.toggle('dys',set.dys);$('dys').ariaPressed=set.dys;$('std').ariaPressed=!set.dys;
+for(const box of document.querySelectorAll('.step')){const k=box.dataset.k,i=STEPS[k].indexOf(set[k]),[less,more]=box.querySelectorAll('button');
+box.querySelector('output').textContent=LABEL[k](set[k]);less.disabled=i===0;more.disabled=i===STEPS[k].length-1}
+for(const bar of document.querySelectorAll('.bar'))bar.ariaValueNow=Math.round(set.split);
+hideTip();try{localStorage.setItem(KEY,JSON.stringify(set))}catch{}};
+
+// Key words
+const tip=$('tip');let word=null;
+const hideTip=()=>{tip.hidden=true;if(word)word.ariaExpanded='false';word=null};
+for(const w of document.querySelectorAll('.word')){w.ariaExpanded='false';w.addEventListener('click',()=>{const same=w===word;hideTip();if(same)return;
+word=w;w.ariaExpanded='true';tip.textContent=w.dataset.m;tip.hidden=false;const a=w.getBoundingClientRect(),t=tip.getBoundingClientRect();
+tip.style.left=Math.max(8,Math.min(a.left,innerWidth-t.width-8))+'px';tip.style.top=(a.bottom+t.height+12<innerHeight?a.bottom+6:a.top-t.height-6)+'px'})}
+for(const p of document.querySelectorAll('.pane'))p.addEventListener('scroll',hideTip,{passive:true});
+addEventListener('resize',hideTip);
+
+// Text settings
+const panel=open=>{$('set').hidden=!open;$('open-set').ariaExpanded=open};
+$('open-set').addEventListener('click',()=>panel($('set').hidden));
+for(const box of document.querySelectorAll('.step'))box.querySelectorAll('button').forEach((x,n)=>x.addEventListener('click',()=>{const k=box.dataset.k;set[k]=STEPS[k][STEPS[k].indexOf(set[k])+(n?1:-1)];apply()}));
+$('std').addEventListener('click',()=>{set.dys=false;apply()});$('dys').addEventListener('click',()=>{set.dys=true;apply()});
+$('reset').addEventListener('click',()=>{set={...START};apply()});
+addEventListener('click',ev=>{if(!ev.target.closest('#set,#open-set'))panel(false);if(!ev.target.closest('.word,#tip'))hideTip()});
+addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('set').hidden){panel(false);$('open-set').focus()}hideTip()});
+
+// Text, both or questions
+const view=v=>{document.body.dataset.view=v;for(const x of $('views').children)x.ariaPressed=x.dataset.v===v;hideTip()};
+for(const x of $('views').children)x.addEventListener('click',()=>view(x.dataset.v));
+
+// Divider
+for(const bar of document.querySelectorAll('.bar')){
+const move=n=>{set.split=Math.min(70,Math.max(30,n));apply()};
+bar.addEventListener('pointerdown',ev=>{bar.setPointerCapture(ev.pointerId);bar.classList.add('drag');ev.preventDefault()});
+bar.addEventListener('pointermove',ev=>{if(bar.hasPointerCapture(ev.pointerId))move(ev.clientX/innerWidth*100)});
+for(const t of ['pointerup','pointercancel'])bar.addEventListener(t,()=>bar.classList.remove('drag'));
+bar.addEventListener('keydown',ev=>{const d={ArrowLeft:-3,ArrowRight:3}[ev.key];if(d){move(set.split+d);ev.preventDefault()}})}
+
+// Pages: #ww1-2 opens a reading, #unit-... jumps on the front page
+const show=()=>{const id=location.hash.slice(1),hit=packs.find(a=>a.id===id);
+$('home').hidden=!!hit;for(const a of packs)a.hidden=a!==hit;$('views').hidden=$('back').hidden=!hit;$('name').textContent=hit?hit.dataset.title:'';
+panel(false);hideTip();if(hit)view('both');else{const unit=id.startsWith('unit-')&&$(id);if(unit)unit.scrollIntoView();else if(id==='home')$('home').scrollTop=0}};
+addEventListener('hashchange',show);apply();show();
+}</script></body></html>
