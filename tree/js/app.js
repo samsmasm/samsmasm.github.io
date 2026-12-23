@@ -48,6 +48,34 @@ function home() {
       <p style="margin-top:8px"><a href="#/surnames">All surnames →</a></p></div></div></div>`;
 }
 
+/* ---------- front and back ----------
+   A person listed here opens on a front page that tells their story, kept as plain HTML in fronts/ID.html.
+   The back, at #/person/ID/back, is the ordinary person page. Everyone else has only the ordinary page. */
+const FRONTS = ['I256', 'I15'], FRONTS_V = '20261223a';
+const hasFront = key => FRONTS.includes(key);
+const sideTabs = (key, on) => `<nav class="sides-tabs" aria-label="Two sides of this page">${[['', 'Front', 'the story'], ['/back', 'Back', 'the full record']].map(([u, t, s]) =>
+  (on === t ? `<b aria-current="page">${t}<small>${s}</small></b>` : `<a href="#/person/${esc(key)}${u}">${t}<small>${s}</small></a>`)).join('')}</nav>`;
+function frontView(key) {
+  return `${sideTabs(key, 'Front')}<article class="front">
+    <div class="fr-ai"><b>AI generated</b> The wording is by AI and hasn't been checked by a person. The numbers lead to the sources. <a href="#/ai">What is AI and what isn't →</a></div>
+    <div data-front="${esc(key)}"><p class="empty" style="padding:20px 30px">Loading…</p></div>
+    <p class="fr-turn"><a href="#/person/${esc(key)}/back">Turn over: every date, document and finding →</a></p></article>`;
+}
+async function mountFront() {
+  const box = document.querySelector('[data-front]'); if (!box) return;
+  try { const r = await fetch(`fronts/${box.dataset.front}.html?v=${FRONTS_V}`); if (!r.ok) throw r.status; box.innerHTML = await r.text(); }
+  catch (_) { box.innerHTML = '<p class="empty" style="padding:20px 30px">Could not load the story. The back of the page has the full record.</p>'; }
+}
+// Footnote links point at places on this page, so keep them away from the router, which owns the address after the #.
+document.addEventListener('click', e => {
+  const l = e.target.closest && e.target.closest('.front a[href^="#n"], .front a[href^="#r"]'); if (!l) return;
+  const t = document.getElementById(l.getAttribute('href').slice(1)); if (!t) return;
+  e.preventDefault(); document.querySelectorAll('.front .lit').forEach(x => x.classList.remove('lit')); t.classList.add('lit');
+  t.scrollIntoView({ block: 'center' }); if (!t.matches('a')) t.tabIndex = -1; t.focus({ preventScroll: true });
+});
+const backNav = p => `<p class="backnav"><span class="k">On this side</span> &nbsp; ${[['parents', 'Family'], S.attachments(p.id).length && ['papers', 'Pictures and documents'], S.ai(p.id) && ['ai-research', 'AI research']].filter(Boolean)
+  .map(([id, t]) => `<a href="#" data-goto="${id}">${t} ↓</a>`).join('')}</p>`;
+
 function personView(key) {
   const p = S.person(S.keyId(key)); if (!p) return notFound();
   if (p.private) return `<div class="card slate"><div class="head"><span class="k">${esc(ref(p))}</span><span class="k">Private</span></div><div class="body"><h1 class="person-name">Private</h1><p class="empty">Details of this person are kept private.</p></div></div><div class="section"><h2>Parents</h2><div class="cols">${mini(S.parents(p).father, 'Father')}${mini(S.parents(p).mother, 'Mother')}</div></div>`;
@@ -62,13 +90,13 @@ function personView(key) {
     [sp ? `<a href="${pHref(sp)}">${esc(S.name(sp))}</a>` : '', esc(e.place)].filter(Boolean).join(', ')}</td></tr>`).join('') : '';
   const rest = p.events.filter(e => !['BIRT', 'DEAT', 'BURI'].includes(e.type));
   const famEvents = un.map(u => u.fam.events.map(e => ({ ...e, _with: u.spouse }))).flat();
-  return `<div class="card ${p.sex === 'F' ? 'rust' : p.sex === 'M' ? 'olive' : 'slate'}">
+  return `${hasFront(key) ? sideTabs(key, 'Back') : ''}<div class="card ${p.sex === 'F' ? 'rust' : p.sex === 'M' ? 'olive' : 'slate'}">
     <div class="head"><span class="k">${esc(ref(p))}</span><span class="k">${p.sex === 'F' ? 'Female' : p.sex === 'M' ? 'Male' : 'Sex not recorded'}</span></div>
     <div class="body"><h1 class="person-name">${esc(S.name(p))}</h1><div class="dates">${esc(S.span(p))}</div>
       <table class="ledger" style="margin-top:10px">${fact('Born', b)}${married}${fact('Died', d)}${fact('Buried', bu)}</table>
-      ${S.ai(p.id) ? '<p class="aijump"><a href="#" data-goto="ai-research">AI research on this person ↓</a></p>' : ''}
+      ${hasFront(key) ? backNav(p) : S.ai(p.id) ? '<p class="aijump"><a href="#" data-goto="ai-research">AI research on this person ↓</a></p>' : ''}
       ${S.aiTopics(p.id).map(t => `<p class="aijump"><a href="#/ai/${esc(t.slug)}">AI research: ${esc(t.title)} →</a></p>`).join('')}</div></div>
-    <div class="section"><h2>Parents</h2><div class="cols">${mini(par.father, 'Father')}${mini(par.mother, 'Mother')}</div>
+    <div class="section" id="parents"><h2>Parents</h2><div class="cols">${mini(par.father, 'Father')}${mini(par.mother, 'Mother')}</div>
       <p style="margin-top:10px"><a href="#/chart/${esc(key)}">Family chart →</a></p></div>
     ${sibs.length ? `<div class="section"><h2>Siblings</h2><div class="cols">${sibs.map(s => mini(s)).join('')}</div></div>` : ''}
     ${un.length ? `<div class="section"><h2>${un.length > 1 ? 'Partners and children' : 'Partner and children'}</h2>${un.map(u => `
@@ -122,7 +150,7 @@ function aiPage() {
   return `<div class="section" style="margin-top:0"><h2>What is AI and what isn't</h2>
       <table class="ledger">
       <tr><td class="k">Family's own</td><td>Names, dates, events, relationships and notes in the tree. The photographs, scans and documents.</td></tr>
-      <tr><td class="k">AI</td><td>Anything in a dashed box headed "AI generated". Transcripts marked "AI transcript". The red notes marked "AI note", and the matching of pictures and documents to people.</td></tr>
+      <tr><td class="k">AI</td><td>Anything in a dashed box headed "AI generated". The stories on the front of a person's page. Transcripts marked "AI transcript". The red notes marked "AI note", and the matching of pictures and documents to people.</td></tr>
       <tr><td class="k">Machine</td><td>Transcripts marked "Machine transcript" were made by text-recognition software. Handwriting often comes out garbled, so trust the picture.</td></tr>
       <tr><td class="k">Mixed</td><td>Place names were tidied and put on the map with AI help, from the places in the family's records.</td></tr></table></div>
     <div class="section"><h2>How sure is it?</h2><table class="ledger">${Object.entries(m.confidence).map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
@@ -139,7 +167,7 @@ function attView(p) {
   const cap = a => `${ROLE[a.role] || ''}${a.conf === 'low' ? ' (uncertain)' : ''}`.trim();
   const flag = a => a.note ? `<div class="attnote">AI note: ${esc(a.note)}</div>` : '';
   const by = a => ({ ai: 'AI transcript', ocr: 'Machine transcript' })[S.transcriptBy(a.file)] || '';
-  return `<div class="section"><h2>Pictures and documents</h2>
+  return `<div class="section" id="papers"><h2>Pictures and documents</h2>
     ${pics.length ? `<div class="gallery">${pics.map(a => `<figure><a href="${S.mediaUrl(a)}" target="_blank"><img loading="lazy" src="${S.mediaUrl(a)}" alt="${esc(a.title)}"></a><figcaption>${esc(a.title)}${cap(a) ? ` <span class="k">${esc(cap(a))}</span>` : ''}${flag(a)}</figcaption></figure>`).join('')}</div>` : ''}
     ${docs.map(a => `<details class="att" data-src="${S.mediaUrl(a)}"><summary>${esc(a.title)}${cap(a) ? ` <span class="k">${esc(cap(a))}</span>` : ''}${by(a) ? ` <span class="by">${by(a)}</span>` : ''}</summary><div class="inner">${flag(a)}<span class="empty">Loading…</span></div></details>`).join('')}</div>`;
 }
@@ -209,7 +237,7 @@ function route() {
   const h = decodeURIComponent((location.hash || '#/').slice(2)), [a, b, c] = h.split('/');
   let html;
   if (!a) html = home();
-  else if (a === 'person') html = personView(b);
+  else if (a === 'person') html = hasFront(b) && c !== 'back' ? frontView(b) : personView(b);
   else if (a === 'chart') html = TreeChart.view(b || 'I1');
   else if (a === 'surnames') html = surnamesView();
   else if (a === 'surname') html = surnameView(b);
@@ -226,6 +254,7 @@ function route() {
   document.body.classList.toggle('wide', a === 'map');
   if (a === 'map') TreeMap.mount(h.slice(4) || null);
   if (a === 'chart') TreeChart.mount();
+  mountFront();
   document.querySelectorAll('nav.legend a').forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#/' + (a || '')));
   const pn = a === 'person' && S.person(S.keyId(b));
   document.title = pn ? S.name(pn) + ' · Family tree' : 'Family tree';
