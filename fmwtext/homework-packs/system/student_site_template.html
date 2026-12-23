@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Foundations of the Modern World</title>
+<meta name="claude:search" content="Reading homework website for a grade 9 modern world history class. The front page is a contents list of readings by unit, beside a yellow cover panel. Each reading opens with textbook text on the left and questions on the right, with text size, dyslexia-friendly font and spacing controls. Students write in notebooks.">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,[[ICON]]"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Adventor;font-weight:400;src:url(data:font/woff2;base64,[[A400]])}
+@font-face{font-family:Adventor;font-weight:700;src:url(data:font/woff2;base64,[[A700]])}
+@font-face{font-family:Adventor;font-weight:400;font-style:italic;src:url(data:font/woff2;base64,[[AITAL]])}
+@font-face{font-family:OpenDyslexic;font-weight:400;src:url(data:font/woff2;base64,[[D400]])}
+@font-face{font-family:OpenDyslexic;font-weight:700;src:url(data:font/woff2;base64,[[D700]])}
+/* The look of the printed homework book: one typeface, black on white, thick rules, open boxes. Color has jobs: yellow = key word, blue = our help, green = write.
+   Adventor stands in for the book's Century Gothic, which cannot be put on a website. */
+:root{color-scheme:light;--ink:#000;--paper:#fff;--mark:#ffdc3c;--help:#0b3fb8;--write:#a9e5b4;--quiet:#595959;
+--size:1;--lines:1.6;--letters:0em;--split:55%;--face:Adventor,"Century Gothic",Verdana,sans-serif}
+:root.dys{--face:OpenDyslexic,Verdana,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.5 var(--face)}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}h1,h2,h3{font-weight:700}a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}::selection{background:var(--mark);color:#000}
+
+/* Top line */
+#top{flex:none;display:flex;align-items:center;gap:0 32px;padding:0 32px;height:52px;position:relative;z-index:5;border-bottom:3px solid var(--ink);font-size:15px}
+#top a{text-decoration:none}#top>:is(a,button),.seg button{height:49px;display:flex;align-items:center;box-shadow:inset 0 0 0 var(--ink)}
+#top :is(a,button):hover{text-decoration:underline;text-decoration-thickness:2px}
+#back{margin-right:auto}.seg{display:flex;gap:24px}.seg button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -5px 0 var(--ink)}
+#set{position:absolute;right:32px;top:calc(100% + 15px);width:min(370px,calc(100vw - 32px));background:var(--paper);border:3px solid var(--ink);padding:10px 20px 6px;font:15px/1.4 Adventor,Verdana,sans-serif}
+#set>div{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+.step{display:flex;align-items:center}.step output{width:4.6em;text-align:center;font-weight:700}.step button{width:44px;height:44px;font-size:24px}
+#top .step button:hover{background:var(--mark);text-decoration:none}#top .step button:disabled{opacity:.3;background:none;cursor:default}
+#set .fonts{border-top:1px solid var(--ink);margin-top:6px}#set .seg button{height:52px}#dys{font-family:OpenDyslexic;font-size:14px}#reset{height:44px;text-decoration:underline}
+
+/* Reading page */
+article{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--split)) 17px minmax(0,1fr)}
+.pane{overflow-y:auto;overflow-x:hidden;font-size:calc(16.5px*var(--size));line-height:var(--lines);letter-spacing:var(--letters);word-spacing:calc(var(--letters)*2);scrollbar-width:thin;scrollbar-color:#8a8a8a transparent}
+.pane:focus-visible{outline:0}.pane:focus-visible .in{outline:2px solid var(--ink);outline-offset:-4px}
+.in{max-width:43em;margin-inline:auto;padding:34px 32px 90px;overflow-wrap:break-word}
+.bar{cursor:col-resize;touch-action:none;background:linear-gradient(var(--ink),var(--ink)) 50%/1px 100% no-repeat;position:relative}
+.bar::after{content:"";position:absolute;left:6px;width:5px;height:44px;top:calc(50% - 22px);background:var(--ink)}
+.bar:is(:hover,.drag,:focus-visible){background-size:5px 100%;outline:0}.bar:is(:hover,.drag,:focus-visible)::after{background:var(--mark);outline:3px solid var(--ink)}
+[data-view=text] article,[data-view=ask] article{grid-template-columns:minmax(0,1fr)}
+[data-view=text] :is(.bar,.ask),[data-view=ask] :is(.bar,.text){display:none}
+.text h2{font-size:1.65em;line-height:1.2;padding-bottom:.4em;border-bottom:2px solid var(--ink);margin-bottom:1em}
+.text h3{font-size:1.12em;line-height:1.35;margin:1.8em 0 .5em 2.143em}
+.para,.gap,.cap,.care,.key{padding-left:2.4em;margin-bottom:calc(var(--lines)*.6em)}.para{position:relative}
+.n{position:absolute;left:0;font-size:.8em;line-height:calc(var(--lines)*1.25);letter-spacing:0}
+.bit{display:block;transition:color .25s}.bit+.bit{margin-top:calc(var(--lines)*.32em)}
+.text .ours{color:var(--help);font-size:1.3em;margin:2em 0 .6em 1.846em}.ours+h3{margin-top:0}
+.pause{background:var(--write);margin:1.6em 0 2.4em;padding:.8em 1em .8em 2.4em}.pause b{display:block}
+.key{font-size:.85em;padding-left:2.824em;line-height:1.7;margin-bottom:0}.key span{display:block}.k1{background:linear-gradient(transparent 52%,var(--mark) 52%,var(--mark) 92%,transparent 92%)}.k2{color:var(--help)}.k3{background:var(--write);padding:.1em .35em}
+.focus .bit:not(.now){color:#a3a3a3}.focus .bit:not(.now) .word{background:none}
+.helps{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--ink);color:var(--help)}
+.tabs{display:flex;gap:28px;max-width:43em;margin-inline:auto;padding:0 32px 0 calc(32px + 2.4em)}.tabs button{height:44px;font-size:15px;font-weight:700;letter-spacing:0}
+.tabs button:hover{text-decoration:underline;text-decoration-thickness:2px}.tabs button[aria-expanded=true]{box-shadow:inset 0 -5px 0 var(--help)}
+.help{position:absolute;top:100%;left:0;right:0;background:var(--paper);color:var(--ink);border-bottom:3px solid var(--help);max-height:72vh;overflow-y:auto}
+.help>div{max-width:43em;margin-inline:auto;padding:20px 32px 22px calc(32px + 2.4em)}.help dt{color:var(--help)}
+.map{line-height:1.45}.map svg{display:block;width:100%;height:auto;max-height:56vh;margin-bottom:8px;font-family:Adventor,Verdana,sans-serif}.map small{display:block;margin-top:.3em;font-size:.76em;color:var(--quiet)}
+.dates{list-style:none;padding:0}.dates li{display:grid;grid-template-columns:8em 1fr;gap:1em;position:relative;padding-bottom:.7em}.dates li::before{content:"";position:absolute;left:8.25em;top:.55em;width:.5em;height:.5em;background:var(--help)}.dates li:not(:last-child)::after{content:"";position:absolute;left:calc(8.5em - 1px);top:.8em;bottom:-.6em;width:2px;background:var(--help)}.dates span{padding-left:.4em}
+.word{display:inline;letter-spacing:inherit;word-spacing:inherit;line-height:inherit;background:linear-gradient(transparent 58%,var(--mark) 58%,var(--mark) 92%,transparent 92%)}
+.word:is(:hover,[aria-expanded=true]){background:var(--mark)}
+#tip{position:fixed;z-index:9;max-width:320px;background:var(--paper);border:3px solid var(--ink);padding:10px 14px;font-size:calc(15px*var(--size));line-height:1.5}
+.key+.care{margin-top:1.2em}
+.gap,.cap{font-size:.9em;padding-left:2.667em}.gap{font-style:italic}
+figure{margin:1.7em 0 1.7em 2.4em}.ask figure{margin-left:0}figure img{display:block;width:auto;height:auto;max-width:100%;max-height:400px}.zoom{display:block;cursor:zoom-in}
+figcaption{font-size:.8em;line-height:1.5;margin-top:.6em;max-width:44em}
+#big{border:0;padding:0;max-width:96vw;max-height:96vh;background:none;overflow:visible}#big::backdrop{background:#000d}#big button{display:block;cursor:zoom-out}#big img{display:block;max-width:96vw;max-height:94vh}
+.scroll{overflow-x:auto;margin:0 0 1em 2.4em}.data{border-collapse:collapse;font-size:.85em}.data :is(td,th){border:1px solid var(--ink);padding:.4em .6em;text-align:left}
+.text footer{margin:3em 0 0 0;padding:1em 0 0 2.95em;border-top:1px solid var(--ink);font-size:.8em;line-height:1.5}.text footer p{margin-bottom:.5em}
+.unit{font-weight:700;text-transform:uppercase;font-size:.88em}.topic{font-weight:700;font-size:1.3em;line-height:1.3}.code{font-size:.94em}
+.ask h2{font-size:1.75em;line-height:1.24;margin:.65em 0 .5em;text-wrap:balance}.lead{margin-bottom:1.8em}
+details{border-top:1px solid var(--ink)}details:last-of-type{border-bottom:1px solid var(--ink)}
+summary{display:flex;align-items:baseline;padding:.75em 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:hover h3{text-decoration:underline;text-decoration-thickness:2px}
+.ask h3{font-size:1.08em;line-height:1.4;flex:1;font-weight:400}.ask h3 span{display:inline-block;width:1.5em}[open]>summary h3{font-weight:700}details>div{padding-bottom:1.6em}
+.steps{text-align:right;margin-bottom:.4em}.all{text-decoration:underline;text-underline-offset:.2em}.all:hover{text-decoration-thickness:2px}.ask small{font-weight:400;font-size:.82em}.ask h3 small{margin-left:.45em;white-space:nowrap}
+details>div>:is(p,ul){margin-bottom:.55em}.ask ul{list-style:none;padding:0}.ask li{margin-bottom:.25em}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.55em 1.6em;line-height:1.45}dt{display:inline;font-weight:700}dt::after{content:": ";font-weight:400}dd{display:inline}
+.copy{font-weight:700}.copy,.write{background:var(--write);padding:.6em .8em}.copy{margin-top:.9em}
+.box{border:3px solid var(--ink);padding:.5em .8em;margin-bottom:.6em;line-height:1.4}.box>div{display:flex;min-height:4.6em;margin-top:.15em}
+.box span{flex:1;font-size:.86em}.box span+span{border-left:2px dashed var(--ink);padding-left:.8em}.box+:not(.box){margin-top:1em}
+.cornell{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid var(--ink);line-height:1.4;font-size:.92em;margin-bottom:1em}
+.cornell :is(td,th){border:1px solid var(--ink);padding:.5em .7em;text-align:left;vertical-align:top;font-weight:700}.cornell tbody tr{height:5.4em}.cornell :is(th,td):first-child{width:32%}.cornell small{display:block}
+.bring{font-weight:700}
+
+/* Front page: the book's cover beside its contents */
+#home{overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(260px,24%) minmax(0,1fr);font-size:calc(14.5px*var(--size));letter-spacing:var(--letters);word-spacing:calc(var(--letters)*2);line-height:calc(var(--lines)*.94)}
+.cover{background:var(--mark);padding:24px 28px 24px 32px;position:sticky;top:0;height:100%;border-right:3px solid var(--ink)}
+h1{font-size:clamp(30px,2.9vw,46px);line-height:1.12;margin-bottom:.7em;overflow-wrap:normal;letter-spacing:0;word-spacing:0}.dys h1{font-size:clamp(24px,2.2vw,36px);line-height:1.3}.cover p{max-width:22em;margin-bottom:.9em}
+.list{padding:24px 32px 20px;columns:2;column-gap:40px;column-rule:1px solid var(--ink)}
+.list section{break-inside:avoid;padding-bottom:.8em}.list h2{font-size:1.06em}
+.list ol{list-style:none;padding:0}.list li>*{display:flex;align-items:baseline;padding:.06em 6px;margin:0 -6px;line-height:calc(var(--lines)*.84)}
+.list a{text-decoration:none}.list a:hover{background:var(--mark)}
+.id{flex:none;min-width:4.3em;padding-right:.6em;white-space:nowrap}.t{flex:0 1 auto}.list i{flex:1 1 1em;min-width:1em;margin:0 .5em;border-bottom:2px dotted;transform:translateY(-.22em)}.m{flex:none;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.bit{transition:none}}
+@media(max-width:1000px){.list{columns:1}}
+@media(max-width:760px){#top{padding:0 16px;gap:0 18px}#top .seg{gap:14px}#set{right:16px}#home{display:block}.cover{position:static;height:auto;border-right:0;border-bottom:3px solid var(--ink)}
+article{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 3px minmax(0,1fr)}.bar{pointer-events:none;background:var(--ink)}.bar::after{display:none}[data-view=text] article,[data-view=ask] article{grid-template-rows:minmax(0,1fr)}}
+</style></head><body data-view="both">
+<header id="top"><a href="#home" id="back">Contents</a>
+<div class="seg" id="views" role="group" aria-label="What to show"><button id="v-text" data-v="text" aria-pressed="false">Text</button><button id="v-both" data-v="both" aria-pressed="true">Both</button><button id="v-ask" data-v="ask" aria-pressed="false">Questions</button></div>
+<button id="open-set" aria-expanded="false" aria-controls="set">Text settings</button>
+<div id="set" role="group" aria-label="Text settings" hidden>
+<div><span>Text size</span><div class="step" data-k="size"><button id="size-less" aria-label="Smaller text">−</button><output></output><button id="size-more" aria-label="Larger text">+</button></div></div>
+<div><span>Line spacing</span><div class="step" data-k="lines"><button id="lines-less" aria-label="Less line spacing">−</button><output></output><button id="lines-more" aria-label="More line spacing">+</button></div></div>
+<div><span>Letter spacing</span><div class="step" data-k="letters"><button id="letters-less" aria-label="Less letter spacing">−</button><output></output><button id="letters-more" aria-label="More letter spacing">+</button></div></div>
+<div><span>Reading focus</span><div class="seg"><button id="focus-off" aria-pressed="true">Off</button><button id="focus-on" aria-pressed="false">On</button></div></div>
+<div class="fonts"><span>Font</span><div class="seg"><button id="std" aria-pressed="true">Standard</button><button id="dys" aria-pressed="false">OpenDyslexic</button></div></div>
+<button id="reset">Reset</button></div></header>
+<main id="home"><div class="cover"><h1>Foundations of the Modern World</h1><p>Find the class you are getting ready for and open its reading.</p></div>
+<nav class="list" aria-label="Contents">[[LISTS]]</nav></main>
+[[PACKS]]
+<dialog id="big" aria-label="Larger picture"><button aria-label="Close"><img alt=""></button></dialog>
+<div id="tip" role="status" hidden></div>
+<script>{
+const $=id=>document.getElementById(id),root=document.documentElement,packs=[...document.querySelectorAll('article')];
+// Reading preferences only: nothing about a student's work is stored
+const KEY='fmw-text-settings',START={size:1,lines:1.6,letters:0,dys:false,focus:false,split:55};
+const STEPS={size:[.8,.9,1,1.1,1.25,1.4,1.6,1.8,2],lines:[1.4,1.6,1.8,2,2.3,2.6],letters:[0,.03,.06,.09,.12,.16]};
+const LABEL={size:v=>Math.round(v*100)+'%',lines:v=>v.toFixed(1),letters:v=>['Normal','+1','+2','+3','+4','+5'][STEPS.letters.indexOf(v)]};
+let set={...START};
+try{const old=JSON.parse(localStorage.getItem(KEY))||{};for(const k in STEPS)if(STEPS[k].includes(old[k]))set[k]=old[k];
+set.dys=old.dys===true;set.focus=old.focus===true;if(old.split>=30&&old.split<=70)set.split=old.split}catch{}
+const apply=()=>{
+root.style.setProperty('--size',set.size);root.style.setProperty('--lines',set.lines);root.style.setProperty('--letters',set.letters+'em');root.style.setProperty('--split',set.split+'%');
+root.classList.toggle('dys',set.dys);root.classList.toggle('focus',set.focus);$('focus-on').ariaPressed=set.focus;$('focus-off').ariaPressed=!set.focus;focus();$('dys').ariaPressed=set.dys;$('std').ariaPressed=!set.dys;
+for(const box of document.querySelectorAll('.step')){const k=box.dataset.k,i=STEPS[k].indexOf(set[k]),[less,more]=box.querySelectorAll('button');
+box.querySelector('output').textContent=LABEL[k](set[k]);less.disabled=i===0;more.disabled=i===STEPS[k].length-1}
+for(const bar of document.querySelectorAll('.bar'))bar.ariaValueNow=Math.round(set.split);
+hideTip();try{localStorage.setItem(KEY,JSON.stringify(set))}catch{}};
+
+// Key words
+const tip=$('tip');let word=null;
+const hideTip=()=>{tip.hidden=true;if(word)word.ariaExpanded='false';word=null};
+for(const w of document.querySelectorAll('.word')){w.ariaExpanded='false';w.addEventListener('click',()=>{const same=w===word;hideTip();if(same)return;
+word=w;w.ariaExpanded='true';tip.textContent=w.dataset.m;tip.hidden=false;const a=w.getBoundingClientRect(),t=tip.getBoundingClientRect();
+tip.style.left=Math.max(8,Math.min(a.left,innerWidth-t.width-8))+'px';tip.style.top=(a.bottom+t.height+12<innerHeight?a.bottom+6:a.top-t.height-6)+'px'})}
+for(const p of document.querySelectorAll('.pane'))p.addEventListener('scroll',hideTip,{passive:true});
+addEventListener('resize',hideTip);
+
+// Reading focus: the line we look at moves from the top of the pane to the bottom as the student scrolls, so every piece gets its turn
+const focus=()=>{if(!set.focus)return;const a=packs.find(x=>!x.hidden);if(!a)return;const pane=a.querySelector('.text'),box=pane.getBoundingClientRect(),far=pane.scrollHeight-pane.clientHeight;
+const y=box.top+60+(box.height-110)*(far>0?pane.scrollTop/far:0);let best=null,gap=1/0;
+for(const x of a.querySelectorAll('.bit')){const r=x.getBoundingClientRect(),d=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0;if(d<gap){gap=d;best=x}}
+for(const x of a.querySelectorAll('.bit'))x.classList.toggle('now',x===best)};
+for(const p of document.querySelectorAll('.text'))p.addEventListener('scroll',focus,{passive:true});
+addEventListener('resize',focus);
+
+// Words, map, people, dates
+const shut=()=>{for(const t of document.querySelectorAll('.tabs button')){t.ariaExpanded='false';$(t.getAttribute('aria-controls')).hidden=true}};
+for(const t of document.querySelectorAll('.tabs button'))t.addEventListener('click',()=>{const open=t.ariaExpanded==='true';shut();hideTip();if(!open){t.ariaExpanded='true';$(t.getAttribute('aria-controls')).hidden=false}});
+
+// Question steps: the browser keeps one open at a time, because they share a name. "Open all" takes the name away.
+for(const all of document.querySelectorAll('.all')){const steps=[...all.closest('.in').querySelectorAll('details')],name=steps[0].name;
+all.addEventListener('click',()=>{const open=all.textContent==='Open all';for(const d of steps){d.name=open?'':name;d.open=open}});
+for(const d of steps)d.addEventListener('toggle',()=>{const every=steps.every(x=>x.open);all.textContent=every?'Close all':'Open all';if(!every&&!steps.some(x=>x!==d&&x.open))for(const x of steps)x.name=name;
+if(d.open&&d.name)d.querySelector('summary').scrollIntoView({block:'nearest'})})}
+
+// Pictures
+for(const z of document.querySelectorAll('.zoom'))z.addEventListener('click',()=>{const from=z.firstChild,to=$('big').querySelector('img');to.src=from.src;to.alt=from.alt;$('big').showModal()});
+$('big').addEventListener('click',()=>$('big').close());
+
+// Text settings
+const panel=open=>{$('set').hidden=!open;$('open-set').ariaExpanded=open};
+$('open-set').addEventListener('click',()=>panel($('set').hidden));
+for(const box of document.querySelectorAll('.step'))box.querySelectorAll('button').forEach((x,n)=>x.addEventListener('click',()=>{const k=box.dataset.k;set[k]=STEPS[k][STEPS[k].indexOf(set[k])+(n?1:-1)];apply()}));
+$('std').addEventListener('click',()=>{set.dys=false;apply()});$('dys').addEventListener('click',()=>{set.dys=true;apply()});
+$('focus-on').addEventListener('click',()=>{set.focus=true;apply()});$('focus-off').addEventListener('click',()=>{set.focus=false;apply()});
+$('reset').addEventListener('click',()=>{set={...START};apply()});
+addEventListener('click',ev=>{if(!ev.target.closest('#set,#open-set'))panel(false);if(!ev.target.closest('.helps'))shut();if(!ev.target.closest('.word,#tip'))hideTip()});
+addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('set').hidden){panel(false);$('open-set').focus()}shut();hideTip()});
+
+// Text, both or questions
+const view=v=>{document.body.dataset.view=v;for(const x of $('views').children)x.ariaPressed=x.dataset.v===v;hideTip()};
+for(const x of $('views').children)x.addEventListener('click',()=>view(x.dataset.v));
+
+// Divider
+for(const bar of document.querySelectorAll('.bar')){
+const move=n=>{set.split=Math.min(70,Math.max(30,n));apply()};
+bar.addEventListener('pointerdown',ev=>{bar.setPointerCapture(ev.pointerId);bar.classList.add('drag');ev.preventDefault()});
+bar.addEventListener('pointermove',ev=>{if(bar.hasPointerCapture(ev.pointerId))move(ev.clientX/innerWidth*100)});
+for(const t of ['pointerup','pointercancel'])bar.addEventListener(t,()=>bar.classList.remove('drag'));
+bar.addEventListener('keydown',ev=>{const d={ArrowLeft:-3,ArrowRight:3}[ev.key];if(d){move(set.split+d);ev.preventDefault()}})}
+
+// Pages: #ww1-2 opens a reading, anything else shows the contents
+const show=()=>{const id=location.hash.slice(1),hit=packs.find(a=>a.id===id);
+$('home').hidden=!!hit;for(const a of packs)a.hidden=a!==hit;$('views').hidden=!hit;$('back').textContent=hit?'Contents':'';document.title=(hit?hit.dataset.title+' | ':'')+'Foundations of the Modern World';
+panel(false);shut();hideTip();if(hit){view('both');focus()};};
+addEventListener('hashchange',show);apply();show();
+}</script></body></html>

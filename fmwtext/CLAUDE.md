@@ -1,23 +1,127 @@
-# fmwtext: FMW reading homework
+# fmwtext: textbook homework for FMW
 
-Live at unisam.nz/fmwtext. 37 homework readings for Grade 9 Foundations of the Modern World (2027-28), with textbook text on the left and questions on the right. Students write in notebooks, so nothing they do is stored; only text settings are kept, in their own browser.
+**Everything in this folder is public** at unisam.nz/fmwtext, this file included, and stays in the git history. Students can open it. See "Never commit" below.
 
-## Do not edit index.html or img/ by hand
-They are built from a master workbook kept outside this repo, and the next build would undo the change. To update after a new build:
+## What it is for
+Reading homework for Sam's Grade 9 history course, Foundations of the Modern World (FMW), for school year 2027-28. It replaces an out-of-print textbook with passages from two free ones. There are 37 packs, one per homework. Each has a big question, a passage, a note-taking task and a short written answer, and takes 25 to 40 minutes.
 
-    python3 fmwtext/update.py PATH_TO_STUDENT_SITE
+The same packs come out three ways:
+1. **Website**, live at unisam.nz/fmwtext: the reading on the left, the questions on the right. Students write in notebooks. Only text settings are saved, in their own browser.
+2. **Printed student book**: 151 A4 pages, Word and PDF.
+3. **Separate Word files**, one per pack.
 
-It copies the page and pictures, removes pictures no longer used, adds the noindex tag, and stops if a picture, credit or licence note is missing. Then commit `fmwtext/` with the tracker entry. The live site changes when that reaches `main`.
+Status (2026-12-23): first full version. Sam is sharing it with colleagues and will decide on changes after that.
 
-## Rules
-- **Noindex, and not linked from any index**, until Sam says otherwise.
-- **Never commit teacher notes, the workbook or the textbook error log.** This folder is public.
-- **Do not change textbook wording**, even to fix an error.
-- Each reading has its own address, such as `/fmwtext/#ww1-2`.
-- Look: Option C (Handout) in `AESTHETIC.md`. No site logo and no "made by" notes on the page.
+## STOP: nothing gets rebuilt or corrected yet
+Sam, 2026-12-23: "do not make any corrections" and "Do not regenerate." Known problems wait under "For later". Do none of them until Sam says so.
+
+## Files
+```
+fmwtext/
+  index.html, img/, favicon.ico, apple-touch-icon.png   the live website (built, never hand-edit)
+  update.py        copies a new website build into this folder
+  fonts/           web fonts, kept here for reusing the look on other pages
+  homework-packs/
+    Student homework book.docx / .pdf        the printed book
+    Textbook readings for all packs.docx     the passages only, no questions
+    readings.json                            the same passages as data
+    output/word/                             one Word file per pack
+    output/All packs in one file.docx        those files joined together
+    system/                                  what builds everything
+      build.py                 checks the workbook, builds the Word files. Also holds shared code
+      build_readings.py        builds the readings file and readings.json
+      build_book.py            builds the printed book
+      build_student_site.py    builds the website
+      make_maps.py             drew the website's maps
+      design_options.py        early design trials. build_book.py still uses its drawing functions
+      student_site_template.html   the website's layout, styles and code
+      site_guides.json         the website's added headings, pauses, people, dates and map captions
+      figures.json, figures/   45 picture entries with captions and licences. figures/ is print size, figures/color/ is larger
+      textbook_index.json      section links and word counts
+      textbook_pages.json      the text of the sections used
+      short_links.json         short LibreTexts addresses for the QR codes
+      maps/, icons/, fonts/    parts of the website
+      site_template.html       an earlier homework website, no longer used
+```
+Pack codes: REV (Atlantic Revolutions), IND (Industrial Revolution), AFR and ASI (imperialism in Africa and Asia), WW1, INT (interwar), WW2, CW (Cold War), NOW (1990-2015).
+
+**Not here:** the master workbook, teacher notes, fact check log and Sam's planners. They are in the shared files of Sam's "FMW Textbook" Claude project, folder `homework-packs/`, with old versions and design trials. **That folder is the working copy; this one is a copy of it.** The builds need `Homework packs master.xlsx`, so they do not run from this repo alone.
+
+## How it is built
+`Homework packs master.xlsx` is the only place to edit content. Its tabs: Packs (one row per pack), Shared wording, Rules (time limits and reading speed), Book design (every size in the printed book), Note types, Units, Replaced readings, How to use. Sam may have edited it, so read it fresh, change cells in place and never regenerate it. The Word files and the website are replaced by each build, so edits made in them are lost.
+
+One-off changes for a single pack go in its columns "Extra note for students" and "Wording changes for this pack only" (WW2-3 is an example).
+
+### Rebuild (only when Sam asks)
+From the working copy of `homework-packs/`:
+```
+pip install openpyxl python-docx segno pillow
+python3 system/build.py --check          checks only
+python3 system/build.py                  Word files and teacher notes
+python3 system/build_readings.py         readings file and readings.json
+python3 system/build_book.py             printed book. About 1 minute, needs LibreOffice
+python3 system/build_student_site.py     website, into student-site/. --out PATH for a test
+```
+- `build.py` stops if a link, passage, time limit or wording rule is broken. `build_book.py` stops on an empty page or too few writing lines.
+- The book's font is Century Gothic. Without it, map that name to URW Gothic, which has the same letter widths, or the pages will move.
+- A new textbook section must be added to both `textbook_index.json` and `textbook_pages.json`.
+- If a pack's table rows change, update its pauses in `site_guides.json`, because they name the rows.
+- The book tries ten settings per pack, from roomy to tight, and keeps the roomiest that uses the fewest pages.
+
+### Republish
+1. From the repo: `python3 fmwtext/update.py PATH_TO/homework-packs/student-site`. It copies the page, pictures and tab icons, adds the noindex tag, and stops if a picture or licence note is missing.
+2. Copy changed files into `fmwtext/homework-packs/`, leaving out everything under "Never commit".
+3. Update the "FMW textbook replacement" entry in `tracker/projects.md`, then commit. It goes live when it reaches `main`.
+
+## Never commit, unless Sam says so here
+- `Homework packs master.xlsx` (it has a teacher notes column) and `Teacher notes.docx`
+- `Textbook fact check log.xlsx`, or details from it
+- Sam's daily and year planners
+
+Sam was asked on 2026-12-23 whether these should be public. Update this list with the answer.
+
+## Sam's standing decisions
+**Content**
+- Never change textbook wording, even to fix an error ("I trust the textbooks"). Possible errors go in the log.
+- Never let students opt out of hard content. A warning is fine. "Skip this if you prefer" is not.
+- Homework for most classes, not every class. None late in the inquiry units (Revolutions, Africa, Asia), when students do their own research. 1990-2015 has it only at the start.
+- Make hard text easier through design, not by cutting it.
+- When Sam asks for a sample, make only that one and show it before doing the rest.
+
+**Note-taking**
+- Mix note styles. Cornell only where it does not get in the way of guided notes. Each pack names its style.
+- Cornell help fades: REV-3 and ASI-2 give the table; WW1-4, INT-3 and INT-4 give main ideas, with notes in the notebook; NOW-1 and NOW-2 give no ideas. The other 30 packs use guided tables.
+
+**Look** (Option C, "Handout", in `/AESTHETIC.md`)
+- It must not look made by Claude. No "made by" notes on the page.
+- Yellow is a key word, blue is our help, green is stop and write.
+- No black "Next" boxes. Steps have "Open all".
+
+**Printed book**
+- Black only, with pictures in colour. No Name, Class, Due line.
+- About 160 copies, so every page costs: no empty pages, no small spills.
+- Every prompt that asks for writing gets enough lines.
+
+**Website**
+- For laptops, with at most two clicks to a reading. Text size, spacing and a dyslexia-friendly font can be changed.
+- No logins, no Schoology links, no typing answers on screen, no printables.
+- Tab icon: the world on its foundations, not a letter.
+- Noindex, and not linked from any index, until Sam says otherwise. `robots.txt` keeps search engines out of `homework-packs/`. Sam decides when students get the link.
 
 ## Licences
-- Readings: CC BY-NC-SA 4.0, from *Modern World History: New Perspectives* (LibreTexts) and *World History, Volume 2* (OpenStax). Keep the source and licence note under every reading. Non-commercial use only: no adverts or charging.
-- Pictures: each has its own credit in its caption.
-- Map borders: Historical Basemaps by A. Ourednik, GPL-3.0, credited under each map.
-- Fonts: TeX Gyre Adventor and OpenDyslexic. Licences are in `fonts/`. The page carries its own copies of the fonts; the files in `fonts/` are for reusing the look elsewhere.
+- **Readings:** both books are CC BY-NC-SA 4.0. 28 packs use *Modern World History: New Perspectives* (OERI, LibreTexts). Nine use *World History, Volume 2: from 1400* (OpenStax): REV-1, INT-1, INT-3, INT-5, WW2-1, WW2-6, CW-1, NOW-1, NOW-2. Keep the source and licence note with every reading, and share our versions under the same licence. Non-commercial only: no adverts or charging.
+- **OpenStax also asks for** "Access for free at..." on every printed page (it is in the footers), its approval before commercial printing, and no use of its books in generative AI without permission. Sam's position: scripts copy the passages for class use, and Claude only helps choose sections. So don't read the OpenStax passages in full unless Sam says to.
+- **Pictures** have their own owners. The credit is in each caption and in `figures.json`. Figure 11.3.1 (CW-2, map of Vietnam) is left out because its licence was not confirmed.
+- **Map borders:** Historical Basemaps by A. Ourednik, GPL-3.0, credited under each map.
+- **Fonts:** licences are beside the font files.
+
+## For later
+Do none of this until Sam says so. Items 1 to 3 are copying mistakes on our side, in the book and on the website.
+1. **WW2-1:** the last paragraph is missing (130 words, starting "Kristallnacht caused a severe deterioration"). The workbook's "Counted passage" stops at paragraph 9 and should go to 10. The students' table needs it.
+2. **CW-3:** a paragraph of about 80 words is missing, starting "Figure 11.6.1 is a headshot of Fidel Castro". It was dropped as if it were a caption.
+3. **CW-4:** spaces are missing in "glasnost(openness)" and "perestroika(restructuring)".
+4. **OpenStax "Link to Learning" boxes:** WW2-6 keeps the sentence without its heading or link, and CW-1 drops the box. Decide whether to show them.
+5. **Slips in our own material:** 16, listed with suggested fixes on the "Our own material" tab of the fact check log.
+6. **Fact check log:** possible errors in the 28 LibreTexts passages, each rated for importance and certainty. Sam is discussing it with colleagues. The nine OpenStax passages have not been checked.
+7. **Website guides for the nine OpenStax packs** were written from headings and paragraph openings, so Sam needs to check them.
+8. **Reading speed** is a guess (80 words a minute). Time a few students, then change it on the Rules tab.
