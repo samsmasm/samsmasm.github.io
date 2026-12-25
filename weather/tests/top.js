@@ -34,10 +34,14 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   check('top names the city', q('#gName').textContent === 'Ho Chi Minh City');
   check('top has a temperature and feels like', /\d+°C/.test(q('.gnow .num').textContent) && /\d+°/.test(q('.gnow .feel').textContent), q('.gnow').textContent.replace(/\s+/g, ' '));
   check('top: no NaN/undefined', !bad(top), top.slice(0, 200));
-  check('top: 9 facts', qa('#glance .facts > div').length === 9);
+  check('top: 6 facts', qa('#glance .facts > div').length === 6);
   check('top: 12-hour strip with 12 temperatures', qa('#glance .strip12 .t12').length === 12);
   check('top: live status line', /8 models · updated/.test(q('.gstat').textContent), q('.gstat').textContent);
-  check('top: tomorrow line', /Tomorrow: high/.test(top));
+  check('top: today low to high, no tomorrow line (7 days has it)', /Today [\d.]+° to [\d.]+°/.test(top) && !/Tomorrow/.test(top));
+  check('order: city, now, 7 days, models', qa('#citybar, #glance, #week, #models, #fcBox, #extras, #notes').map((n) => n.id).join() === 'citybar,glance,week,models,fcBox,extras,notes');
+  check('city list closed at first', q('#cityPanel').hidden);
+  q('#cityBtn').click();
+  check('tap the name: list opens', !q('#cityPanel').hidden && q('#cityBtn').getAttribute('aria-expanded') === 'true');
   check('no verdict words at the top', !/agree closely|treat the middle|Best|Hardest|Severe|muggy/i.test(top));
   const rows = qa('#prows .prow');
   check('places: two rows', rows.length === 2, rows.map((r) => r.textContent.replace(/\s+/g, ' ')).join(' | '));
@@ -46,15 +50,23 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   check('week: 7 days', qa('#week .wd').length === 7, qa('#week .wd').map((n) => n.textContent).join(','));
   check('week: no NaN', !bad(wk) && !bad(q('#week').innerHTML));
   check('week: later days have fewer models', /\/7 ·/.test(wk) && /\/8 ·/.test(wk));
+  check('no negative rain', !/[-−]0\.\d/.test(wk) && !/[-−]0\.\d/.test(q('#fcBox').textContent));
+  check('model table: average, 8 models, spread', qa('.mtable tbody tr').length === 10 && /^Average/.test(q('.mtable tbody tr').textContent));
+  const cell = (r, c) => +qa('.mtable tbody tr')[r].children[c].textContent;
+  const highs = [1, 2, 3, 4, 5, 6, 7, 8].map((r) => cell(r, 1));
+  check('model table: average is the mean of the models', Math.abs(highs.reduce((a, b) => a + b, 0) / 8 - cell(0, 1)) < 0.11, highs.join());
+  check('model table: spread is highest minus lowest', Math.abs(Math.max(...highs) - Math.min(...highs) - cell(9, 1)) < 0.11);
+  check('table and 7 days agree', q('#week .wrow').textContent.includes(Math.round(cell(0, 1)) + '°'));
   const fcText = q('#fcBox').textContent;
-  check('model cards live, no example label', /Live, 8 models/.test(fcText) && !/Example/.test(fcText));
+  check('model cards live, no example label', !/Example/.test(fcText));
   check('model cards: no heat level or best/hardest', !/Heat level|Best|Hardest/.test(fcText));
   check('model cards: no NaN', !bad(fcText));
   check('city table not loaded while folded', q('#extras').open === false && /Example data/.test(q('#status').textContent));
 
   // tap a saved place: it moves to the top
   rows[0].click(); await wait(400);
-  check('tap Auckland: top shows it', q('#gName').textContent === 'Auckland' && /Auckland/.test(q('#fcBox h3').textContent));
+  check('choosing a city closes the list', q('#cityPanel').hidden);
+  check('tap Auckland: top shows it', q('#gName').textContent === 'Auckland' && /Auckland/.test(q('#mWhere').textContent));
   check('Auckland row marked current', q('#prows .prow[aria-current="true"]').getAttribute('data-id') === 'auckland');
   // save toggle
   q('#saveBtn').click();
@@ -84,6 +96,13 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   // other days in the model cards
   q('#fcBox [data-fcday="2"]').click();
   check('model cards day 3: no NaN', !bad(q('#fcBox').textContent));
+  // a later day from the 7-day list: figures only, no charts
+  qa('#week .wrow')[5].click();
+  check('day 6 from the 7-day list: table, fewer models, no charts', qa('.mtable tbody tr').length === 9 && qa('#fcBox svg').length === 0 && !bad(q('#fcBox').textContent));
+  q('[data-diff="1"]').click();
+  check('difference view: signed figures', /[+−]\d/.test(q('.mtable').textContent));
+  qa('#week .wrow')[0].click(); q('.mpick').click();
+  check('tap a model: followed in table and charts', qa('.mtable tr.dim').length === 7 && qa('svg .ml.on').length === 1);
   const keep = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); keep[k] = w.localStorage.getItem(k); }
   w.close();
 

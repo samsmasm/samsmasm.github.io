@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: phone = one column: the city now, your places, the week, then the model-by-model cards, then (folded away) the city table, wet bulb and game. From 1000px the top is two columns and the cards form a grid. */
+/* Layout: phone = one column: city dropdown, now, 7 days, then the model-by-model cards, then (folded away) the city table and the notes. From 1000px now and 7 days sit side by side and the cards form a grid. */
 :root {
   --bg: #edf1f3;
   --surface: #fcfdfd;
@@ -79,6 +79,7 @@
   --on5: #0b0b0b; --on6: #0b0b0b; --on7: #ffffff; --on8: #0b0b0b;
   --lv0: #e4ebef; --lv1: #f7e0b5; --lv2: #f4b97a; --lv3: #e0703f; --lv4: #c23030;
   --night: rgba(14, 26, 32, 0.09);
+  --scrim: rgba(14, 26, 32, 0.28);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -195,24 +196,6 @@ svg .dl1 { fill: var(--on1); } svg .dl2 { fill: var(--on2); } svg .dl3 { fill: v
 .fchead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .fchead h3 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1; margin: 2px 0 0; }
 .fctip:empty { display: none; }
-.rainvote { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.rainvote .mdots { display: inline-flex; gap: 4px; }
-.rainvote .sw { margin-right: 0; }
-.rainvote .sw.off { border: 1.5px solid var(--axis); color: var(--muted); background: transparent; }
-.rainvote b { font-family: var(--mono); font-weight: 500; font-size: 15px; }
-.rainvote .sm { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
-.daybar { display: block; width: 100%; height: auto; margin-top: 10px; }
-.daybar text { font-size: 11px; }
-.daybar .dnight { fill: var(--lv0); }
-.daybar .dday { fill: var(--surface); stroke: var(--axis); stroke-width: 1; }
-.daybar .wbest { fill: var(--s3); opacity: 0.85; }
-.daybar .wworst { fill: var(--crit); opacity: 0.85; }
-.daykey { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--fg2); margin-top: 2px; }
-.daykey b { font-family: var(--mono); font-weight: 500; color: var(--fg); }
-.daykey i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.daykey i.wbest { background: var(--s3); } .daykey i.wworst { background: var(--crit); }
-.howto summary { cursor: pointer; font-size: 14px; font-weight: 500; min-height: 32px; display: flex; align-items: center; }
-.howto ul { margin: 10px 0 0; padding-left: 18px; color: var(--fg2); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
 .facts .sm { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 1px; }
 .mchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
 .mchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--axis); background: transparent; border-radius: 999px; padding: 3px 10px 3px 4px; min-height: 34px; font-size: 12.5px; }
@@ -241,15 +224,21 @@ svg .lv0 { fill: var(--lv0); } svg .lv1 { fill: var(--lv1); } svg .lv2 { fill: v
 svg .ln-t { stroke: var(--fg); stroke-width: 2; fill: none; }
 svg .ln-a { stroke: var(--s2); stroke-width: 2; fill: none; stroke-dasharray: 6 3; }
 svg .ln-w { stroke: var(--s1); stroke-width: 2; fill: none; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
-svg .bandf { fill: var(--fg); opacity: 0.12; }
 svg .sunbar { fill: var(--s4); }
 svg .whisk { stroke: var(--fg2); stroke-width: 1.2; }
 svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.55; }
 
 /* Your places: saved cities, a city finder and the table toggle */
-.finder { position: relative; }
-.finder .search { width: 100%; }
-.findlist { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--surface); border: 1px solid var(--axis); border-radius: 12px; padding: 4px; display: flex; flex-direction: column; }
+.finder .search { width: 100%; margin-top: 0; }
+.citybar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; }
+.citybar h2 { margin: 0; min-width: 0; font-family: var(--display); font-weight: 600; font-size: 34px; line-height: 1; }
+#cityBtn { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; text-align: left; overflow-wrap: anywhere; }
+#cityBtn .chev { flex: none; width: 18px; height: 12px; fill: none; stroke: var(--fg2); stroke-width: 2.2; }
+#cityBtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.citybar .ctry { grid-column: 1 / -1; color: var(--fg2); font-size: 13px; }
+.citypanel { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 30; max-width: 560px; max-height: 75vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--axis); border-radius: 12px; padding: 12px; box-shadow: 0 0 0 100vmax var(--scrim); }
+.citypanel[hidden] { display: none; }
+.findlist { display: flex; flex-direction: column; margin-top: 6px; }
 .findlist[hidden] { display: none; }
 .findlist button { display: flex; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; font-size: 14px; color: var(--fg); }
 .findlist button .cc { color: var(--muted); font-size: 12.5px; }
@@ -258,11 +247,8 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
 #saveBtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
 /* Top of the page: the city now, the next 12 hours, your places, the week */
-.top, .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.ghead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.ghead h2 { font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1; margin: 0; text-wrap: balance; }
-.ghead .ctry { color: var(--fg2); font-size: 13px; margin-top: 4px; }
-.gnow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; margin-top: 14px; }
+.top { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gnow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; margin-top: 4px; }
 .gnow .num { font-family: var(--display); font-weight: 600; font-size: 88px; line-height: 0.82; letter-spacing: -0.01em; }
 .gnow .num small { font-size: 34px; font-weight: 500; color: var(--fg2); margin-left: 2px; }
 .gnow .feel { font-family: var(--display); font-weight: 600; font-size: 46px; line-height: 0.9; }
@@ -270,6 +256,8 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
 .gnow .rng { flex-basis: 100%; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
 .gnote { margin: 12px 0 0; font-size: 13.5px; color: var(--fg2); }
 .gnote b { font-family: var(--mono); font-weight: 500; color: var(--fg); }
+.n12 { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.n12 + .gnote { margin-top: 6px; }
 .strip12 { display: block; width: 100%; height: auto; margin-top: 12px; }
 .strip12 text { font-size: 9px; }
 .strip12 .t12 { font-size: 12.5px; font-weight: 500; fill: var(--fg); }
@@ -281,6 +269,7 @@ svg .rbar { fill: var(--s1); }
 .gstat { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-family: var(--mono); }
 .link { background: none; border: 0; padding: 4px 0; text-decoration: underline; color: var(--fg); min-height: 32px; font-family: var(--body); font-size: 13px; }
 .prows { display: flex; flex-direction: column; margin-top: 6px; }
+.prows[hidden] { display: none; }
 .prows .hint { margin: 4px 0 0; }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 16px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 9px 6px; min-height: 52px; color: var(--fg); }
 .prow:first-child { border-top: 0; }
@@ -293,8 +282,10 @@ svg .rbar { fill: var(--s1); }
 .prow .pv small, .prow .pr small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
 .prow .pv small { color: var(--s2); }
 .prow.stale .pv, .prow.stale .pr { opacity: 0.55; }
-.places .finder .search { width: 100%; }
-.week svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.week .wrow { display: block; width: calc(100% + 16px); margin: 0 -8px; padding: 0 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.week .wrow:first-of-type { border-top: 0; margin-top: 6px; }
+.week .wrow:hover, .week .wrow[aria-pressed="true"] { background: var(--sel); }
+.week svg { display: block; width: 100%; height: auto; }
 .week text { font-size: 10px; }
 .week .wd { font-family: var(--body); font-size: 12.5px; fill: var(--fg); }
 .week .wv { font-size: 12px; font-weight: 500; fill: var(--fg); }
@@ -304,7 +295,42 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
 .sechead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 12px; }
 .sechead h2 { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1; margin: 0; }
 .sechead p { margin: 0; font-size: 13px; color: var(--fg2); }
-/* everything that used to lead the page: city table, wet bulb, game */
+/* one day, model by model: the figures as a table */
+.dayseg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--fg); border-radius: 12px; overflow: hidden; }
+.dayseg button { border: 0; background: transparent; padding: 6px 0; min-height: 48px; font-size: 13px; line-height: 1.25; }
+.dayseg button b { display: block; font-family: var(--mono); font-weight: 500; font-size: 15px; }
+.dayseg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+#fcBox .daycard { grid-column: 1 / -1; }
+.daycard .fchead { margin: 16px 0 0; }
+.daycard .fchead h3 { font-size: 24px; margin: 0; }
+@media (max-width: 420px) { .daycard { padding: 14px 12px; } .daycard .mtable th, .daycard .mtable td { font-size: 12.5px; letter-spacing: -0.03em; padding-left: 6px; } .daycard .mtable th:first-child { letter-spacing: 0; padding-left: 0; } }
+.mtable { width: 100%; max-width: 820px; border-collapse: collapse; margin-top: 12px; }
+.mtable th, .mtable td { padding: 0 0 0 4px; height: 38px; border-top: 1px solid var(--line); text-align: right; font-family: var(--mono); font-size: 13.5px; font-weight: 400; white-space: nowrap; }
+.mtable thead th { border-top: 0; height: auto; padding-bottom: 6px; font-family: var(--body); font-size: 12px; color: var(--fg2); }
+.mtable thead small { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.mtable th:first-child { text-align: left; padding-left: 0; font-family: var(--body); white-space: normal; }
+.mtable .avg th, .mtable .avg td { background: var(--sel); font-weight: 600; }
+.mtable .avg th:first-child, .mtable .spr th:first-child { padding-left: 8px; }
+.mtable .spr th, .mtable .spr td { color: var(--fg2); }
+.mtable tr.dim { opacity: 0.4; }
+.mpick { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; line-height: 1.15; }
+.mpick .sw { flex: none; margin: 0; }
+.mfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 12px; }
+.mfoot .gnote { margin: 0; flex: 1 1 200px; }
+svg .ml { fill: none; stroke-width: 1.1; opacity: 0.75; }
+svg .ml.on { stroke-width: 3; opacity: 1; }
+svg .ml.off { opacity: 0.15; }
+svg .m1 { stroke: var(--s1); }
+svg .m2 { stroke: var(--s2); }
+svg .m3 { stroke: var(--s3); }
+svg .m4 { stroke: var(--s4); }
+svg .m5 { stroke: var(--s5); }
+svg .m6 { stroke: var(--s6); }
+svg .m7 { stroke: var(--s7); }
+svg .m8 { stroke: var(--s8); }
+.credit { margin: 0; font-size: 12.5px; color: var(--fg2); }
+.credit a { color: var(--fg); }
+/* folded sections: city table, notes */
 .extras > summary { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-height: 48px; cursor: pointer; font-weight: 500; }
 .extras[open] > summary { margin-bottom: 14px; }
 .xin { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -322,31 +348,24 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
 <div class="wrap">
   <h1 class="sr">Weather</h1>
 
-  <div class="top">
-    <section class="card glance" id="glance" aria-live="polite">
-      <div class="ghead">
-        <div><h2 id="gName">-</h2><div class="ctry" id="gWhere"></div></div>
-        <button class="btn" id="saveBtn" type="button" aria-pressed="false">☆ Save</button>
-      </div>
-      <div id="gBody"></div>
-    </section>
-    <div class="side">
-      <section class="card places" id="places" aria-label="Your places">
-        <div class="eyebrow">Your places</div>
-        <div class="prows" id="prows"></div>
-        <div class="finder">
-          <input class="search" id="find" type="search" placeholder="Find any city or town" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find any city or town" aria-controls="findList">
-          <div class="findlist" id="findList" hidden></div>
-        </div>
-      </section>
-      <section class="card week" id="week"></section>
+  <div class="citybar finder" id="citybar">
+    <h2><button type="button" id="cityBtn" aria-expanded="false" aria-controls="cityPanel"><span id="gName">-</span><svg class="chev" viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg><span class="sr"> (change city)</span></button></h2>
+    <button class="btn" id="saveBtn" type="button" aria-pressed="false">☆ Save</button>
+    <div class="ctry" id="gWhere"></div>
+    <div class="citypanel" id="cityPanel" hidden>
+      <input class="search" id="find" type="search" placeholder="Find any city or town" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find any city or town" aria-controls="findList">
+      <div class="findlist" id="findList" hidden></div>
+      <div class="prows" id="prows"></div>
     </div>
   </div>
 
-  <div class="sechead" id="models"><h2>Model by model</h2><p>Each model's forecast for the city at the top, side by side.</p></div>
-  <div id="fcBox"></div>
-  <section class="card howto"><details><summary>How to read these charts</summary><ul id="howto"></ul></details></section>
+  <div class="top">
+    <section class="card glance" id="glance"><div id="gBody"></div></section>
+    <section class="card week" id="week"></section>
+  </div>
 
+  <div class="sechead" id="models"><h2>Model by model</h2><p id="mWhere"></p></div>
+  <div id="fcBox"></div>
   <details class="extras" id="extras">
     <summary>All cities side by side</summary>
     <div class="xin">
@@ -366,22 +385,25 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     </div>
   </details>
 
-  <section class="notes">
-    <h2>Notes</h2>
-    <ul>
-      <li>The top of the page and the model cards use eight models: ECMWF, GFS, ICON, GEM, JMA, Meteo-France, UK Met Office and CMA. Big numbers are the average of the models; the small ranges run from the lowest to the highest model. Rain counts say how many models expect 1&nbsp;mm or more (in the 12-hour strip, 0.1&nbsp;mm in that hour). The 7-day outlook uses each model's daily figures, and fewer models reach the later days.</li>
-      <li>Figures refresh every 10 minutes while the page is open, and again when you come back to it. If the connection drops, your places keep their last figures, marked with their age.</li>
-      <li>The city table shows each day at its hottest hour (the highest feels like across four models), in the city's local time. Temperature, humidity and wet bulb are taken at that hour. Every ranged figure shows the lowest and highest value across the sources.</li>
-      <li>Peak sun is the day's strongest sunlight in watts per square metre, and UV max is the day's highest UV index. Not every model reports UV, so it can be blank.</li>
-      <li>Wet bulb is worked out from temperature and humidity (Stull, 2011), good to about 1&deg;C in normal conditions. It is plain wet bulb, not WBGT, which also counts sun and wind.</li>
-      <li>Weather models describe a grid cell, not a single street, and an airport observation can differ from the cell around it.</li>
-      <li>The forecast detail compares up to eight weather models: ECMWF, GFS, ICON, GEM, JMA, Meteo-France, UK Met Office and CMA. Today is hourly, tomorrow is in three-hour blocks and the day after is in six-hour blocks. Hours already gone today are the models&rsquo; own estimate, not station readings.</li>
-      <li>Rain is shown model by model, not only averaged, because models often disagree on whether a storm happens and when. Bar height is the average rate and each colour is one model&rsquo;s share, so a long drizzle and a short downpour look different.</li>
-      <li>Of the weather models only GFS publishes a UV index, so UV is GFS plus CAMS, the European atmosphere service&rsquo;s UV forecast. Some models also skip other things (JMA has no gusts, sunshine or storm energy); a missing value is left out, never counted as zero.</li>
-      <li>Air quality comes from Open-Meteo&rsquo;s separate air quality service and is one forecast, not a comparison of models. Storm energy (CAPE) shows how much fuel there is for thunderstorms, not whether one will form.</li>
-      <li>If live data fails, the city table falls back to example values (rough mid-October guesses, labelled as such). The top of the page and the model cards never show example values. Live data comes from Open-Meteo.com under CC BY 4.0. Place search uses the Open-Meteo geocoding service (GeoNames data).</li>
-    </ul>
-  </section>
+  <details class="extras" id="notes">
+    <summary>How to read this page, and where the data comes from</summary>
+    <section class="card notes">
+      <h2>Reading the numbers</h2>
+      <ul id="howto"></ul>
+      <h2>Where they come from</h2>
+      <ul>
+        <li>Eight models: ECMWF, GFS, ICON, GEM, JMA, Meteo-France, UK Met Office and CMA. Each counts equally in the average.</li>
+        <li>Figures refresh every 10 minutes while the page is open, and again when you come back to it. If the connection drops, the last figures stay, marked with their age.</li>
+        <li>Models describe a grid cell, not a single street, and none of these figures is a station reading.</li>
+        <li>Later days have fewer models, because some stop early. A missing value is left out of the average, never counted as zero.</li>
+        <li>Only GFS publishes a UV index, so UV is GFS plus CAMS, the European atmosphere service. JMA has no gusts, sunshine or storm energy.</li>
+        <li>Air quality is one forecast from Open-Meteo&rsquo;s air quality service, not a comparison of models.</li>
+        <li>Wet bulb is worked out from temperature and humidity (Stull, 2011), good to about 1&deg;C in normal conditions. It is not WBGT, which also counts sun and wind.</li>
+        <li>The table of all cities uses four models and shows each day at its hottest hour (highest feels like), in local time. If live data fails there, it falls back to rough example values, labelled as such. The rest of the page never shows example values.</li>
+      </ul>
+    </section>
+  </details>
+  <p class="credit">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Place names from GeoNames.</p>
 </div>
 
 <script>
@@ -824,13 +846,14 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     state.city = id; persist();
     refreshView();
     fcLoad(BYID[id]);
-    if (scroll) goto('glance');
+    closeCity();
+    if (scroll) goto('citybar');
   }
 
   /* ---------- your places: saved cities, finder, table toggle ---------- */
   function renderPlaces() {
     var box = $('prows'), out = [], top = topCity();
-    if (!state.places.length) out.push('<p class="hint">Tap ☆ Save on a city to keep it here. Saved cities update on their own.</p>');
+    if (!state.places.length) out.push('<p class="hint">No saved cities yet. Tap ☆ Save beside a city’s name to keep it in this list, with its weather.</p>');
     state.places.forEach(function (id) {
       var c = BYID[id], r = glanceFor(c), g = r.g, sub;
       if (g) sub = localNow(g.off) + ' local' + (r.stale ? ' · as of ' + ago(g.at) : '');
@@ -875,6 +898,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
   function renderFind() {
     var list = $('findList'), items = findItems(); list.textContent = '';
     var q = norm($('find').value).trim();
+    $('prows').hidden = !!q; /* results take the place of the saved cities while typing */
     if (!q) { list.hidden = true; return; }
     if (findSel >= items.length) findSel = 0;
     var seenGeo = false;
@@ -899,7 +923,16 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       geoFor = q; geoBusy = false; renderFind();
     }, function () { if (mine !== geoSeq) return; geoHits = []; geoFor = q; geoBusy = false; renderFind(); });
   }
-  function closeFind() { $('find').value = ''; findSel = 0; geoHits = []; geoFor = ''; geoSeq++; geoBusy = false; $('findList').hidden = true; }
+  function closeFind() { $('find').value = ''; findSel = 0; geoHits = []; geoFor = ''; geoSeq++; geoBusy = false; $('findList').hidden = true; $('prows').hidden = false; }
+  function closeCity(focus) { closeFind(); $('cityPanel').hidden = true; $('cityBtn').setAttribute('aria-expanded', 'false'); if (focus) $('cityBtn').focus(); }
+  function openCity() {
+    $('cityPanel').hidden = false; $('cityBtn').setAttribute('aria-expanded', 'true');
+    /* on a phone, focusing the box would bring up the keyboard over the saved cities */
+    var mouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (mouse || !state.places.length) $('find').focus();
+  }
+  $('cityBtn').addEventListener('click', function () { if ($('cityPanel').hidden) openCity(); else closeCity(); });
+  $('cityPanel').addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCity(true); });
   function pickItem(it) {
     if (!it) return;
     var id;
@@ -921,14 +954,14 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       e.preventDefault(); findSel = (findSel + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; renderFind();
     } else if (e.key === 'Enter') {
       if (items[findSel]) { e.preventDefault(); pickItem(items[findSel]); }
-    } else if (e.key === 'Escape') closeFind();
+    }
   });
   $('findList').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-i]') : null;
     if (b) pickItem(findItems()[+b.getAttribute('data-i')]);
   });
   document.addEventListener('click', function (e) {
-    if (!$('findList').hidden && !(e.target.closest && e.target.closest('.finder'))) $('findList').hidden = true;
+    if (!$('cityPanel').hidden && !(e.target.closest && e.target.closest('#cityPanel, #cityBtn'))) closeCity();
   });
   $('prows').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-id]') : null;
@@ -1112,9 +1145,9 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
   ];
   var BSIZE = [1, 3, 6];
   /* daily figures per model for the 7-day outlook */
-  var WEEKV = [['hi', 'temperature_2m_max'], ['lo', 'temperature_2m_min'], ['fl', 'apparent_temperature_max'], ['pr', 'precipitation_sum']];
+  var WEEKV = [['hi', 'temperature_2m_max'], ['lo', 'temperature_2m_min'], ['fl', 'apparent_temperature_max'], ['pr', 'precipitation_sum'], ['wg', 'wind_gusts_10m_max']];
   var GX0 = 34, GX1 = 352;
-  var fcUI = { focus: null, models: false, key: '' };
+  var fcUI = { day: 0, diff: false, focus: null, models: false, key: '' };
   var fcLive = {}, fcTried = {}, fcEx = {}, fcReal = {};
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -1244,6 +1277,8 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       '&hourly=pm2_5,us_aqi,uv_index&forecast_days=3&timezone=auto';
   }
   function hourOf(s) { var m = /T(\d\d):(\d\d)/.exec(String(s)); return m ? +m[1] + (+m[2]) / 60 : null; }
+  /* some models report tiny negative rain (rounding), which showed as -0.0 mm */
+  function noNeg(v) { return ok(v) && v < 0 ? 0 : v; }
   function parseFc(j, aqj, c) {
     var h = j && j.hourly;
     if (!h || !h.time || h.time.length < 72) return null;
@@ -1255,6 +1290,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
         var a = h[v[1] + '_' + FSRC[m].key];
         if (a && a.length >= 72) {
           var s = a.slice(0, 72);
+          if (v[0] === 'pr') s = s.map(noNeg);
           if (s.some(ok)) { H[v[0]][m] = s; if (v[0] === 't') got = true; }
         }
       });
@@ -1283,7 +1319,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       week = { time: dly.time.slice(0, 7) };
       WEEKV.forEach(function (v) {
         week[v[0]] = {};
-        FM.forEach(function (m) { var arr = dly[v[1] + '_' + FSRC[m].key]; if (arr && arr.some(ok)) week[v[0]][m] = arr.slice(0, 7); });
+        FM.forEach(function (m) { var arr = dly[v[1] + '_' + FSRC[m].key]; if (arr && arr.some(ok)) week[v[0]][m] = v[0] === 'pr' ? arr.slice(0, 7).map(noNeg) : arr.slice(0, 7); });
       });
     }
     var fc = { live: true, fetched: new Date(), offset: off, models: models, H: H, aq: aq, sun: sun, week: week };
@@ -1364,7 +1400,20 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     return out;
   }
   function agg(fc, key, d, j, mode) { var B = BSIZE[d], a = d * 24 + j * B; return across(fc, key, a, a + B, mode); }
-  function dayVals(fc, key, d, mode) { var r = across(fc, key, d * 24, d * 24 + 24, mode); return r ? r.vals : []; }
+  /* one model's figure for one day. The first three days come from its hourly figures (so they match the charts), or its
+     own daily figure if any hour is missing; later days are always the daily figure. Used everywhere a day is summed up. */
+  var DAYV = { hi: ['t', 'max'], lo: ['t', 'min'], fl: ['at', 'max'], pr: ['pr', 'sum'], wg: ['wg', 'max'] };
+  function dayOf(fc, k, m, d) {
+    var a = d < 3 && fc.H[DAYV[k][0]] && fc.H[DAYV[k][0]][m], w = fc.week && fc.week[k] && fc.week[k][m];
+    if (a && a.slice(d * 24, d * 24 + 24).every(ok)) return blockVal(a, d * 24, d * 24 + 24, DAYV[k][1]);
+    return w && ok(w[d]) ? w[d] : a ? blockVal(a, d * 24, d * 24 + 24, DAYV[k][1]) : null;
+  }
+  function dayStat(fc, k, d) { return summ(fc.models.map(function (m) { return dayOf(fc, k, m, d); }).filter(ok)); }
+  function dayCount(fc) { return fc.week ? fc.week.time.length : 3; }
+  /* the date of day d in the city, not on this device */
+  function dayDate(fc, d) { return fc.week ? new Date(fc.week.time[d] + 'T12:00:00Z') : new Date(Date.now() + fc.offset * 1000 + d * 86400000); }
+  function dayFmt(fc, d, o) { o.timeZone = 'UTC'; return dayDate(fc, d).toLocaleDateString('en-GB', o); }
+  function dayTitle(fc, d) { return (d === 0 ? 'Today, ' : d === 1 ? 'Tomorrow, ' : '') + dayFmt(fc, d, { weekday: 'long', day: 'numeric', month: 'long' }); }
   function summ(vals) { return vals.length ? { mean: avg(vals), min: Math.min.apply(null, vals), max: Math.max.apply(null, vals), n: vals.length } : null; }
   function single(arr, d, j, mode) {
     if (!arr) return null;
@@ -1534,16 +1583,18 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     var top = 22, bottom = 164;
     function y(v) { return top + (hi - v) / (hi - lo) * (bottom - top); }
     var p = [], v;
-    p.push('<svg viewBox="0 0 360 ' + (bottom + 22) + '" role="img" aria-label="Temperature, feels like and wet bulb by time, with the range across models">');
+    p.push('<svg viewBox="0 0 360 ' + (bottom + 22) + '" role="img" aria-label="Temperature, feels like and wet bulb by time, with a line for each model">');
     shadeAndNow(p, g, fc, top, bottom);
     for (v = lo; v <= hi; v += step) {
       p.push('<line class="grid" x1="' + g.x0 + '" x2="' + g.x1 + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>');
       p.push('<text x="' + (g.x0 - 4) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end">' + v + '</text>');
     }
     p.push('<text x="2" y="12">&deg;C</text>');
-    var up = [], dn = [];
-    cols.forEach(function (c, j) { if (c.t) { up.push(colMid(g, j).toFixed(1) + ',' + y(c.t.max).toFixed(1)); dn.unshift(colMid(g, j).toFixed(1) + ',' + y(c.t.min).toFixed(1)); } });
-    if (up.length > 1) p.push('<polygon class="bandf" points="' + up.concat(dn).join(' ') + '"/>');
+    fc.models.slice().sort(function (a, b) { return (a === fcUI.focus) - (b === fcUI.focus); }).forEach(function (m) {
+      var pts = [];
+      cols.forEach(function (c, j) { if (c.t && ok(c.t.per[m])) pts.push(colMid(g, j).toFixed(1) + ',' + y(c.t.per[m]).toFixed(1)); });
+      if (pts.length > 1) p.push('<polyline class="ml m' + FSRC[m].c + (fcUI.focus ? fcUI.focus === m ? ' on' : ' off' : '') + '" points="' + pts.join(' ') + '"/>');
+    });
     var ends = [];
     [['wb', 'ln-w', 'Wet bulb'], ['at', 'ln-a', 'Feels'], ['t', 'ln-t', 'Temp']].forEach(function (s) {
       var pts = [], last = null;
@@ -1644,35 +1695,11 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     return rows;
   }
 
-  /* ----- headline, facts, best window ----- */
+  /* ----- one fact tile ----- */
   function factHTML(label, s, dec, unit) {
     return '<div><div class="eyebrow">' + label + '</div><div class="v">' + (s ? s.mean.toFixed(dec) + '<small> ' + unit + '</small>' : '-') + '</div><div class="sm">' +
       (s ? s.min.toFixed(dec) + ' to ' + s.max.toFixed(dec) : '') + '</div></div>';
   }
-  function windowFor(fc, d, wantBest) {
-    var rise = fc.sun[d].rise, set = fc.sun[d].set, from = Math.max(6, Math.ceil(rise)), to = Math.min(18, Math.floor(set));
-    if (d === 0) from = Math.max(from, Math.ceil(fcNowF(fc)));
-    var best = null, s, i, m;
-    for (s = from; s + 3 <= to; s++) {
-      var a = d * 24 + s, b = a + 3, at = across(fc, fc.H.at ? 'at' : 't', a, b, 'mean');
-      if (!at) continue;
-      var wetShare = 0, hrs = 0;
-      for (i = a; i < b; i++) {
-        var w = 0, nn = 0;
-        fc.models.forEach(function (mm) { var arr = fc.H.pr && fc.H.pr[mm]; if (arr && ok(arr[i])) { nn++; if (arr[i] >= 0.2) w++; } });
-        if (nn) { wetShare += w / nn; hrs++; }
-      }
-      wetShare = hrs ? wetShare / hrs : 0;
-      var uvr = across(fc, 'uv', a, b, 'mean'), uv = uvr ? uvr.mean : 0;
-      var score = at.mean + 6 * wetShare + 0.3 * uv;
-      if (best === null || (wantBest ? score < best.score : score > best.score)) best = { s: s, score: score, at: at.mean, a: a, b: b };
-    }
-    if (!best) return null;
-    var rr = across(fc, 'pr', best.a, best.b, 'sum'), dry = rr ? rr.vals.filter(function (v) { return v < 0.5; }).length : 0;
-    best.dry = dry; best.n = rr ? rr.n : 0;
-    return best;
-  }
-
   /* ----- tap detail ----- */
   function tipFor(fc, d, j) {
     var g = geo(d), parts = [], t = agg(fc, 't', d, j, 'mean'), at = agg(fc, 'at', d, j, 'mean'), wb = agg(fc, 'wb', d, j, 'mean');
@@ -1695,44 +1722,34 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     return blockText(g, j) + ': ' + parts.join('; ') + '.';
   }
 
-  /* ----- summary visuals: which models expect rain, and the shape of the day ----- */
-  function rainVote(fc, d) {
-    var tot = across(fc, 'pr', d * 24, d * 24 + 24, 'sum');
-    if (!tot) return '';
-    var dots = fc.models.filter(function (m) { return ok(tot.per[m]); }).map(function (m) {
-      var s = FSRC[m], wet = tot.per[m] >= 1;
-      return '<span class="sw ' + (wet ? 'd' + s.c : 'off') + '" title="' + esc(s.name) + ': ' + f1(tot.per[m]) + ' mm">' + s.ch + '</span>';
-    }).join('');
-    var wet = tot.vals.filter(function (v) { return v >= 1; }), g = geo(d), best = -1, bj = -1, j, a;
-    for (j = 0; j < g.n; j++) { a = agg(fc, 'pr', d, j, 'mean'); if (a && a.mean > best) { best = a.mean; bj = j; } }
-    var side = wet.length ? '<b>' + wet.length + '/' + tot.n + '</b>' + (bj >= 0 && best > 0.05 ? '<span class="sm">peak ' + hh(bj * g.B) + '</span>' : '') : '<b>dry</b>';
-    return '<div class="rainvote" aria-label="Rain of 1 mm or more in ' + wet.length + ' of ' + tot.n + ' models"><span class="eyebrow">Rain</span><span class="mdots" aria-hidden="true">' + dots + '</span>' + side + '</div>';
+  /* ----- one day as a table: the average, each model, and the gap between the lowest and highest ----- */
+  var TCOLS = [['hi', 'High', '°C', 1], ['lo', 'Low', '°C', 1], ['fl', 'Feels', 'max °C', 1], ['pr', 'Rain', 'mm', 1], ['wg', 'Gusts', 'km/h', 0]];
+  function modelTable(fc, d) {
+    var S = {}, ms;
+    TCOLS.forEach(function (c) { S[c[0]] = dayStat(fc, c[0], d); });
+    ms = fc.models.filter(function (m) { return TCOLS.some(function (c) { return ok(dayOf(fc, c[0], m, d)); }); });
+    function line(cls, th, fn) { return '<tr class="' + cls + '"><th scope="row">' + th + '</th>' + TCOLS.map(function (c) { return '<td>' + fn(c) + '</td>'; }).join('') + '</tr>'; }
+    function diff(v, dec) { var t = v.toFixed(dec); return +t === 0 ? '0' : (v > 0 ? '+' : '−') + t.replace('-', ''); }
+    return '<table class="mtable"><thead><tr><th scope="col"><span class="sr">Model</span></th>' + TCOLS.map(function (c) { return '<th scope="col">' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+      line('avg', 'Average', function (c) { var s = S[c[0]]; return s ? s.mean.toFixed(c[3]) : '-'; }) +
+      ms.map(function (m) {
+        var o = FSRC[m], on = fcUI.focus === m;
+        return line(fcUI.focus && !on ? 'dim' : '', '<button type="button" class="mpick" data-m="' + m + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="sw d' + o.c + '" aria-hidden="true">' + o.ch + '</span>' + o.name + '</button>', function (c) {
+          var v = dayOf(fc, c[0], m, d);
+          return !ok(v) ? '-' : fcUI.diff ? diff(v - S[c[0]].mean, c[3]) : v.toFixed(c[3]);
+        });
+      }).join('') +
+      line('spr', 'Spread', function (c) { var s = S[c[0]]; return s ? (s.max - s.min).toFixed(c[3]) : '-'; }) + '</tbody></table>';
   }
-  /* 24 h bar: night shaded, sunrise and sunset, best (green) and hardest (red) three daytime hours, now */
-  function daySVG(fc, d, bw, ww) {
-    var W = 360, x0 = 8, x1 = W - 8, y = 4, h = 20, p = [];
-    function X(t) { return x0 + (x1 - x0) * t / 24; }
-    var rise = fc.sun[d].rise, set = fc.sun[d].set;
-    p.push('<rect class="dnight" x="' + X(0) + '" y="' + y + '" width="' + (X(24) - X(0)) + '" height="' + h + '" rx="4"/>');
-    p.push('<rect class="dday" x="' + X(rise).toFixed(1) + '" y="' + y + '" width="' + (X(set) - X(rise)).toFixed(1) + '" height="' + h + '"/>');
-    function win(w, cls) { if (w) p.push('<rect class="' + cls + '" x="' + X(w.s).toFixed(1) + '" y="' + y + '" width="' + (X(w.s + 3) - X(w.s)).toFixed(1) + '" height="' + h + '"/>'); }
-    win(bw, 'wbest'); win(ww, 'wworst');
-    if (d === 0) { var nx = X(fcNowF(fc)); p.push('<line class="nowl" x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + (y - 3) + '" y2="' + (y + h + 3) + '"/>'); }
-    p.push('<text x="' + X(rise).toFixed(1) + '" y="' + (y + h + 13) + '" text-anchor="middle">☀ ' + hh(rise) + '</text>');
-    p.push('<text x="' + X(set).toFixed(1) + '" y="' + (y + h + 13) + '" text-anchor="middle">' + hh(set) + ' ☾</text>');
-    function key(w, cls, lab) { return w ? '<span><i class="' + cls + '"></i>' + lab + ' <b>' + hh(w.s) + '–' + hh(w.s + 3) + '</b> ' + f0(w.at) + '°</span>' : ''; }
-    var lab = 'Sun up ' + hh(rise) + ' to ' + hh(set) + (bw ? '. Best three hours ' + hh(bw.s) + ' to ' + hh(bw.s + 3) : '') + (ww ? '. Hardest ' + hh(ww.s) + ' to ' + hh(ww.s + 3) : '');
-    return '<svg class="daybar" viewBox="0 0 ' + W + ' 40" role="img" aria-label="' + lab + '">' + p.join('') + '</svg>' +
-      (bw || ww ? '<div class="daykey" aria-hidden="true">' + key(bw, 'wbest', 'Best') + key(ww, 'wworst', 'Hardest') + '</div>' : '');
-  }
+  function setDay(d) { fcUI.day = d; renderWeek(); renderForecast(true); }
   /* all the "how to read" text lives in one collapsible card instead of on every chart */
   var HOWTO = [
-    'Ranges under each number run from the lowest to the highest model.',
-    'Today is hourly, tomorrow is in three-hour blocks and the day after in six-hour blocks. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
-    'Rain dots: one per model, filled when that model expects 1 mm or more over the day.',
-    'Day bar: shaded is night, the dashed line is now.',
-    'Rain bars: height is the average rain rate across the models; each colour is one model’s share. Many colours means the models agree, one colour means a single model is calling it. Tap a model to follow it.',
-    'Temperature: lines are the model average, the grey band is the lowest to highest model temperature.',
+    'Big numbers are the average of the models. The small range beside or under them runs from the lowest to the highest model.',
+    'Rain counts, such as 3/8, say how many models expect 1 mm or more over that period. In the 12-hour strip it is 0.1 mm or more in that hour.',
+    'Model table: Spread is the highest model minus the lowest. “Difference” shows each model as degrees or millimetres above or below the average. Tap a model to follow it through the charts.',
+    'Charts: today is hourly, tomorrow is in three-hour blocks and the day after in six-hour blocks. After that there are only daily figures. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
+    'Rain bars: height is the average rain rate across the models; each colour is one model’s share. Many colours means many models have rain then, one colour means a single model is calling it.',
+    'Temperature: thick lines are the model average. The thin coloured lines are each model’s temperature.',
     'Strips: darker orange and red means more of it, on the usual scales (UV: WHO; air quality: US AQI). Storm energy (CAPE) is fuel for thunderstorms, not a promise that one forms.',
     'Tap any column in a chart to see the numbers behind it.'
   ];
@@ -1742,7 +1759,8 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
   function renderForecast(force) {
     var box = $('fcBox');
     if (!box) return;
-    var c = topCity(), d = state.day === NOW ? 0 : state.day;
+    var c = topCity();
+    $('mWhere').textContent = c.name + ', one day at a time.';
     if (!fcReal[c.id] && (!DEMO || c.custom)) {
       var k0 = c.id + '|none|' + (fcLive[c.id] || '');
       if (!force && k0 === fcUI.key) return;
@@ -1752,24 +1770,25 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
         'Loading the eight models for ' + esc(c.name) + '…') + '</p></section>';
       return;
     }
-    var fc = fcFor(c);
-    var key = [c.id, d, fcUI.focus, fcUI.models, fc.live ? fc.fetched.getTime() : 'x', fcLive[c.id] || '', Math.floor(Date.now() / 60000)].join('|');
+    var fc = fcFor(c), d = fcUI.day = Math.min(fcUI.day, dayCount(fc) - 1);
+    var key = [c.id, d, fcUI.diff, fcUI.focus, fcUI.models, fc.live ? fc.fetched.getTime() : 'x', fcLive[c.id] || '', Math.floor(Date.now() / 60000)].join('|');
     if (!force && key === fcUI.key) return;
     fcUI.key = key;
-    var g = geo(d), gT = geo(d, 280), gS = geo(d, 354, 6), out = [];
+    var out = [], k, pick = [];
     var st = fc.live ? '● Live, ' + fc.models.length + ' models' : (fcLive[c.id] === 'loading' ? '○ Example data, checking for live' : '○ Example data');
-    var seg = '<div class="seg" role="group" aria-label="Forecast day">' + [0, 1, 2].map(function (k) {
-      return '<button type="button" data-fcday="' + k + '" aria-pressed="' + (k === d ? 'true' : 'false') + '">' + esc(dayName(k)) + '</button>';
-    }).join('') + '</div>';
-    /* A: summary */
-    var hi = summ(dayVals(fc, 't', d, 'max')), fl = summ(dayVals(fc, 'at', d, 'max')), wbm = summ(dayVals(fc, 'wb', d, 'max'));
-    var rain = summ(dayVals(fc, 'pr', d, 'sum')), uvm = summ(dayVals(fc, 'uv', d, 'max'));
-    var lo = summ(dayVals(fc, 't', d, 'min'));
-    out.push('<section class="card"><div class="fchead"><div><div class="eyebrow">Day summary</div><h3>' + esc(c.name) + ', ' + dayWord(d) + '</h3></div><span class="chip-status">' + st + '</span></div>' + seg +
-      '<div class="facts">' + factHTML('High', hi, 1, '°C') + factHTML('Feels up to', fl, 1, '°C') + factHTML('Wet bulb', wbm, 1, '°C') +
-      factHTML('Low', lo, 1, '°C') + factHTML('Rain', rain, 1, 'mm') + factHTML('UV max', uvm, 1, '') + '</div>' +
-      rainVote(fc, d) + daySVG(fc, d, null, null) +
-      '<p class="tip fctip"></p></section>');
+    for (k = 0; k < dayCount(fc); k++) pick.push('<button type="button" data-fcday="' + k + '" aria-pressed="' + (k === d ? 'true' : 'false') + '" aria-label="' + esc(dayTitle(fc, k)) + '">' + dayFmt(fc, k, { weekday: 'short' }) + '<b>' + dayFmt(fc, k, { day: 'numeric' }) + '</b></button>');
+    /* A: the day's figures, model by model */
+    var P = dayStat(fc, 'pr', d), wet = fc.models.filter(function (m) { var v = dayOf(fc, 'pr', m, d); return ok(v) && v >= WET; }).length;
+    out.push('<section class="card daycard"><div class="dayseg" role="group" aria-label="Forecast day">' + pick.join('') + '</div>' +
+      '<div class="fchead"><h3>' + esc(dayTitle(fc, d)) + '</h3>' + (fc.live ? '' : '<span class="chip-status">' + st + '</span>') + '</div>' + modelTable(fc, d) +
+      '<div class="mfoot"><p class="gnote">' + (P ? '<b>' + wet + ' of ' + P.n + '</b> models expect 1 mm of rain or more.' : '') + (d < 3 ? ' Sun up ' + hh(fc.sun[d].rise) + ' to ' + hh(fc.sun[d].set) + '.' : '') + '</p>' +
+      '<div class="seg" role="group" aria-label="Show"><button type="button" data-diff="0" aria-pressed="' + !fcUI.diff + '">Figures</button><button type="button" data-diff="1" aria-pressed="' + fcUI.diff + '">Difference</button></div></div></section>');
+    if (d > 2) {
+      out.push('<p class="hint" style="margin:0">Hour-by-hour charts cover the first three days.</p>');
+      box.innerHTML = out.join('');
+      return;
+    }
+    var g = geo(d), gT = geo(d, 280), gS = geo(d, 354, 6);
     /* B: rain */
     if (fc.H.pr && Object.keys(fc.H.pr).length) {
       var cols = rainCols(fc, g);
@@ -1787,7 +1806,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     /* C: temperature */
     out.push('<section class="card chartwrap"><div class="eyebrow">Temperature, feels like and wet bulb</div>' +
       tempSVG(fc, gT) +
-      '<div class="legend"><span><svg viewBox="0 0 28 10"><line class="ln-t" x1="0" x2="28" y1="5" y2="5"/></svg>Temperature</span><span><svg viewBox="0 0 28 10"><line class="ln-a" x1="0" x2="28" y1="5" y2="5"/></svg>Feels like</span><span><svg viewBox="0 0 28 10"><line class="ln-w" x1="0" x2="28" y1="5" y2="5"/></svg>Wet bulb</span><span><svg viewBox="0 0 28 10"><rect class="bandf" x="0" y="0" width="28" height="10"/></svg>Model range</span></div>' +
+      '<div class="legend"><span><svg viewBox="0 0 28 10"><line class="ln-t" x1="0" x2="28" y1="5" y2="5"/></svg>Temperature</span><span><svg viewBox="0 0 28 10"><line class="ln-a" x1="0" x2="28" y1="5" y2="5"/></svg>Feels like</span><span><svg viewBox="0 0 28 10"><line class="ln-w" x1="0" x2="28" y1="5" y2="5"/></svg>Wet bulb</span><span><svg viewBox="0 0 28 10"><line class="ml m1" x1="0" x2="28" y1="3" y2="3"/><line class="ml m3" x1="0" x2="28" y1="7" y2="7"/></svg>Each model’s temperature</span></div>' +
       '<p class="tip fctip"></p></section>');
     /* D: sun and the strips */
     var rows = stripRows(fc, gS);
@@ -1805,13 +1824,15 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       var t = e.target, b;
       if (!t || !t.closest) return;
       b = t.closest('[data-fcday]');
-      if (b) { state.day = +b.getAttribute('data-fcday'); renderDays(); refreshView(); return; }
+      if (b) { setDay(+b.getAttribute('data-fcday')); return; }
+      b = t.closest('[data-diff]');
+      if (b) { fcUI.diff = b.getAttribute('data-diff') === '1'; renderForecast(true); return; }
       b = t.closest('[data-m]');
       if (b) { var m = b.getAttribute('data-m'); fcUI.focus = fcUI.focus === m ? null : m; renderForecast(true); return; }
       if (t.closest('#fcModels')) { fcUI.models = !fcUI.models; renderForecast(true); return; }
       b = t.closest('[data-j]');
       if (b) {
-        var txt = tipFor(fcFor(topCity()), state.day === NOW ? 0 : state.day, +b.getAttribute('data-j'));
+        var txt = tipFor(fcFor(topCity()), fcUI.day, +b.getAttribute('data-j'));
         Array.prototype.forEach.call(box.querySelectorAll('.fctip'), function (n) { n.textContent = txt; });
       }
     });
@@ -1849,8 +1870,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       if (pr && pr.mean > best) { best = pr.mean; bh = h; }
     }
     function day(dd) {
-      return { hi: summ(dayVals(fc, 't', dd, 'max')), lo: summ(dayVals(fc, 't', dd, 'min')), fl: summ(dayVals(fc, 'at', dd, 'max')),
-        pr: wetOf(across(fc, 'pr', dd * 24, dd * 24 + 24, 'sum'), WET) };
+      return { hi: dayStat(fc, 'hi', dd), lo: dayStat(fc, 'lo', dd) };
     }
     var r12 = wetOf(across(fc, 'pr', i, i + 12, 'sum'), WET), wg = across(fc, 'wg', i, i + 12, 'max');
     if (r12) r12.peak = best >= 0.1 ? bh : null;
@@ -1858,7 +1878,7 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
       at: fc.fetched ? fc.fetched.getTime() : Date.now(), off: fc.offset, nm: fc.models.length, live: !!fc.live,
       t: atNow(fc, 't', i, f), fl: atNow(fc, 'at', i, f), wb: atNow(fc, 'wb', i, f), dp: atNow(fc, 'dp', i, f), rh: atNow(fc, 'rh', i, f),
       ws: atNow(fc, 'ws', i, f), wg: wg ? summ(wg.vals) : null, uv: atNow(fc, 'uv', i, f),
-      r12: r12, today: day(0), tmrw: day(1), hrs: hrs
+      r12: r12, today: day(0), hrs: hrs
     };
   }
   function glanceFor(c) {
@@ -1905,15 +1925,12 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     out.push('<div class="gnow"><div class="num">' + (g.t ? Math.round(g.t.mean) : '-') + '<small>°C</small></div>' +
       '<div class="feel"><span class="eyebrow">Feels like</span>' + (g.fl ? Math.round(g.fl.mean) + '°' : '-') + '</div>' +
       '<div class="rng">' + (r.stale ? 'At ' + hhmm(new Date(g.at)) + ', ' : 'Now, ') + 'across models: ' + rng(g.t, 1, '°C') + (g.fl ? '; feels like ' + rng(g.fl, 1, '°C') : '') + '</div></div>');
+    if (g.today.hi && g.today.lo) out.push('<p class="gnote">Today <b>' + f1(g.today.lo.mean) + '°</b> to <b>' + f1(g.today.hi.mean) + '°</b></p>');
     out.push('<div class="facts">' + factHTML('Humidity', g.rh, 0, '%') + factHTML('Dew point', g.dp, 1, '°C') + factHTML('Wet bulb', g.wb, 1, '°C') +
-      factHTML('High today', g.today.hi, 1, '°C') + factHTML('Low today', g.today.lo, 1, '°C') + factHTML('Rain, 12 h', g.r12, 1, 'mm') +
       factHTML('UV now', g.uv, 1, '') + factHTML('Wind now', g.ws, 0, 'km/h') + factHTML('Gusts, 12 h', g.wg, 0, 'km/h') + '</div>');
-    if (g.r12) out.push('<p class="gnote">Next 12 hours: <b>' + g.r12.w + ' of ' + g.r12.n + '</b> models expect 1 mm of rain or more' +
-      (g.r12.peak !== null ? ', heaviest on average around <b>' + pad2(g.r12.peak) + ':00</b>.' : '.') + '</p>');
+    if (g.r12) out.push('<div class="eyebrow n12">Next 12 hours</div><p class="gnote">Rain: <b>' + g.r12.w + ' of ' + g.r12.n + '</b> models expect 1 mm or more. Average <b>' + f1(g.r12.mean) + ' mm</b> (' + rng(g.r12, 1) + ')' +
+      (g.r12.peak !== null ? ', heaviest around <b>' + pad2(g.r12.peak) + ':00</b>.' : '.') + '</p>');
     out.push(strip12(g));
-    var tm = g.tmrw;
-    if (tm && tm.hi) out.push('<p class="gnote">Tomorrow: high <b>' + f1(tm.hi.mean) + '°</b> (' + rng(tm.hi, 1) + '), low <b>' + (tm.lo ? f1(tm.lo.mean) : '-') + '°</b>, feels up to <b>' + (tm.fl ? f1(tm.fl.mean) : '-') + '°</b>' +
-      (tm.pr ? ', rain <b>' + f1(tm.pr.mean) + ' mm</b> on average (' + rng(tm.pr, 1) + '), 1 mm or more in <b>' + tm.pr.w + ' of ' + tm.pr.n + '</b> models' : '') + '.</p>');
     var s;
     if (!g.live) s = '○ Example data (demo mode)';
     else if (r.stale) s = '○ Figures from ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + '. ' + (st === 'loading' ? 'Checking for new data.' : 'Could not reach Open-Meteo. <button type="button" class="link" data-retry="1">Try again</button>');
@@ -1927,31 +1944,33 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
     if (!w) { box.innerHTML = head + '<p class="hint">' + (fc ? 'No daily figures for this city.' : fcLive[c.id] === 'failed' ? 'Could not load.' : 'Loading…') + '</p>'; return; }
     var rows = [], lo = 1e9, hi = -1e9;
     w.time.forEach(function (t, d) {
-      function col(k) { var v = []; Object.keys(w[k]).forEach(function (m) { var x = w[k][m][d]; if (ok(x)) v.push(x); }); return v; }
-      var H = summ(col('hi')), L = summ(col('lo')), F = summ(col('fl')), Pv = col('pr');
+      var H = dayStat(fc, 'hi', d), L = dayStat(fc, 'lo', d), P = dayStat(fc, 'pr', d);
       if (!H || !L) return;
       lo = Math.min(lo, L.min); hi = Math.max(hi, H.max);
-      rows.push({ t: t, d: d, H: H, L: L, F: F, P: summ(Pv), w: Pv.filter(function (v) { return v >= WET; }).length });
+      rows.push({ d: d, H: H, L: L, F: dayStat(fc, 'fl', d), P: P, w: fc.models.filter(function (m) { var v = dayOf(fc, 'pr', m, d); return ok(v) && v >= WET; }).length });
     });
     if (!rows.length) { box.innerHTML = head + '<p class="hint">No daily figures for this city.</p>'; return; }
     function X(v) { return 120 + (v - lo) / Math.max(1, hi - lo) * 112; }
     function sh(v) { return v < 10 ? f1(v) : f0(v); }
-    var RH = 40, p = ['<svg viewBox="0 0 360 ' + rows.length * RH + '" role="img" aria-label="Seven-day outlook: low and high temperature, and rain, across models">'];
-    rows.forEach(function (o, i) {
-      var y = i * RH, lab = o.d === 0 ? 'Today' : o.d === 1 ? 'Tomorrow' : new Date(o.t + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-      if (i) p.push('<line class="grid" x1="0" x2="360" y1="' + (y + 0.5) + '" y2="' + (y + 0.5) + '"/>');
-      p.push('<text class="wd" x="0" y="' + (y + 18) + '">' + esc(lab) + '</text>');
-      if (o.F) p.push('<text class="wf" x="0" y="' + (y + 32) + '">feels ' + Math.round(o.F.mean) + '°</text>');
-      p.push('<text class="wv" x="113" y="' + (y + 22) + '" text-anchor="end">' + Math.round(o.L.mean) + '°</text>');
-      p.push('<line class="wwhisk" x1="' + X(o.L.min).toFixed(1) + '" x2="' + X(o.H.max).toFixed(1) + '" y1="' + (y + 18) + '" y2="' + (y + 18) + '"/>');
-      p.push('<rect class="wbar" x="' + X(o.L.mean).toFixed(1) + '" y="' + (y + 14) + '" width="' + Math.max(3, X(o.H.mean) - X(o.L.mean)).toFixed(1) + '" height="8" rx="4"/>');
-      p.push('<text class="wv" x="239" y="' + (y + 22) + '">' + Math.round(o.H.mean) + '°</text>');
-      p.push('<text class="wv" x="360" y="' + (y + 18) + '" text-anchor="end">' + (o.P ? f1(o.P.mean) + ' mm' : '-') + '</text>');
-      if (o.P) p.push('<text x="360" y="' + (y + 32) + '" text-anchor="end">' + o.w + '/' + o.P.n + ' · ' + sh(o.P.min) + ' to ' + sh(o.P.max) + '</text>');
+    var out = rows.map(function (o) {
+      var p = [], lab = o.d === 0 ? 'Today' : o.d === 1 ? 'Tomorrow' : dayFmt(fc, o.d, { weekday: 'short', day: 'numeric' });
+      p.push('<text class="wd" x="0" y="18">' + esc(lab) + '</text>');
+      if (o.F) p.push('<text class="wf" x="0" y="32">feels ' + Math.round(o.F.mean) + '°</text>');
+      p.push('<text class="wv" x="113" y="22" text-anchor="end">' + Math.round(o.L.mean) + '°</text>');
+      p.push('<line class="wwhisk" x1="' + X(o.L.min).toFixed(1) + '" x2="' + X(o.H.max).toFixed(1) + '" y1="18" y2="18"/>');
+      p.push('<rect class="wbar" x="' + X(o.L.mean).toFixed(1) + '" y="14" width="' + Math.max(3, X(o.H.mean) - X(o.L.mean)).toFixed(1) + '" height="8" rx="4"/>');
+      p.push('<text class="wv" x="239" y="22">' + Math.round(o.H.mean) + '°</text>');
+      p.push('<text class="wv" x="360" y="18" text-anchor="end">' + (o.P ? f1(o.P.mean) + ' mm' : '-') + '</text>');
+      if (o.P) p.push('<text x="360" y="32" text-anchor="end">' + o.w + '/' + o.P.n + ' · ' + sh(o.P.min) + ' to ' + sh(o.P.max) + '</text>');
+      var say = lab + ': ' + Math.round(o.L.mean) + ' to ' + Math.round(o.H.mean) + ' degrees' + (o.P ? ', rain ' + f1(o.P.mean) + ' mm, 1 mm or more in ' + o.w + ' of ' + o.P.n + ' models' : '') + '. Compare the models.';
+      return '<button type="button" class="wrow" data-wday="' + o.d + '" aria-label="' + esc(say) + '" aria-pressed="' + (o.d === fcUI.day ? 'true' : 'false') + '"><svg viewBox="0 0 360 40" aria-hidden="true">' + p.join('') + '</svg></button>';
     });
-    p.push('</svg>');
-    box.innerHTML = head + p.join('') + '<p class="hint">Dark bar: average low to high. Thin line: coldest to hottest model. Rain: average total, then models with 1 mm or more, and the lowest to highest model.</p>';
+    box.innerHTML = head + out.join('') + '<p class="hint">Tap a day to compare the models. Dark bar: average low to high. Thin line: coldest to hottest model. Rain: average, then models with 1 mm or more, then lowest to highest.</p>';
   }
+  $('week').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-wday]') : null;
+    if (b) { setDay(+b.getAttribute('data-wday')); goto('models'); }
+  });
   function renderTop() { renderGlance(); renderPlaces(); renderWeek(); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-retry]') : null;

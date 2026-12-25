@@ -31,7 +31,7 @@ function one(lat, lon, q, ci) {
       const pr = Math.max(0, rainAmt * Math.exp(-0.5 * Math.pow((h - rainHour - d * 0.7) / 1.4, 2)) - 0.05);
       const v = {
         temperature_2m: t, relative_humidity_2m: rh, dew_point_2m: t - (100 - rh) / 5, apparent_temperature: t + 3.5 + di,
-        precipitation: +pr.toFixed(1), cloud_cover: Math.round(40 + 40 * R()), wind_speed_10m: 6 + 6 * R(), wind_gusts_10m: 14 + 14 * R(),
+        precipitation: mi === 3 && pr === 0 ? -0.1 : +pr.toFixed(1), cloud_cover: Math.round(40 + 40 * R()), wind_speed_10m: 6 + 6 * R(), wind_gusts_10m: 14 + 14 * R(),
         shortwave_radiation: h >= 6 && h <= 18 ? Math.round(850 * Math.sin(((h - 6) / 12) * Math.PI)) : 0,
         uv_index: mi === 1 ? (h >= 6 && h <= 18 ? +(9 * Math.sin(((h - 6) / 12) * Math.PI)).toFixed(1) : 0) : null,
         cape: mi === 4 ? null : Math.round(Math.max(0, 900 * di)), surface_pressure: 1009 + mi,
@@ -46,6 +46,7 @@ function one(lat, lon, q, ci) {
       else if (k === 'temperature_2m_max') daily[k + sfx] = dayAgg('temperature_2m', (s) => Math.max(...s));
       else if (k === 'temperature_2m_min') daily[k + sfx] = dayAgg('temperature_2m', (s) => Math.min(...s));
       else if (k === 'apparent_temperature_max') daily[k + sfx] = dayAgg('apparent_temperature', (s) => Math.max(...s));
+      else if (k === 'wind_gusts_10m_max') daily[k + sfx] = dayAgg('wind_gusts_10m', (s) => Math.max(...s));
       else if (k === 'precipitation_sum') daily[k + sfx] = dayAgg('precipitation', (s) => s.reduce((a, b) => a + b, 0));
     });
   });
