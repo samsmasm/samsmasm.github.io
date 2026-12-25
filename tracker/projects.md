@@ -293,7 +293,7 @@ Order within a status is the order shown.
 - folder: weather
 - url: /weather
 - summary: Sam's everyday weather app: quick glance for the last city viewed, saved cities, 7 days, then each of eight models side by side.
-- last: 2026-12-25 city choice is now a dropdown with saved cities inside; repeated figures removed; new model table (average, each model, spread, difference from average) for all 7 days; next 12 hours graph is taller, with temperature lines above the rain.
+- last: 2026-12-25 city choice is now a dropdown with saved cities inside; repeated figures removed; new model table (average, each model, spread, difference from average) for all 7 days; hourly graph is taller, with temperature lines, and swipes to tomorrow and the day after; statements of how far the models agree.
 - functional: nothing
 - features: Use it daily and note what is missing; Decide where to link it (kept off the indexes for now)
 

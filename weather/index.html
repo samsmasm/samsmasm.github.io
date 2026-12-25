@@ -256,8 +256,13 @@ svg .gl { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0
 .gnow .rng { flex-basis: 100%; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
 .gnote { margin: 12px 0 0; font-size: 13.5px; color: var(--fg2); }
 .gnote b { font-family: var(--mono); font-weight: 500; color: var(--fg); }
-.n12 { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-.n12 + .gnote { margin-top: 6px; }
+.n12 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.n12 .seg button { padding: 6px 11px; font-size: 13px; }
+/* swipe sideways: next 12 hours, tomorrow, the day after */
+.swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 16px; overscroll-behavior-x: contain; }
+.swipe::-webkit-scrollbar { display: none; }
+.swipe > div { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
+.swipe .strip12 { margin-top: auto; padding-top: 12px; }
 .strip12 { display: block; width: 100%; height: auto; margin-top: 12px; }
 .strip12 text { font-size: 9px; }
 .strip12 .t12 { font-size: 12.5px; font-weight: 500; fill: var(--fg); }
@@ -316,6 +321,15 @@ svg .wwhisk { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
 .mtable tr.dim { opacity: 0.4; }
 .mpick { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; line-height: 1.15; }
 .mpick .sw { flex: none; margin: 0; }
+/* agreement: four steps, more filled = closer together */
+.agree { display: grid; gap: 10px; margin-top: 14px; }
+.agrow { display: flex; align-items: center; gap: 12px; }
+.agrow p { margin: 0; font-size: 14px; line-height: 1.35; }
+.agrow b { display: block; font-weight: 600; }
+.agrow p span { font-size: 13px; color: var(--fg2); }
+.agbar { flex: none; display: inline-flex; gap: 3px; }
+.agbar i { width: 9px; height: 20px; border: 1px solid var(--axis); border-radius: 2px; }
+.agbar i.on { background: var(--fg); border-color: var(--fg); }
 .mfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 12px; }
 .mfoot .gnote { margin: 0; flex: 1 1 200px; }
 svg .ml { fill: none; stroke-width: 1.1; opacity: 0.75; }
@@ -1144,7 +1158,7 @@ svg .m8 { stroke: var(--s8); }
     ['pr', 'precipitation'], ['cl', 'cloud_cover'], ['ws', 'wind_speed_10m'], ['wg', 'wind_gusts_10m'],
     ['sw', 'shortwave_radiation'], ['uv', 'uv_index'], ['cape', 'cape']
   ];
-  var BSIZE = [1, 3, 6];
+  var BSIZE = [1, 3, 3];
   /* daily figures per model for the 7-day outlook */
   var WEEKV = [['hi', 'temperature_2m_max'], ['lo', 'temperature_2m_min'], ['fl', 'apparent_temperature_max'], ['pr', 'precipitation_sum'], ['wg', 'wind_gusts_10m_max']];
   var GX0 = 34, GX1 = 352;
@@ -1409,7 +1423,31 @@ svg .m8 { stroke: var(--s8); }
     if (a && a.slice(d * 24, d * 24 + 24).every(ok)) return blockVal(a, d * 24, d * 24 + 24, DAYV[k][1]);
     return w && ok(w[d]) ? w[d] : a ? blockVal(a, d * 24, d * 24 + 24, DAYV[k][1]) : null;
   }
+  function dayStatV(fc, k, d) { var v = fc.models.map(function (m) { return dayOf(fc, k, m, d); }).filter(ok), s = summ(v); if (s) s.vals = v; return s; }
   function dayStat(fc, k, d) { return summ(fc.models.map(function (m) { return dayOf(fc, k, m, d); }).filter(ok)); }
+  /* How far apart the models are for one day, as one of four statements.
+     Temperature: the typical gap from the average (mean absolute difference), averaged over the high and the low, in degrees.
+     Rain: the typical gap in mm divided by (average + 2 mm), so a light shower and a downpour are judged on one scale.
+     PROVISIONAL cut-offs: set them from tests/agreement.html, which measures the same figures across 40 cities. */
+  var AGREE = { t: [0.5, 1, 1.7], r: [0.15, 0.35, 0.6] };
+  var AWORD = ['agree', 'mostly agree', 'partly disagree', 'disagree'];
+  function gapOf(vals) { var m = avg(vals); return avg(vals.map(function (v) { return Math.abs(v - m); })); }
+  function agreeOf(fc, d) {
+    function vals(k) { return fc.models.map(function (m) { return dayOf(fc, k, m, d); }).filter(ok); }
+    function lv(x, cuts) { return cuts.filter(function (c) { return x >= c; }).length; }
+    var hi = vals('hi'), lo = vals('lo'), pr = vals('pr'), out = {};
+    if (hi.length > 2 && lo.length > 2) { var g = (gapOf(hi) + gapOf(lo)) / 2; out.t = { gap: g, lv: lv(g, AGREE.t) }; }
+    if (pr.length > 2) { var r = gapOf(pr); out.r = { gap: r, lv: lv(r / (avg(pr) + 2), AGREE.r), w: pr.filter(function (v) { return v >= WET; }).length, n: pr.length }; }
+    return out;
+  }
+  function agreeHTML(fc, d) {
+    var A = agreeOf(fc, d);
+    function row(name, a, txt) {
+      return !a ? '' : '<div class="agrow"><span class="agbar" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<i' + (i < 4 - a.lv ? ' class="on"' : '') + '></i>'; }).join('') + '</span><p><b>' + name + ': models ' + AWORD[a.lv] + '</b><span>' + txt + '</span></p></div>';
+    }
+    return '<div class="agree">' + row('Temperature', A.t, A.t && 'Typically ' + f1(A.t.gap) + '° from the average') +
+      row('Rain', A.r, A.r && 'Typically ' + f1(A.r.gap) + ' mm from the average. ' + A.r.w + ' of ' + A.r.n + ' expect 1 mm or more') + '</div>';
+  }
   function dayCount(fc) { return fc.week ? fc.week.time.length : 3; }
   /* the date of day d in the city, not on this device */
   function dayDate(fc, d) { return fc.week ? new Date(fc.week.time[d] + 'T12:00:00Z') : new Date(Date.now() + fc.offset * 1000 + d * 86400000); }
@@ -1746,9 +1784,10 @@ svg .m8 { stroke: var(--s8); }
   /* all the "how to read" text lives in one collapsible card instead of on every chart */
   var HOWTO = [
     'Big numbers are the average of the models. The small range beside or under them runs from the lowest to the highest model.',
-    'Rain counts, such as 3/8, say how many models expect 1 mm or more over that period. In the 12-hour strip it is 0.1 mm or more in that hour.',
+    'Rain counts, such as 3/8, say how many models expect 1 mm or more over that period. Under the hourly graph it is 0.1 mm or more in that hour, or in those three hours for tomorrow and the day after.',
+    'Agreement: the typical gap is how far a model is from the average of all of them, on average. Rain is judged against how much is expected, so 2 mm apart counts for more on a nearly dry day than in a downpour. Models can agree and still all be wrong.',
     'Model table: Spread is the highest model minus the lowest. “Difference” shows each model as degrees or millimetres above or below the average. Tap a model to follow it through the charts.',
-    'Charts: today is hourly, tomorrow is in three-hour blocks and the day after in six-hour blocks. After that there are only daily figures. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
+    'Charts: today is hourly, tomorrow and the day after are in three-hour blocks. After that there are only daily figures. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
     'Rain bars: height is the average rain rate across the models; each colour is one model’s share. Many colours means many models have rain then, one colour means a single model is calling it.',
     'Temperature: thick lines are the model average. The thin coloured lines are each model’s temperature.',
     'Strips: darker orange and red means more of it, on the usual scales (UV: WHO; air quality: US AQI). Storm energy (CAPE) is fuel for thunderstorms, not a promise that one forms.',
@@ -1781,8 +1820,8 @@ svg .m8 { stroke: var(--s8); }
     /* A: the day's figures, model by model */
     var P = dayStat(fc, 'pr', d), wet = fc.models.filter(function (m) { var v = dayOf(fc, 'pr', m, d); return ok(v) && v >= WET; }).length;
     out.push('<section class="card daycard"><div class="dayseg" role="group" aria-label="Forecast day">' + pick.join('') + '</div>' +
-      '<div class="fchead"><h3>' + esc(dayTitle(fc, d)) + '</h3>' + (fc.live ? '' : '<span class="chip-status">' + st + '</span>') + '</div>' + modelTable(fc, d) +
-      '<div class="mfoot"><p class="gnote">' + (P ? '<b>' + wet + ' of ' + P.n + '</b> models expect 1 mm of rain or more.' : '') + (d < 3 ? ' Sun up ' + hh(fc.sun[d].rise) + ' to ' + hh(fc.sun[d].set) + '.' : '') + '</p>' +
+      '<div class="fchead"><h3>' + esc(dayTitle(fc, d)) + '</h3>' + (fc.live ? '' : '<span class="chip-status">' + st + '</span>') + '</div>' + modelTable(fc, d) + agreeHTML(fc, d) +
+      '<div class="mfoot"><p class="gnote">' + (d < 3 ? 'Sun up ' + hh(fc.sun[d].rise) + ' to ' + hh(fc.sun[d].set) + '.' : '') + '</p>' +
       '<div class="seg" role="group" aria-label="Show"><button type="button" data-diff="0" aria-pressed="' + !fcUI.diff + '">Figures</button><button type="button" data-diff="1" aria-pressed="' + fcUI.diff + '">Difference</button></div></div></section>');
     if (d > 2) {
       out.push('<p class="hint" style="margin:0">Hour-by-hour charts cover the first three days.</p>');
@@ -1870,6 +1909,18 @@ svg .m8 { stroke: var(--s8); }
         w: pr ? pr.vals.filter(function (v) { return v >= 0.1; }).length : 0, n: pr ? pr.n : 0, night: h + 0.5 < sun.rise || h + 0.5 > sun.set });
       if (pr && pr.mean > best) { best = pr.mean; bh = h; }
     }
+    /* the two days after today, hour by hour; w3 = models with rain in the three hours from h */
+    function dayHours(dd) {
+      var out = [], b = 0, at = null, s = fc.sun[dd], q;
+      for (q = 0; q < 24; q++) {
+        var k = dd * 24 + q, t = across(fc, 't', k, k + 1, 'mean'), a = across(fc, 'at', k, k + 1, 'mean'), pr = across(fc, 'pr', k, k + 1, 'mean'), p3 = q % 3 ? null : wetOf(across(fc, 'pr', k, k + 3, 'sum'), 0.1);
+        out.push({ h: q, t: t ? t.mean : null, a: a ? a.mean : null, pr: pr ? pr.mean : null, w: p3 ? p3.w : 0, n: p3 ? p3.n : 0, night: q + 0.5 < s.rise || q + 0.5 > s.set });
+        if (pr && pr.mean > b) { b = pr.mean; at = q; }
+      }
+      var A = agreeOf(fc, dd), R = wetOf(dayStatV(fc, 'pr', dd), WET);
+      if (R) R.peak = b >= 0.1 ? at : null;
+      return { lab: dayFmt(fc, dd, { weekday: 'short', day: 'numeric' }), hrs: out, r: R, ag: [A.t ? A.t.lv : null, A.r ? A.r.lv : null] };
+    }
     function day(dd) {
       return { hi: dayStat(fc, 'hi', dd), lo: dayStat(fc, 'lo', dd) };
     }
@@ -1879,7 +1930,7 @@ svg .m8 { stroke: var(--s8); }
       at: fc.fetched ? fc.fetched.getTime() : Date.now(), off: fc.offset, nm: fc.models.length, live: !!fc.live,
       t: atNow(fc, 't', i, f), fl: atNow(fc, 'at', i, f), wb: atNow(fc, 'wb', i, f), dp: atNow(fc, 'dp', i, f), rh: atNow(fc, 'rh', i, f),
       ws: atNow(fc, 'ws', i, f), wg: wg ? summ(wg.vals) : null, uv: atNow(fc, 'uv', i, f),
-      r12: r12, today: day(0), hrs: hrs
+      r12: r12, today: day(0), hrs: hrs, next: [dayHours(1), dayHours(2)]
     };
   }
   function glanceFor(c) {
@@ -1895,33 +1946,67 @@ svg .m8 { stroke: var(--s8); }
     if (topCity().id === c.id) renderForecast(true);
   }
   function rng(s, dec, unit) { return s ? s.min.toFixed(dec) + ' to ' + s.max.toFixed(dec) + (unit || '') : ''; }
-  /* next 12 hours: hour, temperature, feels like, rain bar (average of models), models with rain */
-  function strip12(g) {
-    var W = 360, x0 = 2, cw = (W - 4) / 12, p = [], top = 64, mid = 126, base = 176, wettest = 0, ts = [];
-    g.hrs.forEach(function (o) { if (ok(o.pr) && o.pr > wettest) wettest = o.pr; if (ok(o.t)) ts.push(o.t); if (ok(o.a)) ts.push(o.a); });
-    var mx = Math.max(0.5, wettest), tlo = Math.min.apply(null, ts), span = Math.max(6, Math.max.apply(null, ts) - tlo);
-    function Y(v) { return mid - (v - tlo) / span * (mid - top); }
+  /* hour by hour: temperature and feels like (numbers and lines), rain bars (average of models), models with rain.
+     12 hours: every hour labelled. A whole day: hourly lines and bars, labelled every three hours. sc = scales shared by the three graphs, so days compare. */
+  function stripScale(sets) {
+    var ts = [], wettest = 0;
+    sets.forEach(function (hrs) { hrs.forEach(function (o) { if (ok(o.pr) && o.pr > wettest) wettest = o.pr; if (ok(o.t)) ts.push(o.t); if (ok(o.a)) ts.push(o.a); }); });
+    var lo = Math.min.apply(null, ts);
+    return { mx: Math.max(0.5, wettest), wettest: wettest, lo: lo, span: Math.max(6, Math.max.apply(null, ts) - lo) };
+  }
+  function stripSVG(hrs, sc, isNow, name) {
+    var W = 360, n = hrs.length, step = n > 12 ? 3 : 1, x0 = step > 1 ? 9 : 2, cw = (W - 2 * x0) / n, pad = step > 1 ? 2 : 5, p = [], top = 64, mid = 126, base = 176;
+    function Y(v) { return mid - (v - sc.lo) / sc.span * (mid - top); }
     function line(k, cls) {
       var pts = [];
-      g.hrs.forEach(function (o, j) { if (ok(o[k])) pts.push((x0 + (j + 0.5) * cw).toFixed(1) + ',' + Y(o[k]).toFixed(1)); });
+      hrs.forEach(function (o, j) { if (ok(o[k])) pts.push((x0 + (j + 0.5) * cw).toFixed(1) + ',' + Y(o[k]).toFixed(1)); });
       return pts.length > 1 ? '<polyline class="' + cls + '" points="' + pts.join(' ') + '"/>' : '';
     }
-    p.push('<svg class="strip12" viewBox="0 0 360 196" role="img" aria-label="Next 12 hours by hour: temperature, feels like and rain">');
-    g.hrs.forEach(function (o, j) {
+    p.push('<svg class="strip12" viewBox="0 0 360 196" role="img" aria-label="' + name + ' by hour: temperature, feels like and rain">');
+    hrs.forEach(function (o, j) {
       var x = x0 + j * cw, cx = (x + cw / 2).toFixed(1);
-      if (o.night) p.push('<rect class="night" x="' + x.toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + base + '"/>');
+      if (o.night) p.push('<rect class="night" x="' + x.toFixed(1) + '" y="0" width="' + (cw + 0.1).toFixed(1) + '" height="' + base + '"/>');
       if (j && o.h === 0) p.push('<line class="axis" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="0" y2="' + (base + 14) + '"/>');
-      p.push('<text x="' + cx + '" y="11" text-anchor="middle">' + (j ? pad2(o.h) : 'now') + '</text>');
+      var bh = ok(o.pr) && o.pr > 0.02 ? Math.max(1.5, o.pr / sc.mx * 56) : 0;
+      if (bh) p.push('<rect class="rbar" x="' + (x + pad).toFixed(1) + '" y="' + (base - bh).toFixed(1) + '" width="' + (cw - 2 * pad).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5"/>');
+      if (j % step) return;
+      p.push('<text x="' + cx + '" y="11" text-anchor="middle">' + (isNow && !j ? 'now' : pad2(o.h)) + '</text>');
       p.push('<text class="t12" x="' + cx + '" y="32" text-anchor="middle">' + (ok(o.t) ? Math.round(o.t) + '°' : '-') + '</text>');
       p.push('<text class="f12" x="' + cx + '" y="48" text-anchor="middle">' + (ok(o.a) ? Math.round(o.a) + '°' : '') + '</text>');
-      var bh = ok(o.pr) && o.pr > 0.02 ? Math.max(1.5, o.pr / mx * 56) : 0;
-      if (bh) p.push('<rect class="rbar" x="' + (x + 5).toFixed(1) + '" y="' + (base - bh).toFixed(1) + '" width="' + (cw - 10).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5"/>');
-      p.push('<text x="' + cx + '" y="' + (base + 14) + '" text-anchor="middle">' + (o.w ? o.w + '/' + o.n : '') + '</text>');
+      p.push('<text x="' + (x + cw * step / 2).toFixed(1) + '" y="' + (base + 14) + '" text-anchor="middle">' + (o.w ? o.w + '/' + o.n : '') + '</text>');
     });
-    p.push('<line class="axis" x1="' + x0 + '" x2="' + (W - 2) + '" y1="' + (base + 0.5) + '" y2="' + (base + 0.5) + '"/>' + line('a', 'ln-a') + line('t', 'ln-t') + '</svg>');
-    p.push('<div class="key12"><span><svg viewBox="0 0 28 10"><line class="ln-t" x1="0" x2="28" y1="5" y2="5"/></svg>Temperature</span><span class="kf"><svg viewBox="0 0 28 10"><line class="ln-a" x1="0" x2="28" y1="5" y2="5"/></svg>Feels like</span><span><i style="background:var(--s1)"></i>rain, average mm per hour (tallest ' + f1(wettest) + ')</span><span>3/8: models with rain that hour</span></div>');
+    p.push('<line class="axis" x1="' + x0 + '" x2="' + (W - x0) + '" y1="' + (base + 0.5) + '" y2="' + (base + 0.5) + '"/>' + line('a', 'ln-a') + line('t', 'ln-t') + '</svg>');
     return p.join('');
   }
+  function rainLine(r) {
+    return !r ? '' : '<p class="gnote">Rain: <b>' + r.w + ' of ' + r.n + '</b> models expect 1 mm or more. Average <b>' + f1(r.mean) + ' mm</b> (' + rng(r, 1) + ')' +
+      (r.peak !== null ? ', heaviest around <b>' + pad2(r.peak) + ':00</b>.' : '.') + '</p>';
+  }
+  function hoursHTML(g, stale) {
+    var next = g.next || [], sc = stripScale([g.hrs].concat(next.map(function (n) { return n.hrs; }))), names = ['Next 12 hours'].concat(next.map(function (n, i) { return i || stale ? n.lab : 'Tomorrow'; }));
+    function ag(a) {
+      if (!ok(a[0]) || !ok(a[1])) return '';
+      return '<p class="gnote">Models ' + (a[0] === a[1] ? AWORD[a[0]] + ' on temperature and rain' : AWORD[a[0]] + ' on temperature' + ((a[0] < 2) !== (a[1] < 2) ? ' but ' : ' and ') + AWORD[a[1]] + ' on rain') + '.</p>';
+    }
+    return '<div class="n12"><div class="seg" role="group" aria-label="Hours to show">' + names.map(function (n, i) { return '<button type="button" data-hrs="' + i + '" aria-pressed="' + (i === hrsAt) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="swipe" id="swipe"><div>' + rainLine(g.r12) + stripSVG(g.hrs, sc, true, names[0]) + '</div>' +
+      next.map(function (n, i) { return '<div>' + rainLine(n.r) + ag(n.ag) + stripSVG(n.hrs, sc, false, names[i + 1]) + '</div>'; }).join('') + '</div>' +
+      '<div class="key12"><span><svg viewBox="0 0 28 10"><line class="ln-t" x1="0" x2="28" y1="5" y2="5"/></svg>Temperature</span><span class="kf"><svg viewBox="0 0 28 10"><line class="ln-a" x1="0" x2="28" y1="5" y2="5"/></svg>Feels like</span><span><i style="background:var(--s1)"></i>rain, average mm per hour (tallest ' + f1(sc.wettest) + ')</span><span>3/8: models with rain then</span></div>';
+  }
+  /* which of the three is showing, and the exact scroll position, so the minute-by-minute redraw doesn't move it */
+  var hrsAt = 0;
+  $('gBody').addEventListener('scroll', function (e) {
+    var s = e.target; if (s.id !== 'swipe' || !s.clientWidth) return;
+    var i = Math.round(s.scrollLeft / (s.clientWidth + 16)); if (i === hrsAt) return;
+    hrsAt = i;
+    Array.prototype.forEach.call($('gBody').querySelectorAll('[data-hrs]'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-hrs') === i ? 'true' : 'false'); });
+  }, true);
+  $('gBody').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hrs]') : null, s = $('swipe');
+    if (!b || !s) return;
+    var x = +b.getAttribute('data-hrs') * (s.clientWidth + 16), rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (s.scrollTo) s.scrollTo({ left: x, behavior: rm ? 'auto' : 'smooth' }); else s.scrollLeft = x;
+  });
   function renderGlance() {
     var c = topCity(), r = glanceFor(c), g = r.g, st = fcLive[c.id], out = [];
     $('gName').textContent = c.name;
@@ -1936,15 +2021,15 @@ svg .m8 { stroke: var(--s8); }
     if (g.today.hi && g.today.lo) out.push('<p class="gnote">Today <b>' + f1(g.today.lo.mean) + '°</b> to <b>' + f1(g.today.hi.mean) + '°</b></p>');
     out.push('<div class="facts">' + factHTML('Humidity', g.rh, 0, '%') + factHTML('Dew point', g.dp, 1, '°C') + factHTML('Wet bulb', g.wb, 1, '°C') +
       factHTML('UV now', g.uv, 1, '') + factHTML('Wind now', g.ws, 0, 'km/h') + factHTML('Gusts, 12 h', g.wg, 0, 'km/h') + '</div>');
-    if (g.r12) out.push('<div class="eyebrow n12">Next 12 hours</div><p class="gnote">Rain: <b>' + g.r12.w + ' of ' + g.r12.n + '</b> models expect 1 mm or more. Average <b>' + f1(g.r12.mean) + ' mm</b> (' + rng(g.r12, 1) + ')' +
-      (g.r12.peak !== null ? ', heaviest around <b>' + pad2(g.r12.peak) + ':00</b>.' : '.') + '</p>');
-    out.push(strip12(g));
+    out.push(hoursHTML(g, r.stale));
     var s;
     if (!g.live) s = '○ Example data (demo mode)';
-    else if (r.stale) s = '○ Figures from ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + '. ' + (st === 'loading' ? 'Checking for new data.' : 'Could not reach Open-Meteo. <button type="button" class="link" data-retry="1">Try again</button>');
+    else if (r.stale) s = '○ Figures from ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + '. ' + (st !== 'failed' ? 'Checking for new data.' : 'Could not reach Open-Meteo. <button type="button" class="link" data-retry="1">Try again</button>');
     else s = '● ' + g.nm + ' models · updated ' + hhmm(new Date(g.at)) + ', ' + ago(g.at) + (st === 'loading' ? ' · checking for new data' : ' · refreshes every 10 min');
     out.push('<div class="gstat">' + s + '</div>');
+    var was = $('swipe'), sx = was ? was.scrollLeft : 0;
     $('gBody').innerHTML = out.join('');
+    if (sx) $('swipe').scrollLeft = sx;
   }
   /* 7 days: bar from average low to average high, thin line from the coldest to the hottest model, rain total and models with 1 mm or more */
   function renderWeek() {

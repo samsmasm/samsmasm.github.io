@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Weather: how far apart are the models?</title>
+<style>body { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 16px; } pre { overflow-x: auto; }</style></head><body>
+<p>How far apart the eight models are across 40 cities and 7 days. Used to set the agreement cut-offs in /weather (AGREE in index.html).</p>
+<pre id="out">Loading...</pre>
+<script>
+/* gap = mean distance of the models from their average. Temperature: mean of the gaps for high and low.
+   Rain: gap / (average + 2 mm), so light showers and downpours share one scale. Same sums as agreeOf in index.html. */
+var M = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless', 'gem_seamless', 'jma_seamless', 'meteofrance_seamless', 'ukmo_seamless', 'cma_grapes_global'];
+var C = [['Ho Chi Minh City', 10.82, 106.63], ['Hanoi', 21.03, 105.85], ['Da Nang', 16.05, 108.2], ['Bangkok', 13.75, 100.5], ['Singapore', 1.35, 103.82], ['Jakarta', -6.2, 106.85], ['Manila', 14.6, 120.98], ['Hong Kong', 22.32, 114.17], ['Taipei', 25.03, 121.57], ['Tokyo', 35.68, 139.69], ['Seoul', 37.57, 126.98], ['Beijing', 39.9, 116.4], ['Delhi', 28.61, 77.21], ['Mumbai', 19.08, 72.88], ['Colombo', 6.93, 79.85], ['Dubai', 25.2, 55.27], ['Cairo', 30.04, 31.24], ['Nairobi', -1.29, 36.82], ['Lagos', 6.52, 3.38], ['Kinshasa', -4.32, 15.31], ['Cape Town', -33.92, 18.42], ['Johannesburg', -26.2, 28.05], ['Istanbul', 41.01, 28.98], ['Moscow', 55.76, 37.62], ['Berlin', 52.52, 13.4], ['Paris', 48.86, 2.35], ['Madrid', 40.42, -3.7], ['London', 51.51, -0.13], ['Reykjavik', 64.15, -21.94], ['New York', 40.71, -74.01], ['Chicago', 41.88, -87.63], ['Denver', 39.74, -104.99], ['Los Angeles', 34.05, -118.24], ['Mexico City', 19.43, -99.13], ['Bogota', 4.71, -74.07], ['Sao Paulo', -23.55, -46.63], ['Buenos Aires', -34.6, -58.38], ['Sydney', -33.87, 151.21], ['Melbourne', -37.81, 144.96], ['Auckland', -36.85, 174.76]];
+function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+function gap(a) { var m = mean(a); return mean(a.map(function (v) { return Math.abs(v - m); })); }
+function q(a, p) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : NaN; }
+function row(name, a) { return name.padEnd(22) + String(a.length).padStart(5) + [0.1, 0.25, 0.5, 0.75, 0.9, 0.97].map(function (p) { return q(a, p).toFixed(2).padStart(8); }).join('') + '\n'; }
+function get(part) {
+  var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + part.map(function (c) { return c[1]; }) + '&longitude=' + part.map(function (c) { return c[2]; }) +
+    '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&models=' + M + '&forecast_days=7&timezone=auto';
+  return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+(async function () {
+  var box = document.getElementById('out');
+  try {
+    var all = [], rec = [], i, d;
+    for (i = 0; i < C.length; i += 10) all = all.concat(await get(C.slice(i, i + 10)));
+    all.forEach(function (j, ci) {
+      for (var d = 0; d < 7; d++) {
+        var g = function (k) { return M.map(function (m) { var a = j.daily[k + '_' + m]; return a ? a[d] : null; }).filter(function (v) { return typeof v === 'number'; }); };
+        var hi = g('temperature_2m_max'), lo = g('temperature_2m_min'), pr = g('precipitation_sum').map(function (v) { return Math.max(0, v); });
+        if (hi.length < 3 || lo.length < 3 || pr.length < 3) continue;
+        rec.push({ c: C[ci][0], d: d, t: (gap(hi) + gap(lo)) / 2, wet: pr.filter(function (v) { return v >= 1; }).length, n: pr.length, pm: mean(pr), rg: gap(pr), r: gap(pr) / (mean(pr) + 2) });
+      }
+    });
+    var pick = function (k, f) { return rec.filter(f || function () { return true; }).map(function (r) { return r[k]; }); };
+    var o = new Date().toISOString() + '\n\n' + 'percentile'.padEnd(22) + '    n     10%     25%     50%     75%     90%     97%\n' + row('temperature gap', pick('t'));
+    for (d = 0; d < 7; d++) o += row('  day ' + d, pick('t', function (r) { return r.d === d; }));
+    o += row('rain score, wet days', pick('r', function (r) { return r.wet; }));
+    for (d = 0; d < 7; d++) o += row('  day ' + d, pick('r', function (r) { return r.wet && r.d === d; }));
+    o += '\nDays when no model has 1 mm: ' + rec.filter(function (r) { return !r.wet; }).length + ' of ' + rec.length + '\n\nTomorrow            temp gap  rain avg  rain gap  score   wet\n';
+    rec.filter(function (r) { return r.d === 1; }).sort(function (a, b) { return a.t - b.t; }).forEach(function (r) {
+      o += r.c.padEnd(18) + r.t.toFixed(2).padStart(10) + r.pm.toFixed(1).padStart(10) + r.rg.toFixed(1).padStart(10) + r.r.toFixed(2).padStart(7) + (r.wet + '/' + r.n).padStart(6) + '\n';
+    });
+    box.textContent = o;
+  } catch (e) { box.textContent = 'Failed: ' + e.message; }
+})();
+</script></body></html>
