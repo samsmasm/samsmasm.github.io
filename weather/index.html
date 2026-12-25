@@ -1428,8 +1428,9 @@ svg .m8 { stroke: var(--s8); }
   /* How far apart the models are for one day, as one of four statements.
      Temperature: the typical gap from the average (mean absolute difference), averaged over the high and the low, in degrees.
      Rain: the typical gap in mm divided by (average + 2 mm), so a light shower and a downpour are judged on one scale.
-     PROVISIONAL cut-offs: set them from tests/agreement.html, which measures the same figures across 40 cities. */
-  var AGREE = { t: [0.5, 1, 1.7], r: [0.15, 0.35, 0.6] };
+     Cut-offs are the quarter marks of real spreads: 40 cities, 7 days, measured 2026-12-25 with tests/agreement.html
+     (temperature 0.88, 1.11, 1.39; rain, on days when any model had 1 mm, 0.23, 0.39, 0.57). */
+  var AGREE = { t: [0.9, 1.1, 1.4], r: [0.25, 0.4, 0.55] };
   var AWORD = ['agree', 'mostly agree', 'partly disagree', 'disagree'];
   function gapOf(vals) { var m = avg(vals); return avg(vals.map(function (v) { return Math.abs(v - m); })); }
   function agreeOf(fc, d) {
@@ -1785,7 +1786,7 @@ svg .m8 { stroke: var(--s8); }
   var HOWTO = [
     'Big numbers are the average of the models. The small range beside or under them runs from the lowest to the highest model.',
     'Rain counts, such as 3/8, say how many models expect 1 mm or more over that period. Under the hourly graph it is 0.1 mm or more in that hour, or in those three hours for tomorrow and the day after.',
-    'Agreement: the typical gap is how far a model is from the average of all of them, on average. Rain is judged against how much is expected, so 2 mm apart counts for more on a nearly dry day than in a downpour. Models can agree and still all be wrong.',
+    'Agreement: the typical gap is how far a model is from the average of all of them, on average. Rain is judged against how much is expected, so 2 mm apart counts for more on a nearly dry day than in a downpour. The four statements compare that gap with 40 cities around the world: “agree” is about the closest quarter, “disagree” the furthest apart quarter (for rain, counting only days when some rain was forecast). Models can agree and still all be wrong.',
     'Model table: Spread is the highest model minus the lowest. “Difference” shows each model as degrees or millimetres above or below the average. Tap a model to follow it through the charts.',
     'Charts: today is hourly, tomorrow and the day after are in three-hour blocks. After that there are only daily figures. Hours before the dashed “now” line are the models’ own estimate of what already happened, not station readings.',
     'Rain bars: height is the average rain rate across the models; each colour is one model’s share. Many colours means many models have rain then, one colour means a single model is calling it.',
