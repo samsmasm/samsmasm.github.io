@@ -36,6 +36,7 @@ const bad = (t) => /NaN|undefined|Infinity/.test(t);
   check('top: no NaN/undefined', !bad(top), top.slice(0, 200));
   check('top: 6 facts', qa('#glance .facts > div').length === 6);
   check('top: 12-hour strip with 12 temperatures', qa('#glance .strip12 .t12').length === 12);
+  check('top: 12-hour strip has temperature and feels like lines', qa('#glance .strip12 polyline').length === 2);
   check('top: live status line', /8 models · updated/.test(q('.gstat').textContent), q('.gstat').textContent);
   check('top: today low to high, no tomorrow line (7 days has it)', /Today [\d.]+° to [\d.]+°/.test(top) && !/Tomorrow/.test(top));
   check('order: city, now, 7 days, models', qa('#citybar, #glance, #week, #models, #fcBox, #extras, #notes').map((n) => n.id).join() === 'citybar,glance,week,models,fcBox,extras,notes');
