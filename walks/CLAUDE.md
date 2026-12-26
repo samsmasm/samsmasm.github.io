@@ -12,7 +12,7 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 ## Next: the Auckland database (planned 2026-12-26, nothing built yet)
 
-**Do not build any of this until Sam says to. Research so far: he has started the crime batch only.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
+**Do not build any of this until Sam says to. Research so far: he has started the crime and Māori history lead lists.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
 
 **The idea.** A database of hundreds of sourced events and sites across a city, each with a position, dates and many tags. All of them show on one map that can be filtered. Later, the site could build a walk from the filters, a starting point and a length of time. Auckland first, Ho Chi Minh City after it works.
 
@@ -93,18 +93,20 @@ The three existing walks stay as they are.
 - **Leave out:** sexual crimes with a named victim, child victims unless the case changed something (Sam made exceptions for the Ōtāhuhu murders and Elsie Walker), naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
 - **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.
 
-### Next theme: Māori history *(proposed 2026-12-26, starts when Sam says)*
+### Māori history (started 2026-12-26)
 
 Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
 
-- **Work as for crime,** with the same location rules (see Locations): a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. Same area as crime: the isthmus, Devonport, Northcote and the older North Shore. No start date. Then full research.
+- **Status:** 74 leads in `auckland/leads-maori.md`, waiting for Sam to say which to drop. None are fully researched. Its Gaps section says what to search next.
+- **Area: the whole Auckland region** (Sam, 2026-12-26: "not just in central Auckland"). Claude took that as the council area: Kaipara, Mahurangi, Waitākere, Manukau, Franklin, Clevedon and the Gulf islands. Pōkeno and Kaiwaka are outside.
+- **Work as for crime,** with the same location rules (see Locations): a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. No start date. Then full research.
 - **Sources:** iwi first, then Waitangi Tribunal reports and Te Ara, newspapers last.
 - **More than one account:** several iwi have ties to the same places and tell their histories differently. Show both.
 - **Areas more than pins:** pā, gardens and villages covered whole hillsides.
 - **Leave out** burial places and anything iwi would not want publicised.
 - **"By tradition"** marks the older stories. Keep them apart from the ghost stories and legends tag.
 - **Already in the crime leads, tag these too:** 1, 3, 4, 5, 6, 37, 43, 44, 68, 70. Rua Kēnana's trial (11) was dropped from crime and could return here.
-- **Leads to look up, from general knowledge only:** the 1821 attack on Mauinaina at Panmure; the Treaty signing at Karaka Bay, 1840; Ngāti Whātua's land for the town, 1840; the Kohimarama conference, 1860; families forced from Māngere and Ihumātao, 1863; the Ōrākei village cleared and burned, early 1950s; the Māori Community Centre, Freemans Bay; the land march on the Harbour Bridge, 1975.
+- **Best sources so far: the historical accounts in iwi settlement deeds and Acts.** They give dates, names and places, agreed by the iwi and the Crown. Each is one iwi's account, so look for the neighbours' too. The PDFs open at whakatau.govt.nz, not at www.govt.nz. The Acts are at legislation.govt.nz.
 
 **Then:** protest (quickest, about ten leads already in the crime list), disasters, war, ghost stories and legends.
 
