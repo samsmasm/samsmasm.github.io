@@ -28,6 +28,7 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 **These rules are Sam's and apply to every theme.**
 
+- **Papers Past works well for this.** The day page (`/newspapers/press/1975/09/24`) lists every article. Article numbers often follow that order, so the 32nd item is `CHP19750924.2.32`, but check the title.
 - **Hunt for the address.** Do not settle for the first report. Read the full text, not the search extract, then look for the same event in other papers, which often give the number or corner. Look for neighbouring shops, hotels, chase routes and the people's own addresses, then try an old street directory, electoral roll or map.
 - **How exact is enough for the map:** a number or corner is best, a street alone is fine, a suburb alone ("Ponsonby") is too broad. An area is fine only if the event or place really filled it, such as a riot in a square or a pā on a hill.
 - **Too broad or unknown: store it, don't map it.** Keep the event in the database with its sources, tagged **do not publish**, and note what was tried. Come back to the good stories later. Never guess a pin to get one onto the map.
@@ -97,8 +98,8 @@ The three existing walks stay as they are.
 
 Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
 
-- **Status:** 74 leads in `auckland/leads-maori.md`, waiting for Sam to say which to drop. None are fully researched. Its Gaps section says what to search next.
-- **Area: the whole Auckland region** (Sam, 2026-12-26: "not just in central Auckland"). Claude took that as the council area: Kaipara, Mahurangi, Waitākere, Manukau, Franklin, Clevedon and the Gulf islands. Pōkeno and Kaiwaka are outside.
+- **Status:** 74 leads in `auckland/leads-maori.md`. Sam kept them all (2026-12-26). 17 are researched in `auckland/events-maori.md`, 14 ready to map and 3 held back. That file is the pattern for a researched event: status, place, facts with a source each, doubts, what is there now, tags. Next: the other starred mainland leads (43, 50, 69, 70, 73, 74), then the unstarred ones near the city.
+- **Area: focus on the mainland, closest to the city first** (Sam, 2026-12-26, after seeing the list: the net was "very wide"). Keep the island and far-out leads already found, but don't search for more there yet. The first list covered the whole region (Sam: "not just in central Auckland"). Claude took that as the council area: Kaipara, Mahurangi, Waitākere, Manukau, Franklin, Clevedon and the Gulf islands. Pōkeno and Kaiwaka are outside.
 - **Work as for crime,** with the same location rules (see Locations): a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. No start date. Then full research.
 - **Sources:** iwi first, then Waitangi Tribunal reports and Te Ara, newspapers last.
 - **More than one account:** several iwi have ties to the same places and tell their histories differently. Show both.
@@ -106,7 +107,7 @@ Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.
 - **Leave out** burial places and anything iwi would not want publicised.
 - **"By tradition"** marks the older stories. Keep them apart from the ghost stories and legends tag.
 - **Already in the crime leads, tag these too:** 1, 3, 4, 5, 6, 37, 43, 44, 68, 70. Rua Kēnana's trial (11) was dropped from crime and could return here.
-- **Best sources so far: the historical accounts in iwi settlement deeds and Acts.** They give dates, names and places, agreed by the iwi and the Crown. Each is one iwi's account, so look for the neighbours' too. The PDFs open at whakatau.govt.nz, not at www.govt.nz. The Acts are at legislation.govt.nz.
+- **Best sources so far: the historical accounts in iwi settlement deeds and Acts.** They give dates, names and places, agreed by the iwi and the Crown. Each is one iwi's account, so look for the neighbours' too. The PDFs open at whakatau.govt.nz, not at www.govt.nz. The Acts are at legislation.govt.nz. The Waitangi Tribunal reports open at forms.justice.govt.nz. Te Ara, NZHistory and Auckland Council PDFs refuse Claude's tools; don't go round that, use the sources they cite.
 
 **Then:** protest (quickest, about ten leads already in the crime list), disasters, war, ghost stories and legends.
 

@@ -1,0 +1,226 @@
+# Auckland Māori history: researched events, batch 1
+
+17 events from `leads-maori.md`, researched 2026-12-26. Numbers match the lead list. 14 are ready to map and 3 are held back.
+
+- Every fact below has a source that was opened and read. Doubts are listed under each event.
+- Not done yet: the second check by another model, exact coordinates, and the finished wording for the site.
+- Some facts still rest on Wikipedia. Replace those with the source it cites before publishing.
+- Newspapers of the time are mostly the settlers' side. Say so on the page.
+
+
+## 2. ⭐ The flag at Te Rerenga Ora Iti, 18 September 1840
+
+- **Status:** Ready to map.
+- **Place:** The rock memorial Te Toka o Apihai Te Kawau, on the red fence, Quay Street. Exact spot. The headland itself is gone.
+- **Facts:**
+  - Ngāti Whātua, under Te Kawau, made land available for a British town after signing the Treaty. [source](https://rnz.co.nz/news/top/356684/new-memorial-marks-founding-of-auckland)
+  - On 18 September 1840 Crown representatives landed below the headland, raised the flag and fired a salute. The rock marks roughly where the headland met the water. [source](https://rnz.co.nz/news/top/356684/new-memorial-marks-founding-of-auckland)
+  - The Crown paid £341 for about 3,000 acres. Six months later it resold 44 of those acres for £24,275. [source](https://www.waitangitribunal.govt.nz/en/publications/education/orakei/new-section-page-3)
+- **Doubts:** The Waitangi Tribunal's school page puts the flagstaff at what is now the top of Queen Street, not at the headland. The iwi, the port and Wikipedia all say the headland.
+- **There now:** The memorial, unveiled 4 May 2018.
+- **Tags:** Māori history, Crown and government, land and shoreline, plaque.
+
+## 4. ⭐ War canoes at Mechanics Bay, 17 April 1851
+
+- **Status:** Ready to map.
+- **Place:** The old beach at Mechanics Bay, along today's Beach Road. Inferred stretch: the shore has been filled in.
+- **Facts:**
+  - On 14 April a shirt was stolen from a shop in Shortland Street. Ngāti Pāoa people got in the way of the arrest. In the struggle one of their chiefs was struck and locked up, then let go when nothing was found against him. [source](https://paperspast.natlib.govt.nz/newspapers/MMTKM18510424.2.6)
+  - On the Thursday morning 250 armed people landed at Mechanics Bay. Troops, guns and HMS Fly were made ready. [source](https://paperspast.natlib.govt.nz/newspapers/NZ18510419.2.4)
+  - They were told to give up their arms or go within two hours. The tide was very low, so they had to drag their big canoes down the beach. They were gone before three. [source](https://paperspast.natlib.govt.nz/newspapers/NZ18510419.2.4)
+  - They spent the night at Ōkahu Bay with Te Kawau's people. About 100 more arrived the next day. [source](https://paperspast.natlib.govt.nz/newspapers/NZ18510419.2.4)
+  - On the Monday some of their chiefs brought the Governor an offering and asked to make peace. [source](https://paperspast.natlib.govt.nz/newspapers/NZ18510423.2.6)
+- **Doubts:** All three reports are from papers on the settlers' side. Later writers give 350 to 450 people and about 20 canoes; the paper two days later says 250, then 100 more. Find Ngāti Pāoa's own account: a government place-name page is said to record that they link the name Te Tōangaroa to this day, but it would not open.
+- **There now:** Nothing from the time. Beach Road follows the old shore.
+- **Tags:** Māori history, crime (joins on to crime lead 5), ships and harbour, land and shoreline.
+
+## 5. ⭐ The Māori hostelry, 1850 to the 1960s
+
+- **Status:** Ready to map.
+- **Place:** Beach Road near Stanley Street and Parnell Rise. Inferred block: roads and railways have changed the ground, so show no street number.
+- **Facts:**
+  - Māori traders had been sleeping under canoe sails on the beach. The hostelry opened in February 1850 and was free. [source](https://timespanner.blogspot.com/2011/10/domain-waters-4-waipapa-hostels.html)
+  - It took in people bringing goods to sell in town. [source](https://aucklandmuseum.com/collection/object/1082441)
+  - It was rebuilt in 1903 to 1904 and was still in use in 1955. [source](https://timespanner.blogspot.com/2011/10/domain-waters-4-waipapa-hostels.html)
+  - Ihaka Takaanini was its keeper until the war of 1863. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
+- **Doubts:** Who built it differs. The council's shoreline walk says Ngāti Whātua; others say the government. One site gives 1966 as the closing date, with no source we have checked.
+- **There now:** Nothing. The site is roads.
+- **Tags:** Māori history, work and industry, food and trade, ships and harbour.
+
+## 6. ⭐ The King's cottage in the Domain, 1845
+
+- **Status:** Ready to map.
+- **Place:** Pukekaroa, the small hill in the Auckland Domain with the carved fence and the tōtara. Exact hill.
+- **Facts:**
+  - Between May and August 1845 the Governor built a cottage for Pōtatau Te Wherowhero of Waikato, to help keep the town safe during the war in the north. [source](https://en.wikipedia.org/wiki/Auckland_Domain)
+  - Ngāti Whātua's heritage manager said the cottage was on this hill, and that Te Wherowhero stayed there when he visited the Governor and his Ngāti Whātua relations. [source](https://nzherald.co.nz/aucklander/news/domains-rich-secrets-revealed/SZTWRNU6JFI3EJN47R36VG4AFM)
+  - Te Puea led the planting of the tōtara in 1940, for the centenary of the Treaty. [source](https://nzherald.co.nz/aucklander/news/domains-rich-secrets-revealed/SZTWRNU6JFI3EJN47R36VG4AFM)
+  - Peace was made here in 1828 between northern and Waikato iwi. This covers lead 7 as well. [source](https://en.wikipedia.org/wiki/Auckland_Domain)
+- **Doubts:** He also had a second cottage in the lower Domain, where Te Rauparaha is said to have stayed. That spot is not found, so leave it out.
+- **There now:** The tōtara and its carved fence.
+- **Tags:** Māori history, Crown and government, famous people, still visible.
+
+## 8. ⭐ The King comes to dinner, January 1882
+
+- **Status:** Ready to map.
+- **Place:** Old Choral Hall, 5 to 7 Symonds Street. Exact building.
+- **Facts:**
+  - King Tāwhiao reached Ellerslie by train on 16 January with about 50 people, and stayed at Ōrākei with Ngāti Whātua. [source](https://paperspast.natlib.govt.nz/newspapers/NZTIM18820117.2.11)
+  - On 19 January he came to town. A huge crowd met him at the wharf. That afternoon he visited the Supreme Court and a photographer's studio. [source](https://books.openbookpublishers.com/10.11647/obp.0247/ch13.xhtml)
+  - A banquet was held for him in the Choral Hall, the main public hall of the town. [source](https://heritage.org.nz/list-details/4474/Old%20Choral%20Hall%2C%20University%20of%20Auckland)
+  - The Herald wrote that no one who lived through 1863 could have imagined it. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18820130.2.3)
+- **Doubts:** The day of the banquet is not confirmed. The Herald printed a report of it on 20 January, still to be read. One paper says the landing was at Queen's Wharf.
+- **There now:** The hall still stands.
+- **Tags:** Māori history, Crown and government, food and drink, still visible.
+
+## 12. ⭐ The Māori Community Centre, 1947 to 2002
+
+- **Status:** Ready to map.
+- **Place:** Corner of Fanshawe and Halsey Streets, facing Victoria Park. Exact corner.
+- **Facts:**
+  - It was built as a cargo store for American troops in the Second World War. The Prime Minister, Peter Fraser, leased it out cheaply as a community centre. [source](https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970)
+  - Auckland's Māori population grew from 4,903 in 1945 to 33,926 in 1966. [source](https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970)
+  - Up to 500 people came to the Friday and Saturday dances. There were weddings, church, talent quests and political meetings. [source](https://www.audioculture.co.nz/articles/maori-community-centre)
+  - It was pulled down in 2002. [source](https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970)
+- **Doubts:** Sources give 1947 for its founding, November 1948 for an unofficial opening and 9 July 1949 for the official one.
+- **There now:** Gone. Victoria Park is still opposite.
+- **Tags:** Māori history, arts and music, sport and entertainment, gone.
+
+## 13. ⭐ The bridge sways, 23 September 1975
+
+- **Status:** Ready to map.
+- **Place:** Auckland Harbour Bridge. Best places to stand: Onepoto Domain, where people joined, or Victoria Park, where the rally was.
+- **Facts:**
+  - About 3,000 people crossed on foot. Near the top, at about half past ten, the lane began to move sideways, by four inches to a foot. Some fell and some fainted. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19750924.2.32)
+  - Nobody had warned the organisers. The official answer was that the clip-on lanes were built to move and were quite safe. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19750924.2.32)
+  - They went on to a rally in Victoria Park and walked up Queen Street at lunchtime. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19750924.2.32)
+  - Whina Cooper and Joe Hawke led the crossing. [source](https://nzta.govt.nz/projects/auckland-harbour-bridge/history)
+  - The march had left Te Hāpua on 14 September with about 50 people. It reached Parliament on 13 October with about 5,000. [source](https://en.wikipedia.org/wiki/M%C4%81ori_land_march)
+- **Doubts:** None on the main facts.
+- **There now:** The bridge, the domain and the park.
+- **Tags:** Māori history, protest, women's history, famous people, still visible.
+
+## 20. ⭐ The fall of Mauinaina and Mokoia, September 1821
+
+- **Status:** **Do not publish yet**: ask Ngāti Pāoa first.
+- **Place:** The headland between the Panmure Basin and the Tāmaki River.
+- **Facts:**
+  - Mokoia and Mauinaina were the main Ngāti Pāoa settlements here, with thousands of people. [source](https://en.wikipedia.org/wiki/Panmure,_New_Zealand)
+  - Hongi Hika and other northern leaders attacked. The earth walls stopped the muskets, so the attackers built a platform and shot down into the pā. [source](https://en.wikipedia.org/wiki/Panmure,_New_Zealand)
+  - So many died that both places became tapu and were left empty. [source](https://heritage.org.nz/list-details/9501/Listing)
+- **Doubts:** The day differs: 5 September in one source, late September in another. The two names are used in different ways, so the exact ground is not agreed. A plan made with Ngāti Pāoa says the tapu of the place is to be respected.
+- **There now:** A reserve and the river. Do not describe where people died.
+- **Tags:** Māori history, war, death, name origins, sensitive.
+
+## 23. ⭐ The Treaty on the beach, 4 March 1840
+
+- **Status:** Ready to map.
+- **Place:** Karaka Bay, Glendowie. Inferred beach. Reached by a steep path from the end of Peacock Street.
+- **Facts:**
+  - Sixteen Ngāti Pāoa rangatira signed here, by the iwi's own account. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
+  - Governor Hobson was not there. He had suffered a stroke three days before and was on board the ship. Captain Nias led the party. [source](https://en.wikipedia.org/wiki/Karaka_Bay_%28Auckland%29)
+  - There was a second signing in July, with Hobson present. [source](https://heritageetal.blogspot.com/2013/02/signing-treaty-of-waitangi-in-auckland.html)
+  - A memorial was unveiled on 4 March 1953 after a Howick woman, Emilia Nixon, asked the mayor for one. [source](https://times.co.nz/news/miss-nixon-and-the-treaty-of-waitangi)
+- **Doubts:** A council historian says the exact beach is uncertain: probably Karaka Bay, certainly this stretch of coast. Counts vary from 16 to 17 in March, and six or seven in July. Ngāi Tai say two of theirs signed; another writer says none did.
+- **There now:** The memorial seat and fountain, just off the path. Not step-free.
+- **Tags:** Māori history, Crown and government, plaque, still visible, disputed.
+
+## 25. ⭐ The Kohimarama conference, 10 July to 10 August 1860
+
+- **Status:** Ready to map.
+- **Place:** The Melanesian Mission, 40 to 44 Tamaki Drive, Mission Bay. Exact site.
+- **Facts:**
+  - The Governor invited chiefs from around the country four months after war broke out in Taranaki. It opened on 10 July in the mission's schoolroom. [source](https://missionbaykohi.co.nz/uploads/1/2/7/6/127645299/chapter_3_kohimarama_conference.pdf)
+  - Mohi te Ahi a te Ngu of Te Ākitai Waiohua told the Governor he had sold his land for iron pots, pipes, blankets and tobacco. “The Queen said that there should be one law for the Maori and the Pakeha.” But, he said, only the Governor's side had the law. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - At the end the chiefs passed resolutions backing the Queen and the war, and against having a Māori King. [source](https://missionbaykohi.co.nz/uploads/1/2/7/6/127645299/chapter_3_kohimarama_conference.pdf)
+  - The stone building there now was the mission's dining hall, kitchen and store, built in 1859. [source](https://www.heritage.org.nz/list-details/111/Melanesian-Mission-Building-and-Stone-Garden-Walls)
+- **Doubts:** The surviving building is the dining hall, not the schoolroom where the speeches were made. The resolutions are recorded by the Government's side.
+- **There now:** The stone building, now a restaurant and open to visit.
+- **Tags:** Māori history, Crown and government, Treaty, still visible, food and drink.
+
+## 28. ⭐ The burning of Ōkahu, 1952
+
+- **Status:** Ready to map.
+- **Place:** The flat at Ōkahu Bay, now a park. Area. Leave out the urupā beside it.
+- **Facts:**
+  - The Crown wanted the village for a park. It used the Public Works Act in 1950 to take the last shares. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - Thirty-five state houses were built to move people into, 27 of them together in Kitemoana Street on the hill. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - Those who stayed were carried from their homes and the houses were burnt. The Tribunal says a coming visit by the Queen gave the Crown a reason to hurry. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - A man sleeping on his yacht in the bay saw the smoke and embers all night. He told the Tribunal 35 years later that it was still a wound in his side. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - Several of the oldest women died within months. The Tribunal found the evictions broke the Treaty. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+- **Doubts:** The iwi's own page says 1951 to 1952. By July 1952 it was all cleared. The meeting house was already being taken down when someone set fire to it. Some blamed the Crown; a family member said in 1977 that a relation did it so the ashes would stay.
+- **There now:** The open park.
+- **Tags:** Māori history, Crown and government, death, land and shoreline, women's history, grim content.
+
+## 29. ⭐ The canoe road, before 1840
+
+- **Status:** Ready to map.
+- **Place:** Portage Road, Ōtāhuhu, at the plaques on the corners of Great South Road and Atkinson Avenue. Exact street.
+- **Facts:**
+  - Te Tō Waka was the shortest way to drag canoes between the two coasts. [source](https://en.wikipedia.org/wiki/Portages_of_New_Zealand)
+  - Te Ākitai Waiohua's timeline has it in use by about 1100, and the Tainui canoe crossing it in about 1300. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
+  - A plaque from 1959 says small boats were still being hauled over in settler times, and that a canal was planned. [source](https://en.wikipedia.org/wiki/Portage_Road,_%C5%8Ct%C4%81huhu)
+- **Doubts:** By tradition for the Tainui crossing. Dates are the iwi's. The plaque uses old ideas, such as a “First Fleet” that “invaded”. It says half a mile; a figure of about 200 metres comes from a page we could not open.
+- **There now:** Two plaques.
+- **Tags:** Māori history, by tradition, transport, ships and harbour, plaque.
+
+## 30. The road of cloaks, 1740s, or about 1770
+
+- **Status:** **Do not publish yet**: the place is disputed.
+- **Place:** Māngere Mountain, or the shell bank towards Puketutu Island.
+- **Facts:**
+  - By tradition Waiohua strewed shells round the mountain so they would hear an attack. Ngāti Whātua laid dog-skin cloaks over them. [source](https://en.wikipedia.org/wiki/Timeline_of_M%C4%81ori_battles)
+  - The story was first told in the Native Land Court on 3 November 1868, by Paora Tūhaere of Ngāti Whātua. [source](https://www.academia.edu/17177565/Whats_in_a_Name_Mangere_Mt_Te_Ara_Pueru_A_Modern_20th_century_name_for_an_18th_century_event_associated_with_Mangere_Mt_)
+- **Doubts:** An archaeologist argues the shells were a natural bank on the road to the pā, not a trap on the mountain. We only have the winners' account. Star removed.
+- **There now:** The mountain is a public reserve.
+- **Tags:** Māori history, by tradition, war, disputed.
+
+## 32. ⭐ Swear loyalty or leave, 9 July 1863
+
+- **Status:** Ready to map.
+- **Place:** Pūkaki, Māngere and Ihumātao. Areas, one event at three places. Use the marae or a public reserve to stand at.
+- **Facts:**
+  - On 9 July officials were sent to read out the Governor's order. Māori had to swear an oath to the Queen and give up their guns, or go south. [source](https://kura.aucklandlibraries.govt.nz/digital/collection/manukau/id/5123)
+  - Three days later the army invaded Waikato. [source](https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf)
+  - After people left, the villages were looted and razed, and canoes round the harbour were smashed or burnt. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
+- **Doubts:** The looting is from Te Ākitai Waiohua's account. Look for a second source.
+- **There now:** Pūkaki Marae is a working marae: view from the road only.
+- **Tags:** Māori history, war, Crown and government, land and shoreline.
+
+## 33. ⭐ Prisoners without a charge, July to November 1863
+
+- **Status:** **Do not publish yet**: camp site not found.
+- **Place:** The military stockade at Ōtāhuhu.
+- **Facts:**
+  - Ihaka Takaanini and his people were marched in past a crowd that “hissed and hooted” at them, and at the Bishop who had come to support them. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - They were held almost four months with no charge or hearing. In September the Attorney General said there was not enough evidence. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - Ihaka's father died on 20 September. Two of his children died too. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - They were sent to Rākino Island in November. Ihaka died there about two months later. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+- **Doubts:** The stockade was near Hokonui and Hauiti Roads. A photograph caption is said to put the army camp north of the village. They may be different places. The council's Ōtāhuhu heritage survey should settle it, but would not open.
+- **There now:** Not known.
+- **Tags:** Māori history, war, death, crime, children, grim content.
+
+## 40. ⭐ The minister who didn't come back, 15 and 16 July 1863
+
+- **Status:** Ready to map.
+- **Place:** Pukekiwiriki / Pukekōiwiriki historic reserve, Red Hill Road, Papakura. Area: the village was at or near the pā.
+- **Facts:**
+  - On 15 July the Native Minister told Ihaka Takaanini, who was very ill, that anyone who signed the oath could go home. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - Ihaka decided to sign when the minister came back. He never did. Two settlers had been found killed near Ramarama the same day, and some officials suspected Ihaka. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - The next day troops arrested Ihaka and 22 others, including his father, wife, children and cousins. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - A 1926 inquiry said a “grave injustice” was done by forcing these people into the position of rebels and then taking their land. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+- **Doubts:** Sources place the arrest at Kirikiri, the settlement by the hill, not on the summit. Show the hill and say so.
+- **There now:** The pā is a public reserve run with iwi. Visitors are asked not to eat or drink there.
+- **Tags:** Māori history, war, Crown and government, crime, still visible.
+
+## 36. ⭐ Protect Ihumātao, 2016 to 2020
+
+- **Status:** Ready to map.
+- **Place:** Ihumatao Quarry Road, Māngere. Street.
+- **Facts:**
+  - The land was taken in the 1860s, then sold to a private owner. In 2016 it went to Fletcher, to build 480 houses. [source](https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline)
+  - People began camping by the road in November 2016. An eviction notice on 23 July 2019 brought a crowd of about 5,000 within days. [source](https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline)
+  - In December 2020 the Government agreed to buy the land for just under $30 million. [source](https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline)
+- **Doubts:** One source so far, a news timeline. It shows the iwi authority and the people camping were on different sides. Get the iwi authority's side in its own words, and what has happened since 2021.
+- **There now:** The land and the stonefields reserve next door.
+- **Tags:** Māori history, protest, land and shoreline, women's history, disputed.
