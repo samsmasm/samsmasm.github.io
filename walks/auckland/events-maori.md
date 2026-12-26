@@ -1,12 +1,11 @@
-# Auckland Māori history: researched events, batch 1
+# Auckland Māori history: researched events
 
-17 events from `leads-maori.md`, researched 2026-12-26. Numbers match the lead list. 14 are ready to map and 3 are held back.
+23 events from `leads-maori.md`, researched 2026-12-26. That is every starred mainland lead. Numbers match the lead list. 17 are ready to map and 6 are held back.
 
 - Every fact below has a source that was opened and read. Doubts are listed under each event.
 - Not done yet: the second check by another model, exact coordinates, and the finished wording for the site.
 - Some facts still rest on Wikipedia. Replace those with the source it cites before publishing.
 - Newspapers of the time are mostly the settlers' side. Say so on the page.
-
 
 ## 2. ⭐ The flag at Te Rerenga Ora Iti, 18 September 1840
 
@@ -224,3 +223,81 @@
 - **Doubts:** One source so far, a news timeline. It shows the iwi authority and the people camping were on different sides. Get the iwi authority's side in its own words, and what has happened since 2021.
 - **There now:** The land and the stonefields reserve next door.
 - **Tags:** Māori history, protest, land and shoreline, women's history, disputed.
+
+## 43. ⭐ No Māori upstairs, 1930s to 1960s
+
+- **Status:** Ready to map.
+- **Place:** The site of the Strand Theatre, King Street, Pukekohe, near Massey Avenue. Street. The building is gone and the exact plot is not found.
+- **Facts:**
+  - Māori could sit only in certain parts of the town's cinema. Hairdressers and bars refused to serve them. A newspaper reported this as late as 1961. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - A researcher who interviewed people there says Māori were kept out of the upstairs seats and separated downstairs too. [source](https://1news.co.nz/2020/02/27/no-maori-allowed-new-book-explores-pukekohes-history-of-racial-segregation)
+  - In 1945 the Education Department reported that the school had separate toilets for Māori children. They could use its pool only just before the water was changed. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - New Zealand had no law against racial discrimination until 1971. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - The theatre burnt in March 1928 and reopened that September. [source](https://kura.aucklandlibraries.govt.nz/digital/collection/manukau/id/1712/)
+  - It fronted on to King Street. Its eastern side could be seen from Massey Avenue. [source](https://kura.aucklandlibraries.govt.nz/digital/collection/photos/id/36923/)
+- **Doubts:** The library gives two closing dates, 1966 and 1969. Start dates for the seating rule run from the 1920s to the 1930s. The iwi account does not name the theatre; the researcher does.
+- **There now:** Nothing. The theatre was pulled down.
+- **Tags:** Māori history, sport and entertainment, children's history, gone.
+
+## 50. ⭐ The dawn raid on Ōtau, September 1863
+
+- **Status:** **Do not publish yet**: village spot not found, and ask Ngāi Tai ki Tāmaki first.
+- **Place:** Ōtau, on the east bank of the Wairoa River, near Clevedon.
+- **Facts:**
+  - On 15 September Māori fighters fired on men outside the Wairoa stockade. A few days later Major Lyon's men fought them at Ōtau. [source](https://archive.org/stream/newzealandwarshi01cowauoft/newzealandwarshi01cowauoft_djvu.txt)
+  - Before dawn the next morning 70 volunteers lined the opposite bank and fired into the sleeping village. There were 150 to 200 people there. Men, women and children ran for the bush. [source](https://archive.org/stream/newzealandwarshi01cowauoft/newzealandwarshi01cowauoft_djvu.txt)
+  - Hēni Te Kiri Karamū was inside. “I carried my baby on my back,” she said. A chief was shot dead just in front of her. [source](https://archive.org/stream/newzealandwarshi01cowauoft/newzealandwarshi01cowauoft_djvu.txt)
+  - The houses were later found riddled with bullets, with blood inside and out. Ōtau was deserted. [source](https://clevedonheritagetrail.co.nz/galloway-redoubt)
+- **Doubts:** Who was there is disputed. Wikipedia calls it a village of Ngāi Tai, who were neutral. Hēni says her party of Koheriki fighters were camped in empty houses there. The dates differ by a day: the 16th and 17th, or the 17th and 18th. The book gives eight Māori killed across the fighting. Ngāi Tai ki Tāmaki's own settlement account would not open.
+- **There now:** The soldiers' redoubt was at 49 North Road, with a heritage trail stop.
+- **Tags:** Māori history, war, death, women's history, children's history, disputed, grim content.
+
+## 69. ⭐ The day they all fell together, about 1741
+
+- **Status:** **Do not publish yet**: the place is unclear, and ask both iwi first.
+- **Place:** Paruroa / Big Muddy Creek, near Parau, and the ridge above it.
+- **Facts:**
+  - By tradition Kiwi Tāmaki of Waiohua killed guests at a funeral feast in Kaipara. Te Taoū of Ngāti Whātua attacked in revenge, then gathered at Big Muddy Creek. [source](https://en.wikipedia.org/wiki/Big_Muddy_Creek_%28New_Zealand%29)
+  - Te Taoū pretended to run. Waiohua chased them and were beaten, though they had far more men. Kiwi Tāmaki was killed. [source](https://en.wikipedia.org/wiki/Big_Muddy_Creek_%28New_Zealand%29)
+  - Te Ākitai Waiohua descend from Kiwi Tāmaki. They say they were “not a conquered people”: peace was made through marriages, and they lived on beside the newcomers. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+- **Doubts:** A local history site says the main fighting was up on the ridge, where Scenic Drive meets Woodlands Park Road. A Ngāti Whātua report says Little Muddy Creek. Bones have been found in the area, so keep any pin well away from finds and don't mention them.
+- **There now:** Not checked.
+- **Tags:** Māori history, by tradition, war, death, disputed, sensitive.
+
+## 70. ⭐ Rocks against muskets, 1825 or 1826
+
+- **Status:** **Do not publish yet**: ask Te Kawerau ā Maki first.
+- **Place:** The Watchman / Te Matua, Karekare Beach. Exact hill.
+- **Facts:**
+  - Te Kawerau ā Maki had a pā here called Te Kākā Whakaara, built by the chief Kowhatu-ki-te-uru. [source](https://en.wikipedia.org/wiki/Karekare,_New_Zealand)
+  - In the Musket Wars Ngāpuhi attacked. The defenders killed many by throwing rocks down, but could not match the muskets. [source](https://en.wikipedia.org/wiki/Karekare,_New_Zealand)
+  - Survivors fled to the Waikato. The iwi came back to the coast in 1835 to 1836. [source](https://piha.co.nz/wp-content/uploads/2013/06/backgroundrpt-part2-humanheritage.pdf)
+  - Karekare itself was left empty because of the deaths. [source](https://en.wikipedia.org/wiki/Karekare,_New_Zealand)
+- **Doubts:** The year differs: early 1825 on the local site, 1826 on Wikipedia. The iwi's settlement names the pā among its important places but says nothing there about the attack. People sheltering nearby were killed too. Leave that spot out.
+- **There now:** The hill still stands above the beach.
+- **Tags:** Māori history, war, death, sensitive, still visible.
+
+## 73. ⭐ A marae for everyone, 19 April 1980
+
+- **Status:** Ready to map.
+- **Place:** Hoani Waititi Marae, West Coast Road, by Parrs Park. Exact site. The school gives number 441, the library says 451 for the marae.
+- **Facts:**
+  - The marae opened on 19 April 1980. It is named after Hoani Retimana Waititi of Te Whānau-a-Apanui, who died at 39. [source](https://hoaniwaititimarae.co.nz/our-history/)
+  - It belongs to no single iwi. Its carvings show seven canoes and seven regional styles, and also Cook's ship. [source](https://en.wikipedia.org/wiki/Hoani_Waititi_Marae)
+  - The country's first kura kaupapa Māori, a school taught in Māori, opened here in 1985. Families paid for it themselves until the law recognised such schools in 1989. [source](https://hoaniwaititi.school.nz/about-us)
+- **Doubts:** Wikipedia says only that the school is “often called” the first.
+- **There now:** A working marae and school. View from the road or the park unless invited.
+- **Tags:** Māori history, children's history, arts and music, still visible.
+
+## 74. ⭐ Seven taken to Mount Eden, 23 March 1925
+
+- **Status:** Ready to map.
+- **Place:** Northcote wharf, where they were put on the boat. Exact place. The settlement at Awataha was an area north of Tank Farm: describe it, don't pin it, because its burial ground was close by.
+- **Facts:**
+  - Seven people, two of them women, would not leave land at Awataha claimed by the Catholic Church. They were fined for trespass and refused to pay. [source](https://paperspast.natlib.govt.nz/newspapers/NZTR19250328.2.41)
+  - The Northcote constable, whom they knew, took them over the water to Mount Eden gaol. Six of their children were at the wharf to say goodbye. [source](https://paperspast.natlib.govt.nz/newspapers/NZTR19250328.2.41)
+  - In July 77 people petitioned Parliament. They said the land had never been sold, so the Governor had no right to give it to the church in 1850. [source](https://paperspast.natlib.govt.nz/newspapers/NZH19250725.2.112)
+  - Parliament's committee made no recommendation. At the end of September the last people were put off and their houses torn down. [source](https://whakatau.govt.nz/assets/Publications/OIA-responses/2026-OIA-responses/OIA88720-Information-relating-to-Wai1896-1109-pt2.pdf)
+- **Doubts:** The paper said “Monday last”, which was 23 March. Ngāti Pāoa's account says seven of their people; the paper says Ngāti Pāoa and Ngāti Maru. Many iwi have ties to Awataha.
+- **There now:** The ferry wharf at Northcote Point, not checked as the same spot as in 1925. Awataha Marae, opened much later, is at 58 Akoranga Drive.
+- **Tags:** Māori history, crime, protest, land and shoreline, religion, women's history, children's history.

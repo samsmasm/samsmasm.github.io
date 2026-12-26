@@ -192,9 +192,9 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
    - Sam: **YES** (2026-12-26).
 43. ⭐ **No Māori upstairs**, 1930s to 1960s. Māori in Pukekohe were kept to certain seats in the cinema and to separate school toilets, and were refused by barbers and bars.
-   - Where: The Strand Theatre, Pukekohe. Street to find. Exactness: building, to find.
+   - Where: The Strand Theatre, Pukekohe. King Street, near Massey Avenue. Exactness: street.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf. Extract only: https://ojs.victoria.ac.nz/aha/article/download/7359/6500/10282
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 44. **The surveyor's trick**, 1850s. The Crown promised a reserve of about 5,000 acres. Its surveyor marked out 3,155, then bought land he had left out.
    - Where: Te Awa Nui o Taikehu, Pukekohe. Exactness: **Do not publish yet**.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
@@ -225,7 +225,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 50. ⭐ **The dawn raid on Ōtau**, 1863. After an attack on settlers, soldiers fired into a village where up to 200 people were living, women and children among them. The village was abandoned.
    - Where: Ōtau village, Clevedon. Spot to find. Galloway Redoubt, where the soldiers were based, is by 49 North Road. Exactness: area, to find.
    - Source: Opened: https://clevedonheritagetrail.co.nz/galloway-redoubt and https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf. Extract only: https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_93390320/Wai%20686%2C%20T003.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 51. **Umupuia held**, 1854. After a missionary's purchase of 83,000 acres, Ngāi Tai were left one reserve. They stayed there, neutral, through the war.
    - Where: Umupuia, near Maraetai. Exactness: area.
    - Source: Opened: https://www.legislation.govt.nz/act/public/1975/114/en/2018-09-14/DLM7396128/ and https://clevedonheritagetrail.co.nz/galloway-redoubt
@@ -310,11 +310,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 69. ⭐ **The day they all fell together**, about 1741. Kiwi Tāmaki chased Te Taoū over the ranges. It was a trap. He died and Waiohua lost the isthmus. Te Ākitai Waiohua descend from him, so use their account too.
    - Where: Mouth of Big Muddy Creek / Paruroa, near Parau. Exactness: area.
    - Source: Opened: https://en.wikipedia.org/wiki/Big_Muddy_Creek_(New_Zealand) and https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 70. ⭐ **Rocks against muskets**, 1825 or 1826. Te Kawerau ā Maki held their pā by hurling rocks on Ngāpuhi, until the muskets won. People did not live here again because of the deaths. Ask the iwi what they want shown.
    - Where: The Watchman, Karekare. Exactness: area.
    - Source: Opened: https://en.wikipedia.org/wiki/Karekare,_New_Zealand. Extract only: https://piha.co.nz/wp-content/uploads/2013/06/backgroundrpt-part2-humanheritage.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 71. **A mark on some paper**, 1836. A settler said he had bought about 50,000 acres. One of the sellers later said they had only pointed out how far their interests ran.
    - Where: Karangahape / Cornwallis. Exactness: area.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
@@ -326,14 +326,14 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 73. ⭐ **Hoani Waititi Marae**, 1980. A marae for all, opened on 19 April. The first kura kaupapa Māori, a school taught in te reo, started here in 1985.
    - Where: 441 West Coast Road, Glen Eden. Exactness: number.
    - Source: Opened: https://hoaniwaititimarae.co.nz/our-history/. Extract only: https://hoaniwaititi.school.nz/
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## North Shore
 
 74. ⭐ **The Awataha evictions**, 1925. A small Ngāti Pāoa community lived on land that had gone to the Catholic Church. Seven were arrested and jailed, and the rest were put off the land.
    - Where: Awataha, Northcote. Leave the burial ground out. Exactness: area.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## Already on other lists, to tag as Māori history too
 

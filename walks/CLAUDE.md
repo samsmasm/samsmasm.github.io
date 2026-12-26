@@ -28,7 +28,7 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 **These rules are Sam's and apply to every theme.**
 
-- **Papers Past works well for this.** The day page (`/newspapers/press/1975/09/24`) lists every article. Article numbers often follow that order, so the 32nd item is `CHP19750924.2.32`, but check the title.
+- **Papers Past works well for this.** The day page (`/newspapers/press/1975/09/24`) lists every article. Article numbers often follow that order, so the 32nd item is `CHP19750924.2.32`, but check the title. A page address (`/newspapers/nz-truth/1925/03/28/6`) fetched with links on gives the article numbers for that page.
 - **Hunt for the address.** Do not settle for the first report. Read the full text, not the search extract, then look for the same event in other papers, which often give the number or corner. Look for neighbouring shops, hotels, chase routes and the people's own addresses, then try an old street directory, electoral roll or map.
 - **How exact is enough for the map:** a number or corner is best, a street alone is fine, a suburb alone ("Ponsonby") is too broad. An area is fine only if the event or place really filled it, such as a riot in a square or a pā on a hill.
 - **Too broad or unknown: store it, don't map it.** Keep the event in the database with its sources, tagged **do not publish**, and note what was tried. Come back to the good stories later. Never guess a pin to get one onto the map.
@@ -98,7 +98,7 @@ The three existing walks stay as they are.
 
 Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
 
-- **Status:** 74 leads in `auckland/leads-maori.md`. Sam kept them all (2026-12-26). 17 are researched in `auckland/events-maori.md`, 14 ready to map and 3 held back. That file is the pattern for a researched event: status, place, facts with a source each, doubts, what is there now, tags. Next: the other starred mainland leads (43, 50, 69, 70, 73, 74), then the unstarred ones near the city.
+- **Status:** 74 leads in `auckland/leads-maori.md`. Sam kept them all (2026-12-26). 23 are researched in `auckland/events-maori.md` (every starred mainland lead), 17 ready to map and 6 held back. That file is the pattern for a researched event: status, place, facts with a source each, doubts, what is there now, tags. Next: the unstarred mainland leads near the city.
 - **Area: focus on the mainland, closest to the city first** (Sam, 2026-12-26, after seeing the list: the net was "very wide"). Keep the island and far-out leads already found, but don't search for more there yet. The first list covered the whole region (Sam: "not just in central Auckland"). Claude took that as the council area: Kaipara, Mahurangi, Waitākere, Manukau, Franklin, Clevedon and the Gulf islands. Pōkeno and Kaiwaka are outside.
 - **Work as for crime,** with the same location rules (see Locations): a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. No start date. Then full research.
 - **Sources:** iwi first, then Waitangi Tribunal reports and Te Ara, newspapers last.
