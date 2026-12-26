@@ -138,6 +138,17 @@ Order within a status is the order shown.
 - functional: Only tested on synthetic tiles: make a real map from OpenFreeMap and print it.
 - features: Print one for mum and see what she finds hard; Link it somewhere when ready
 
+## City walks
+- status: works
+- area: personal
+- folder: walks
+- url: /walks/hue
+- summary: Walking maps of historical events on today's streets. First one: the Battle of Huế, 1968.
+- last: 2026-12-26 prototype built: 14 stops and a 6.6 km route on an OpenStreetMap map, with stories, dates, old and new street names, and Wikimedia Commons photos.
+- functional: nothing
+- features: Walk the route in Huế and correct it; Add a second city
+- added: 2026-12-26
+
 ## Who's In, Who's Out
 - status: needs-work
 - area: personal
