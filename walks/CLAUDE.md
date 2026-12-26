@@ -1,41 +1,121 @@
-# City walks, `/walks`
+# Walks, `/walks`
 
-Walking maps of historical events on today's streets. Prototype started 2026-12-26. Two so far: the Battle of Huế, 1968 (`/walks/hue/`, on foot, 6.6 km) and old District 7 and Nhà Bè (`/walks/southsaigon/`, by motorbike, 23 km). Sam wants to see what the format can do, then add features and other cities. Front page at `/walks/`. Noindex, not linked from any index.
+Maps of historic places on today's streets. Each one has a route, a story for every stop, old photographs, and a source after every fact. Static pages, no accounts, nothing stored. Started 2026-12-26 as a prototype. Sam wants to add more places and features.
 
-## Pieces
+| Folder | What | How |
+|---|---|---|
+| `hue/` | The Battle of Huế, 1968 | On foot, 6.6 km, 14 stops |
+| `southsaigon/` | Old District 7 and Nhà Bè, several periods | By motorbike, 23 km, 12 stops |
 
-- `index.html`: the front page, BUILT by `build_front.py` from each `walk.json`. Run it after any walk's `build.py`; add new walks to its `WALKS` list and keep its `V` in step with the `?v=` numbers.
-- `fonts/`: TeX Gyre Adventor with Vietnamese letters. The copy in `/fmwtext/fonts/` has none (no ơ, ư, ế, ộ and so on), so don't use that one for Vietnamese names.
-- `walk.js`, `walk.css`: the engine and look, shared by every city. Sam chose AESTHETIC.md Option C, Handout ("the white and yellow one"), on 2026-12-26. Yellow means "you are here": the cover panel, the open stop, the pointer. Square pins, black route, no logo. It reads `walk.json` from the page's own folder.
-- `walkbuild.py`: shared build code: citations, photos, checks, writing `walk.json`.
-- `<city>/index.html`: a thin shell. Copy it for a new city and change the title and header.
-- `<city>/build.py`: **the text lives here.** Run `python3 walks/<city>/build.py` to rewrite `walk.json`. Never edit `walk.json` by hand.
-- `<city>/places.json`: raw map data: OpenStreetMap positions (with OSM ids and how sure we are), route from routing.openstreetmap.de, Wikimedia Commons photos with licences.
-- MapLibre is borrowed from `/dods/vendor/maplibre/`. Map tiles: OpenFreeMap, positron style. Photos load from Wikimedia.
+The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
 
-After changing `walk.js`, `walk.css` or a `walk.json`, raise the `?v=` numbers and `data-v` in every city's `index.html` (Cloudflare caches for 4 hours).
+## Start of a session
 
-Options passed to `build()`: `mode="ride"` (riding times and words instead of walking ones), `then_label` (the label beside the old name: "In 1968" for Huế, "Then" by default).
+1. Read this file. The repo's own `CLAUDE.md` still applies: `git pull` first, commit only named paths (never `git add -A`), update the tracker in the same commit.
+2. Read `southsaigon/build.py` before writing any text. It is the best example of the tone, the length and how sources are given.
+3. In a cloud session, get the repo with `add_repo` (samsmasm/samsmasm.github.io, push access) and make a shallow clone. Pushing to `main` puts it live.
+4. Sam does not want to be asked questions or led. Make sensible choices, build it, push it, then say what was chosen and what is uncertain. The exception is something that can't be undone.
+5. He dictates, so place names can arrive misheard. Take the likely one and say which you took.
 
-## Citations (Sam's rule: every fact has one, shown after the paragraph)
+## Add a new place
 
-- Text is written `T("A fact.", "key", "key:p. 174")`. Keys are in `SOURCES`. `"osm"` cites the place's own OpenStreetMap entry. Gurske's keys take a day, `"g:4 Feb"`, and link to that day's page.
-- `T("...", OURS)` is only for directions, polite requests and remarks about the page, never for a fact. The build stops if a paragraph has neither, and prints everything marked OURS so it can be checked.
-- Cite only what you have opened and read for that sentence. If a paragraph rests on two sources for different facts, split it.
+Run everything from the repo root. Most of the time goes on research and writing. The scripts do the rest.
 
-## Data rules
+**1. Choose the stops.** Aim for 8 to 14. On foot, up to about 7 km. By motorbike, 15 km is comfortable and up to about 25 is fine if it saves an important site. If a site is across a river, stop on the near side and look over. Places too far off the route go in `EXTRAS`. A mix of periods is fine: the stops do not have to tell one story.
 
-- A stop: id, title, when, then (old name, may be left out), now, story, events [[when, what]], look, doubt, way (directions to the next stop, no citation).
-- `extras` are off-route places. One with no position is listed without a pin.
-- Say where sources disagree, in `doubt`. A photo whose exact spot is unknown says so in its caption. No photos of the dead.
-- Never write a position from memory.
-- The research behind Huế is Sam's Claude doc "Battle of Huế 1968: where and when, on today's streets".
+**2. Research each stop.** Find what happened, when, exactly where, and what is there now. Get at least one source you have opened and read for every fact. Look for local-language sources as well as English ones, because they often disagree and both sides belong on the page. Save the text of each page as you go, so facts can be checked again later.
 
-## Street-name trap (Huế)
+**3. Make the folder.**
 
-Nguyễn Trãi (1968, by the hospital) is now Hai Bà Trưng; today's Nguyễn Trãi was Cường Để. Hùng Vương (1968, inside the Citadel) is now Nguyễn Chí Diểu; today's Hùng Vương was Duy Tân.
+```
+python3 walks/tools/new.py hoian "Hội An: a walk through the old port"
+python3 walks/tools/new.py cuchi "Củ Chi: a ride to the tunnels" --ride
+```
 
-## To check
+Folder names are lower-case letters and numbers only.
+
+**4. Get positions, route and photos.** Fill in `plan.json`: the stops in order, what to search the map for, and Commons picture searches. Then run:
+
+```
+python3 walks/tools/mapdata.py hoian
+```
+
+It lists the OpenStreetMap matches for each place. Check which one is right and copy its `lat`, `lon` and `osm` into `plan.json`, with an honest `confidence` and a `note`. Run it again and it fetches the route and photos and writes `places.json`. Places used only in `EXTRAS` go in `places` but not in `stops`.
+
+A cloud session usually can't reach these sites from the shell. The script then prints the addresses. Fetch them with TinyFish `fetch_content` (10 at a time) and pass the saved results back:
+
+```
+python3 walks/tools/mapdata.py hoian --raw result1.txt result2.txt
+```
+
+A small TinyFish result is shown in the chat and not saved to a file. Add a long page, such as a big Wikipedia article, to the same call and it will be saved.
+
+**5. Check the route.** Read the leg distances. A leg that is much too long usually means a pin on the wrong side of a canal, wall or one-way street. Move the pin to the nearest real street, or change the order.
+
+**6. Write the text** in `build.py`, then run `python3 walks/hoian/build.py`. It stops if a paragraph has no source or a source is never used. It prints every line marked as ours: read that list and make sure none of them is a fact.
+
+**7. Add it to the front page.** Put one line in `WALKS` in `build_front.py`: folder, place, short title, one or two plain sentences.
+
+**8. Stamp and test.**
+
+```
+python3 walks/tools/stamp.py        raises the version numbers and rebuilds the front page
+node walks/tools/test.js            every walk, phone and desktop
+```
+
+Look at the screenshots in `/tmp/walks`. The test leaves out map tiles and photos, so check those on the live page.
+
+**9. Publish.** Add the walk to the table at the top of this file, with anything unsure under "Still to check". Update the "City walks" entry in `tracker/projects.md`. Commit `walks` and `tracker/projects.md`, `git pull --rebase`, push to `main`. It takes two to four minutes to go live.
+
+**10. Check it live.** Open `/walks/<folder>/?a=1` (the ending gets past the cache) and look at the map, the pins and every photo. Some browsers without 3D graphics can't draw the map and say so on the page. That is not a fault in the walk.
+
+## Change an existing walk
+
+Edit its `build.py`, run it, then do steps 8 to 10. To move a pin or change the order, edit `places.json` through `plan.json` and `mapdata.py`. Huế and southern Saigon were made before `plan.json` existed, so make one for them first, copying positions from `places.json`. `mapdata.py` rewrites the whole of `places` and the route, and replaces the photos only for the stops it searches, so list every place in the plan. Compare with `git diff` before you commit.
+
+## Rules for the text
+
+- **Every fact has a source, shown after its paragraph.** This is Sam's rule. Write `T("A fact.", "key")`, or `T("A fact.", "key:p. 174")` to add a page or date.
+- Cite only what you have opened and read for that sentence. If two facts in a paragraph come from different sources, split it.
+- `"osm"` cites the place's own OpenStreetMap entry. Use it for today's place names.
+- `T("...", OURS)` is for directions, polite requests and remarks about the page. Never for a fact.
+- Where sources disagree, say so in `doubt`. Say it too when a pin is approximate.
+- Never write a position from memory. A place with no reliable position gets no entry in `places.json` and is listed without a pin.
+- Plain, short sentences. Most paragraphs are one to three sentences. No em dashes.
+- Be fair to every side of a war. Give both sides' numbers when they differ.
+- Photos: open licences only, from Wikimedia Commons, with author and licence (the script collects them). If a photo's exact spot is unknown, the caption says so. No photos of the dead.
+- Tell people not to photograph military sites, fuel depots and similar, and to be quiet at cemeteries, pagodas and schools.
+
+A stop has: `id`, `title`, `when`, `then` (old name, may be left out), `now`, `story`, `events` (a list of `(date, text)`, may be empty), `look`, `doubt`, and `way` (directions to the next stop, needs no source). `look` and `doubt` may be left out.
+
+`build()` options: `mode="ride"` gives riding times and words. `then_label` is the label beside the old name ("In 1968" for Huế).
+
+## Look
+
+Sam chose AESTHETIC.md Option C, "Handout" (he calls it the white and yellow one). It replaces the site's usual Option B here.
+
+- Black on white, one typeface, square corners, thick rules. No logo, no shadows, no cards.
+- Yellow has one job: this is where you are. It fills the cover panel, the open stop's pin, and whatever the pointer is on.
+- Pins are squares with numbers. Places off the route are small empty squares. The route is a black line.
+- Use the fonts in `walks/fonts/`. The copies in `/fmwtext/fonts/` have almost no Vietnamese letters. For another language, check that the font has its letters before you publish.
+
+## Files
+
+- `walk.js`, `walk.css`: the page itself, shared by every walk. A change here changes all of them, so test all of them.
+- `walkbuild.py`: sources, photos and checks, used by every `build.py`.
+- `build_front.py`: writes `index.html`, the front page.
+- `tools/`: `new.py`, `mapdata.py`, `stamp.py`, `test.js`.
+- `<folder>/build.py`: **the text lives here.** `plan.json` and `places.json` hold the map data.
+- Built, never edit by hand: `walks/index.html` and every `walk.json`.
+- Borrowed: MapLibre from `/dods/vendor/maplibre/`. Map tiles from OpenFreeMap. Routes from routing.openstreetmap.de (`foot`, or `bike` for motorbikes, since it has no motorbike planner). Photos load from Wikimedia.
+
+## Notes on the walks so far
+
+**Huế street names.** Nguyễn Trãi (1968, by the hospital) is now Hai Bà Trưng; today's Nguyễn Trãi was Cường Để. Hùng Vương (1968, inside the Citadel) is now Nguyễn Chí Diểu; today's Hùng Vương was Duy Tân.
+
+Huế research: Sam's Claude doc "Battle of Huế 1968: where and when, on today's streets".
+
+Still to check:
 
 - Walk the route in Huế: crossings, the alley between Hàn Thuyên and Xuân 68, and the pins for the MACV block and Thừa Phủ prison.
 - Events after 18 February rest mainly on one secondary account (Gurske).
