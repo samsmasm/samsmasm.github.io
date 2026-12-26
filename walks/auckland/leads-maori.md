@@ -14,7 +14,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 1. **The leap of the few survivors**, about 1680. By tradition. Ngāti Whātua drove a party of Ngāti Huarere over the cliff here, to escape or to die. That is one meaning of the name Te Rerenga Ora Iti.
    - Where: Point Britomart, quarried away long ago; now the Britomart Place area. Exactness: area.
    - Source: Opened: https://www.aucklandcity.govt.nz/council/documents/central/pdfs/annexure13g.pdf and https://en.wikipedia.org/wiki/Point_Britomart
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 2. ⭐ **Ngāti Whātua invite the Governor**, 1840. Te Kawau sent to the Bay of Islands to invite Hobson. The flag went up on 18 September. About 3,000 acres changed hands for £341; the Crown soon resold 44 of those acres for £24,275.
    - Where: The lost headland of Point Britomart. A memorial stands on the waterfront. Exactness: area; memorial to find.
    - Source: Opened: https://www.waitangitribunal.govt.nz/en/publications/education/orakei/new-section-page-3 and https://en.wikipedia.org/wiki/Point_Britomart. Extract only: https://www.poal.co.nz/news-media/waterfront-memorial-marks-aucklands-founding
@@ -22,7 +22,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 3. **The promise of the tenths**, 1844. On the day the Crown gave up its sole right to buy land, the Governor told rangatira that a tenth of the land sold would be set aside, mostly for them. The next Governor dropped it.
    - Where: Government House, 26 March 1844. Check it is the Waterloo Quadrant site. Exactness: site, to confirm.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 4. ⭐ **War canoes at Mechanics Bay**, 1851. Hundreds of Ngāti Pāoa came by canoe after police struck and locked up one of their chiefs. This is the end of crime lead 5, so make one entry of the two. Numbers differ by source.
    - Where: The old beach at Mechanics Bay, 17 April 1851. Exactness: area.
    - Source: Extract only: https://en.wikipedia.org/wiki/History_of_Auckland and https://ahnz.anarkiwi.co.nz/1851-the-ngatipaoa-invasion-of-auckland
@@ -38,7 +38,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 7. **Peace on Pukekaroa**, 1828. Northern and Waikato iwi met to make peace on the small hill in the crater. Te Wherowhero is said to have read the name Pukekawa as the hill of bitter memories.
    - Where: Pukekaroa hill, Auckland Domain. Exactness: area.
    - Source: Opened: https://en.wikipedia.org/wiki/Auckland_Domain. Extract only: https://aucklandmuseum.com/discover/collections/topics/war-and-peace-in-auckland-domain
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Covered by event 6 in `events-maori.md`.
 8. ⭐ **King Tāwhiao comes to town**, 1882. Less than 20 years after the invasion of Waikato, the Māori King visited Auckland. Huge crowds met him. He was given a banquet and sat for a photograph that led to a court case over copyright.
    - Where: The banquet: Old Choral Hall, 5 to 7 Symonds Street, still standing. The wharf and Pulman's studio are to find. Exactness: number.
    - Source: Opened: https://heritage.org.nz/list-details/4474/Old%20Choral%20Hall%2C%20University%20of%20Auckland and https://books.openbookpublishers.com/10.11647/obp.0247/ch13.xhtml
@@ -50,11 +50,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 10. **Te Toki-a-Tāpiri**, 1863. Government forces seized this 25 metre war canoe from Ngāti Te Ata, who had not fought, and tried to blow it up. They failed. It was restored for a royal regatta in 1869.
    - Where: It is in Auckland Museum today. It was taken on the Manukau; the place is to find. Exactness: site (museum).
    - Source: Opened: https://aucklandmuseum.com/discover/kaupapa/tui-tui-tuia and https://timespanner.blogspot.com/2011/11
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 11. **Jailed for refusing to fight**, after 1917. Ngāti Pāoa men who refused conscription in the First World War were jailed.
    - Where: Mount Eden Prison. Exactness: site.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 12. ⭐ **The Māori Community Centre**, 1948 to 2002. An old wartime warehouse became the place for dances, sport, funerals and meetings as thousands moved to the city.
    - Where: Corner of Fanshawe and Halsey Streets. Demolished. Exactness: corner.
    - Source: Opened: https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970 and https://www.audioculture.co.nz/articles/maori-community-centre
@@ -66,30 +66,30 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 14. **The first Waitangi Tribunal hearing**, 1977. Joe Hawke's claim about fishing rights was heard in a hotel ballroom, on 30 May and 1 June.
    - Where: The Intercontinental Hotel. Address to find. Exactness: building, to find.
    - Source: Opened: https://rnz.co.nz/news/te-manu-korihi/575495/how-can-you-provide-a-place-for-both-peoples-waitangi-tribunal-celebrates-50-years and https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68499025/Fisheries%20RegulationsW.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 15. **The haka party incident**, 1979. Engineering students did a mock haka every year. A Māori and Pacific group, He Taua, confronted them at a rehearsal. Arrests followed. Also protest.
    - Where: University of Auckland. Building to find. Exactness: building, to find.
    - Source: Opened: https://auckland.ac.nz/en/engineering/about-the-faculty/matauranga-maori/engineering-haka.html. Extract only: https://rnz.co.nz/news/national/540552/new-documentary-explores-haka-party-incident
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 16. **Waipapa Marae opens**, 1988. The university marae, first proposed in the 1950s, opened on 20 February.
    - Where: 16 Wynyard Street. Exactness: number.
    - Source: Opened: https://auckland.ac.nz/en/on-campus/life-on-campus/maori-life-on-campus/waipapa-marae.html. Extract only: https://cdn.auckland.ac.nz/assets/auckland/about-us/the-university/official-publications/uninews/2007/UniNews07_21.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## The isthmus: Remuera, Maungakiekie, Three Kings, Panmure
 
 17. **Maungakiekie changes hands**, 1700s. The great pā of Kiwi Tāmaki and Waiohua, then of Ngāti Whātua after they took the isthmus. Give both accounts.
    - Where: Maungakiekie / One Tree Hill. Exactness: area.
    - Source: Opened: https://www.legislation.govt.nz/act/public/2012/91/en/latest/ and https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 18. **The brothers of Te Tātua**, 1700s. By tradition, dictated about 1921: the sons of Whaoroa quarrelled, fought Te Kawerau, and died with their cousin Kiwi Tāmaki.
    - Where: Te Tātua a Riukiuta, Three Kings. Most of the cones are quarried away. Exactness: area.
    - Source: Opened: https://aucklandmuseum.com/collection/object/1369983. Extract only: https://aucklandcouncil.govt.nz/content/dam/ac/docs/about-council/local-boards/puketapapa/three-kings-heritage-study.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 19. **The attack on Taurere**, about 1750. Ngāti Whātua attacked this Waiohua pā, and Waiohua moved south.
    - Where: Taurere / Taylors Hill, Glendowie. Exactness: area.
    - Source: Opened: https://en.wikipedia.org/wiki/Taurere_/_Taylor_Hill
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 20. ⭐ **The fall of Mauinaina and Mokoia**, 1821. Hongi Hika's force, armed with muskets, took the Ngāti Pāoa pā beside the Tāmaki River. Hundreds were killed or taken. The isthmus was largely empty for years. Many died here, so ask before showing an exact spot.
    - Where: By the Tāmaki River, Panmure. Exactness: area, not confirmed.
    - Source: Opened: https://ngapakanga.com/place/mauinaina and https://en.wikipedia.org/wiki/Hongi_Hika. Extract only: https://teara.govt.nz/en/biographies/1h32/hongi-hika
@@ -97,11 +97,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 21. **The great feast of Remuera**, 1844. Thousands gathered on 11 May 1844 for a feast near two of the maunga. Sources disagree about who hosted it and exactly where it was.
    - Where: Between Ōhinerau / Mount Hobson and Te Kōpuke / Mount St John. Four or five sites are argued for. Exactness: inferred area.
    - Source: Opened: https://remueraheritage.org.nz/news/searching-for-the-location-of-the-great-feast-of-remuera. Extract only: https://natlib.govt.nz/records/45057885
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 22. **Te Unga Waka**, 1966. Whina Cooper led Māori Catholics to buy a big bakery and turn it into a city marae.
    - Where: 1 Clyde Street, by Manukau Road, Epsom. Exactness: number, to confirm.
    - Source: Extract only: https://tekotahiatamaki.nz/marae/te-unga-waka-marae and https://natlib.govt.nz/records/37349772
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## Ōrākei, Mission Bay and the Tāmaki coast
 
@@ -120,11 +120,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 26. **The Ngāti Whātua parliaments**, from 1877. Ngāti Whātua held their own parliaments to talk about the Treaty, land and fishing.
    - Where: Kohimarama and Ōrākei. Meeting place to find. Exactness: building, to find.
    - Source: Opened: https://www.legislation.govt.nz/act/public/2013/37/en/2014-05-20/sections/DLM4653012/
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 27. **The sewer across the village**, about 1910. Auckland laid its main sewer along the beach in front of Ōkahu village. It blocked the drainage and flooded the land.
    - Where: Ōkahu Bay, along today's Tamaki Drive. Exactness: street.
    - Source: Opened: https://www.wtrngatiwhatuaorakei.auckland.ac.nz/colonisation-resistance and https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 28. ⭐ **The burning of Ōkahu**, 1952. The last families were carried out and their homes burnt, partly so the Queen would not see them. They became tenants in 35 state houses on the hill. Another source says 1951. The meeting house burnt separately, and who lit that fire is disputed.
    - Where: The village at Ōkahu Bay. Exactness: area.
    - Source: Opened: https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf and https://www.wtrngatiwhatuaorakei.auckland.ac.nz/colonisation-resistance
@@ -143,7 +143,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 31. **The Ihumātao meeting**, 1857. Waikato rangatira met here as the King movement was forming.
    - Where: Ihumātao. Spot to find. Exactness: area.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 32. ⭐ **Swear loyalty or leave**, 1863. Officials went to Māngere, Pūkaki and Ihumātao with the Governor's order: take an oath to the Queen, give up your guns, or go south. People left; villages were looted and canoes smashed.
    - Where: Māngere, Pūkaki and Ihumātao villages. Make one entry with three areas. Exactness: area.
    - Source: Opened: https://kura.aucklandlibraries.govt.nz/digital/collection/manukau/id/5123 and https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf and https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139
@@ -155,11 +155,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 34. **The village the airport squeezed**, 1950s to 2004. Up to 200 families lived at Pūkaki. Airport zoning stopped them building, and land meant as a reserve was sold in 1969. A family later gave land back, and a new marae opened in 2004.
    - Where: Pūkaki Marae, Māngere. Leave the burial ground out. Exactness: site.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf and https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 35. **Sewage on the Ihumātao shore**, 1960. The city's sewage plant opened beside the village. Local homes were not connected for about 20 years.
    - Where: Ihumātao and the Māngere treatment plant. Exactness: area.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 36. ⭐ **Protect Ihumātao**, 2016 to 2020. People camped to stop houses being built on confiscated land. An eviction notice in July 2019 brought thousands. Some iwi leaders backed the housing deal, so show both sides. Also protest.
    - Where: Ihumatao Quarry Road, Māngere. Exactness: street.
    - Source: Opened: https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline
@@ -167,11 +167,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 37. **Te Puea Memorial Marae**, 1965. The first city marae in Auckland open to every iwi.
    - Where: Māngere Bridge. Street number to find. Exactness: site.
    - Source: Opened: https://en.wikipedia.org/wiki/Te_Puea_Memorial_Marae
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 38. **King Tāwhiao's cottage**, 1890s. A cottage was built for the King on family land after his years of exile.
    - Where: Māngere. Spot to find. Exactness: building, to find.
    - Source: Extract only: https://pacificarchaeology.org/index.php/journal/article/view/197
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 39. **Not allowed to rent his own reserve**, 1851. The Crown set apart 260 acres for Te Ākitai. In 1860 their chief Mohi told the Governor: “I desired to rent my land at the Wharau. You said No.”
    - Where: Te Wharau, now Burswood. Exactness: suburb: **do not publish yet**.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf

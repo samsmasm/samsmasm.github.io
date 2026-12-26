@@ -1,6 +1,6 @@
 # Auckland Māori history: researched events
 
-23 events from `leads-maori.md`, researched 2026-12-26. That is every starred mainland lead. Numbers match the lead list. 17 are ready to map and 6 are held back.
+42 events from `leads-maori.md`, researched 2026-12-26. That is every starred mainland lead, then the unstarred ones near the city. Numbers match the lead list. 33 are ready to map and 9 are held back.
 
 - Every fact below has a source that was opened and read. Doubts are listed under each event.
 - Not done yet: the second check by another model, exact coordinates, and the finished wording for the site.
@@ -301,3 +301,237 @@
 - **Doubts:** The paper said “Monday last”, which was 23 March. Ngāti Pāoa's account says seven of their people; the paper says Ngāti Pāoa and Ngāti Maru. Many iwi have ties to Awataha.
 - **There now:** The ferry wharf at Northcote Point, not checked as the same spot as in 1925. Awataha Marae, opened much later, is at 58 Akoranga Drive.
 - **Tags:** Māori history, crime, protest, land and shoreline, religion, women's history, children's history.
+
+## 1. The leap of the few survivors, about 1680
+
+- **Status:** Ready to map.
+- **Place:** Te Rerenga Ora Iti / Point Britomart, now the Britomart Place area. Area: the headland was dug away. Stand at the rock memorial on Quay Street, the same place as event 2.
+- **Facts:**
+  - By tradition Ngāti Whātua attacked a party of Ngāti Huarere here. The survivors leapt from the cliff, to freedom or to their deaths. [source](https://www.aucklandcity.govt.nz/council/documents/central/pdfs/annexure13g.pdf)
+  - The name means “the leap of the few survivors”. Ngāti Whātua gave it. [source](https://www.aucklandcity.govt.nz/council/documents/central/pdfs/annexure13g.pdf)
+- **Doubts:** This is Ngāti Whātua's account. No Ngāti Huarere account found yet.
+- **There now:** The memorial rock. The cliff is gone.
+- **Tags:** Māori history, by tradition, war, death, name origins, gone.
+
+## 3. The promise of the tenths, 26 March 1844
+
+- **Status:** Ready to map.
+- **Place:** The first Government House, Waterloo Quadrant. Street. It burnt down in 1848; Old Government House came later.
+- **Facts:**
+  - The Governor let Māori sell land straight to settlers. A tenth of each sale was to be kept for public purposes, above all for the future good of Māori. [source](https://library.victoria.ac.nz/databases/nzgazettearchive/pubs/gazettes/1844/1844%20ISSUE%20010.pdf)
+  - The same day he told rangatira at Government House that the tenths were for them, their children and their “children's children”. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - The next Governor dropped the tenths in 1846, almost certainly without asking any Māori. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+- **Doubts:** Only Wikipedia puts the first house in Waterloo Quadrant, and it gives no source. Check whether it stood exactly where Old Government House is now.
+- **There now:** Old Government House, finished in 1856, now part of the university.
+- **Tags:** Māori history, Crown and government, Treaty, land and shoreline.
+
+## 10. The war canoe that wouldn't blow up, November 1863
+
+- **Status:** Ready to map.
+- **Place:** Auckland Museum, where Te Toki-a-Tāpiri is today. Exact building. It was attacked on the beach at Onehunga: spot not found.
+- **Facts:**
+  - Ngāti Te Ata of Waiuku had bought the canoe for hundreds of pounds. They took no part in the war. [source](https://aucklandmuseum.com/discover/kaupapa/tui-tui-tuia)
+  - In November 1863 a steamer went round the Manukau taking canoes. This one was found in a shed, and orders came to bring it to Onehunga. [source](https://timespanner.blogspot.com/2011/11/te-toki-tapiri.html)
+  - A British sailor tried to blow it up on the beach and failed. [source](https://maungakorero.wordpress.com/maunga-korero/issue-19-taumutu/te-toki-a-tapiri-sacred-war-canoe-of-matawhaiti)
+  - The Crown later paid the iwi. In 1869 the canoe was mended for a royal regatta. It is 25 metres long and carried up to 100 people. [source](https://aucklandmuseum.com/discover/kaupapa/tui-tui-tuia)
+- **Doubts:** Prices given are £400, £500 and £600. One museum page wrongly dates the seizure to 1860. Five iwi have ties to the canoe, so name them all on the page.
+- **There now:** The canoe itself, inside the museum.
+- **Tags:** Māori history, war, ships and harbour, arts and music, still visible.
+
+## 11. Jailed for refusing to fight, after 1917
+
+- **Status:** Ready to map.
+- **Place:** Mount Eden Prison. Exact site.
+- **Facts:**
+  - Conscription began in 1916 without Māori. In 1917 it was brought in for Māori in the Waikato-Maniapoto district only. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
+  - Many Ngāti Pāoa men refused to go while the land taken from them had not been put right. Some were jailed here with hard labour. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
+  - In 1919 men on a published list lost their civil rights for ten years, including the vote. Ngāti Pāoa men were on it. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
+- **Doubts:** One source, the iwi's Treaty settlement. Find names and dates in newspapers. Joins on to event 74.
+- **There now:** A prison. View from the street only.
+- **Tags:** Māori history, crime, war, protest, Crown and government.
+
+## 14. The first Waitangi Tribunal hearing, 30 May and 1 June 1977
+
+- **Status:** Ready to map.
+- **Place:** The Intercontinental Hotel, now the Pullman, on the corner of Waterloo Quadrant and Princes Street. Exact building.
+- **Facts:**
+  - The Tribunal's first hearing was in the hotel ballroom. [source](https://waitangitribunal.govt.nz/assets/50th-Conference-Portal/Papers/Summary-of-the-WT-50th-conference-2025.pdf)
+  - Joe Hawke of Ngāti Whātua brought the claim. He had been prosecuted over fishing. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68499025/Fisheries%20RegulationsW.pdf)
+  - The charges were dropped, so the Tribunal made no finding. [source](https://waitangitribunal.govt.nz/assets/50th-Conference-Portal/Papers/Summary-of-the-WT-50th-conference-2025.pdf)
+  - The hotel later became a Hyatt, then the Pullman. [source](https://nzherald.co.nz/business/precinct-to-sell-intercontinental-auckland-to-singaporeans-for-180m-in-nzs-biggest-hotel-deal/PNRCG3V5AJEQPB3PPJ6YT3JVZA)
+- **Doubts:** None on the main facts. Don't mix it up with today's InterContinental, a different building at Commercial Bay.
+- **There now:** The hotel.
+- **Tags:** Māori history, Crown and government, Treaty, famous people, still visible.
+
+## 15. The haka party incident, 1 May 1979
+
+- **Status:** **Do not publish yet**: building not found.
+- **Place:** The engineering students' common room, University of Auckland.
+- **Facts:**
+  - Engineering students had done a mock haka every year since about the 1950s. Māori students asked for years for it to stop. [source](https://e-tangata.co.nz/arts/the-haka-party-incident)
+  - At about nine in the morning a group later called He Taua went to the common room to stop it. A fight broke out and lasted about three minutes. [source](https://rnz.co.nz/news/politics/540562/new-zealand-s-last-war)
+  - Some students needed stitches. Seven of the group got four months of periodic detention for rioting and assault, and one got probation. [source](https://nzherald.co.nz/the-listener/entertainment/campus-showdown-revisiting-the-auckland-university-haka-parodies/CJ4OB4TCORFANLWMW4PRGENICA)
+  - Members of the group said police beat them. The mock haka was never done again. [source](https://e-tangata.co.nz/arts/the-haka-party-incident)
+- **Doubts:** The sides tell it differently: trial reports say some of the group brought weapons. The engineering school has been rebuilt since, so find where the common room was in 1979.
+- **There now:** A newer engineering building.
+- **Tags:** Māori history, crime, protest, arts and music.
+
+## 16. A marae in the university, 20 February 1988
+
+- **Status:** Ready to map.
+- **Place:** Waipapa Marae, beside 16 Wynyard Street. Exact building.
+- **Facts:**
+  - The marae opened in February 1988. [source](https://auckland.ac.nz/en/news/2022/09/15/first-stage-of-renovations-completed-at-waipapa-marae.html)
+  - Its carvings stand for all the main iwi. Most meeting houses belong to one. [source](https://auckland.ac.nz/en/on-campus/life-on-campus/maori-life-on-campus/waipapa-marae.html)
+  - Pākariki Harrison and his wife Hinemoa led the carvers and weavers for two years. [source](https://cdn.auckland.ac.nz/assets/auckland/about-us/the-university/official-publications/uninews/2007/UniNews07_21.pdf)
+- **Doubts:** The day, the 20th, comes only from search results showing the university's own posts.
+- **There now:** The marae. A working marae: view from the street unless invited.
+- **Tags:** Māori history, arts and music, still visible.
+
+## 17. Maungakiekie changes hands, 1740s
+
+- **Status:** Ready to map.
+- **Place:** Maungakiekie / One Tree Hill. Area: the pā filled the hill.
+- **Facts:**
+  - Kiwi Tāmaki moved the seat of Waiohua here. Up to 5,000 people may have lived on and around the hill. [source](https://en.wikipedia.org/wiki/Maungakiekie_/_One_Tree_Hill)
+  - A huge greenstone gong near the top called the warriors of the isthmus together. [source](https://en.wikipedia.org/wiki/Maungakiekie_/_One_Tree_Hill)
+  - After Kiwi Tāmaki was killed, Te Taoū of Ngāti Whātua settled the isthmus. Their chief Tuperiri built a pā below the summit. [source](https://en.wikipedia.org/wiki/Maungakiekie_/_One_Tree_Hill)
+  - Te Ākitai Waiohua, who descend from Kiwi Tāmaki, say they were not conquered: peace was made by marriage. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+- **Doubts:** The detail rests on Wikipedia. Use its sources before publishing. Joins on to event 69. Leave out burials.
+- **There now:** The terraces are still there. Public park.
+- **Tags:** Māori history, war, land and shoreline, still visible, disputed.
+
+## 18. The brothers of Te Tātua, 1700s
+
+- **Status:** Ready to map.
+- **Place:** Te Tātua a Riukiuta / Big King, Three Kings. Area: the last large cone left. The others were quarried away.
+- **Facts:**
+  - By tradition Whaoroa of Ngāti Huarere lived at this pā. He sailed to Moehau to see his family before he died. [source](https://aucklandmuseum.com/collection/object/1369983)
+  - His sons came home and quarrelled. Later they beat Te Kawerau in a fight that began on a fishing trip. [source](https://aucklandmuseum.com/collection/object/1369983)
+  - In the end the brothers and their sons all died in one battle, with their cousin Kiwi Tāmaki. [source](https://aucklandmuseum.com/collection/object/1369983)
+  - Most of the peaks were quarried away. [source](https://en.wikipedia.org/wiki/Te_T%C4%81tua_a_Riukiuta)
+- **Doubts:** One account, told by Te Tete Ngahuripoke in about 1921 and read here only in the museum's summary. No Te Kawerau account yet.
+- **There now:** Big King, a public reserve.
+- **Tags:** Māori history, by tradition, war, death, still visible, altered.
+
+## 19. The attack on Taurere, about 1750
+
+- **Status:** **Do not publish yet**: only one weak source.
+- **Place:** Taurere / Taylors Hill, Glendowie. Area.
+- **Facts:**
+  - Ngāti Whātua attacked the pā in about 1750, and Waiohua moved south. [source](https://en.wikipedia.org/wiki/Taurere_/_Taylor_Hill)
+  - Te Ākitai Waiohua's own timeline has Waiohua losing a string of pā between 1750 and 1755. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
+- **Doubts:** Only Wikipedia names this pā. Find the book it cites, and the iwi accounts.
+- **There now:** A public reserve. Part of the hill was quarried.
+- **Tags:** Māori history, war, still visible.
+
+## 21. The great feast of Remuera, May 1844
+
+- **Status:** Ready to map.
+- **Place:** Between Ōhinerau / Mount Hobson and Te Kōpuke / Mount St John. Inferred area. Show the whole stretch and no pin: four or five sites are argued for.
+- **Facts:**
+  - Guests came from Auckland, Waikato and the Bay of Plenty. [source](https://remueraheritage.org.nz/story/great-maori-feast)
+  - About 4,000 Māori came, and the feast lasted a week. There were 11,000 baskets of potatoes, 9,000 sharks and 100 pigs. [source](https://en.wikipedia.org/wiki/Remuera)
+  - The Governor came on 11 May and 1,600 men did a haka for him, with guns and tomahawks. [source](https://en.wikipedia.org/wiki/Remuera)
+  - No one agrees on the exact place. [source](https://remueraheritage.org.nz/news/searching-for-the-location-of-the-great-feast-of-remuera)
+- **Doubts:** Ngāti Whātua or Waikato as hosts: a picture from 1844 suggests one, a print from 1890 the other. The numbers come from Wikipedia.
+- **There now:** Houses. Both hills are public reserves.
+- **Tags:** Māori history, food and drink, Crown and government, disputed.
+
+## 22. The bakery that became a marae, 1966
+
+- **Status:** Ready to map.
+- **Place:** Te Unga Waka Marae, 1 Clyde Street, Epsom. Exact building.
+- **Facts:**
+  - The marae is in an old bakery, redesigned under Whina Cooper. [source](https://tekotahiatamaki.nz/marae/te-unga-waka-marae)
+  - She led two years of fundraising for the Auckland Māori Catholic Society, with concerts, raffles and queen carnivals. It opened in 1966. [source](https://digitalnz.org/stories/5d2841f21257575d6b68948d)
+- **Doubts:** The Catholic directory gives 7A Clyde Street. The opening month, March, is only in a search result.
+- **There now:** The marae. View from the street unless invited.
+- **Tags:** Māori history, religion, women's history, famous people, food and trade, still visible.
+
+## 26. The Māori parliament at Ōrākei, February 1879
+
+- **Status:** Ready to map.
+- **Place:** Ōkahu Bay. Area. The hall's exact spot is not found.
+- **Facts:**
+  - Pāora Tūhaere of Ngāti Whātua held a parliament here in a large hall built for it. [source](https://digitalnz.org/records/36449806)
+  - He named the hall Kohimarama, after the Governor's conference of 1860 (event 25). [source](https://digitalnz.org/records/36449806)
+  - Leaders came from Waikato, Ngāpuhi and Auckland. They talked about broken Treaty promises, lost land, and having no voice in government. [source](https://tetai.nz/en/ngati-whatua-orakei-toru)
+- **Doubts:** The iwi's page calls it the first Māori parliament. The lead said they began in 1877; that is not confirmed.
+- **There now:** The park at Ōkahu Bay. The hall is gone.
+- **Tags:** Māori history, Crown and government, Treaty, protest, gone.
+
+## 27. The sewer across the village, 1910 to 1914
+
+- **Status:** Ready to map.
+- **Place:** Tamaki Drive at Ōkahu Bay. Street: the road was built over the pipe.
+- **Facts:**
+  - The people were against the sewer from the time it was first suggested, in 1905. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - A special law pushed it through in 1908. By 1914 Auckland's raw sewage was running on to the shellfish beds opposite the village. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - The big raised pipe cut the village off from the sea and turned the ground to swamp. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
+  - Tamaki Drive was later built over the sewer. [source](https://www.wtrngatiwhatuaorakei.auckland.ac.nz/colonisation-resistance)
+- **Doubts:** The iwi says the pipe was laid in 1910. The Tribunal says it was working by 1914. Both can be right.
+- **There now:** The road. Leads on to event 28.
+- **Tags:** Māori history, Crown and government, land and shoreline, food and drink, grim content.
+
+## 31. The Ihumātao meeting, 1857
+
+- **Status:** **Do not publish yet**: spot not found.
+- **Place:** Ihumātao, Māngere.
+- **Facts:**
+  - Wētere Te Kauae hosted Waikato leaders here as Māori were discussing having a king. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - They wanted to put down strife, make and enforce laws, and have disputes heard by proper courts. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+- **Doubts:** One source, the Ngāti Tamaoho settlement. Look for the place in newspapers of 1857.
+- **There now:** Not known.
+- **Tags:** Māori history, Crown and government.
+
+## 34. The village the airport squeezed, 1950s to 2004
+
+- **Status:** Ready to map.
+- **Place:** Pūkaki Marae, 161A Pukaki Road, Māngere. Exact site. Leave the burial ground out.
+- **Facts:**
+  - Up to 200 families lived at Pūkaki by the 1950s. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
+  - Airport rules on building meant the marae and homes could not be kept up. They fell into disrepair and people moved away. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - The Land Court twice said the marae land should be a reserve. The Crown never did the paperwork, and in 1969 it was sold by mistake. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - The private owner gave the land back after learning what had happened. A new marae opened on 1 May 2004. [source](https://tpk.govt.nz/en/mo-te-puni-kokiri/kokiri-magazine/kokiri-30-2014/pukaki-papakainga-)
+- **Doubts:** The gift of the land is from the iwi's settlement; the date is from the ministry's magazine.
+- **There now:** A working marae with homes around it. View from the road unless invited.
+- **Tags:** Māori history, Crown and government, transport, land and shoreline, still visible.
+
+## 35. Sewage on the Ihumātao shore, 1960
+
+- **Status:** Ready to map.
+- **Place:** The Māngere treatment plant and the Ihumātao shore. Area.
+- **Facts:**
+  - The city's sewage plant opened in 1960 next to Makaurau Marae. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - Its ponds were built over the oyster and scallop beds. They brought bad smells and swarms of insects. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - People in Ihumātao were not joined to the sewer themselves for nearly 20 years. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+- **Doubts:** One source, the Te Ākitai Waiohua settlement. The Tribunal's 1985 Manukau report should be the second.
+- **There now:** The plant. Not checked what can be seen of the old ponds.
+- **Tags:** Māori history, Crown and government, land and shoreline, food and drink, grim content.
+
+## 37. The city's first marae for everyone, 13 November 1965
+
+- **Status:** Ready to map.
+- **Place:** Te Puea Memorial Marae, 41 Miro Road, Māngere Bridge. Exact site.
+- **Facts:**
+  - It opened on 13 November 1965 and was the first urban marae in Auckland. [source](https://www.tepueamemorialmarae.co.nz/)
+  - It was built for all Māori, not one iwi. People paid for it partly by felling trees and quarrying stone. [source](https://en.wikipedia.org/wiki/Te_Puea_Memorial_Marae)
+  - Its sandy beach was later lost to land reclamation and the motorway. [source](https://en.wikipedia.org/wiki/Te_Puea_Memorial_Marae)
+  - Since 2016 it has helped hundreds of homeless families into homes. [source](https://aboutmangerebridge.nz/local-treasures/te-puea-memorial-marae)
+- **Doubts:** “First” means first urban marae. The Community Centre (event 12) was earlier but was not a marae.
+- **There now:** A working marae. View from the street unless invited.
+- **Tags:** Māori history, women's history, land and shoreline, still visible.
+
+## 38. The King's cottage, 1890s
+
+- **Status:** Ready to map.
+- **Place:** Beside the Māngere Mountain Education Centre, Coronation Road. Exact building, but it was moved in 2012 from Wallace Road.
+- **Facts:**
+  - The cottage was built for King Tāwhiao on family land after his years of exile. [source](https://pacificarchaeology.org/index.php/journal/article/view/197)
+  - It isn't clear that he ever stayed there. Others in his family did. [source](https://pacificarchaeology.org/index.php/journal/article/view/197)
+  - It left Māori hands in 1925. [source](https://pacificarchaeology.org/index.php/journal/article/view/197)
+  - It was moved from Wallace Road in April 2012. [source](https://kura.aucklandlibraries.govt.nz/digital/collection/photos/id/37397/)
+- **Doubts:** Wikipedia says it was moved in 2017; the library has photographs of the move in 2012. The number in Wallace Road is not found.
+- **There now:** The restored cottage.
+- **Tags:** Māori history, famous people, Crown and government, still visible, altered.
