@@ -26,7 +26,15 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 ### Locations
 
-The Rīria pin in Devonport says it is on the edge of a block but is about 50 m outside it. To stop that happening again *(all proposed)*:
+**These rules are Sam's and apply to every theme.**
+
+- **Hunt for the address.** Do not settle for the first report. Read the full text, not the search extract, then look for the same event in other papers, which often give the number or corner. Look for neighbouring shops, hotels, chase routes and the people's own addresses, then try an old street directory, electoral roll or map.
+- **How exact is enough for the map:** a number or corner is best, a street alone is fine, a suburb alone ("Ponsonby") is too broad. An area is fine only if the event or place really filled it, such as a riot in a square or a pā on a hill.
+- **Too broad or unknown: store it, don't map it.** Keep the event in the database with its sources, tagged **do not publish**, and note what was tried. Come back to the good stories later. Never guess a pin to get one onto the map.
+- **Worked-out spots:** mark them "inferred", show the likely stretch, not a sharp pin, and say on the page how it was worked out. If the clues don't narrow it down, leave it as street only and say so on the page. Street numbers and street names may have changed since.
+- **Pin where it happened, not where it was tried.** A court counts only if the event took place in the court itself, such as Te Mania being snatched from it in 1844. A hanging is pinned where the hanging was.
+
+**Checking pins.** The Rīria pin in Devonport says it is on the edge of a block but is about 50 m outside it. To stop that happening again *(all proposed)*:
 
 - Store the kind of location: exact spot, building, street, area or unknown. Draw an area as an area, with a hollow pin in the middle.
 - Keep "where it happened" apart from "where to stand".
@@ -79,12 +87,8 @@ The three existing walks stay as they are.
 
 - **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards. Batch 2 (same day) covers the isthmus, Devonport, Northcote and the older North Shore.
 - **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.
-- **Must have all three:** a place known at least to the street (Sam: a street is fine, a number is better, a suburb alone is not enough); a source we can open, ideally a newspaper or court report from the time; an outcome or a dispute we can describe fairly.
+- **Must have all three:** a place exact enough for the map (see Locations; if not, store it unpublished); a source we can open, ideally a newspaper or court report from the time; an outcome or a dispute we can describe fairly.
 - **And at least one of:** it changed something (a law, policing, hanging); it shows what the city was like then; it is a surprising story; there is something to see today.
-- **Pin where it happened, not where it was tried (Sam).** A court counts only if the event took place in the court itself, such as Te Mania being snatched from it in 1844. A hanging is pinned where the hanging was.
-- **Street-only pins:** say on the page that the exact spot on the street is not known.
-- **Work out the spot where you can (Sam).** Read the full report, not the search extract: other papers often give the number or corner. Look for neighbouring shops, hotels, chase routes and the victim's own address, then use an old street directory or map. Mark it "inferred", give the likely stretch, and say on the page how it was worked out. If the clues don't narrow it down, leave it as street only. Street numbers may have changed since.
-- **No street known:** keep the event in the database, tagged **do not publish** (Sam). Try again later if it is a good story.
 - **Mix:** murders are no more than about half. Include theft, fraud, smuggling, sly grog, riots, escapes, and things that were crimes then and are not now.
 - **Leave out:** sexual crimes with a named victim, child victims unless the case changed something (Sam made exceptions for the Ōtāhuhu murders and Elsie Walker), naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
 - **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.
@@ -93,7 +97,7 @@ The three existing walks stay as they are.
 
 Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
 
-- **Work as for crime:** a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. Same area as crime: the isthmus, Devonport, Northcote and the older North Shore. No start date. Then full research.
+- **Work as for crime,** with the same location rules (see Locations): a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. Same area as crime: the isthmus, Devonport, Northcote and the older North Shore. No start date. Then full research.
 - **Sources:** iwi first, then Waitangi Tribunal reports and Te Ara, newspapers last.
 - **More than one account:** several iwi have ties to the same places and tell their histories differently. Show both.
 - **Areas more than pins:** pā, gardens and villages covered whole hillsides.
