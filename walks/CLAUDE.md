@@ -89,6 +89,21 @@ The three existing walks stay as they are.
 - **Leave out:** sexual crimes with a named victim, child victims unless the case changed something (Sam made exceptions for the Ōtāhuhu murders and Elsie Walker), naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
 - **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.
 
+### Next theme: Māori history *(proposed 2026-12-26, starts when Sam says)*
+
+Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
+
+- **Work as for crime:** a numbered list of leads first, in `auckland/leads-maori.md`, with stars, sources and how exact each place is. Same area as crime: the isthmus, Devonport, Northcote and the older North Shore. No start date. Then full research.
+- **Sources:** iwi first, then Waitangi Tribunal reports and Te Ara, newspapers last.
+- **More than one account:** several iwi have ties to the same places and tell their histories differently. Show both.
+- **Areas more than pins:** pā, gardens and villages covered whole hillsides.
+- **Leave out** burial places and anything iwi would not want publicised.
+- **"By tradition"** marks the older stories. Keep them apart from the ghost stories and legends tag.
+- **Already in the crime leads, tag these too:** 1, 3, 4, 5, 6, 37, 43, 44, 68, 70. Rua Kēnana's trial (11) was dropped from crime and could return here.
+- **Leads to look up, from general knowledge only:** the 1821 attack on Mauinaina at Panmure; the Treaty signing at Karaka Bay, 1840; Ngāti Whātua's land for the town, 1840; the Kohimarama conference, 1860; families forced from Māngere and Ihumātao, 1863; the Ōrākei village cleared and burned, early 1950s; the Māori Community Centre, Freemans Bay; the land march on the Harbour Bridge, 1975.
+
+**Then:** protest (quickest, about ten leads already in the crime list), disasters, war, ghost stories and legends.
+
 ## Start of a session
 
 1. Read this file. The repo's own `CLAUDE.md` still applies: `git pull` first, commit only named paths (never `git add -A`), update the tracker in the same commit.
