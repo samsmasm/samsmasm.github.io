@@ -313,7 +313,7 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
 
 ## Devonport, Northcote and the North Shore
 
-71. **The Devonport shooting**, 1886. Michael Lunny shot his wife and another man one night in June. Both lived. Verdict to find.
+71. **The Devonport shooting**, 1886. Michael Lunny shot and wounded his wife one night in June, and fired at another man. Both lived. Verdict to find.
    - Where: Devonport, a road near 'Matina' (to find). Exactness: suburb only.
    - Source: https://paperspast.natlib.govt.nz/newspapers/NZH18860720.2.53 and https://dynamic-rsnz.natlib.govt.nz/newspapers/KUMAT18860618.2.8
    - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
@@ -342,6 +342,13 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
 
 - **The Ōtāhuhu murders, 1865.** James Stack killed his mother-in-law, Mary Finnigan, and her three sons, two of them children, in Chapel Street, and buried them in the garden. https://paperspast.natlib.govt.nz/newspapers/NZ18660310.2.18
 - **The death of Elsie Walker, 1928.** Found in a quarry off College Road, near Panmure, aged 16 or 17. Never solved. The coroner criticised the police. Suspicion fell on a man who was never convicted of it. https://paperspast.natlib.govt.nz/newspapers/NZH19281008.2.35 and https://teara.govt.nz/biographies/4b15/bayly-william-alfred
+
+## Already in the Devonport walk, to bring across
+
+- A murder and a hanging (Joseph Burns), 1847 and 1848.
+- Te Puea at the roadside and the jailed Waikato conscripts, 1918.
+- The sailors who walked out, 1947.
+- The prison on the hill, 1888 to 1914.
 
 ## For other themes
 
