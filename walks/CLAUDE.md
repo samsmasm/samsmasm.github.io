@@ -12,7 +12,7 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 ## Next: the Auckland database (planned 2026-12-26, nothing built yet)
 
-**Do not build or research any of this until Sam says to start that part.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
+**Do not build any of this until Sam says to. Research so far: he has started the crime batch only.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
 
 **The idea.** A database of hundreds of sourced events and sites across a city, each with a position, dates and many tags. All of them show on one map that can be filtered. Later, the site could build a walk from the filters, a starting point and a length of time. Auckland first, Ho Chi Minh City after it works.
 
@@ -52,7 +52,7 @@ There will be too many for Sam to check, so other LLMs do it. Give the checker o
 
 ### Order of work *(proposed)*
 
-1. Research one theme in small batches, starting with crime (below).
+1. Research one theme in small batches, starting with crime (started, see below).
 2. Set up the records and the pin check. Move the Devonport stops in.
 3. One Auckland map with filters and no route.
 4. More themes, up to about 100 events around central Auckland. Then measure the errors and time per event before going further.
@@ -60,15 +60,17 @@ There will be too many for Sam to check, so other LLMs do it. Give the checker o
 
 The three existing walks stay as they are.
 
-### First batch: crime *(proposed, waiting for Sam)*
+### First batch: crime (rules agreed by Sam 2026-12-26)
 
-- **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1976.
+**Status:** the leads are in `auckland/leads-crime.md`, waiting for Sam's yes or no by number. Record his answers there, then research the yeses.
+
+- **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards.
 - **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.
 - **Must have all three:** a place known at least to the building, corner or block; a source we can open, ideally a newspaper or court report from the time; an outcome or a dispute we can describe fairly.
 - **And at least one of:** it changed something (a law, policing, hanging); it shows what the city was like then; it is a surprising story; there is something to see today.
 - **Mix:** murders are no more than about half. Include theft, fraud, smuggling, sly grog, riots, escapes, and things that were crimes then and are not now.
 - **Leave out:** sexual crimes with a named victim, child victims unless the case changed something, naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
-- **After 1976:** only crimes of national importance, such as the Rainbow Warrior bombing.
+- **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.
 
 ## Start of a session
 
