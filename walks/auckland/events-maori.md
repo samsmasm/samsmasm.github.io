@@ -4,14 +4,17 @@
 
 - Every fact below has a source that was opened and read. Doubts are listed under each event.
 - Second check done 2026-12-26: every fact was compared again with its source. It was done by the same model that did the research, not a different one.
-- Not done yet: exact coordinates, and the finished wording for the site.
+- Map positions added 2026-12-26 for all 34 ready events (latitude, longitude). Unless a line names another source, they come from Overture Maps release 2026-12-16, which carries OpenStreetMap and New Zealand's official address points. Pins were checked by script against the named building, street or corner. Nobody has checked them on the ground.
+- “Hollow pin” means an area or an inferred spot: draw it as an area or a stretch, never as a sharp pin.
+- Not done yet: the finished wording for the site.
 - 8 facts still rest on Wikipedia, in events 6, 20, 23, 29, 70, 73 and 37. Each is named in the doubts. Find a better source or leave them out.
 - Newspapers of the time are mostly the settlers' side. Say so on the page.
 
 ## 2. ⭐ The flag at Te Rerenga Ora Iti, 18 September 1840
 
 - **Status:** Ready to map.
-- **Place:** The rock memorial Te Toka o Apihai Te Kawau, on the red fence, Quay Street. Exact spot. The headland itself is gone.
+- **Place:** The rock memorial Te Toka o Apihai Te Kawau, on the red fence, Quay Street. Street: its exact spot on the fence is not found. The headland itself is gone.
+- **Position:** -36.84467, 174.77230. Inferred stretch: the red fence on Quay Street from Britomart Place (-36.844299, 174.770973) to Tangihua Street (-36.845056, 174.773678), about 260 m. The rock is somewhere along it. No source gives the exact spot, and it is not on the map data. [Wikipedia](https://en.wikipedia.org/wiki/Point_Britomart) says the block behind this stretch was the headland's northern tip. A photo or a visit would settle it.
 - **Facts:**
   - Ngāti Whātua, under Te Kawau, made land available for a British town after signing the Treaty. [source](https://rnz.co.nz/news/top/356684/new-memorial-marks-founding-of-auckland)
   - On 18 September 1840 Crown representatives landed below the headland, raised the flag and fired a salute. The rock marks roughly where the headland met the water. [source](https://rnz.co.nz/news/top/356684/new-memorial-marks-founding-of-auckland)
@@ -24,6 +27,7 @@
 
 - **Status:** Ready to map.
 - **Place:** The old beach at Mechanics Bay, along today's Beach Road. Inferred stretch: the shore has been filled in.
+- **Position:** Inferred stretch: Beach Road from Churchill Street (-36.850430, 174.774441) to Stanley Street (-36.850894, 174.775171). Hollow pin at -36.85066, 174.77481. The beach was wider than this, so call it approximate. Stand at the Foreshore Heritage Walk sign, -36.850406, 174.774190.
 - **Facts:**
   - On 14 April a shirt was stolen from a shop in Shortland Street. Ngāti Pāoa people got in the way of the arrest. In the struggle one of their chiefs was struck and locked up, then let go when nothing was found against him. [source](https://paperspast.natlib.govt.nz/newspapers/MMTKM18510424.2.6)
   - On the Thursday morning 250 armed people landed at Mechanics Bay. Troops, guns and HMS Fly were made ready. [source](https://paperspast.natlib.govt.nz/newspapers/NZ18510419.2.4)
@@ -38,6 +42,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Beach Road near Stanley Street and Parnell Rise. Inferred block: roads and railways have changed the ground, so show no street number.
+- **Position:** Inferred stretch: between Alten Road (-36.852480, 174.773728) and the corner of Beach Road and Stanley Street (-36.850894, 174.775171). Hollow pin at -36.85169, 174.77445. A [local historian](https://timespanner.blogspot.com/2011/10/domain-waters-4-waipapa-hostels.html) puts the hostel land between Alten Road and Stanley Street, fronting the beach.
 - **Facts:**
   - Māori traders had been sleeping under canoe sails on the beach. The hostelry opened in February 1850 and was free. [source](https://timespanner.blogspot.com/2011/10/domain-waters-4-waipapa-hostels.html)
   - It took in people bringing goods to sell in town. [source](https://aucklandmuseum.com/collection/object/1082441)
@@ -51,6 +56,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Pukekaroa, the small hill in the Auckland Domain with the carved fence and the tōtara. Exact hill.
+- **Position:** -36.86150, 174.77390. Hill, to within about 40 m. [Wikimapia](http://wikimapia.org/1867102/Pukekaroa-Hill) gives 36°51'42"S, 174°46'26"E. That fits [Wikipedia](https://en.wikipedia.org/wiki/Auckland_Domain), which puts the Wintergardens on the hill's north side. The tōtara itself is not marked on the map data.
 - **Facts:**
   - In 1845 Governor FitzRoy gave Pōtatau Te Wherowhero of Waikato a house in the Domain grounds. He met other tribal leaders there. [source](https://e-tangata.co.nz/history/entangled-with-the-land/)
   - It was built between May and August, to help keep the town safe during the war in the north. [source](https://en.wikipedia.org/wiki/Auckland_Domain)
@@ -65,6 +71,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Old Choral Hall, 5 to 7 Symonds Street. Exact building.
+- **Position:** -36.851469, 174.770293. Exact building.
 - **Facts:**
   - King Tāwhiao reached Ellerslie by train on 16 January with about 50 people, and stayed at Ōrākei with Ngāti Whātua. [source](https://paperspast.natlib.govt.nz/newspapers/NZTIM18820117.2.11)
   - On 19 January he came to town. A huge crowd met him at the wharf. That afternoon he visited the Supreme Court and a photographer's studio. [source](https://books.openbookpublishers.com/10.11647/obp.0247/ch13.xhtml)
@@ -79,6 +86,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Corner of Fanshawe and Halsey Streets, facing Victoria Park. Exact corner.
+- **Position:** -36.84607, 174.75651. Exact corner. Which of the four corners the building stood on is not recorded here, so pin the crossing.
 - **Facts:**
   - It was built as a cargo store for American troops in the Second World War. The Prime Minister, Peter Fraser, leased it out cheaply as a community centre. [source](https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970)
   - Auckland's Māori population grew from 4,903 in 1945 to 33,926 in 1966. [source](https://ahi.auckland.ac.nz/2020/01/07/aucklands-maori-community-centre-1947-1970)
@@ -92,6 +100,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Auckland Harbour Bridge. Best places to stand: Onepoto Domain, where people joined, or Victoria Park, where the rally was.
+- **Position:** -36.83050, 174.74574. Exact place: the middle of the bridge. Stand at Onepoto Domain, -36.808053, 174.751038, or Victoria Park, -36.846638, 174.754293.
 - **Facts:**
   - About 3,000 people crossed on foot. Near the top, at about half past ten, the lane began to move sideways, by four inches to a foot. Some fell and some fainted. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19750924.2.32)
   - Nobody had warned the organisers. The official answer was that the clip-on lanes were built to move and were quite safe. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19750924.2.32)
@@ -118,6 +127,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Karaka Bay, Glendowie. Inferred beach. Reached by a steep path from the end of Peacock Street.
+- **Position:** -36.849367, 174.876580. Inferred, on the beach. The way down starts by 22 Peacock Street, -36.850112, 174.876578. Where on the beach the signing took place is not known.
 - **Facts:**
   - Sixteen Ngāti Pāoa rangatira signed here, by the iwi's own account. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
   - Governor Hobson was not there. He had suffered a stroke three days before and was on board the ship. Captain Nias stood in for him. [source](https://en.wikipedia.org/wiki/Karaka_Bay_%28Auckland%29)
@@ -131,6 +141,7 @@
 
 - **Status:** Ready to map.
 - **Place:** The Melanesian Mission, 40 to 44 Tamaki Drive, Mission Bay. Exact site.
+- **Position:** -36.847160, 174.829457. Exact building: the Melanesian Mission House, the part of the mission still standing.
 - **Facts:**
   - The Governor invited chiefs from around the country four months after war broke out in Taranaki. It opened on 10 July in the mission's schoolroom. [source](https://missionbaykohi.co.nz/uploads/1/2/7/6/127645299/chapter_3_kohimarama_conference.pdf)
   - Mohi te Ahi a te Ngu of Te Ākitai Waiohua told the Governor he had sold his land for iron pots, pipes, blankets and tobacco. “The Queen said that there should be one law for the Maori and the Pakeha.” But, he said, only the Governor's side had the law. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
@@ -144,6 +155,7 @@
 
 - **Status:** Ready to map.
 - **Place:** The flat at Ōkahu Bay, now a park. Area. Leave out the urupā beside it.
+- **Position:** Area: the flat of Ōkahu Bay park, behind Tamaki Drive. Hollow pin at -36.852889, 174.820076. Keep every pin and drawn edge clear of the urupā.
 - **Facts:**
   - The Crown wanted the village for a park. It used the Public Works Act in 1950 to take the last shares. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
   - Thirty-five state houses were built to move people into, 27 of them together in Kitemoana Street on the hill. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
@@ -158,6 +170,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Portage Road, Ōtāhuhu, at the plaques on the corners of Great South Road and Atkinson Avenue. Exact street.
+- **Position:** Exact street. Two ends: Great South Road corner, -36.936006, 174.835914, and Atkinson Avenue corner, -36.935774, 174.842127.
 - **Facts:**
   - Ngāti Whātua Ōrākei list Te Tō Waka as a portage for canoes, including the ancestral ones. [source](https://unitaryplan.aucklandcouncil.govt.nz/Images/Printable%20PDFs%20-%20September/Part%205%20-%20Appendices/Appendix%204.pdf)
   - Te Ākitai Waiohua's timeline has it in use by about 1100, and the Tainui canoe crossing it in about 1300. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
@@ -181,6 +194,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Pūkaki, Māngere and Ihumātao. Areas, one event at three places. Use the marae or a public reserve to stand at.
+- **Position:** Three areas, no single pin. Pūkaki: the marae, -36.993422, 174.810472. Māngere: the mountain, -36.949260, 174.784900. Ihumātao: Ōtuataua Stonefields reserve, -36.982981, 174.753013. These are places to stand, not the villages' exact sites.
 - **Facts:**
   - On 9 July officials were sent to read out the Governor's order. Māori had to swear an oath to the Queen and give up their guns, or go south. [source](https://kura.aucklandlibraries.govt.nz/digital/collection/manukau/id/5123)
   - Three days later the army invaded Waikato. [source](https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf)
@@ -206,6 +220,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Pukekiwiriki / Pukekōiwiriki historic reserve, Red Hill Road, Papakura. Area: the village was at or near the pā.
+- **Position:** Area: the reserve. Hollow pin at -37.068052, 174.980446. There is a [small car park](https://heritageetal.blogspot.com/2020/10/pukekiwiriki-pa-historic-reserve.html) on its south side, off Red Hill Road. The village's exact spot is not known.
 - **Facts:**
   - On 15 July the Native Minister told Ihaka Takaanini, who was very ill, that anyone who signed the oath could go home. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
   - Ihaka decided to sign when the minister came back. He never did. Two settlers had been found killed near Ramarama the same day, and some officials suspected Ihaka. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
@@ -219,6 +234,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Ihumatao Quarry Road, Māngere. Street.
+- **Position:** -36.986316, 174.758956. Street: the middle of Ihumatao Quarry Road. It runs from -36.984879, 174.756407 to -36.987761, 174.761501.
 - **Facts:**
   - The land was taken in the 1860s, then sold to a private owner. In 2016 it went to Fletcher, to build 480 houses. [source](https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline)
   - People began camping by the road in November 2016. An eviction notice on 23 July 2019 brought a crowd of about 5,000 within days. [source](https://www.rnz.co.nz/news/te-ao-maori/395281/ihumatao-land-battle-a-timeline)
@@ -232,7 +248,8 @@
 ## 43. ⭐ No Māori upstairs, 1930s to 1960s
 
 - **Status:** Ready to map.
-- **Place:** The site of the Strand Theatre, King Street, Pukekohe, near Massey Avenue. Street. The building is gone and the exact plot is not found.
+- **Place:** The site of the Strand Theatre, corner of King Street and Massey Avenue, Pukekohe. Exact corner. The building is gone.
+- **Position:** -37.201393, 174.907908. Exact corner of King Street and Massey Avenue. A [heritage report for the area](https://voakl.net/wp-content/uploads/2017/09/pukekohe-paerata-structure-plan-historic-heritage-assessment.pdf) puts the theatre on this corner, from about 1909 to 1969. Which side of the corner is not said, so pin the crossing. There is a mural of it on the side of 159 King Street.
 - **Facts:**
   - Māori could sit only in certain parts of the town's cinema. Hairdressers and bars refused to serve them. A newspaper reported this as late as 1961. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
   - A researcher who interviewed people there says Māori were kept out of the upstairs seats and separated downstairs too. [source](https://1news.co.nz/2020/02/27/no-maori-allowed-new-book-explores-pukekohes-history-of-racial-segregation)
@@ -287,6 +304,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Hoani Waititi Marae, West Coast Road, by Parrs Park. Exact site. The school gives number 441, the library says 451 for the marae.
+- **Position:** -36.906543, 174.631850. Exact site. The official address point for 451 West Coast Road is on the marae land. Number 441 is the school next door.
 - **Facts:**
   - The marae opened on 19 April 1980. It is named after Hoani Retimana Waititi of Te Whānau-a-Apanui, who died at 39. [source](https://hoaniwaititimarae.co.nz/our-history/)
   - It belongs to no single iwi. Its carvings show seven canoes and seven regional styles, and also Cook's ship. [source](https://en.wikipedia.org/wiki/Hoani_Waititi_Marae)
@@ -299,6 +317,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Northcote wharf, where they were put on the boat. Exact place. The settlement at Awataha was an area north of Tank Farm: describe it, don't pin it, because its burial ground was close by.
+- **Position:** -36.826695, 174.746580. Exact place: Te Onewa Northcote Point Wharf. Whether today's wharf is on the 1925 one's exact spot was not checked.
 - **Facts:**
   - Seven people, two of them women, would not leave land at Awataha claimed by the Catholic Church. They were fined for trespass and refused to pay. [source](https://paperspast.natlib.govt.nz/newspapers/NZTR19250328.2.41)
   - The Northcote constable, whom they knew, took them over the water to Mount Eden gaol. Six of their children were at the wharf to say goodbye. [source](https://paperspast.natlib.govt.nz/newspapers/NZTR19250328.2.41)
@@ -312,6 +331,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Te Rerenga Ora Iti / Point Britomart, now the Britomart Place area. Area: the headland was dug away. Stand at the rock memorial on Quay Street, the same place as event 2.
+- **Position:** Area: the block between Quay Street, Britomart Place, Beach Road and Tangihua Street. Corners: -36.844299, 174.770973; -36.845056, 174.773678; -36.846468, 174.772831; -36.845542, 174.770147. [Source for the block](https://en.wikipedia.org/wiki/Point_Britomart). It was the northern tip only; the rest of the headland ran inland. Stand on Quay Street, as event 2.
 - **Facts:**
   - By tradition Ngāti Whātua attacked a party of Ngāti Huarere here. The survivors leapt from the cliff, to freedom or to their deaths. [source](https://www.aucklandcity.govt.nz/council/documents/central/pdfs/annexure13g.pdf)
   - The name means “the leap of the few survivors”. Ngāti Whātua gave it. [source](https://www.aucklandcity.govt.nz/council/documents/central/pdfs/annexure13g.pdf)
@@ -322,12 +342,13 @@
 ## 3. The promise of the tenths, 26 March 1844
 
 - **Status:** Ready to map.
-- **Place:** The first Government House, Waterloo Quadrant. Street. It burnt down in 1848; Old Government House came later.
+- **Place:** The first Government House, on the site of Old Government House, Waterloo Quadrant. It burnt down in 1848; Old Government House came later.
+- **Position:** -36.849892, 174.770286. Building site. Pin Old Government House: the first house stood on the “identical site”, says historian [John Stacpoole](https://epsom-eden.org.nz/wp-content/uploads/2024/07/PROSPECT-2007-VOL-6.pdf).
 - **Facts:**
   - The Governor let Māori sell land straight to settlers. A tenth of each sale was to be kept for public purposes, above all for the future good of Māori. [source](https://library.victoria.ac.nz/databases/nzgazettearchive/pubs/gazettes/1844/1844%20ISSUE%20010.pdf)
   - The same day he told rangatira at Government House that the tenths were for them, their children and their “children's children”. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
   - The next Governor dropped the tenths in 1846, almost certainly without asking any Māori. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
-- **Doubts:** Only Wikipedia puts the first house in Waterloo Quadrant, and it gives no source. Check whether it stood exactly where Old Government House is now. The Governor-General's site confirms the first house was destroyed in 1848 but not where it stood.
+- **Doubts:** One historian's lecture says both houses stood on the same site. No second source for that yet.
 - **There now:** Old Government House, finished in 1856, now part of the university.
 - **Tags:** Māori history, Crown and government, Treaty, land and shoreline.
 
@@ -335,6 +356,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Auckland Museum, where Te Toki-a-Tāpiri is today. Exact building. It was attacked on the beach at Onehunga: spot not found.
+- **Position:** -36.860756, 174.777810. Exact building, for where the canoe is now. The attack was at Onehunga, so the map must not suggest it happened here.
 - **Facts:**
   - Ngāti Te Ata of Waiuku had bought the canoe for hundreds of pounds. They took no part in the war. [source](https://aucklandmuseum.com/discover/kaupapa/tui-tui-tuia)
   - In November 1863 a steamer went round the Manukau taking canoes. This one was found in a shed, and orders came to bring it to Onehunga. [source](https://timespanner.blogspot.com/2011/11/te-toki-tapiri.html)
@@ -348,6 +370,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Mount Eden Prison. Exact site.
+- **Position:** -36.867154, 174.766838. Exact building: the old stone prison, called [The Rock](https://truecrimenz.com/2019/10/13/history-i-mount-eden-prison). Not the new jail beside it. See it from Lauder Road, -36.867481, 174.765473.
 - **Facts:**
   - Conscription began in 1916 without Māori. In 1917 it was brought in for Māori in the Waikato-Maniapoto district only. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
   - Many Ngāti Pāoa men refused to go while the land taken from them had not been put right. Some were jailed here with hard labour. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf)
@@ -360,6 +383,7 @@
 
 - **Status:** Ready to map.
 - **Place:** The Intercontinental Hotel, now the Pullman, on the corner of Waterloo Quadrant and Princes Street. Exact building.
+- **Position:** -36.847965, 174.770639. Exact building.
 - **Facts:**
   - The Tribunal's first hearing was in the hotel ballroom. [source](https://waitangitribunal.govt.nz/assets/50th-Conference-Portal/Papers/Summary-of-the-WT-50th-conference-2025.pdf)
   - Joe Hawke of Ngāti Whātua brought the claim. He had been prosecuted over fishing. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68499025/Fisheries%20RegulationsW.pdf)
@@ -386,6 +410,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Waipapa Marae, beside 16 Wynyard Street. Exact building.
+- **Position:** -36.851541, 174.772654. Exact building.
 - **Facts:**
   - The marae opened on 20 February 1988. [source](https://hawaiinuiakea.contentdm.oclc.org/digital/collection/p16093coll12/id/959/)
   - Its carvings stand for all the main iwi. Most meeting houses belong to one. [source](https://auckland.ac.nz/en/on-campus/life-on-campus/maori-life-on-campus/waipapa-marae.html)
@@ -398,6 +423,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Maungakiekie / One Tree Hill. Area: the pā filled the hill.
+- **Position:** Area: the hill. Hollow pin at the top, -36.900172, 174.783130.
 - **Facts:**
   - Kiwi Tāmaki was the main chief of Waiohua, and this was his main pā. [source](https://waitangitribunal.govt.nz/assets/Rangahaua-whanui/DISTRICT/District-1-1-Auckland.pdf)
   - At its height thousands of people lived here. [source](https://maunga.nz/maunga/maungakiekie)
@@ -412,6 +438,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Te Tātua a Riukiuta / Big King, Three Kings. Area: the last large cone left. The others were quarried away.
+- **Position:** Area: the cone. Hollow pin at the top, -36.902981, 174.754755.
 - **Facts:**
   - By tradition Whaoroa of Ngāti Huarere lived at this pā. He sailed to Moehau to see his family before he died. [source](https://aucklandmuseum.com/collection/object/1369983)
   - His sons came home and quarrelled. Later they beat Te Kawerau in a fight that began on a fishing trip. [source](https://aucklandmuseum.com/collection/object/1369983)
@@ -425,6 +452,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Taurere / Taylors Hill, Glendowie. Area.
+- **Position:** Area: the hill. Hollow pin at -36.864568, 174.870133.
 - **Facts:**
   - Ngāti Whātua took Taurere pā in the war that followed killings at a funeral in Kaipara. [source](https://waitangitribunal.govt.nz/assets/Rangahaua-whanui/DISTRICT/District-1-1-Auckland.pdf)
   - Te Ākitai Waiohua name Taurere as one of the Waiohua hill pā. Their timeline has Waiohua losing a string of pā between 1750 and 1754, and moving south. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Te-Tauoma-/Application-documents/Attachment-S1-CIA-Te-Akitai-Waiohua.pdf)
@@ -436,6 +464,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Between Ōhinerau / Mount Hobson and Te Kōpuke / Mount St John. Inferred area. Show the whole stretch and no pin: four or five sites are argued for.
+- **Position:** Inferred area, no pin. The stretch runs from Ōhinerau / Mount Hobson, -36.878287, 174.787450, to Te Kōpuke / Mount St John, -36.883278, 174.779611.
 - **Facts:**
   - Guests came from Auckland, Waikato and the Bay of Plenty. [source](https://remueraheritage.org.nz/story/great-maori-feast)
   - About 4,000 Māori came. There were 11,000 baskets of potatoes, 9,000 dried sharks and 100 pigs. [source](https://fletchercollection.org.nz/artworks/the-new-zealand-festival)
@@ -449,6 +478,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Te Unga Waka Marae, 1 Clyde Street, Epsom. Exact building.
+- **Position:** -36.878633, 174.776961. Exact site. The official points for 1 Clyde Street and 7A are both on or beside the same marae land, which explains the two addresses.
 - **Facts:**
   - The marae is in an old bakery, redesigned under Whina Cooper. [source](https://tekotahiatamaki.nz/marae/te-unga-waka-marae)
   - She led two years of fundraising for the Auckland Māori Catholic Society, with concerts, raffles and queen carnivals. It opened in 1966. [source](https://digitalnz.org/stories/5d2841f21257575d6b68948d)
@@ -460,6 +490,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Ōkahu Bay. Area. The hall's exact spot is not found.
+- **Position:** Area: Ōkahu Bay. Hollow pin on the beach, -36.850782, 174.816742. The hall's spot is not known. Do not use the map data's own “Okahu Bay” point, which is in a bad place.
 - **Facts:**
   - Pāora Tūhaere of Ngāti Whātua held a parliament here in a large hall built for it. [source](https://digitalnz.org/records/36449806)
   - He named the hall Kohimarama, after the Governor's conference of 1860 (event 25). [source](https://digitalnz.org/records/36449806)
@@ -472,6 +503,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Tamaki Drive at Ōkahu Bay. Street: the road was built over the pipe.
+- **Position:** -36.85132, 174.81650. Street: Tamaki Drive, at the west end of Ōkahu Bay. Stand on the beach side.
 - **Facts:**
   - The people were against the sewer from the time it was first suggested, in 1905. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
   - A special law pushed it through in 1908. By 1914 Auckland's raw sewage was running on to the shellfish beds opposite the village. [source](https://forms.justice.govt.nz/search/Documents/WT/wt_DOC_68494556/ReportonOrakeiW.pdf)
@@ -496,6 +528,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Pūkaki Marae, 161A Pukaki Road, Māngere. Exact site. Leave the burial ground out.
+- **Position:** -36.993422, 174.810472. Exact site, from [Māori Maps](https://maorimaps.com/marae/p%C5%ABkaki). The official point for 161A Pukaki Road is 46 m away. Do not use the online listings for 163, about 400 m north. The burial ground is well away from here and is left out.
 - **Facts:**
   - Up to 200 families lived at Pūkaki by the 1950s. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
   - Airport rules on building meant the marae and homes could not be kept up. They fell into disrepair and people moved away. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
@@ -509,6 +542,7 @@
 
 - **Status:** Ready to map.
 - **Place:** The Māngere treatment plant and the Ihumātao shore. Area.
+- **Position:** Area. Treatment plant: hollow pin at -36.962890, 174.777471, on its round tanks. Stand on the Watercare Coastal Walkway, -36.966668, 174.773965. The plant is [closed to the public](https://engineeringnz.org/programmes/heritage/engineering-heritage-records/water-infrastructure/mangere-wastewater-treatment-plant).
 - **Facts:**
   - The city's sewage plant opened in 1960 next to Makaurau Marae. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
   - Its ponds were built over the oyster and scallop beds. They brought bad smells and swarms of insects. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
@@ -521,6 +555,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Te Puea Memorial Marae, 41 Miro Road, Māngere Bridge. Exact site.
+- **Position:** -36.941919, 174.792142. Exact site. The official address point for 41 Miro Road is on the marae land.
 - **Facts:**
   - It opened on 13 November 1965 and was the first urban marae in Auckland. [source](https://www.tepueamemorialmarae.co.nz/)
   - It was built for all Māori, when many families were moving to the city for work. [source](http://www.tepueamemorialmarae.co.nz/our-history/)
@@ -535,6 +570,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Beside the Māngere Mountain Education Centre, Coronation Road. Exact building, but it was moved in 2012 from Wallace Road.
+- **Position:** -36.948355, 174.789512. Exact building, on the map as Tawhiao Cottage. It stood in Wallace Road until 2012, so this is where it is now, not the family land it was built on.
 - **Facts:**
   - The cottage was built for King Tāwhiao on family land after his years of exile. [source](https://pacificarchaeology.org/index.php/journal/article/view/197)
   - It isn't clear that he ever stayed there. Others in his family did. [source](https://pacificarchaeology.org/index.php/journal/article/view/197)
