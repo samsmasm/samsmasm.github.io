@@ -7,7 +7,7 @@ Maps of historic places on today's streets. Each one has a route, a story for ev
 | `hue/` | The Battle of Huế, 1968 | On foot, 6.6 km, 14 stops |
 | `southsaigon/` | Old District 7 and Nhà Bè, several periods | By motorbike, 23 km, 12 stops |
 | `devonport/` | Devonport, Auckland, about 1350 to 1994 | On foot, 10.7 km, 25 stops, longer stories |
-| `auckland/` | Auckland: what happened here | One map of 54 events with filters, and a walk maker. See "The Auckland map" below |
+| `auckland/` | Auckland: what happened here | One map of 104 events with filters, and a walk maker. See "The Auckland map" below |
 
 The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
 
@@ -15,14 +15,16 @@ The front page is `/walks/`. All of it is noindex and not linked from the homepa
 
 Sam said go on 2026-12-26: a map for Auckland with filters, and a walk of a chosen length from any start that joins up as many places as it can.
 
-- **What is on it:** 33 of the Māori history events and 21 of the 25 Devonport stops. No crime yet: those leads are not researched.
+- **What is on it:** 104 events: 33 of the Māori history events, 50 from the crime research and 21 of the 25 Devonport stops. The map shows only researched events, never leads. Say so whenever the numbers come up: Sam was surprised that the 80 crime leads were missing from the first version.
 - **Sensitive events stay off** (Sam, same day): when in doubt leave it out, and list it in `auckland/confirm-later.md`. Nothing on that list goes on the map until he says yes.
 - **To add or change an event:** research it in `events-*.md`, then give it an entry in `auckland/build.py` (position, year, tags, and public wording for the place, the doubts and what is there now). Run `python3 walks/auckland/build.py`. Facts are copied from the `.md` word for word. Facts that rest only on Wikipedia are dropped. The build stops if an event is held back or a position differs from the checked one. Devonport stories come from `devonport/walk.json`, so rebuild after changing them. A new research file (crime) needs its own reader in `build.py`, like `maori()`.
 - **Walk maker:** `auckland/route.js`. It runs on the visitor's own phone, so their location is never sent anywhere. Up to 11 places in reach it tries every order; above that it uses a quick search that matched the exact answer in all 60 test cases. It counts places, then prefers starred ones, then the shorter walk. 1 to 15 km, back to the start or ending anywhere. It never uses the ferry, and it knows nothing about hills or closed gates.
 - **Streets:** `auckland/graph/`, 2 MB in 310 tiles, made by `python3 walks/tools/graph.py auckland 174.42 -37.32 175.12 -36.42` (about 90 seconds). It covers Pūhoi to Pukekohe. Motorways, private roads, driveways and car park lanes are left out.
-- **Choices Claude made, not yet confirmed by Sam:** everything shows by default, with a "Best stories only" button (his idea was starred first, but 54 pins is short enough to show all); a tag becomes a filter at 5 events, not 10; picking two kinds shows events with either; the stars and tags on the Devonport stops.
+- **Choices Claude made, not yet confirmed by Sam:** everything shows by default, with a "Best stories only" button (his idea was starred first; with 104 pins, worth asking again); a tag becomes a filter at 5 events, not 10; picking two kinds shows events with either; the stars and tags on the Devonport stops.
 - **Test:** `node walks/auckland/test/route.js` and `node walks/auckland/test/page.js`. `stamp.py` raises its version numbers too.
-- **Next:** research the starred crime leads near Queen Street, which would fill the gap in the city centre. Fix the Rīria pin.
+- **Crime events** are read whole from `events-crime.md` (place, line, doubts, tags), so edit them there. `C` in `build.py` only lists which numbers to show and their ids.
+- **Several events at one spot** (three hangings at Queen and Victoria Streets, four prison stories) stand in a ring around it when you are close in. The walk maker counts stories, not places.
+- **Next:** finish the crime research (see First batch: crime). Fix the Rīria pin.
 
 ## The plan for the database (2026-12-26)
 
@@ -99,7 +101,7 @@ The three existing walks stay as they are.
 
 ### First batch: crime (rules agreed by Sam 2026-12-26)
 
-**Status:** the leads are in `auckland/leads-crime.md`, with Sam's answers so far. Since the starred and wider idea, a lead stays in unless he says no. Research the starred ones first and in full, then the others with shorter stories.
+**Status (2026-12-26):** 80 leads in `auckland/leads-crime.md`, researched by subagents with Sam's OK into `auckland/events-crime.md`: 50 ready and on the map, 26 held, each with its reason and the next page to open. Still to do: (a) the North Shore leads 71 to 76, never researched; (b) the held ones that only need a page read (22, 23, 38, 44, 46, 56, 57, 80, 9); (c) reread facts that came through a summarising tool; (d) hangings of Bowden 1852, Marsden and White 1856; (e) more finds for the centre and inner suburbs. **Reading limits:** TinyFish opens Papers Past in full but has a daily free limit (resets 00:00 UTC); WebFetch only summarises, allows about 100 pages an hour across all agents, and Papers Past blocks it. Do not send eight agents at once: they used up both in minutes. Since the starred and wider idea, a lead stays in unless he says no. Research the starred ones first and in full, then the others with shorter stories.
 
 - **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards. Batch 2 (same day) covers the isthmus, Devonport, Northcote and the older North Shore.
 - **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.
@@ -111,7 +113,7 @@ The three existing walks stay as they are.
 
 ### Māori history (started 2026-12-26)
 
-Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). None are fully researched yet.
+Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.md`). See its status above.
 
 - **Status:** 74 leads in `auckland/leads-maori.md`. Sam kept them all (2026-12-26). 54 are researched in `auckland/events-maori.md` (every starred mainland lead, the unstarred ones near the city, and the outer mainland), 41 ready to map and 13 held back. That file is the pattern for a researched event: status, place, position, facts with a source each, doubts, what is there now, tags. Left near the city: 9, 24 and 39, which have no place good enough. Every fact in the first 42 was checked a second time against its source on 2026-12-26 (the 12 outer mainland ones were compared with their sources once, while writing), by the same model that researched them, not a different one. Map positions were added the same day for all 41 ready events: 20 are an exact place, corner or street, and 21 are an area or an inferred stretch (1, 2, 4, 5, 6, 17, 18, 19, 21, 23, 26, 28, 32, 35, 40, 46, 48, 51, 63, 71, 72), to be drawn hollow. The rock memorial (2) could be on any part of about 260 m of the red fence, so it needs a photo or a visit. Still to do before a map: better sources for the 8 facts that rest on Wikipedia (listed at the top of the file). Event 63 needs a Ngāti Rongo or Ngāti Manuhiri account before it is published. The mainland leads are finished. Left for later: the island leads, and new searches for the areas in the list's Gaps section (only when Sam asks).
 - **Area: focus on the mainland, closest to the city first** (Sam, 2026-12-26, after seeing the list: the net was "very wide"). Keep the island and far-out leads already found, but don't search for more there yet. The first list covered the whole region (Sam: "not just in central Auckland"). Claude took that as the council area: Kaipara, Mahurangi, Waitākere, Manukau, Franklin, Clevedon and the Gulf islands. Pōkeno and Kaiwaka are outside.

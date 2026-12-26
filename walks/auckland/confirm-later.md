@@ -22,6 +22,17 @@ Nothing here goes on the map until Sam says yes. The research for each one is in
 | 69 | The day they all fell together, about 1741 | Ngāti Whātua, Te Ākitai Waiohua | Deaths, and the place is unclear |
 | 70 | Rocks against muskets, 1825 | Te Kawerau ā Maki | A place of mourning |
 
+## From the crime research
+
+The research is in `events-crime.md` under the same number.
+
+| No. | Event | Why it is held |
+|---|---|---|
+| 43 | Mokomoko and the pardon, 1866 | Ask Te Whānau a Mokomoko first. Sources also disagree on where he was hanged |
+| 70 | The chainsaw on One Tree Hill, 1994 | John Logan Campbell is buried on the summit, where the tree stood |
+| 8 | The hanged men are moved, 1866 | The old gaol block was a burial place until 1866 |
+| 44 | The Epsom farm murder, 1876 | A Māori man was hanged and the verdict is questioned. The farm is not placed yet either |
+
 ## From the Devonport walk
 
 These are on the Devonport walk already, and are only left off the Auckland map. Sam may want to take them off the walk too.

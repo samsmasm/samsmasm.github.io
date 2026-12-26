@@ -3,8 +3,9 @@
 
     python3 walks/auckland/build.py
 
-Two places feed it:
+Three places feed it:
   events-maori.md     the researched events. The facts and their sources are read from there, word for word.
+  events-crime.md     the same, but everything comes from there: place, position, line, doubts, tags. C below only names the ones to show.
   ../devonport/walk.json   the stops of the Devonport walk, with their stories, sources and photographs.
 This file adds what the map needs: position, tags, year, and the wording of the place, the doubts and what is there now.
 
@@ -135,12 +136,43 @@ def maori():
                    tags=["Māori history"] + tags.split(", "), place=place, now=now, doubt=doubt, story=facts, photos=[])
 
 
+# number in events-crime.md: id (used in shared links, so never change one)
+C = {
+1: "firstexecution", 2: "stocks", 3: "temania", 4: "screws", 5: "shirt", 7: "lastpublichanging", 10: "francesmarshall", 12: "postmaster", 13: "fanlight", 14: "fortress",
+15: "norfolkstreet", 16: "gamblingraid", 17: "riot1932", 18: "nineteen", 20: "missingbride", 21: "floras", 24: "milkbar", 25: "jukebox", 26: "payroll", 27: "lastexecution",
+28: "nash", 29: "wilder", 30: "bassettroad", 31: "prisonriot", 32: "greer", 39: "riot1984", 40: "rainbowwarrior", 48: "emptysafe", 50: "motorbandits", 51: "maskedmen",
+52: "mareo", 54: "bankfight", 55: "franklinfire", 58: "policemensfire", 59: "easternstar", 60: "whiskystill", 61: "disguise", 62: "flourbombs", 65: "westfield", 66: "forgedtickets",
+68: "bastionpoint", 69: "onehungabank", 77: "otahuhumurders", 78: "elsiewalker", 79: "remuerabank", 101: "hauraki", 102: "hair", 103: "cointhief", 104: "kroadriot", 105: "bloodyfriday",
+}
+
+
+def crime():
+    md = (HERE / "events-crime.md").read_text()
+    for block in re.split(r"\n(?=## \d+\. )", md)[1:]:
+        n, star, title, when = re.match(r"## (\d+)\. (⭐ )?(.+?), (.+)", block).groups(); n = int(n)
+        if n not in C: continue
+        f = dict(re.findall(r"^- \*\*(.+?):\*\* (.+)$", block, re.M))
+        assert f["Status"].startswith("Ready to map"), f"crime {n} is held back"
+        pairs = lambda key: [(float(a), float(b)) for a, b in re.findall(r"(-\d+\.\d{4,}), (\d+\.\d{4,})", f.get(key, ""))]
+        (lat, lon), line, stand = pairs("Position")[0], pairs("Line"), pairs("Stand")
+        facts = [{"t": t, "c": [[SITES.get(host(u), host(u)), u]]} for t, u in re.findall(r"^  - (.+) \[source\]\((\S+)\)$", block, re.M)]
+        assert len(facts) == block.count("\n  - ") and facts, f"crime {n}: a fact did not parse"
+        assert f["Kind"] in ("exact", "area", "stretch") and bool(line) == (f["Kind"] == "stretch") and "wikipedia" not in json.dumps(facts), n
+        shown = lambda key: None if f[key] in ("None.", "Not checked.") else f[key]
+        yield dict(id=C[n], title=title, when=when[0].upper() + when[1:], year=int(f["Year"]), star=bool(star), kind=f["Kind"], lat=lat, lon=lon, stand=stand[0] if stand else None, line=line or None,
+                   tags=f["Tags"].split(", "), place=f["Place"], now=shown("There now"), doubt=shown("Doubts"), story=facts, photos=[])
+
+
 def host(url): return re.match(r"https?://(?:www\.)?([^/]+)", url)[1]
 SITES = {"paperspast.natlib.govt.nz": "Newspaper, Papers Past", "whakatau.govt.nz": "Treaty settlement, whakatau.govt.nz", "forms.justice.govt.nz": "Waitangi Tribunal report",
          "waitangitribunal.govt.nz": "Waitangi Tribunal", "tamaoho.iwi.nz": "Ngāti Tamaoho", "teakitai.com": "Te Ākitai Waiohua", "rnz.co.nz": "RNZ", "nzherald.co.nz": "NZ Herald",
          "aucklandmuseum.com": "Auckland Museum", "kura.aucklandlibraries.govt.nz": "Auckland Libraries", "nzhistory.govt.nz": "NZHistory", "ngatiwhatuaorakei.com": "Ngāti Whātua Ōrākei",
          "wtrngatiwhatuaorakei.auckland.ac.nz": "Ngāti Whātua Ōrākei history", "e-tangata.co.nz": "E-Tangata", "assets.nationbuilder.com": "Agreement between the council and Te Kawerau ā Maki, 2025",
-         "piha.co.nz": "Waitākere heritage report", "doc.govt.nz": "Department of Conservation", "teaonews.co.nz": "Te Ao Māori News", "ahi.auckland.ac.nz": "Auckland History Initiative"}
+         "piha.co.nz": "Waitākere heritage report", "doc.govt.nz": "Department of Conservation", "teaonews.co.nz": "Te Ao Māori News", "ahi.auckland.ac.nz": "Auckland History Initiative",
+         "dynamic-rsnz.natlib.govt.nz": "Newspaper, Papers Past", "teara.govt.nz": "Te Ara", "police.govt.nz": "New Zealand Police", "pacificarchaeology.org": "Journal of Pacific Archaeology",
+         "heritageetal.blogspot.com": "Heritage et al, a history blog", "timespanner.blogspot.com": "Timespanner, a local historian", "remueraheritage.org.nz": "Remuera Heritage", "audioculture.co.nz": "AudioCulture",
+         "legislation.govt.nz": "Act of Parliament", "blogs.loc.gov": "Library of Congress", "wgtn.ac.nz": "Victoria University, Lost Cases", "counterfutures.nz": "Counterfutures, a journal", "thespinoff.co.nz": "The Spinoff",
+         "parliament.nz": "New Zealand Parliament", "drugfoundation.org.nz": "NZ Drug Foundation", "cinematreasures.org": "Cinema Treasures"}
 
 
 def devonport():
@@ -154,8 +186,8 @@ def devonport():
                    place=s["now"]["t"].rstrip(".") + ", Devonport.", now=None, look=s.get("look"), doubt=(s.get("doubt") or {}).get("t"), story=story, photos=s["photos"])
 
 
-events = sorted([*maori(), *devonport()], key=lambda e: e["year"])
-assert len(events) == len(M) + len(D) == len({e["id"] for e in events}), (len(events), len(M), len(D))
+events = sorted([*maori(), *crime(), *devonport()], key=lambda e: e["year"])
+assert len(events) == len(M) + len(C) + len(D) == len({e["id"] for e in events}), (len(events), len(M), len(C), len(D))
 events = [{k: v for k, v in e.items() if v not in (None, [], False)} for e in events]
 (HERE / "events.json").write_text(json.dumps({"events": events}, ensure_ascii=False, separators=(",", ":")) + "\n")
 count = {}

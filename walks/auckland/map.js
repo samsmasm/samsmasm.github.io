@@ -58,7 +58,7 @@
       <h3>Reading the map</h3>
       <ul class="key"><li><span class="dot star"></span>One of the best stories</li><li><span class="dot"></span>Another event</li><li><span class="dot loose"></span>Dashed: an area or a likely stretch, not an exact spot</li></ul>
       <h3>About this map</h3>
-      <p class="fine">This is a first version. So far it has Māori history from around the region and the stops from the <a href="/walks/devonport/">Devonport walk</a>. Crime, protest, disasters and more are coming.</p>
+      <p class="fine">This is a first version. So far it has Māori history from around the region, crimes from 1842 to 1989, and the stops from the <a href="/walks/devonport/">Devonport walk</a>. Protest, disasters and more are coming.</p>
       <p class="fine">Older stories marked “by tradition” come from oral history. Where iwi tell a story differently, both are given. Some events are held back until the people they belong to have been asked.</p>
       <p class="fine">Streets and paths come from OpenStreetMap contributors, through Overture Maps.</p>`;
   }
@@ -68,7 +68,7 @@
   let want = { km: 5, loop: true };                                  // remembered until a start is chosen
   function maker() {
     const w = S.w === 'new' ? want : S.w, l = shown();
-    body.innerHTML = `<div class="cover"><h2>Make a walk</h2>${S.w === 'new' ? '<p>Choose a start and a length. The walk passes as many places as it can.</p>' : ''}</div>
+    body.innerHTML = `<div class="cover"><h2>Make a walk</h2>${S.w === 'new' ? '<p>Choose a start and a length. The walk passes as many stories as it can. Some spots have more than one.</p>' : ''}</div>
       ${where()}
       <div class="long"><label class="label" for="len">How far</label><output for="len"></output><input id="len" type="range" min="1" max="15" step="0.5" value="${w.km}"></div>
       <fieldset><legend>Where it ends</legend><div class="picks">${pick('loop', '1', 'Back at the start', w.loop)}${pick('loop', '0', 'Anywhere', !w.loop)}</div></fieldset>
@@ -85,7 +85,7 @@
     if (drawn.error) { box.innerHTML = `<p class="sum">${{ far: 'There is no street or path near that start.', load: 'The streets could not be loaded.' }[drawn.error]}</p><p>${drawn.error === 'far' ? 'Tap the map somewhere else in Auckland.' : 'Check your connection and move the slider to try again.'}</p>`; return; }
     if (!drawn.stops.length) { box.innerHTML = `<p class="sum">No places within ${S.w.km} km of walking.</p><p>Try a longer walk, a start nearer some pins${S.t.length || S.p.length || S.s ? ', or fewer filters' : ''}.</p>`; return; }
     const n = drawn.stops.length;
-    box.innerHTML = `<h3>Your walk</h3><p class="sum">${n} ${n === 1 ? 'place' : 'places'}, ${km(drawn.metres)}</p><p>About ${time(drawn.metres)} of walking, plus time to stop and read. ${n < drawn.near ? `There are ${drawn.near} places near enough to reach, but not all in one walk this long.` : 'That is every place near enough to reach.'}</p>
+    box.innerHTML = `<h3>Your walk</h3><p class="sum">${n} ${n === 1 ? 'story' : 'stories'}, ${km(drawn.metres)}</p><p>About ${time(drawn.metres)} of walking, plus time to stop and read. ${n < drawn.near ? `There are ${drawn.near} near enough to reach, but not all in one walk this long.` : 'That is every one near enough to reach.'}</p>
       <button class="go" data-e="${esc(drawn.stops[0].id)}">Start the walk</button>
       <ol class="stops">${drawn.stops.map((e, i) => row(e, i + 1)).join('')}</ol>
       <p class="fine">The route follows streets and paths on OpenStreetMap. It doesn't know about hills, closed gates or roadworks, and it never takes a ferry. Take care crossing roads.</p>
@@ -124,9 +124,16 @@
     map.on('moveend', draw);
     map.on('click', ev => { if (S.w && !S.e) startAt(ev.lngLat.lat, ev.lngLat.lng); });
   } catch (err) { console.error(err); map = null; $('#map').innerHTML = '<p class="maperr">The map cannot be shown in this browser. You can still read every event, and start a walk from any of them.</p>'; }
-  function pin(lat, lon, cls, inner, label, on) {
+  function pin(lat, lon, cls, inner, label, on, offset = [0, 0]) {
     const el = document.createElement('button'); el.className = 'pin ' + cls; el.innerHTML = inner; el.setAttribute('aria-label', label); el.onclick = ev => { ev.stopPropagation(); on(); };
-    pins.push(new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map)); return el;
+    pins.push(new maplibregl.Marker({ element: el, offset }).setLngLat([lon, lat]).addTo(map)); return el;
+  }
+  /* Several events can share one spot. Close up, or as stops of a walk, they stand in a ring around it so that each can be tapped */
+  function ring(list, at) {
+    const spots = [], out = new Map();
+    for (const e of list) { const q = at(e), s = spots.find(s => Math.hypot(s.x - q.x, s.y - q.y) < 12); s ? s.l.push(e) : spots.push({ x: q.x, y: q.y, l: [e] }); }
+    for (const { l } of spots) if (l.length > 1) { const r = Math.max(17, l.length * 5.5); l.forEach((e, i) => { const a = 2 * Math.PI * i / l.length - Math.PI / 2; out.set(e, [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); }); }
+    return e => out.get(e);
   }
   /* Pins that would overlap become one numbered pin; tapping it zooms in until they part */
   function draw() {
@@ -138,12 +145,13 @@
       const q = at(e), g = !walk.length && e !== S.e && groups.find(g => g.l[0] !== S.e && Math.hypot(g.x - q.x, g.y - q.y) < near);
       g ? g.l.push(e) : groups.push({ x: q.x, y: q.y, l: [e] });
     }
+    const apart = near ? () => undefined : ring(groups.map(g => g.l[0]), at), step = ring(walk, e => { const [la, lo] = stand(e); return map.project([lo, la]); });
     for (const { l } of groups) {
-      if (l.length === 1) { const e = l[0]; pin(e.lat, e.lon, walk.length ? 'off' : '', dot(e), e.title, () => set({ e })).setAttribute('aria-current', String(e === S.e)); continue; }
+      if (l.length === 1) { const e = l[0]; pin(e.lat, e.lon, walk.length ? 'off' : '', dot(e), e.title, () => set({ e }), apart(e)).setAttribute('aria-current', String(e === S.e)); continue; }
       const la = l.map(e => e.lat), lo = l.map(e => e.lon), a = v => v.reduce((x, y) => x + y) / v.length;
-      pin(a(la), a(lo), 'many', `<span class="num many">${l.length}</span>`, `${l.length} events here. Zoom in.`, () => map.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: 70, maxZoom: Math.min(18, map.getZoom() + 5), duration: still ? 0 : 500 }));
+      pin(a(la), a(lo), 'many', `<span class="num many">${l.length}</span>`, `${l.length} events here. Zoom in.`, () => map.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: 70, maxZoom: Math.min(18, map.getZoom() + 6), duration: still ? 0 : 500 }));
     }
-    walk.forEach((e, i) => pin(...stand(e), 'stop', `<span class="num">${i + 1}</span>`, `Stop ${i + 1}: ${e.title}`, () => set({ e })).setAttribute('aria-current', String(e === S.e)));
+    walk.forEach((e, i) => pin(...stand(e), 'stop', `<span class="num">${i + 1}</span>`, `Stop ${i + 1}: ${e.title}`, () => set({ e }), step(e)).setAttribute('aria-current', String(e === S.e)));
     if (S.w && S.w !== 'new') pin(S.w.lat, S.w.lon, '', '<span class="num start">S</span>', 'Your start', () => set({ e: null })).dataset.start = '';
   }
   function lines() {

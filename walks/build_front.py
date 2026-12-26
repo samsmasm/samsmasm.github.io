@@ -6,7 +6,7 @@
 import html, json, math, pathlib
 
 HERE = pathlib.Path(__file__).parent
-V = 6   # raise with the ?v= numbers in the walks' index.html files
+V = 8   # raise with the ?v= numbers in the walks' index.html files
 
 # folder, place, short title, one or two plain sentences
 WALKS = [
