@@ -83,9 +83,10 @@ The three existing walks stay as they are.
 - **And at least one of:** it changed something (a law, policing, hanging); it shows what the city was like then; it is a surprising story; there is something to see today.
 - **Pin where it happened, not where it was tried (Sam).** A court counts only if the event took place in the court itself, such as Te Mania being snatched from it in 1844. A hanging is pinned where the hanging was.
 - **Street-only pins:** say on the page that the exact spot on the street is not known.
+- **Work out the spot where you can (Sam).** Read the full report, not the search extract: other papers often give the number or corner. Look for neighbouring shops, hotels, chase routes and the victim's own address, then use an old street directory or map. Mark it "inferred", give the likely stretch, and say on the page how it was worked out. If the clues don't narrow it down, leave it as street only. Street numbers may have changed since.
 - **No street known:** keep the event in the database, tagged **do not publish** (Sam). Try again later if it is a good story.
 - **Mix:** murders are no more than about half. Include theft, fraud, smuggling, sly grog, riots, escapes, and things that were crimes then and are not now.
-- **Leave out:** sexual crimes with a named victim, child victims unless the case changed something, naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
+- **Leave out:** sexual crimes with a named victim, child victims unless the case changed something (Sam made exceptions for the Ōtāhuhu murders and Elsie Walker), naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
 - **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.
 
 ## Start of a session

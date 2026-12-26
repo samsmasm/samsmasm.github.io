@@ -17,7 +17,7 @@ A star means shown by default; the rest appear in a wider search. Stars are Clau
    - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/ACNZC18440222.2.5 and https://www.victoria.ac.nz/law/nzlostcases/R_v_E_Hipu.pdf
    - Sam: 
 4. **The stolen screws**, 1845. A Māori man was arrested for theft and was the first convicted under the new law, which allowed a payment instead of prison.
-   - Where: High Street. Exactness: street.
+   - Where: Stolen from Gibson and Mitchell's shop, Shortland Crescent (now Shortland Street). He was caught in High Street. Exactness: street.
    - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/NZSCSG18450322.2.4
    - Sam: 
 5. ⭐ **The stolen shirt**, 1851. A shirt theft led to a scuffle in which police struck and locked up a Ngāti Pāoa chief. Check what followed.
@@ -197,7 +197,7 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Where: Cleghorn's farm, Epsom. The inquest opened at the Prince Albert Inn. Exactness: suburb only.
    - Source: https://paperspast.natlib.govt.nz/newspapers/DSC18760129.2.13 and https://dynamic-rsnz.natlib.govt.nz/newspapers/WT18820629.2.9
    - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
-45. **The Clyde Street fire**, 1888. A woman was tried for burning a building to cheat an insurance company. Outcome to find.
+45. **The Clyde Street fire**, 1888. Ann Mahony was tried for setting fire to a house to cheat an insurance company. Outcome to find.
    - Where: Clyde Street, Parnell. Exactness: street.
    - Source: https://paperspast.natlib.govt.nz/newspapers/NZH18880907.2.6
    - Sam: 
@@ -218,7 +218,7 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/HOG19251204.2.7
    - Sam: 
 50. **Motor bandits**, 1928. Two men with a revolver robbed a shopkeeper and his wife on their way home, then escaped by car.
-   - Where: Mount Eden Road, near the railway station. Exactness: street.
+   - Where: Mount Eden Road, between the railway station and the couple's home at number 81 (1928 numbering). Exactness: inferred, a short stretch of road.
    - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/MH19281002.2.11
    - Sam: 
 51. **The masked men at the garage**, 1934. Two masked men wounded a night attendant and tied up a youth.
@@ -233,9 +233,9 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Where: Garage, Epsom. Exactness: suburb only.
    - Source: https://paperspast.natlib.govt.nz/newspapers/NA19480823.2.74
    - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
-54. ⭐ **The Parnell bank fight**, 1948 (October). A robber took over 300 pounds at gunpoint, then fought hand to hand for the pistol and ran out bleeding.
-   - Where: Bank of New Zealand agency, Parnell Road. Exactness: street.
-   - Source: https://paperspast.natlib.govt.nz/newspapers/ODT19481016.2.57
+54. ⭐ **The Parnell bank fight**, 1948 (October). A robber took 344 pounds at gunpoint, fought the teller for the pistol and ran out bleeding. Edward Phelan pleaded guilty.
+   - Where: Bank of New Zealand agency, a converted shop on Parnell Road, close to Heather Street and the Exchange Hotel, next to Tanner Bros tobacconists. Exactness: inferred, within a few shops. The teller chased the robber along the footpath, past the hotel and into Heather Street. The hotel stood on the corner of Henley Street, which may be the old name of Heather Street (to confirm). A 1948 street directory entry for Tanner Bros would give the number.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/ODT19481016.2.57 and https://paperspast.natlib.govt.nz/newspapers/ODT19481018.2.40 and https://paperspast.natlib.govt.nz/newspapers/NZH18821211.2.50
    - Sam: 
 
 ## Freemans Bay, Ponsonby and the wharves
@@ -253,8 +253,8 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Source: https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34
    - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 58. ⭐ **The policemen's fire**, 1928. Two former policemen were found guilty after a grocery was emptied by taxi and set on fire.
-   - Where: Napier Street, Freemans Bay. Exactness: street.
-   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19281103.2.67 and https://paperspast.natlib.govt.nz/newspapers/AS19281102.2.26
+   - Where: 62 Napier Street, on the corner of Sheridan Street, Freemans Bay. Exactness: corner. Today's Sheridan Street is a footpath that no longer reaches Napier Street, so take the corner from an old map.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19281103.2.67 and https://paperspast.natlib.govt.nz/newspapers/AS19281102.2.26 and https://paperspast.natlib.govt.nz/newspapers/WC19281102.2.62 and https://paperspast.natlib.govt.nz/newspapers/OW19280904.2.108
    - Sam: 
 59. **Opium on the Eastern Star**, 1957. About 30 pounds of opium seized in a raid on a freighter.
    - Where: Captain Cook Wharf. Exactness: site.
@@ -264,8 +264,8 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
 ## Mount Albert, Kingsland and Sandringham
 
 60. ⭐ **The milk cooler that became a whisky still**, 1927. Two years of secret work on a still, found under sacks before it made a drop. Said to be Auckland's first case of its kind.
-   - Where: Shed off St Lukes Road, Mount Albert. Exactness: street.
-   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19271118.2.37
+   - Where: The shed at McSweeney's brother's house, St Lukes Road. Exactness: street. The road is long and nothing in the reports narrows it down. Two early reports said Mount Albert Road; the court reports all said St Lukes Road. A 1927 directory or electoral roll entry for McSweeney would settle it.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19271118.2.37 and https://paperspast.natlib.govt.nz/newspapers/NZH19271119.2.155
    - Sam: 
 61. ⭐ **Police in disguise**, 1932. Police dressed as relief workers to catch a sly-grog seller in a district where drink could not be sold.
    - Where: A shop in the Eden no-licence area. Exactness: unknown.
@@ -326,7 +326,7 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Source: https://paperspast.natlib.govt.nz/newspapers/PAHH19300311.2.55 and https://dynamic-rsnz.natlib.govt.nz/newspapers/WT19300402.2.41
    - Sam: 
 74. ⭐ **The butcher shop safes**, 1932. After two explosions, a constable spotted the suspects in Devonport, let them board the launch and had police waiting at Queens Wharf.
-   - Where: Hauraki Road, Takapuna. Exactness: street.
+   - Where: Hellaby's butchers, corner of Hauraki Road and Jutland Road, Takapuna. The first attempt was at the Auckland Meat Company, Lake Road, about a quarter of a mile away. Exactness: corner.
    - Source: https://paperspast.natlib.govt.nz/newspapers/NZH19320926.2.109
    - Sam: 
 75. **The council safe**, 1940. Safeblowers took about 80 pounds, including the volunteer firemen's pay.
@@ -334,14 +334,28 @@ Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
    - Source: https://paperspast.natlib.govt.nz/newspapers/AS19400705.2.29
    - Sam: 
 76. ⭐ **The thieves who stole 200 keys**, 1945. A safe carried a sign saying it held only books. The thieves tried anyway, then took over 200 keys and went round trying doors.
-   - Where: Shops in Milford, and Hauraki Road, Takapuna. Exactness: street.
+   - Where: L. L. Speedy's office, Milford. The key tags were found in the grass near the Picturedrome Theatre. The thieves also broke into Hellaby's on Hauraki Road and tried a shop on The Strand, Takapuna. Exactness: inferred, near the theatre.
    - Source: https://paperspast.natlib.govt.nz/newspapers/AS19450721.2.66
    - Sam: 
 
-## Held back by the rules, for Sam to decide
+## Added later on 2026-12-26
 
-- **The Ōtāhuhu murders, 1865.** James Stack killed his mother-in-law, Mary Finnigan, and her three sons, two of them children, in Chapel Street, and buried them in the garden. https://paperspast.natlib.govt.nz/newspapers/NZ18660310.2.18
-- **The death of Elsie Walker, 1928.** Found in a quarry off College Road, near Panmure, aged 16 or 17. Never solved. The coroner criticised the police. Suspicion fell on a man who was never convicted of it. https://paperspast.natlib.govt.nz/newspapers/NZH19281008.2.35 and https://teara.govt.nz/biographies/4b15/bayly-william-alfred
+77. **The Ōtāhuhu murders**, 1865. James Stack killed his mother-in-law, Mary Finnigan, and her three sons, and buried them in the garden. He told neighbours they had gone to the goldfields. He was hanged in 1866. Two of the sons were children.
+   - Where: a small cottage in Chapel Street, Ōtāhuhu. Exactness: street. Check the street still has that name.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZ18660310.2.18 and https://www.teara.govt.nz/en/violent-crime/5
+   - Sam: **YES** (2026-12-26).
+78. ⭐ **The death of Elsie Walker**, 1928. A teenager was found dead in a quarry, 200 miles from home. Never solved. The coroner criticised the police. Do not name or hint at a killer: nobody was convicted.
+   - Where: a scoria paddock 200 yards off College Road, near the Knox Home, Panmure. Exactness: inferred, near the road. Check today's name for College Road.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH19281008.2.35 and https://teara.govt.nz/mi/1966/crimes-unsolved/page-9
+   - Sam: **YES** (2026-12-26).
+79. ⭐ **The Remuera bank shooting**, 1931. A young man attacked a bank officer with a sandbag and was shot dead. At first nobody knew who he was. Found while searching for number 54.
+   - Where: Bank of New Zealand, Remuera, almost opposite Watson's shoe shop (street to confirm). Exactness: building.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/ESD19311125.2.9
+   - Sam: 
+80. **The quiet hold-up**, 1974. A gunman took about 106,000 dollars from a Queen Street bank while most of the staff noticed nothing. The country's biggest bank robbery until then. Found while searching for number 54.
+   - Where: a bank in Queen Street (which one to find). Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19740515.2.15
+   - Sam: 
 
 ## Already in the Devonport walk, to bring across
 
