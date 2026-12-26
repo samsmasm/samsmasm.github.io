@@ -6,12 +6,13 @@
 import html, json, math, pathlib
 
 HERE = pathlib.Path(__file__).parent
-V = 3   # raise with the ?v= numbers in the walks' index.html files
+V = 4   # raise with the ?v= numbers in the walks' index.html files
 
 # folder, place, short title, one or two plain sentences
 WALKS = [
     ("hue", "Huế", "The Battle of Huế, 1968", "Follow the 25 days of fighting from the south bank of the river, over the bridge and into the old Citadel, with the street names of 1968 beside today's."),
     ("southsaigon", "Ho Chi Minh City, south", "Southern Saigon: the river road", "Old District 7 and Nhà Bè by motorbike: a French attack in 1859, a hidden bunker, a burning fuel depot, and a new town built on a marsh."),
+    ("devonport", "Auckland, Devonport", "Devonport: a walk around the point", "A siege, a village that left in one night, a woman keeping watch outside an army camp, a mutiny, a shipwreck and a hanging, on a loop from the ferry over two volcanoes."),
 ]
 esc = html.escape
 
@@ -61,7 +62,7 @@ for folder, where, title, about in WALKS:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Walks: history on today's streets</title>
-<meta name="description" content="Walking and riding maps of historic places in Vietnam, on today's streets.">
+<meta name="description" content="Walking and riding maps of historic places in Vietnam and New Zealand, on today's streets.">
 <link rel="icon" type="image/svg+xml" href="/walks/favicon.svg">
 <link rel="preload" href="/walks/fonts/texgyreadventor-regular-vi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/walks/fonts/texgyreadventor-bold-vi.woff2" as="font" type="font/woff2" crossorigin>

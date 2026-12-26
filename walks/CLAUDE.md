@@ -6,6 +6,7 @@ Maps of historic places on today's streets. Each one has a route, a story for ev
 |---|---|---|
 | `hue/` | The Battle of Huế, 1968 | On foot, 6.6 km, 14 stops |
 | `southsaigon/` | Old District 7 and Nhà Bè, several periods | By motorbike, 23 km, 12 stops |
+| `devonport/` | Devonport, Auckland, about 1350 to 1994 | On foot, 10.7 km, 25 stops, longer stories |
 
 The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
 
@@ -85,7 +86,7 @@ Edit its `build.py`, run it, then do steps 9 to 11. To move a pin or change the 
 - `T("...", OURS)` is for directions, polite requests and remarks about the page. Never for a fact.
 - Where sources disagree, say so in `doubt`. Say it too when a pin is approximate.
 - Never write a position from memory. A place with no reliable position gets no entry in `places.json` and is listed without a pin.
-- Plain, short sentences. Most paragraphs are one to three sentences. No em dashes.
+- Plain, short sentences. Most paragraphs are one to three sentences. Since Devonport, Sam wants longer stories: four to seven short paragraphs a stop, with enough sourced detail to picture the scene while standing there. More stops are fine too. No em dashes.
 - Be fair to every side of a war. Give both sides' numbers when they differ.
 - Photos: open licences only, from Wikimedia Commons, with author and licence (the script collects them). If a photo's exact spot is unknown, the caption says so. No photos of the dead.
 - Tell people not to photograph military sites, fuel depots and similar, and to be quiet at cemeteries, pagodas and schools.
@@ -125,3 +126,8 @@ Still to check:
 - Events after 18 February rest mainly on one secondary account (Gurske).
 - Ride the southern Saigon route: it came from a bicycle planner, so check one-way streets. Check the pins for Xóm Ông Đội (our reading of a map reference) and Gò Ô Môi (approximate, 116 Đào Trí), and the old blockhouse said to be behind 357 Huỳnh Tấn Phát.
 - The fuel depot (1973) and Gò Ô Môi (1966) rest mostly on Vietnamese official accounts, which disagree with each other and with American ones.
+- Walk the Devonport route, especially the paths into Mount Victoria Cemetery, through Mount Cambria Reserve and around Maungauika.
+- Devonport pins that are approximate: the 1939 ferry ramp, the 1888 shops, the 1947 naval gate, Rīria, Te Puea's place on Vauxhall Road, the 1863 meeting house, and which of the summit buildings was the prison.
+- Devonport claims to firm up: the battle at Narrow Neck about 1790 rests on one short school history; who besieged Maungauika in 1793 is disputed (Ngāpuhi or Ngāti Whātua); whether the 1981 nuclear-free vote was taken at 3 Victoria Road is our reading; the claim that a woman voted here first in 1893. The Māori history comes mostly from Pākehā writers, so an iwi source would improve it.
+
+**Research tips for New Zealand.** Papers Past refuses scripts but opens in the cloud browser: add `#text-tab` to an article address to get the text. OpenStreetMap has many plaques as named points.
