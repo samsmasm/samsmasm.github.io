@@ -7,12 +7,26 @@ Maps of historic places on today's streets. Each one has a route, a story for ev
 | `hue/` | The Battle of Huế, 1968 | On foot, 6.6 km, 14 stops |
 | `southsaigon/` | Old District 7 and Nhà Bè, several periods | By motorbike, 23 km, 12 stops |
 | `devonport/` | Devonport, Auckland, about 1350 to 1994 | On foot, 10.7 km, 25 stops, longer stories |
+| `auckland/` | Auckland: what happened here | One map of 54 events with filters, and a walk maker. See "The Auckland map" below |
 
 The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
 
-## Next: the Auckland database (planned 2026-12-26, nothing built yet)
+## The Auckland map (built 2026-12-26, first version)
 
-**Do not build any of this until Sam says to. Research so far: he has started the crime and Māori history lead lists.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
+Sam said go on 2026-12-26: a map for Auckland with filters, and a walk of a chosen length from any start that joins up as many places as it can.
+
+- **What is on it:** 33 of the Māori history events and 21 of the 25 Devonport stops. No crime yet: those leads are not researched.
+- **Sensitive events stay off** (Sam, same day): when in doubt leave it out, and list it in `auckland/confirm-later.md`. Nothing on that list goes on the map until he says yes.
+- **To add or change an event:** research it in `events-*.md`, then give it an entry in `auckland/build.py` (position, year, tags, and public wording for the place, the doubts and what is there now). Run `python3 walks/auckland/build.py`. Facts are copied from the `.md` word for word. Facts that rest only on Wikipedia are dropped. The build stops if an event is held back or a position differs from the checked one. Devonport stories come from `devonport/walk.json`, so rebuild after changing them. A new research file (crime) needs its own reader in `build.py`, like `maori()`.
+- **Walk maker:** `auckland/route.js`. It runs on the visitor's own phone, so their location is never sent anywhere. Up to 11 places in reach it tries every order; above that it uses a quick search that matched the exact answer in all 60 test cases. It counts places, then prefers starred ones, then the shorter walk. 1 to 15 km, back to the start or ending anywhere. It never uses the ferry, and it knows nothing about hills or closed gates.
+- **Streets:** `auckland/graph/`, 2 MB in 310 tiles, made by `python3 walks/tools/graph.py auckland 174.42 -37.32 175.12 -36.42` (about 90 seconds). It covers Pūhoi to Pukekohe. Motorways, private roads, driveways and car park lanes are left out.
+- **Choices Claude made, not yet confirmed by Sam:** everything shows by default, with a "Best stories only" button (his idea was starred first, but 54 pins is short enough to show all); a tag becomes a filter at 5 events, not 10; picking two kinds shows events with either; the stars and tags on the Devonport stops.
+- **Test:** `node walks/auckland/test/route.js` and `node walks/auckland/test/page.js`. `stamp.py` raises its version numbers too.
+- **Next:** research the starred crime leads near Queen Street, which would fill the gap in the city centre. Fix the Rīria pin.
+
+## The plan for the database (2026-12-26)
+
+Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
 
 **The idea.** A database of hundreds of sourced events and sites across a city, each with a position, dates and many tags. All of them show on one map that can be filtered. Later, the site could build a walk from the filters, a starting point and a length of time. Auckland first, Ho Chi Minh City after it works.
 
@@ -79,7 +93,7 @@ There will be too many for Sam to check, so other LLMs do it. Give the checker o
 2. Set up the records and the pin check. Move the Devonport stops in.
 3. One Auckland map with filters and no route.
 4. More themes, up to about 100 events around central Auckland. Then measure the errors and time per event before going further.
-5. Walks: first, tap pins and join them up. Automatic walks later, if at all (Sam is undecided).
+5. Walks: automatic walks are built (see "The Auckland map"). Choosing the stops yourself is not.
 
 The three existing walks stay as they are.
 

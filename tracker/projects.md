@@ -143,10 +143,10 @@ Order within a status is the order shown.
 - area: personal
 - folder: walks
 - url: /walks
-- summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport).
-- last: 2026-12-26 researched 54 Māori history events for the Auckland database (all the mainland leads), 41 ready to map with map positions and 13 held back (walks/auckland/events-maori.md), from 74 leads (leads-maori.md). 80 crime leads are waiting (leads-crime.md).
+- summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport). Plus a map of Auckland (/walks/auckland) with 54 sourced events, filters by kind and date, and a walk maker that joins up as many places as it can for a chosen start and length.
+- last: 2026-12-26 built the first Auckland map: 54 events (33 Māori history, 21 from Devonport), filters, and a walk maker. Sensitive events are held in walks/auckland/confirm-later.md. 80 crime leads are waiting (leads-crime.md).
 - functional: nothing
-- features: Research the starred Auckland crime leads, then the wider ones; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
+- features: Try the walk maker on a real walk; Go through the confirm-later list; Research the starred Auckland crime leads, then the wider ones; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26
 
 ## Who's In, Who's Out

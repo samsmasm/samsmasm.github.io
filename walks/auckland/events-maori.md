@@ -528,7 +528,7 @@
 
 - **Status:** Ready to map.
 - **Place:** Pūkaki Marae, 161A Pukaki Road, Māngere. Exact site. Leave the burial ground out.
-- **Position:** -36.993422, 174.810472. Exact site, from [Māori Maps](https://maorimaps.com/marae/p%C5%ABkaki). The official point for 161A Pukaki Road is 46 m away. Do not use the online listings for 163, about 400 m north. The burial ground is well away from here and is left out.
+- **Position:** -36.993422, 174.810472. Exact site, from [Māori Maps](https://maorimaps.com/marae/p%C5%ABkaki). The official point for 161A Pukaki Road is 46 m away. Do not use the online listings for 163, about 400 m north. The marae road is private, so stand on Pukaki Road, -36.989996, 174.813028.
 - **Facts:**
   - Up to 200 families lived at Pūkaki by the 1950s. [source](https://www.teakitai.com/index.php?option=com_content&view=article&id=25&Itemid=139)
   - Airport rules on building meant the marae and homes could not be kept up. They fell into disrepair and people moved away. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)

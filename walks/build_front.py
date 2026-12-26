@@ -6,7 +6,7 @@
 import html, json, math, pathlib
 
 HERE = pathlib.Path(__file__).parent
-V = 5   # raise with the ?v= numbers in the walks' index.html files
+V = 6   # raise with the ?v= numbers in the walks' index.html files
 
 # folder, place, short title, one or two plain sentences
 WALKS = [
@@ -54,6 +54,18 @@ for folder, where, title, about in WALKS:
 </ol>
 </section>''')
 
+# The Auckland map is not a walk with a set route, so it has its own entry, first
+found = json.loads((HERE / "auckland" / "events.json").read_text())["events"]
+entries.insert(0, f'''<section class="entry">
+<div><p class="unit">Auckland</p>
+<h2><a href="auckland/">Auckland: what happened here</a></h2>
+<p class="code">{len(found)} events on one map</p>
+<p class="about">Filter the map by kind and by date. Then choose a start and a length, and it makes a walk past as many places as it can.</p>
+<p><a class="open" href="auckland/">Open the map</a></p>
+<a class="open" href="auckland/#w=new">Make a walk</a>
+</div>
+</section>''')
+
 (HERE / "index.html").write_text(f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,7 +85,7 @@ for folder, where, title, about in WALKS:
 <div class="panel"><div>
 <h1>Walks</h1>
 <p>Go to the places where history happened, on today's streets.</p>
-<p>Each map has a route, the story of every stop, old photographs, and a source for every fact.</p>
+<p>Every map has the story of each place, and a source for every fact.</p>
 </div></div>
 <main>
 {chr(10).join(entries)}
@@ -82,4 +94,4 @@ for folder, where, title, about in WALKS:
 </body>
 </html>
 ''')
-print(len(entries), "walks")
+print(len(entries) - 1, "walks and the Auckland map")

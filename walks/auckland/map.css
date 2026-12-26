@@ -1,0 +1,46 @@
+/* The Auckland map. The shared look is in ../walk.css; this adds the filters, the walk maker and the small pins. */
+fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}
+legend,.label{font-weight:700;padding:0;margin:0 0 8px;display:block}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{min-height:44px;padding:6px 12px;border:2px solid var(--ink);text-align:left;line-height:1.25}
+.pick:hover{background:var(--mark)}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pick small{font-size:.84rem;margin-left:4px}
+.plain{text-decoration:underline;text-underline-offset:.18em;padding:10px 0;min-height:44px}
+.plain:hover{background:var(--mark)}
+.pair{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}
+#body .go{margin:0 0 24px}
+.long{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:center}
+.long .label{margin:0}
+.long output{font-weight:700;font-size:1.12rem}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:#000;cursor:pointer}
+.where{padding:12px 14px;border:3px solid var(--ink);margin:0 0 20px}
+#body .where p{margin:0 0 10px}
+#body .where p:last-child{margin:0}
+.waiting{background:var(--mark)}
+#body .sum{font-size:1.12rem;font-weight:700;margin:0 0 6px}
+.tags{font-size:.88rem;color:var(--quiet)}
+.key{list-style:none;padding:0;margin:0 0 8px;font-size:.88rem}
+.key li{display:flex;gap:12px;align-items:center;padding:3px 0}
+.key .dot{flex:none}
+.stops .dot{align-self:center;justify-self:center}
+
+/* Pins: a square. Filled: one of the best stories. Dashed: an area or a stretch, not an exact spot. */
+.dot{display:block;width:18px;height:18px;background:var(--paper);border:3px solid var(--ink)}
+.dot.star{background:var(--ink)}
+.dot.loose{border-style:dashed;border-width:2px}
+.dot.loose.star{background:var(--ink) content-box;padding:2px}
+.pin:hover .dot,.pin[aria-current=true] .dot{background:var(--mark);padding:0}
+.pin[aria-current=true] .dot{width:28px;height:28px;border-width:4px}
+.pin .num.many{background:var(--ink);color:var(--paper)}
+.pin.many:hover .num{background:var(--mark);color:var(--ink)}
+.pin .num.start{background:var(--mark)}
+.pin.off .dot{width:12px;height:12px;border-width:2px}
+.pin.stop{z-index:3}
+.picking .maplibregl-canvas-container{cursor:crosshair}
+.pin[data-start]{z-index:4}
+@media (max-width:760px){.pin .num.many{min-width:26px;height:26px}}
+#body summary{font-weight:700;cursor:pointer;padding:10px 0;min-height:44px}
+#body summary:hover{background:var(--mark)}
+#body details{margin:0 0 12px}
+#body details[open] summary{margin-bottom:6px}
