@@ -186,11 +186,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 41. **The church under fire**, 1863. About 200 fighters attacked a small church defended by settlers. Three Pākehā and at least six Māori died. Also war.
    - Where: Pukekohe East church, Runciman Road, opposite Rutherford Road. Still standing. Exactness: site.
    - Source: Opened: https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf and https://en.wikipedia.org/wiki/Defence_of_Pukekohe_East
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 42. **The fight at Burtt's farm**, 1863. The same day, 14 September, another party attacked a farmhouse at Paerata. Also war.
    - Where: Burtt's farm, Paerata. Road to find. Exactness: site, to find.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 43. ⭐ **No Māori upstairs**, 1930s to 1960s. Māori in Pukekohe were kept to certain seats in the cinema and to separate school toilets, and were refused by barbers and bars.
    - Where: The Strand Theatre, Pukekohe. King Street, near Massey Avenue. Exactness: street.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf. Extract only: https://ojs.victoria.ac.nz/aha/article/download/7359/6500/10282
@@ -198,27 +198,27 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 44. **The surveyor's trick**, 1850s. The Crown promised a reserve of about 5,000 acres. Its surveyor marked out 3,155, then bought land he had left out.
    - Where: Te Awa Nui o Taikehu, Pukekohe. Exactness: **Do not publish yet**.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 45. **Ihaka stops an attack**, 1860. Ihaka Takaanini stopped what could have been a deadly attack on Donald McLean, a Crown official. Three years later the Crown locked Ihaka up.
    - Where: Patumāhoe. Spot to find. Exactness: **Do not publish yet**.
    - Source: Opened: https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 46. **Milk cans over the fence**, 1930s. The Crown sold the land all round a Māori-owned block. With no road, the owners carried milk cans on their backs across a neighbour's farm.
    - Where: Whatapaka, Karaka. Exactness: area.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 47. **The Taurangaruru fight**, 1845. Ngāti Tamaoho and a neighbouring iwi fought, and several died. The cause was strain over which iwi could sell land to the Crown. A search result names the other side as Ngāti Te Ata. Give both accounts.
    - Where: Near Waiuku. Spot to find. Exactness: **Do not publish yet**.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 48. **The Treaty on the Manukau**, 1840. Te Kawau and two others signed on 20 March, perhaps at Orua Bay.
    - Where: Orua Bay, Āwhitu, uncertain. Exactness: inferred bay.
    - Source: Opened: https://heritageetal.blogspot.com/2013/02/signing-treaty-of-waitangi-in-auckland.html. Extract only: https://aucklandmuseum.com/discover/stories/blog/2015/the-treatys-travels-through-auckland
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 49. **Waiuku loses its canoes**, 1863. The Crown listed Ngāti Te Ata as friendly, but 21 of their canoes were destroyed or stolen on one trip in July, and land was taken in 1864.
    - Where: Waiuku. Landing place to find. Exactness: town: **do not publish yet**.
    - Source: Opened: https://ahi.auckland.ac.nz/2022/07/01/the-effects-of-the-waikato-war-on-ngati-te-ata-waiohua/
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## Clevedon and Maraetai
 
@@ -229,7 +229,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 51. **Umupuia held**, 1854. After a missionary's purchase of 83,000 acres, Ngāi Tai were left one reserve. They stayed there, neutral, through the war.
    - Where: Umupuia, near Maraetai. Exactness: area.
    - Source: Opened: https://www.legislation.govt.nz/act/public/1975/114/en/2018-09-14/DLM7396128/ and https://clevedonheritagetrail.co.nz/galloway-redoubt
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 
 ## The Gulf islands
 
@@ -283,7 +283,7 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 63. **The last rangatira of Mahurangi**, 1850s to 1891. The Crown bought Te Hēmara Tauhia's land from another iwi. He won back a large reserve, which was then sold off piece by piece. His death date is disputed: 1891 or 1896.
    - Where: Te Muri and the Pūhoi river mouth. Exactness: area.
    - Source: Opened: https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 64. **The Matakana muru**, date to find. A Ngāti Manuhiri chief took part in a muru, a raid for compensation, on settlers. The Crown punished him by pressing him to give up other land he wanted to keep.
    - Where: Matakana. Place and date to find. Exactness: **Do not publish yet**.
    - Source: Opened: https://legislation.govt.nz/act/public/2012/0090/30.0/whole.html
@@ -318,11 +318,11 @@ The whole Auckland region, from the Kaipara to Āwhitu and out to Aotea / Great 
 71. **A mark on some paper**, 1836. A settler said he had bought about 50,000 acres. One of the sellers later said they had only pointed out how far their interests ran.
    - Where: Karangahape / Cornwallis. Exactness: area.
    - Source: Opened: https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 72. **The river that stopped**, about 1920. A dam changed the river, and Te Kawerau ā Maki left their last village here. Land came back in 2018.
    - Where: Waiti, Te Henga / Bethells. Exactness: area.
    - Source: Opened: https://en.wikipedia.org/wiki/Te_Kawerau_%C4%81_Maki
-   - Sam: **YES** (2026-12-26).
+   - Sam: **YES** (2026-12-26). Researched: see `events-maori.md`.
 73. ⭐ **Hoani Waititi Marae**, 1980. A marae for all, opened on 19 April. The first kura kaupapa Māori, a school taught in te reo, started here in 1985.
    - Where: 441 West Coast Road, Glen Eden. Exactness: number.
    - Source: Opened: https://hoaniwaititimarae.co.nz/our-history/. Extract only: https://hoaniwaititi.school.nz/

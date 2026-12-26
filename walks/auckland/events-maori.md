@@ -1,10 +1,10 @@
 # Auckland Māori history: researched events
 
-42 events from `leads-maori.md`, researched 2026-12-26. That is every starred mainland lead, then the unstarred ones near the city. Numbers match the lead list. 34 are ready to map and 8 are held back.
+54 events from `leads-maori.md`, researched 2026-12-26. That is every starred mainland lead, the unstarred ones near the city, and then the outer mainland (41 to 51, 63, 71 and 72, at the end of the file). Numbers match the lead list. 41 are ready to map and 13 are held back.
 
 - Every fact below has a source that was opened and read. Doubts are listed under each event.
-- Second check done 2026-12-26: every fact was compared again with its source. It was done by the same model that did the research, not a different one.
-- Map positions added 2026-12-26 for all 34 ready events (latitude, longitude). Unless a line names another source, they come from Overture Maps release 2026-12-16, which carries OpenStreetMap and New Zealand's official address points. Pins were checked by script against the named building, street or corner. Nobody has checked them on the ground.
+- Second check done 2026-12-26: every fact in the first 42 events was compared again with its source (the 12 outer mainland events were compared once, while writing). It was done by the same model that did the research, not a different one.
+- Map positions added 2026-12-26 for all 41 ready events (latitude, longitude). Unless a line names another source, they come from Overture Maps release 2026-12-16, which carries OpenStreetMap and New Zealand's official address points. Pins were checked by script against the named building, street or corner. Nobody has checked them on the ground.
 - “Hollow pin” means an area or an inferred spot: draw it as an area or a stretch, never as a sharp pin.
 - Not done yet: the finished wording for the site.
 - 8 facts still rest on Wikipedia, in events 6, 20, 23, 29, 70, 73 and 37. Each is named in the doubts. Find a better source or leave them out.
@@ -579,3 +579,178 @@
 - **Doubts:** Wikipedia says it was moved in 2017; the library has photographs of the move in 2012. The number in Wallace Road is not found.
 - **There now:** The restored cottage.
 - **Tags:** Māori history, famous people, Crown and government, still visible, altered.
+
+## 41. The church under fire, 14 September 1863
+
+- **Status:** Ready to map.
+- **Place:** Pukekohe East Presbyterian Church, 95 Runciman Road. Exact building.
+- **Position:** -37.188328, 174.946036. Exact building. The official address point for 95 Runciman Road is 14 m away. It is private and the churchyard is in use, so stand on Runciman Road, -37.188185, 174.946262. Keep the pin on the church itself.
+- **Facts:**
+  - In July 1863 colonial militia destroyed Ngāti Tamaoho homes and gardens around Pukekohe, looted them and abused the few elders who had stayed. This is Ngāti Tamaoho's account. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Papakura-to-Pukekohe-Rail/LP04_Appendix_B_CVA_Compressed.pdf)
+  - Settlers had begun a stockade of logs round their little church. Seventeen men were defending it. [source](https://archive.org/stream/newzealandwarshi01cowauoft/newzealandwarshi01cowauoft_djvu.txt)
+  - On Monday 14 September about 200 fighters attacked, mostly Ngāti Maniapoto and Ngāti Pou. They got close behind standing and felled trees. [source](https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf)
+  - They pulled back when British troops came from Ramarama. Three Pākehā and at least six Māori were killed. [source](https://doc.govt.nz/Documents/science-and-technical/sap261_3._Auckland.pdf)
+  - Many people of Te Ākitai Waiohua died here and at Burtt's farm the same day, by their own account. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - The church's own minute book says the “temple of peace was soon changed into a citadel of war”. [source](https://presbyterianresearchcentrenz.com/2011/01/12/nz-land-wars-at-pukekohe-1863)
+- **Doubts:** The number of Māori killed runs from six or more (Department of Conservation) to more than 40 (Wikipedia). A report by the iwi of the area, which gives several accounts, has 30 in one place. Say “at least six”. That same report says only 11 settlers held the church and none were hurt; the others say 17 defenders.
+- **There now:** The church, with bullet holes, and a faint line of the trench. [Visiting details](https://explorepukekohe.co.nz/pukekohe-east-presbyterian-church): see it from the road.
+- **Tags:** Māori history, war, religion, death, still visible, grim content.
+
+## 42. The fight at Burtt's farm, 14 September 1863
+
+- **Status:** **Do not publish yet**: the place is good enough, but Ngāti Tamaoho call the area a wāhi tapu (sacred place), because of the many lives lost there over centuries. Ask them first.
+- **Place:** Beside Burtt Road, Paerata, at the top of the hill. The house is gone and the land is private.
+- **Position:** Inferred stretch: Burtt Road from about number 70 (-37.159991, 174.918421) to about number 100 (-37.159117, 174.919680). Hollow pin at -37.159473, 174.919202, on the road. [James Cowan](https://paperspast.natlib.govt.nz/newspapers/AS19220422.2.111) says the road climbs the hill from the south and crosses a saddle between two homesteads, and Burtt's was the one on the right. Matching that to these numbers is our own reading.
+- **Facts:**
+  - Ngāti Tamaoho say their fighters, with Ngāti Pou, attacked the farmhouse in answer to the militia's destruction of their homes that July. It stood on the land of one of their old pā. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Papakura-to-Pukekohe-Rail/LP04_Appendix_B_CVA_Compressed.pdf)
+  - Settlers' accounts say about 20 men came, mostly Ngāti Pou. Robert Watson, 14, was fatally shot while fencing with his father. [source](https://paperspast.natlib.govt.nz/newspapers/AS19220422.2.111)
+  - Hugh McLean, a farm worker, was chased into a swamp and killed. [source](https://paperspast.natlib.govt.nz/newspapers/AS19220422.2.111)
+  - A daughter ran to the next farm for help. Two men came back with her and drove the attackers off. [source](https://paperspast.natlib.govt.nz/newspapers/AS19220422.2.111)
+  - The house was pulled down some time after 1963, though some locals tried to keep it. [source](https://voakl.net/wp-content/uploads/2017/09/pukekohe-paerata-structure-plan-historic-heritage-assessment.pdf)
+- **Doubts:** James Cowan wrote from settlers' accounts nearly 60 years later. A house for sale at 78 Burtt Road is said to stand on the site, but that was seen only in a search result.
+- **There now:** Private farmland and houses.
+- **Tags:** Māori history, war, death, gone, grim content.
+
+## 44. The surveyor's trick, 1853 to 1857
+
+- **Status:** **Do not publish yet**: the reserve covered about 5,000 acres round Pukekohe, its boundary marks are lost, and Ngāti Tamaoho call the area a wāhi tapu (sacred place).
+- **Place:** Te Awa Nui o Taikehu, north and east of Pukekohe. Too broad for a pin.
+- **Facts:**
+  - In 1853 Te Ākitai and Ngāti Tamaoho leaders sold land at Pukekohe on the promise of a reserve, Te Awa Nui o Taikehu. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Papakura-to-Pukekohe-Rail/LP04_Appendix_B_CVA_Compressed.pdf)
+  - The reserve should have been about 5,000 acres. The surveyor marked out 3,155. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - He then bought land he had left out from the Crown, and sold it on to settlers. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - None of the Māori sellers were with him when he did the survey. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Papakura-to-Pukekohe-Rail/LP04_Appendix_B_CVA_Compressed.pdf)
+  - Ihaka Takaanini and Mohi Te Ahi a Te Ngu protested soon after. The Crown still gave settlers title. [source](https://www.epa.govt.nz/assets/Uploads/Documents/Fast-track-consenting/Papakura-to-Pukekohe-Rail/LP04_Appendix_B_CVA_Compressed.pdf)
+- **Doubts:** The size he marked out is 3,155 acres in Te Ākitai's deed, about 3,115 in Ngāti Tamaoho's account and 2,500 in another part of the same report. A government surveyor called it “a casual error”; Mohi blamed the man himself.
+- **There now:** Farms and the edge of Pukekohe town.
+- **Tags:** Māori history, land and shoreline, Crown and government, disputed.
+
+## 45. Ihaka stops an attack, October 1860
+
+- **Status:** **Do not publish yet**: the meeting place is not found, and the sources name two different places.
+- **Place:** Patumāhoe or Mauku. Too broad.
+- **Facts:**
+  - In October 1860 a man named Eriata was found dead at Patumāhoe. People thought a European had shot him. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18940420.2.77)
+  - Donald McLean, a senior Crown official, and the missionary Robert Maunsell went to a meeting to calm things. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18940420.2.77)
+  - Te Ākitai say Ihaka Takaanini prevented an attack on McLean that could have killed him. A Crown minister later wrote that he “averted calamity”. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+  - Three years later the Crown arrested Ihaka and held him without charge or trial. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Akitai-Waiohua/DOS_documents/Te-Akitai-Waiohua-deed-of-settlement-historical-claims-12-Nov-2021.pdf)
+- **Doubts:** An 1894 obituary of Maunsell gives the credit to Maunsell and the chief Waata Kukutai, and puts the meeting at Mauku. It does not name Ihaka. Te Ākitai's account says Patumāhoe.
+- **There now:** Not known.
+- **Tags:** Māori history, Crown and government, famous people.
+
+## 46. Milk cans on their backs, 1930s
+
+- **Status:** Ready to map.
+- **Place:** Whatapaka, Karaka: the Māori land at the end of Whatapaka Road. Area.
+- **Position:** Hollow pin at -37.098592, 174.804690, the public end of Whatapaka Road. The land itself is about 700 m further on, round Whaataapaka Marae, down a private road. Stand at the public end. Do not send people down the private road.
+- **Facts:**
+  - In 1862 the Crown set aside a small reserve here out of the Pukekohe block. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - By the early 1930s the Crown had sold the land around it, and it had no road. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - The owners had to carry milk cans on their backs across a Pākehā neighbour's farm. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - They petitioned for a road in 1932. The Minister took no action. In 1935 an official said there was no money. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - In 1937 a Māori land board lent the money. Two of the people farming there agreed to pay it back from their milk cheques. It became a public road in 1938. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+- **Doubts:** One source, Ngāti Tamaoho's settlement with the Crown, which both sides agreed. We take today's Whatapaka Road to be that road; no source says so outright.
+- **There now:** Farmland, and a [working marae](https://tainuiarchives.recollect.co.nz/nodes/view/26031) on part of the same block. Visit only if invited.
+- **Tags:** Māori history, work and industry, land and shoreline, Crown and government, food and trade.
+
+## 47. The Taurangaruru fight, about 1845
+
+- **Status:** **Do not publish yet**: no exact spot, and people died there.
+- **Place:** Taurangaruru, west of Waiuku. Too broad.
+- **Facts:**
+  - In late 1845 fighting broke out between Ngāti Tamaoho and a neighbouring iwi, and several people died. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - Ngāti Tamaoho's settlement says the Crown's way of buying land had made the strain worse. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - A Ngāti Te Ata account names the two sides as Ngāti Te Ata and Ngāti Tamaoho. It says the fight was short and peace came quickly. [source](https://ahi.auckland.ac.nz/2022/06/05/te-whakapapa-o-ngati-te-ata-waiohua-the-whakapapa-of-ngati-te-ata)
+- **Doubts:** Ngāti Te Ata's account says 1844; Ngāti Tamaoho's says late 1845.
+- **There now:** Farmland.
+- **Tags:** Māori history, war, land and shoreline, grim content.
+
+## 48. The Treaty on the Manukau, 20 March 1840
+
+- **Status:** Ready to map.
+- **Place:** Ōrua Bay, Āwhitu Peninsula. Inferred bay.
+- **Position:** -37.047947, 174.611152. Hollow pin on the beach at Ōrua Bay. Inferred: the meetings were near the bay, but no source gives the spot. Stand at Ōrua Bay Reserve, -37.049056, 174.611279.
+- **Facts:**
+  - The officer W. C. Symonds held two meetings on this side of the harbour in March 1840. James Hamlin, a missionary who lived at Ōrua Bay, translated. [source](https://nzhistory.govt.nz/politics/treaty/location/manukau/20-march-1840)
+  - At the first, Rewa of Ngāpuhi argued strongly against the Treaty. Nobody signed. [source](https://nzhistory.govt.nz/politics/treaty/location/manukau/20-march-1840)
+  - At the second, on 20 March, three leaders of Ngāti Whātua signed. One was Āpihai Te Kawau. [source](https://heritageetal.blogspot.com/2013/02/signing-treaty-of-waitangi-in-auckland.html)
+  - Te Wherowhero of Waikato, later the first Māori King, was there. He did not want to sign, but did not stop others. [source](https://nzhistory.govt.nz/politics/treaty/location/manukau/20-march-1840)
+  - Symonds wrote that he and many others were hurt at being among the last asked. [source](https://nzhistory.govt.nz/politics/treaty/location/manukau/20-march-1840)
+- **Doubts:** NZHistory ties the meetings to where Hamlin lived; another historian says “perhaps at Orua Bay”, and only that Te Wherowhero “may have been” there. That is why the pin is hollow. No Ngāti Whātua or Waikato account of the day has been opened yet.
+- **There now:** A beach, a reserve and a camping ground. No marker found.
+- **Tags:** Māori history, Crown and government, famous people, land and shoreline.
+
+## 49. Waiuku loses its canoes, 1863
+
+- **Status:** **Do not publish yet**: no landing place is given closer than “the creeks” near Waiuku.
+- **Place:** Creeks round Waiuku. Too broad.
+- **Facts:**
+  - Ngāti Te Ata were listed as friendly to the Crown. [source](https://ahi.auckland.ac.nz/2022/07/01/the-effects-of-the-waikato-war-on-ngati-te-ata-waiohua/)
+  - Even so, 21 of their canoes were destroyed or stolen on one trip in July 1863. [source](https://ahi.auckland.ac.nz/2022/07/01/the-effects-of-the-waikato-war-on-ngati-te-ata-waiohua/)
+  - In November the steamer Lady Barkly came to Waiuku for more. A newspaper said the people did not object to losing the canoes, but said their houses had been robbed. [source](https://timespanner.blogspot.com/2011/11/te-toki-tapiri.html)
+  - The great war canoe Te Toki a Tāpiri was taken too. It is now in the Auckland Museum. [source](https://ahi.auckland.ac.nz/2022/07/01/the-effects-of-the-waikato-war-on-ngati-te-ata-waiohua/)
+  - In December 1864 the Crown took 43,850 acres around Waiuku and Maioro. [source](https://ahi.auckland.ac.nz/2022/07/01/the-effects-of-the-waikato-war-on-ngati-te-ata-waiohua/)
+- **Doubts:** A district council history says the 21 canoes in July belonged to Ngāti Tamaoho and Te Ākitai, Ngāti Pou and Ngāti Te Ata together, not to Ngāti Te Ata alone ([source](https://waikatodistrict.govt.nz/docs/default-source/your-council/plans-policies-and-bylaws/plans/district-plan-review/section-32-reports/historic-heritage/appendix-10-4-1-1-historic-overview---1-tuakau.pdf?sfvrsn=e42480c9_2)). The war canoe was found somewhere between Āwhitu and Karaka, not at Waiuku.
+- **There now:** Te Toki a Tāpiri is in the museum. That could be a pin of its own, on the museum.
+- **Tags:** Māori history, war, ships and harbour, Crown and government, food and trade.
+
+## 51. Umupuia held, 1854
+
+- **Status:** Ready to map.
+- **Place:** Umupuia, on the coast between Maraetai and Clevedon. Area.
+- **Position:** Hollow pin at -36.902379, 175.065675, on Maraetai Coast Road by Umupuia Marae. Area: it stands for the whole settlement. Stand here too; name no other viewing spot.
+- **Facts:**
+  - Between 1836 and 1839 Ngāi Tai and other iwi made deals with a missionary over a huge block of land. He wrote that they would keep at least a third of it “for ever”. [source](https://whakatau.govt.nz/te-tira-kurapounamu-treaty-settlements/find-a-treaty-settlement/ngai-tai-ki-tamaki)
+  - A later inquiry put the block at nearly 83,000 acres. A commissioner said the missionary should get 5,500. The Crown kept the rest, more than 78,000. [source](https://whakatau.govt.nz/te-tira-kurapounamu-treaty-settlements/find-a-treaty-settlement/ngai-tai-ki-tamaki)
+  - In 1854 it paid Ngāi Tai £500 to give up their claims and granted them the Umupuia Reserve. That was far less than a third. [source](https://whakatau.govt.nz/te-tira-kurapounamu-treaty-settlements/find-a-treaty-settlement/ngai-tai-ki-tamaki)
+  - In the war of 1863 Ngāi Tai stayed neutral at Umupuia, though some of them joined the fighting. [source](https://clevedonheritagetrail.co.nz/galloway-redoubt)
+- **Doubts:** The Crown's summary says most of Ngāi Tai “expressed loyalty”; the local heritage trail says “neutral”. The iwi's own telling of the war has not been found.
+- **There now:** A working marae and a beach. View from the road unless invited.
+- **Tags:** Māori history, land and shoreline, Crown and government, war, still visible.
+
+## 63. The last rangatira of Mahurangi, 1841 to 1891
+
+- **Status:** Ready to map.
+- **Place:** The mouth of the Pūhoi River, seen from Wenderholm. Area.
+- **Position:** Hollow pin at -36.530871, 174.710471, the jetty at Wenderholm. Area: Te Hēmara lived on the flats by the river mouth, and his house site is not found. Stand at the jetty or the beach. Name no other viewing spot.
+- **Facts:**
+  - In 1841 the Crown bought the whole Mahurangi district from Ngāti Pāoa, without asking the people who lived there. [source](https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/)
+  - Te Hēmara Tauhia, of Ngāti Rongo, claimed it back and was granted a large reserve. It ran from Waiwera north past the Pūhoi River. [source](https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/)
+  - In 1863 Bohemian settlers landed here. His people carried them upriver by canoe, built their first shelters and fed them through the lean years. [source](https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/)
+  - In 1864 Waikato prisoners escaped from Kawau Island. He talked them and the government round, and they ate Christmas dinner at his village before going home. [source](https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/)
+  - In 1866 the Native Land Court split the reserve into 13 blocks, held in one or two names. That made it easy to sell, and it was sold. [source](https://www.mahurangi.org.nz/2018/05/19/last-rangatira-of-mahurangi/)
+- **Doubts:** All five facts are from one local history, by a settler family's descendant. A later university thesis says some of its claims are wrong, such as that he signed the Treaty; those are left out. The thesis gives his death as 1891, not 1896. Ngāti Pāoa say they held the district by conquest. Find a Ngāti Rongo or Ngāti Manuhiri account before publishing.
+- **There now:** A regional park, now called Maungatauhoro / Wenderholm. [Local Matters](https://localmatters.co.nz/environment/park-name-expanded) says the land was granted to him.
+- **Tags:** Māori history, land and shoreline, Crown and government, famous people, food and trade.
+
+## 71. A mark on some paper, January 1836
+
+- **Status:** Ready to map.
+- **Place:** Cornwallis Beach. Area.
+- **Position:** Hollow pin at -36.999286, 174.604152, Cornwallis Beach. Area: it stands for the land in the deal. Where it was signed is not known. Stand at the beach, by the car park at -36.998447, 174.603274.
+- **Facts:**
+  - In 1836 a settler said he had bought about 50,000 acres round the Manukau Heads. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - One of the sellers later said they had only pointed out how far their interests ran. They had meant to give rights to a much smaller piece, round today's Cornwallis. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - A missionary wrote that Māori told him they “had made a mark on some paper; but they had no idea that it was for land”. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - After the settler died, his widow sold the claim to a land company in 1838 for £500. [source](https://www.tamaoho.iwi.nz/files/about/ngati-tamaoho-deed-of-settlement-30-april-2017.pdf)
+  - Te Kawerau ā Maki say the three who signed were from another iwi. The deed took in much of West Auckland and most of the isthmus. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Kawerau-a-Maki/DOS_documents/Te-Kawerau-a-Maki-Deed-of-Settlement.pdf)
+  - In the end the Crown granted 1,927 acres at Cornwallis. Te Kawerau ā Maki lost sacred and historic places in it. [source](https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Te-Kawerau-a-Maki/DOS_documents/Te-Kawerau-a-Maki-Deed-of-Settlement.pdf)
+- **Doubts:** The two iwi tell it differently. Ngāti Tamaoho say one of their leaders, Wetere Te Kauae, signed; Te Kawerau ā Maki say all three signers were from another iwi. Give both.
+- **There now:** A beach and park.
+- **Tags:** Māori history, land and shoreline, Crown and government.
+
+## 72. The river that drowned a village, 1910
+
+- **Status:** Ready to map.
+- **Place:** Waitī, Te Henga (Bethells Beach), where the Waitī Stream meets the Waitākere River. Area.
+- **Position:** Hollow pin at -36.883582, 174.451915, the bridge on Bethells Road over the Waitī Stream. Inferred: a [heritage report](https://piha.co.nz/wp-content/uploads/2013/06/backgroundrpt-part2-humanheritage.pdf) puts the village near where the stream joins the river, close to the bridge. Stand at the Lake Wainamu car park, -36.883726, 174.452485.
+- **Facts:**
+  - Te Kawerau ā Maki moved to Waitī in the early 1860s. A count in 1862 found 36 people. [source](https://piha.co.nz/wp-content/uploads/2013/06/backgroundrpt-part2-humanheritage.pdf)
+  - In 1910 Auckland City Council built the Waitākere Dam upstream. It upset the river's flow, and the village and gardens began to flood. [source](https://assets.nationbuilder.com/democracyaction/pages/3297/attachments/original/1759956274/Signed_Waitakere_Ranges_Heritage_Area_Deed_of_Acknowledgement_with_Te_Kawerau_a_Maki_2_October_2025.pdf?1759956274)
+  - The people had to leave Te Paki o Matariki, their last marae. Their leader, Te Utika, died in 1912. [source](https://assets.nationbuilder.com/democracyaction/pages/3297/attachments/original/1759956274/Signed_Waitakere_Ranges_Heritage_Area_Deed_of_Acknowledgement_with_Te_Kawerau_a_Maki_2_October_2025.pdf?1759956274)
+  - Most moved in with relations at Ōrākei, Pūkaki, Ihumātao and in Kaipara. [source](https://assets.nationbuilder.com/democracyaction/pages/3297/attachments/original/1759956274/Signed_Waitakere_Ranges_Heritage_Area_Deed_of_Acknowledgement_with_Te_Kawerau_a_Maki_2_October_2025.pdf?1759956274)
+  - In December 2020 the iwi got land back at Te Henga for a new marae. [source](https://rnz.co.nz/news/te-ao-maori/433332/te-kawerau-a-maki-reacquire-ancestral-land-for-marae-at-te-henga)
+  - In August 2026 the council gave $2.2 million towards the first stage. [source](https://www.teaonews.co.nz/2026/08/30/a-century-without-a-marae-te-kawerau-a-maki-granted-22m-to-kickstart/)
+- **Doubts:** The lead was wrong twice. It said about 1920, but the dam was 1910. It said the land came back in 2018: that was the council's decision, and the transfer was in 2020. The iwi's settlement adds that a rise in the dam in 1927 and kauri logging in 1925 and 1926 made the floods worse, and the heritage report says most people stayed until Te Utika died in 1912. So the leaving was gradual.
+- **There now:** Farmland and wetland. The site of the village is not marked. Not all of it is public.
+- **Tags:** Māori history, land and shoreline, Crown and government, gone.
