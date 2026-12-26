@@ -146,7 +146,7 @@ Order within a status is the order shown.
 - summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport).
 - last: 2026-12-26 collected 42 crime leads for the Auckland database and set the location rules (walks/auckland/leads-crime.md).
 - functional: nothing
-- features: Say yes or no to the Auckland crime leads, then research them; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
+- features: Research the starred Auckland crime leads, then the wider ones; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26
 
 ## Who's In, Who's Out

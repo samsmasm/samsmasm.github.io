@@ -46,6 +46,19 @@ Tag generously while the source is open. Sam would rather delete tags later than
 - **For visits:** free, street view only or private; step-free; plaque; good photo or then-and-now pair; grim content.
 - **Other:** a free note for anything that fits no tag. If the same note keeps appearing, make it a tag.
 
+### Starred and wider
+
+Sam's idea (2026-12-26): the map shows **starred** events by default. A wider search adds all the others. This keeps the first view short and good, and still has plenty for people who want more.
+
+The details below are *(proposed)*:
+
+- A star means a strong story, a good place to stand and a solid source. It is not a rating of certainty or importance.
+- Both levels meet the same rules for sources, places and checking. The wider ones get a shorter story, not a lower standard.
+- About one in three is starred, spread across themes and areas so that each filter has some.
+- If a filter finds only a few starred events, show the wider ones as well and say so.
+- A starred pin with wider events at the same place says how many more there are.
+- Walks choose starred events first, then fill gaps with wider ones.
+
 ### Checking
 
 There will be too many for Sam to check, so other LLMs do it. Give the checker one claim and the saved source text and ask whether the text supports it. Never ask from memory. Serious claims need two independent sources. Sam sees only disagreements and sensitive items. Māori history needs iwi sources where they exist, and leaves out places iwi would not want publicised.
@@ -62,7 +75,7 @@ The three existing walks stay as they are.
 
 ### First batch: crime (rules agreed by Sam 2026-12-26)
 
-**Status:** the leads are in `auckland/leads-crime.md`, waiting for Sam's yes or no by number. Record his answers there, then research the yeses.
+**Status:** the leads are in `auckland/leads-crime.md`, with Sam's answers so far. Since the starred and wider idea, a lead stays in unless he says no. Research the starred ones first and in full, then the others with shorter stories.
 
 - **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards.
 - **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.

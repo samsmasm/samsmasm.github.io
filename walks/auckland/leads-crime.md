@@ -2,7 +2,7 @@
 
 Central Auckland, 1840 to 1996. Collected 2026-12-26. **These are leads, not checked facts:** most come from search extracts, not a full reading. Nothing here goes on the site until it is researched.
 
-Waiting for Sam's yes or no by number. A star is Claude's pick. Location rule: at least a street, a number is better, a suburb alone is not enough.
+A star means shown by default; the rest appear in a wider search. Stars are Claude's picks unless Sam changes them. A lead stays in unless Sam says no. Location rule: at least a street, a number is better, a suburb alone is not enough.
 
 1. ⭐ **The first execution**, 1842. Maketū Wharetōtara, 17, hanged before up to a thousand people.
    - Where: Corner of Queen Street and Victoria Street West. Exactness: corner.
