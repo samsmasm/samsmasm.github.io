@@ -2,7 +2,7 @@
 
 Central Auckland, 1840 to 1996. Collected 2026-12-26. **These are leads, not checked facts:** most come from search extracts, not a full reading. Nothing here goes on the site until it is researched.
 
-Waiting for Sam's yes or no by number. A star is Claude's pick.
+Waiting for Sam's yes or no by number. A star is Claude's pick. Location rule: at least a street, a number is better, a suburb alone is not enough.
 
 1. ⭐ **The first execution**, 1842. Maketū Wharetōtara, 17, hanged before up to a thousand people.
    - Where: Corner of Queen Street and Victoria Street West. Exactness: corner.
@@ -43,11 +43,11 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
 10. ⭐ **The murder of Frances Marshall**, 1914. Stabbed to death on 28 September. Unsolved, and it set off a 'Jack the Ripper' scare.
    - Where: Not found yet. Exactness: unknown.
    - Source: https://nzhistory.govt.nz/culture/nz-crime-timeline
-   - Sam: 
+   - Sam: Waiting. Needs at least a street before it can go in.
 11. ⭐ **The trial of Rua Kēnana**, 1916. The Tūhoe prophet was tried from June to August, among the longest trials in the country's history.
    - Where: Old Supreme Court, Waterloo Quadrant. Exactness: building.
    - Source: https://paperspast.natlib.govt.nz/newspapers/AS19340626.2.98 and https://nzhistory.govt.nz/media/photo/rua-kenana-resisting-police
-   - Sam: 
+   - Sam: **NO** for crime (2026-12-26). Only the trial was here. Possible later under Māori history.
 12. ⭐ **The Ponsonby postmaster**, 1920. Augustus Braithwaite was shot at home and the post office robbed. Dennis Gunn was convicted almost entirely on fingerprints, claimed as a world first.
    - Where: Ponsonby Post Office, and the house nearby. Exactness: building.
    - Source: https://nzhistory.net.nz/page/fingerprints-help-convict-murderer
@@ -79,7 +79,7 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
 19. **The Bayly trial**, 1934. 29 days, then the longest murder trial in the country. The murders were at Ruawaro, not here.
    - Where: Old Supreme Court, Waterloo Quadrant. Exactness: building.
    - Source: https://paperspast.natlib.govt.nz/newspapers/ST19340629.2.12
-   - Sam: 
+   - Sam: **NO** (2026-12-26). Only the trial was in Auckland.
 20. **The missing bride**, 1942. Eileen Jones disappeared soon after her wedding. A policeman watched her husband collect and tear up a letter.
    - Where: Pitt Street Methodist Church and the old Chief Post Office. Exactness: building.
    - Source: https://nzherald.co.nz/nz/auckland-bride-mary-eileen-jones-killed-by-british-secret-service-fraudster/PIZ6YIRPLRIOQQVHTVZA7LPIRY
@@ -120,10 +120,10 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
    - Where: Mount Eden Prison and Horeka Avenue. Exactness: site.
    - Source: https://nzhistory.net.nz/timeline&new_date=17/05
    - Sam: 
-30. **The Bassett Road murders**, 1963. Two sly-grog sellers shot with a machine gun.
-   - Where: Bassett Road, Remuera. Exactness: address.
+30. ⭐ **The Bassett Road murders**, 1963. Two sly-grog sellers shot with a machine gun.
+   - Where: 115 Bassett Road, Remuera. Exactness: address.
    - Source: https://nzhistory.govt.nz/node/3031
-   - Sam: 
+   - Sam: **YES** (2026-12-26).
 31. ⭐ **The Mount Eden riot**, 1965. Homemade keys, hostages and 33 hours of fire. It hurried on the building of Pāremoremo prison.
    - Where: Mount Eden Prison. Exactness: site.
    - Source: https://www.teara.govt.nz/en/node/214476
@@ -135,11 +135,11 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
 33. **The second Thomas trial**, 1973. Arthur Allan Thomas was convicted again of the Crewe murders. He was later pardoned (find a source). Confirm the building.
    - Where: Old Supreme Court, Waterloo Quadrant. Exactness: building.
    - Source: https://www.nzhistory.govt.nz/keyword/crime
-   - Sam: 
+   - Sam: **NO** (2026-12-26). Only the trial was in Auckland.
 34. **The abortion clinic raid**, 1974. Police seized 500 medical files. The Court of Appeal later quashed the warrant.
    - Where: Auckland Medical Aid Centre, Remuera or Epsom (sources differ). Exactness: unknown.
    - Source: https://auckland.ac.nz/en/news/2023/02/08/when-abortion-swayed-elections.html and https://paperspast.natlib.govt.nz/newspapers/CHP19750111.2.13
-   - Sam: 
+   - Sam: Waiting. Needs at least a street before it can go in.
 35. **The clinic is firebombed**, 1976. The same clinic, after it moved to a private hospital.
    - Where: Aotea Hospital, Epsom. Exactness: building.
    - Source: https://nzmj.org.nz/journal/vol-136-no-1580/abortion-law-in-aotearoa-new-zealand
@@ -147,7 +147,7 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
 36. **'Mr Asia', the shop assistant**, 1978. The Auckland Star's name for Marty Johnstone, who had left a Queen Street menswear shop to smuggle drugs.
    - Where: Shop not found yet; Auckland Star building, Shortland Street. Exactness: unknown.
    - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19791105.2.5
-   - Sam: 
+   - Sam: Waiting. Needs at least a street before it can go in.
 37. ⭐ **The haka party incident**, 1979 (May). He Taua stopped engineering students rehearsing a mock haka. Eight people were convicted. The haka was never performed again.
    - Where: Engineering students' common room, University of Auckland. Exactness: building.
    - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19790717.2.14 and https://www.nzherald.co.nz/nz/haka-brawl-rivals-unite-to-remember/YOCXZ5YKXEXUY3FBFRCHQZIBZQ/
@@ -167,11 +167,11 @@ Waiting for Sam's yes or no by number. A star is Claude's pick.
 41. **Manure for a king**, 1988. Sam Bracanov threw horse manure at the car of King Juan Carlos of Spain.
    - Where: Not found yet; confirm it was in central Auckland. Exactness: unknown.
    - Source: https://www.croatiaweek.com/?p=7065
-   - Sam: 
+   - Sam: Waiting. Needs at least a street before it can go in.
 42. **Air freshener for a prince**, 1994. The same man was fined for trying to spray Prince Charles, to 'remove the stink of royalty'.
    - Where: Not found yet. Exactness: unknown.
    - Source: https://www.ibtimes.com/prince-charles-assault-planned-averted-royals-arrival-875460
-   - Sam: 
+   - Sam: Waiting. Needs at least a street before it can go in.
 
 ## Left out
 
