@@ -19,8 +19,8 @@
   const row = (s, i, side) => `<li><button data-go="${esc(s.id)}"><span class="num${side ? ' side' : ''}">${side ? '·' : i + 1}</span><span><strong>${esc(s.title)}</strong><small>${esc(s.when)}</small></span></button></li>`;
   const photo = p => `<figure><a href="${esc(p.page)}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="${esc(p.alt || p.caption)}" loading="lazy"></a><figcaption>${esc(p.caption)} ${esc(p.author)}, ${link(p.licence_url, p.licence)}, ${link(p.page, 'Wikimedia Commons')}.</figcaption></figure>`;
   function overview() {
-    body.innerHTML = `<h2>${esc(W.title)}</h2>${W.intro.map(p => P(p)).join('')}
-      <p><strong>${W.stops.length} stops, ${km(W.total_m)}, about ${W.time}.</strong></p>
+    body.innerHTML = `<div class="cover"><h2>${esc(W.title)}</h2>
+      <p>${W.stops.length} stops, ${km(W.total_m)}, about ${W.time}</p></div>${W.intro.map(p => P(p)).join('')}
       <button class="go" data-go="${esc(W.stops[0].id)}">${ride ? 'Start the ride' : 'Start the walk'}</button>
       <h3>Stops</h3><ol class="stops">${W.stops.map((s, i) => row(s, i)).join('')}</ol>
       ${W.extras.length ? `<h3>Not on the route</h3><ul class="stops">${W.extras.map(s => row(s, 0, 1)).join('')}</ul>` : ''}
@@ -55,8 +55,8 @@
         map.addSource(id, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords.map(c => [c[1], c[0]]) } } });
         map.addLayer({ id, type: 'line', source: id, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint });
       };
-      if (W.extension?.length) line('extension', W.extension, { 'line-color': '#7a2d0a', 'line-width': 3, 'line-dasharray': [1, 2] });
-      line('route', W.route, { 'line-color': '#7a2d0a', 'line-width': 5, 'line-opacity': .85 });
+      if (W.extension?.length) line('extension', W.extension, { 'line-color': '#000', 'line-width': 3, 'line-dasharray': [1, 2] });
+      line('route', W.route, { 'line-color': '#000', 'line-width': 4 });
     });
     for (const s of all) {
       if (s.lat == null) continue;                               // listed, but no reliable position

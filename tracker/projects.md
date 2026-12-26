@@ -142,9 +142,9 @@ Order within a status is the order shown.
 - status: works
 - area: personal
 - folder: walks
-- url: /walks/hue
+- url: /walks
 - summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, and old District 7 and Nhà Bè by motorbike (/walks/southsaigon).
-- last: 2026-12-26 added the southern Saigon motorbike tour (12 stops, 23 km) and put sources after every paragraph on both.
+- last: 2026-12-26 added a front page and the southern Saigon motorbike tour (12 stops, 23 km), put sources after every paragraph, and moved to the white and yellow Handout look.
 - functional: nothing
 - features: Walk the route in Huế and correct it; Ride the southern Saigon route and correct it
 - added: 2026-12-26

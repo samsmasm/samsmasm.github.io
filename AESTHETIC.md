@@ -6,7 +6,7 @@ This document is the long-term reference for the visual language of unisam.nz an
 
 ## Two looks (decided 2026-10-30), and a third for handouts
 
-The site has two looks, plus **Option C: Handout** (December 2026), used by `/fmwtext` and described after Option B. **Option B is the direction Sam wants the site to move to.** Use it for every new page, and when restyling an old page. Option A is the original pastel look, kept here because most existing pages still use it; do not start new pages in it.
+The site has two looks, plus **Option C: Handout** (December 2026), used by `/fmwtext` and `/walks` and described after Option B. **Option B is the direction Sam wants the site to move to.** Use it for every new page, and when restyling an old page. Option A is the original pastel look, kept here because most existing pages still use it; do not start new pages in it.
 
 **Names Sam uses:** Option B is **"sophisticated"** (also "paper and ink"). When Sam says "the sophisticated aesthetic", he means Option B. Option A is the pastel or watercolour look.
 
@@ -120,7 +120,7 @@ Black on the yellow has a contrast of 15.6 to 1, black on the green 14.6 to 1, a
 One typeface for everything, in regular and bold, with italic only where the source uses it. No serif and sans pairing.
 
 - **Print:** Century Gothic.
-- **Web:** TeX Gyre Adventor, its free close relative (Century Gothic can't be put on a website). Files and licences are in `/fmwtext/fonts/`.
+- **Web:** TeX Gyre Adventor, its free close relative (Century Gothic can't be put on a website). Files and licences are in `/fmwtext/fonts/`. Those files have no Vietnamese letters; for Vietnamese names use the fuller ones in `/walks/fonts/`.
 - **Dyslexia-friendly choice:** OpenDyslexic, switched on by the reader, never by default.
 
 | Piece | Web | Print |

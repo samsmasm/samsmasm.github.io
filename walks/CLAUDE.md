@@ -1,10 +1,12 @@
 # City walks, `/walks`
 
-Walking maps of historical events on today's streets. Prototype started 2026-12-26. Two so far: the Battle of Huế, 1968 (`/walks/hue/`, on foot, 6.6 km) and old District 7 and Nhà Bè (`/walks/southsaigon/`, by motorbike, 23 km). Sam wants to see what the format can do, then add features and other cities. Noindex, not linked from any index.
+Walking maps of historical events on today's streets. Prototype started 2026-12-26. Two so far: the Battle of Huế, 1968 (`/walks/hue/`, on foot, 6.6 km) and old District 7 and Nhà Bè (`/walks/southsaigon/`, by motorbike, 23 km). Sam wants to see what the format can do, then add features and other cities. Front page at `/walks/`. Noindex, not linked from any index.
 
 ## Pieces
 
-- `walk.js`, `walk.css`: the engine and look (AESTHETIC.md Option B, History orange), shared by every city. It reads `walk.json` from the page's own folder.
+- `index.html`: the front page, BUILT by `build_front.py` from each `walk.json`. Run it after any walk's `build.py`; add new walks to its `WALKS` list and keep its `V` in step with the `?v=` numbers.
+- `fonts/`: TeX Gyre Adventor with Vietnamese letters. The copy in `/fmwtext/fonts/` has none (no ơ, ư, ế, ộ and so on), so don't use that one for Vietnamese names.
+- `walk.js`, `walk.css`: the engine and look, shared by every city. Sam chose AESTHETIC.md Option C, Handout ("the white and yellow one"), on 2026-12-26. Yellow means "you are here": the cover panel, the open stop, the pointer. Square pins, black route, no logo. It reads `walk.json` from the page's own folder.
 - `walkbuild.py`: shared build code: citations, photos, checks, writing `walk.json`.
 - `<city>/index.html`: a thin shell. Copy it for a new city and change the title and header.
 - `<city>/build.py`: **the text lives here.** Run `python3 walks/<city>/build.py` to rewrite `walk.json`. Never edit `walk.json` by hand.

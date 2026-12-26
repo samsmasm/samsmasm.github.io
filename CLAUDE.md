@@ -106,7 +106,7 @@ Read the folder's own CLAUDE.md before working in any of these.
 **Public tools**
 - `mapping/`: Mapping tools suite (hub page plus one folder per tool, see mapping/CLAUDE.md).
 - `printamap/`: Print a Map, printable A4 / A3 / two-A3 street maps from OpenFreeMap vector tiles for Sam's mother: every road named (numbered boxes plus a street index where names don't fit), road hierarchy, colour or black and white, pins, walking route, walkable-road marking, landmarks, grid, inset, label editing, real-size view, all state in the URL. Unlinked. Read its CLAUDE.md.
-- `walks/`: City walks, walking maps of historical events (MapLibre, OpenFreeMap, Commons photos). Shared `walk.js` + `walk.css`; `walks/hue/` (Battle of Huế 1968, on foot) and `walks/southsaigon/` (old District 7 and Nhà Bè, by motorbike); text in each `build.py`, every fact cited after its paragraph. Prototype, noindex, unlinked. Read its CLAUDE.md.
+- `walks/`: City walks, walking maps of historical events (MapLibre, OpenFreeMap, Commons photos). Shared `walk.js` + `walk.css`; `walks/hue/` (Battle of Huế 1968, on foot) and `walks/southsaigon/` (old District 7 and Nhà Bè, by motorbike); text in each `build.py`, every fact cited after its paragraph. Front page `walks/index.html` is built by `build_front.py`. Handout look. Prototype, noindex, unlinked. Read its CLAUDE.md.
 - `mapping/gpsfixer/`: GPS Fixer, repair GPS dropouts in a GPX file by redrawing the route (Leaflet + CARTO tiles + optional OSRM road-following, all in-browser). Linked from /tools (Document utilities) and /find. Read its CLAUDE.md first.
 
 **Kids' games**
