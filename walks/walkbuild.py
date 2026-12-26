@@ -36,6 +36,8 @@ def photos(pool, wanted, fallback):
         assert hit, part
         x = hit[0]
         author = x["author"] if len(x["author"]) < 60 else fallback
+        if author.lower().startswith("unknown author"):      # Commons often repeats it
+            author = "Unknown author"
         out.append(dict(thumb=x["thumb"], page=x["page"], author=author.rstrip("."), licence=x["licence"], licence_url=x["licence_url"], caption=caption))
     return out
 
