@@ -77,12 +77,13 @@ The three existing walks stay as they are.
 
 **Status:** the leads are in `auckland/leads-crime.md`, with Sam's answers so far. Since the starred and wider idea, a lead stays in unless he says no. Research the starred ones first and in full, then the others with shorter stories.
 
-- **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards.
+- **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1996. Sam: 30 years is long enough ago. This area is only the start; it grows to the rest of Auckland afterwards. Batch 2 (same day) covers the isthmus, Devonport, Northcote and the older North Shore.
 - **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.
 - **Must have all three:** a place known at least to the street (Sam: a street is fine, a number is better, a suburb alone is not enough); a source we can open, ideally a newspaper or court report from the time; an outcome or a dispute we can describe fairly.
 - **And at least one of:** it changed something (a law, policing, hanging); it shows what the city was like then; it is a surprising story; there is something to see today.
 - **Pin where it happened, not where it was tried (Sam).** A court counts only if the event took place in the court itself, such as Te Mania being snatched from it in 1844. A hanging is pinned where the hanging was.
 - **Street-only pins:** say on the page that the exact spot on the street is not known.
+- **No street known:** keep the event in the database, tagged **do not publish** (Sam). Try again later if it is a good story.
 - **Mix:** murders are no more than about half. Include theft, fraud, smuggling, sly grog, riots, escapes, and things that were crimes then and are not now.
 - **Leave out:** sexual crimes with a named victim, child victims unless the case changed something, naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
 - **After 1996:** only crimes of national importance, such as the Rainbow Warrior bombing.

@@ -43,7 +43,7 @@ A star means shown by default; the rest appear in a wider search. Stars are Clau
 10. ⭐ **The murder of Frances Marshall**, 1914. Stabbed to death on 28 September. Unsolved, and it set off a 'Jack the Ripper' scare.
    - Where: Not found yet. Exactness: unknown.
    - Source: https://nzhistory.govt.nz/culture/nz-crime-timeline
-   - Sam: Waiting. Needs at least a street before it can go in.
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 11. ⭐ **The trial of Rua Kēnana**, 1916. The Tūhoe prophet was tried from June to August, among the longest trials in the country's history.
    - Where: Old Supreme Court, Waterloo Quadrant. Exactness: building.
    - Source: https://paperspast.natlib.govt.nz/newspapers/AS19340626.2.98 and https://nzhistory.govt.nz/media/photo/rua-kenana-resisting-police
@@ -139,7 +139,7 @@ A star means shown by default; the rest appear in a wider search. Stars are Clau
 34. **The abortion clinic raid**, 1974. Police seized 500 medical files. The Court of Appeal later quashed the warrant.
    - Where: Auckland Medical Aid Centre, Remuera or Epsom (sources differ). Exactness: unknown.
    - Source: https://auckland.ac.nz/en/news/2023/02/08/when-abortion-swayed-elections.html and https://paperspast.natlib.govt.nz/newspapers/CHP19750111.2.13
-   - Sam: Waiting. Needs at least a street before it can go in.
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 35. **The clinic is firebombed**, 1976. The same clinic, after it moved to a private hospital.
    - Where: Aotea Hospital, Epsom. Exactness: building.
    - Source: https://nzmj.org.nz/journal/vol-136-no-1580/abortion-law-in-aotearoa-new-zealand
@@ -147,7 +147,7 @@ A star means shown by default; the rest appear in a wider search. Stars are Clau
 36. **'Mr Asia', the shop assistant**, 1978. The Auckland Star's name for Marty Johnstone, who had left a Queen Street menswear shop to smuggle drugs.
    - Where: Shop not found yet; Auckland Star building, Shortland Street. Exactness: unknown.
    - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19791105.2.5
-   - Sam: Waiting. Needs at least a street before it can go in.
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 37. ⭐ **The haka party incident**, 1979 (May). He Taua stopped engineering students rehearsing a mock haka. Eight people were convicted. The haka was never performed again.
    - Where: Engineering students' common room, University of Auckland. Exactness: building.
    - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19790717.2.14 and https://www.nzherald.co.nz/nz/haka-brawl-rivals-unite-to-remember/YOCXZ5YKXEXUY3FBFRCHQZIBZQ/
@@ -167,18 +167,187 @@ A star means shown by default; the rest appear in a wider search. Stars are Clau
 41. **Manure for a king**, 1988. Sam Bracanov threw horse manure at the car of King Juan Carlos of Spain.
    - Where: Not found yet; confirm it was in central Auckland. Exactness: unknown.
    - Source: https://www.croatiaweek.com/?p=7065
-   - Sam: Waiting. Needs at least a street before it can go in.
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 42. **Air freshener for a prince**, 1994. The same man was fined for trying to spray Prince Charles, to 'remove the stink of royalty'.
    - Where: Not found yet. Exactness: unknown.
    - Source: https://www.ibtimes.com/prince-charles-assault-planned-averted-royals-arrival-875460
-   - Sam: Waiting. Needs at least a street before it can go in.
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
 
 ## Left out
 
 - The Wingrove boys, Cook Street, 1949 (child victims).
 - The death of Peter Plumley-Walker, 1989 (the accused were acquitted).
-- Maungakiekie tree attack, 1994, Joseph Burns, 1848, and the Epsom murder of 1876: outside this area. Burns is already in the Devonport walk. Keep the others for when the area grows.
+- Joseph Burns, 1848. Already in the Devonport walk.
 
 ## Gaps
 
-Almost no fraud, smuggling, arson or 1860s to 1900s crime yet. Search Papers Past for these next.
+Fraud, smuggling and arson were thin here. Batch 2 adds some.
+
+# Batch 2: the isthmus and the older North Shore
+
+Collected 2026-12-26. Same rules as batch 1. 1840 to 1996.
+
+## Mount Eden, Epsom, Newmarket and Parnell
+
+43. ⭐ **Mokomoko and four others hanged**, 1866. Hanged on 17 May for the killing of the missionary Völkner at Ōpōtiki. Mokomoko said he was innocent. He was pardoned in 1992, and an Act restored his name in 2013.
+   - Where: Mount Eden Prison. Exactness: site.
+   - Source: https://nzhistory.govt.nz/node/3135 and https://www.legislation.govt.nz/act/public/2013/150/en/latest
+   - Sam: 
+44. ⭐ **The Epsom farm murder**, 1876. Edwin Packer was killed on Cleghorn's farm. Winiata escaped to the King Country for six years, was captured for a 500 pound reward and hanged. He blamed another man.
+   - Where: Cleghorn's farm, Epsom. The inquest opened at the Prince Albert Inn. Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/DSC18760129.2.13 and https://dynamic-rsnz.natlib.govt.nz/newspapers/WT18820629.2.9
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+45. **The Clyde Street fire**, 1888. A woman was tried for burning a building to cheat an insurance company. Outcome to find.
+   - Where: Clyde Street, Parnell. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH18880907.2.6
+   - Sam: 
+46. **Three fires in one building**, 1889. A Parnell building was set alight in three places at once.
+   - Where: St Georges Bay Road and Russell Lane, Parnell. Exactness: corner.
+   - Source: https://paperspast.natlib.govt.nz/periodicals/NZPG18890227.2.2
+   - Sam: 
+47. **The Newmarket arson**, 1908. Thomas Fitzgerald was given five years.
+   - Where: Newmarket. Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/DOM19080828.2.48
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+48. ⭐ **The safe with only books in it**, 1925 (March). A factory left its safe unlocked because burglars kept blowing it up. A clerk locked it by mistake, and it was blown up again.
+   - Where: Whittome and Stevenson factory, Carlton Gore Road. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZTIM19250325.2.48
+   - Sam: 
+49. **The Newmarket bank attack**, 1925 (November). An unemployed man with a loaded revolver attacked the bank manager, who lived upstairs. He pleaded guilty.
+   - Where: Auckland Savings Bank, Newmarket (street to confirm). Exactness: building.
+   - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/HOG19251204.2.7
+   - Sam: 
+50. **Motor bandits**, 1928. Two men with a revolver robbed a shopkeeper and his wife on their way home, then escaped by car.
+   - Where: Mount Eden Road, near the railway station. Exactness: street.
+   - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/MH19281002.2.11
+   - Sam: 
+51. **The masked men at the garage**, 1934. Two masked men wounded a night attendant and tied up a youth.
+   - Where: Garage, somewhere near Mount Eden. Exactness: unknown.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH19340402.2.44
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+52. ⭐ **The death of Thelma Mareo**, 1935. A theatre musician was twice convicted of poisoning his wife with veronal. Whether he did it is still argued over.
+   - Where: 1 Tenterden Avenue, Mount Eden. Exactness: address.
+   - Source: https://nzetc.victoria.ac.nz/tm/scholarly/tei-FerTria-t1-body-d1.html and https://paperspast.natlib.govt.nz/newspapers/MT19360602.2.69
+   - Sam: 
+53. **The still in the garage**, 1948 (August). Two men were fined 375 pounds for making liquor.
+   - Where: Garage, Epsom. Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NA19480823.2.74
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+54. ⭐ **The Parnell bank fight**, 1948 (October). A robber took over 300 pounds at gunpoint, then fought hand to hand for the pistol and ran out bleeding.
+   - Where: Bank of New Zealand agency, Parnell Road. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/ODT19481016.2.57
+   - Sam: 
+
+## Freemans Bay, Ponsonby and the wharves
+
+55. **The Franklin Road fire**, 1888. An elderly woman was charged with burning her own house for the insurance. Outcome to find.
+   - Where: Franklin Road. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH18880313.2.6
+   - Sam: 
+56. **The Jervois Road fire**, 1910. An inquiry found that a shopkeeper set his own shop alight. Outcome of the charge to find.
+   - Where: 112 Jervois Road. Exactness: old number.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19100324.2.47
+   - Sam: 
+57. ⭐ **437 tins of opium**, 1915. Customs men tore up the planks of a steamer's coal bunkers. Probably the biggest haul in the country until then.
+   - Where: The steamer Invertay, at an Auckland wharf. Exactness: unknown.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+58. ⭐ **The policemen's fire**, 1928. Two former policemen were found guilty after a grocery was emptied by taxi and set on fire.
+   - Where: Napier Street, Freemans Bay. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19281103.2.67 and https://paperspast.natlib.govt.nz/newspapers/AS19281102.2.26
+   - Sam: 
+59. **Opium on the Eastern Star**, 1957. About 30 pounds of opium seized in a raid on a freighter.
+   - Where: Captain Cook Wharf. Exactness: site.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19571023.2.91
+   - Sam: 
+
+## Mount Albert, Kingsland and Sandringham
+
+60. ⭐ **The milk cooler that became a whisky still**, 1927. Two years of secret work on a still, found under sacks before it made a drop. Said to be Auckland's first case of its kind.
+   - Where: Shed off St Lukes Road, Mount Albert. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19271118.2.37
+   - Sam: 
+61. ⭐ **Police in disguise**, 1932. Police dressed as relief workers to catch a sly-grog seller in a district where drink could not be sold.
+   - Where: A shop in the Eden no-licence area. Exactness: unknown.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/TS19320802.2.64
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+62. ⭐ **The flour bomb test**, 1981. Marx Jones flew a hired Cessna low over the rugby while Grant Cole dropped flour bombs. Jones went to prison for six months.
+   - Where: Eden Park. Exactness: site.
+   - Source: https://nzhistory.govt.nz/flour-bomb-test-ends-springbok-tour and https://rugbydump.com/news/the-flour-bomb-test-all-blacks-vs-springboks-1981
+   - Sam: 
+
+## Ōrākei, Ellerslie, One Tree Hill, Onehunga and Ōtāhuhu
+
+63. **Forged betting tickets**, 1909. About 300 pounds was paid out on forged tickets. Two men were charged. Outcome to find.
+   - Where: Ellerslie Racecourse. Exactness: site.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/TH19090611.2.55
+   - Sam: 
+64. ⭐ **The dyed horse**, 1923. Three men were charged with racing a disguised trotter as a bad horse called All Smoke. An expert said its coat was dyed. Outcome to find.
+   - Where: Ōtāhuhu Trotting Club meeting; the course to find. Exactness: unknown.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH19240514.2.127 and https://dynamic-rsnz.natlib.govt.nz/newspapers/HOG19240515.2.28
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+65. **Racegoers held up**, 1928. Armed men stopped a car of racegoers. The victims gave chase, and stolen papers came back by post.
+   - Where: On the way from Ellerslie; the road to find. Exactness: unknown.
+   - Source: https://dynamic-rsnz.natlib.govt.nz/newspapers/MH19281129.2.25
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+66. **A year of forged tickets**, 1948. Forged five-pound tickets cost the racing club money at every meeting for nearly a year.
+   - Where: Ellerslie Racecourse. Exactness: site.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AG19480329.2.13
+   - Sam: 
+67. **The One Tree Hill armed invaders**, 1976. Three men got five years for two armed invasions. Details to find.
+   - Where: Newmarket and One Tree Hill. Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19760708.2.28
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+68. ⭐ **The Bastion Point arrests**, 1978. After 506 days, a huge force of police and soldiers cleared the land. 222 people were arrested. (Papers at the time said 220.)
+   - Where: Takaparawhau / Bastion Point, Ōrākei. Exactness: site.
+   - Source: https://nzhistory.govt.nz/occupation-bastion-point-begins and https://paperspast.natlib.govt.nz/newspapers/CHP19780527.2.39
+   - Sam: 
+69. **The Onehunga bank robbery**, 1989. A hooded man with a shotgun emptied all six tellers' boxes. Outcome to find.
+   - Where: Bank of New Zealand, Onehunga (street to confirm). Exactness: building.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/CHP19890907.2.7
+   - Sam: 
+70. ⭐ **The chainsaw on One Tree Hill**, 1994. Mike Smith cut into the lone pine as a protest. He was convicted, and the tree came down in 2000. Sources differ on the month.
+   - Where: Maungakiekie / One Tree Hill, at the top. Exactness: site.
+   - Source: https://nzherald.co.nz/nz/warriors-chainsaw-massacre-rings-on/C2Z4XCDQAFWQ3IIVGP24ISR62E
+   - Sam: 
+
+## Devonport, Northcote and the North Shore
+
+71. **The Devonport shooting**, 1886. Michael Lunny shot his wife and another man one night in June. Both lived. Verdict to find.
+   - Where: Devonport, a road near 'Matina' (to find). Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH18860720.2.53 and https://dynamic-rsnz.natlib.govt.nz/newspapers/KUMAT18860618.2.8
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+72. **Two explosions in Takapuna**, 1928. The gas company's safe was blown open. Two weeks later another blast woke the town.
+   - Where: Takapuna. Exactness: suburb only.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/WT19280526.2.38
+   - Sam: **Do not publish yet:** no street known. Kept in case a place turns up.
+73. ⭐ **The Northcote poisoning**, 1930. Arthur Munn, once on the borough council, was sentenced to death for killing his wife with strychnine. He had signed the chemist's poison book, for rats.
+   - Where: Richmond Avenue, Northcote. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/PAHH19300311.2.55 and https://dynamic-rsnz.natlib.govt.nz/newspapers/WT19300402.2.41
+   - Sam: 
+74. ⭐ **The butcher shop safes**, 1932. After two explosions, a constable spotted the suspects in Devonport, let them board the launch and had police waiting at Queens Wharf.
+   - Where: Hauraki Road, Takapuna. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/NZH19320926.2.109
+   - Sam: 
+75. **The council safe**, 1940. Safeblowers took about 80 pounds, including the volunteer firemen's pay.
+   - Where: Birkenhead Borough Council office (street to confirm). Exactness: building.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19400705.2.29
+   - Sam: 
+76. ⭐ **The thieves who stole 200 keys**, 1945. A safe carried a sign saying it held only books. The thieves tried anyway, then took over 200 keys and went round trying doors.
+   - Where: Shops in Milford, and Hauraki Road, Takapuna. Exactness: street.
+   - Source: https://paperspast.natlib.govt.nz/newspapers/AS19450721.2.66
+   - Sam: 
+
+## Held back by the rules, for Sam to decide
+
+- **The Ōtāhuhu murders, 1865.** James Stack killed his mother-in-law, Mary Finnigan, and her three sons, two of them children, in Chapel Street, and buried them in the garden. https://paperspast.natlib.govt.nz/newspapers/NZ18660310.2.18
+- **The death of Elsie Walker, 1928.** Found in a quarry off College Road, near Panmure, aged 16 or 17. Never solved. The coroner criticised the police. Suspicion fell on a man who was never convicted of it. https://paperspast.natlib.govt.nz/newspapers/NZH19281008.2.35 and https://teara.govt.nz/biographies/4b15/bayly-william-alfred
+
+## For other themes
+
+- **Disasters:** the asylum fire at Avondale, 1877. One patient died. Early reports said a patient lit it on purpose; the inquest said matches in the dead woman's own cell. https://dynamic-rsnz.natlib.govt.nz/newspapers/GLOBE18770927.2.8
+
+## Gaps
+
+- Searches for impostors and confidence tricks, and for the dawn raids of the 1970s, found nothing usable. Search again, by name.
+- Little yet for Grey Lynn, Avondale, Point Chevalier, Onehunga before 1980, and Birkenhead before 1940.
