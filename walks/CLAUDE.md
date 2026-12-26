@@ -10,6 +10,66 @@ Maps of historic places on today's streets. Each one has a route, a story for ev
 
 The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
 
+## Next: the Auckland database (planned 2026-12-26, nothing built yet)
+
+**Do not build or research any of this until Sam says to start that part.** Items marked *(proposed)* are Claude's suggestions that Sam has not confirmed.
+
+**The idea.** A database of hundreds of sourced events and sites across a city, each with a position, dates and many tags. All of them show on one map that can be filtered. Later, the site could build a walk from the filters, a starting point and a length of time. Auckland first, Ho Chi Minh City after it works.
+
+### How it is stored
+
+- **Places and events are separate records.** A place holds the location. An event holds the date, tags, story and sources, and points to a place. Where a current stop has two events, split them.
+- **One pin per place.** A filter picks events; the map shows one pin for each place with a match, and opening it lists the matches. Pins very close together also group.
+- *(proposed)* Group pins that overlap on screen and separate them on zooming in. On a walk, group places within 30 to 40 metres, with an override where a cliff or busy road lies between them.
+- *(proposed)* Plain files in the repo, no server: 500 stops would be about 1.6 MB.
+- *(proposed)* Each event also keeps the saved source text, a short and a long story, a visit time, and how sure we are of the facts.
+
+### Locations
+
+The Rīria pin in Devonport says it is on the edge of a block but is about 50 m outside it. To stop that happening again *(all proposed)*:
+
+- Store the kind of location: exact spot, building, street, area or unknown. Draw an area as an area, with a hollow pin in the middle.
+- Keep "where it happened" apart from "where to stand".
+- Store the source's own location words beside the position.
+- A script compares every pin with those words, using OpenStreetMap: inside the block, at the corner, on the street. A failure stops the event being published. Do not rely on an LLM to judge coordinates.
+- Run this on all 25 Devonport stops when they go into the database.
+
+### Tags
+
+Tag generously while the source is open. Sam would rather delete tags later than add them. Every event can have many. Write a one-line rule for each tag before research starts, and show a tag as a filter only when about ten events have it.
+
+- **Themes to research:** Māori history, crime, war, protest, ghost stories and legends (always marked as legend), disasters.
+- **Protest** includes activism and social change, such as women's suffrage. Rule *(proposed)*: people trying to change something, or the moment it changed.
+- **Death** is checked on every event, not researched as a theme. Rule *(proposed)*: someone died here. War does not automatically mean death.
+- **Also check on every event:** still visible, altered or gone; period (from the date); indigenous or colonial; building or event; women's history; Pasifika, Chinese, Dalmatian and other communities; children; certainty.
+- **Watch for:** work and industry, disease and medicine, sport and entertainment, Crown and government, famous people, firsts and records, disputed, name origins, land and shoreline, ships and harbour, transport, religion, schools and childhood, scandal and hoaxes, science and invention, arts, music and film, food, drink and pubs, LGBTQ+ history, animals.
+- **For visits:** free, street view only or private; step-free; plaque; good photo or then-and-now pair; grim content.
+- **Other:** a free note for anything that fits no tag. If the same note keeps appearing, make it a tag.
+
+### Checking
+
+There will be too many for Sam to check, so other LLMs do it. Give the checker one claim and the saved source text and ask whether the text supports it. Never ask from memory. Serious claims need two independent sources. Sam sees only disagreements and sensitive items. Māori history needs iwi sources where they exist, and leaves out places iwi would not want publicised.
+
+### Order of work *(proposed)*
+
+1. Research one theme in small batches, starting with crime (below).
+2. Set up the records and the pin check. Move the Devonport stops in.
+3. One Auckland map with filters and no route.
+4. More themes, up to about 100 events around central Auckland. Then measure the errors and time per event before going further.
+5. Walks: first, tap pins and join them up. Automatic walks later, if at all (Sam is undecided).
+
+The three existing walks stay as they are.
+
+### First batch: crime *(proposed, waiting for Sam)*
+
+- **Area and dates:** central Auckland, about 3 km around Queen Street, 1840 to 1976.
+- **Leads first:** about 40 one-line leads (what, when, where, one source, how exact the place is). Sam says yes or no. Then research about 15 fully.
+- **Must have all three:** a place known at least to the building, corner or block; a source we can open, ideally a newspaper or court report from the time; an outcome or a dispute we can describe fairly.
+- **And at least one of:** it changed something (a law, policing, hanging); it shows what the city was like then; it is a surprising story; there is something to see today.
+- **Mix:** murders are no more than about half. Include theft, fraud, smuggling, sly grog, riots, escapes, and things that were crimes then and are not now.
+- **Leave out:** sexual crimes with a named victim, child victims unless the case changed something, naming anyone as guilty who was not convicted, and private homes where the exact number adds nothing.
+- **After 1976:** only crimes of national importance, such as the Rainbow Warrior bombing.
+
 ## Start of a session
 
 1. Read this file. The repo's own `CLAUDE.md` still applies: `git pull` first, commit only named paths (never `git add -A`), update the tracker in the same commit.
@@ -26,7 +86,7 @@ Run everything from the repo root. Most of the time goes on research and writing
 
 What he likes: **places where something actually happened**, where you can stand on the spot. An ordinary street corner with a real story beats a famous building without one. A monument or memorial is fine only if it stands for a real event, and best if it is where the event took place. Leave out statues, museums, temples and viewpoints that have no event behind them.
 
-**2. Settle the stops and the route.** Use what he said yes to. Aim for 8 to 14. On foot, up to about 7 km. By motorbike, 15 km is comfortable and up to about 25 is fine if it saves an important site. If a site is across a river, stop on the near side and look over. Places too far off the route go in `EXTRAS`. A mix of periods is fine: the stops do not have to tell one story.
+**2. Settle the stops and the route.** Use what he said yes to. There is no cap on the number (Devonport has 25). On foot, up to about 10 km. By motorbike, 15 km is comfortable and up to about 25 is fine if it saves an important site. If a site is across a river, stop on the near side and look over. Places too far off the route go in `EXTRAS`. A mix of periods is fine: the stops do not have to tell one story.
 
 **3. Research each stop.** Find what happened, when, exactly where, and what is there now. Get at least one source you have opened and read for every fact. Look for local-language sources as well as English ones, because they often disagree and both sides belong on the page. Save the text of each page as you go, so facts can be checked again later.
 
@@ -127,6 +187,7 @@ Still to check:
 - Ride the southern Saigon route: it came from a bicycle planner, so check one-way streets. Check the pins for Xóm Ông Đội (our reading of a map reference) and Gò Ô Môi (approximate, 116 Đào Trí), and the old blockhouse said to be behind 357 Huỳnh Tấn Phát.
 - The fuel depot (1973) and Gò Ô Môi (1966) rest mostly on Vietnamese official accounts, which disagree with each other and with American ones.
 - Walk the Devonport route, especially the paths into Mount Victoria Cemetery, through Mount Cambria Reserve and around Maungauika.
+- **Wrong pin, not yet fixed:** Rīria in Devonport. It should be in the block bounded by Allenby, Derby, Albert and Lake Roads. The pin is about 50 m east of the Derby and Albert corner, outside the block, so the note saying it is on the edge is wrong too.
 - Devonport pins that are approximate: the 1939 ferry ramp, the 1888 shops, the 1947 naval gate, Rīria, Te Puea's place on Vauxhall Road, the 1863 meeting house, and which of the summit buildings was the prison.
 - Devonport claims to firm up: the battle at Narrow Neck about 1790 rests on one short school history; who besieged Maungauika in 1793 is disputed (Ngāpuhi or Ngāti Whātua); whether the 1981 nuclear-free vote was taken at 3 Victoria Road is our reading; the claim that a woman voted here first in 1893. The Māori history comes mostly from Pākehā writers, so an iwi source would improve it.
 

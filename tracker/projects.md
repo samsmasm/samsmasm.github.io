@@ -144,9 +144,9 @@ Order within a status is the order shown.
 - folder: walks
 - url: /walks
 - summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport).
-- last: 2026-12-26 added Devonport, Auckland: 25 stops, 10.7 km, with longer stories and more Māori history.
+- last: 2026-12-26 planned an Auckland database of tagged events on one filterable map (plan in walks/CLAUDE.md, nothing built).
 - functional: nothing
-- features: Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
+- features: Auckland database, starting with crime leads; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26
 
 ## Who's In, Who's Out
