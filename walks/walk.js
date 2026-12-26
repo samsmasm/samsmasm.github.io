@@ -9,32 +9,36 @@
   catch { body.innerHTML = '<p>The walk could not be loaded. Check your connection and reload the page.</p>'; return; }
   const all = W.stops.concat(W.extras), pins = {};
   const km = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
-  const mins = m => Math.max(1, Math.round(m / 75));           // about 4.5 km an hour
+  const ride = W.mode === 'ride', pace = ride ? 300 : 75;      // metres a minute: 18 km/h on a motorbike in traffic, 4.5 km/h on foot
+  const mins = m => Math.max(1, Math.round(m / pace));
+  /* Every piece of text is {t, c}: the words, then its sources as [label, address] */
+  const src = c => c.length ? `<span class="cite">${c.length > 1 ? 'Sources' : 'Source'}: ${c.map(x => link(x[1], x[0])).join('; ')}</span>` : '';
+  const P = (p, k = '') => `<p${k}>${esc(p.t)}${src(p.c)}</p>`;
 
   /* Panel */
   const row = (s, i, side) => `<li><button data-go="${esc(s.id)}"><span class="num${side ? ' side' : ''}">${side ? '·' : i + 1}</span><span><strong>${esc(s.title)}</strong><small>${esc(s.when)}</small></span></button></li>`;
   const photo = p => `<figure><a href="${esc(p.page)}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="${esc(p.alt || p.caption)}" loading="lazy"></a><figcaption>${esc(p.caption)} ${esc(p.author)}, ${link(p.licence_url, p.licence)}, ${link(p.page, 'Wikimedia Commons')}.</figcaption></figure>`;
   function overview() {
-    body.innerHTML = `<h2>${esc(W.title)}</h2>${W.intro.map(p => `<p>${esc(p)}</p>`).join('')}
+    body.innerHTML = `<h2>${esc(W.title)}</h2>${W.intro.map(p => P(p)).join('')}
       <p><strong>${W.stops.length} stops, ${km(W.total_m)}, about ${W.time}.</strong></p>
-      <button class="go" data-go="${esc(W.stops[0].id)}">Start the walk</button>
+      <button class="go" data-go="${esc(W.stops[0].id)}">${ride ? 'Start the ride' : 'Start the walk'}</button>
       <h3>Stops</h3><ol class="stops">${W.stops.map((s, i) => row(s, i)).join('')}</ol>
       ${W.extras.length ? `<h3>Not on the route</h3><ul class="stops">${W.extras.map(s => row(s, 0, 1)).join('')}</ul>` : ''}
-      <h3>About this walk</h3>${W.about.map(p => `<p class="fine">${esc(p)}</p>`).join('')}
-      <p class="fine">${Object.values(W.sources).map(s => link(s.url, s.title)).join('<br>')}</p>`;
+      <h3>About this ${ride ? 'ride' : 'walk'}</h3>${W.about.map(p => P(p, ' class="fine"')).join('')}
+      <h3>All sources</h3>
+      <p class="fine all">${W.sources.map(s => link(s.url, s.title)).join('<br>')}</p>`;
   }
   function stop(s) {
     const i = W.stops.indexOf(s), nx = W.stops[i + 1];
     body.innerHTML = `<p class="when">${i >= 0 ? `Stop ${i + 1} of ${W.stops.length}` : 'Not on the route'}</p><h2>${esc(s.title)}</h2>
-      <dl class="names"><dt>In 1968</dt><dd>${esc(s.then)}</dd><dt>Today</dt><dd>${esc(s.now)}</dd></dl>
+      <dl class="names">${s.then ? `<dt>${esc(W.then_label || 'Then')}</dt><dd>${esc(s.then.t)}${src(s.then.c)}</dd>` : ''}<dt>Today</dt><dd>${esc(s.now.t)}${src(s.now.c)}</dd></dl>
       ${s.photos.slice(0, 1).map(photo).join('')}
-      ${s.story.map(p => `<p>${esc(p)}</p>`).join('')}
-      <h3>What happened here</h3><ul class="events">${s.events.map(e => `<li><b>${esc(e[0])}</b><span>${esc(e[1])}</span></li>`).join('')}</ul>
-      ${s.look ? `<h3>Look for</h3><p>${esc(s.look)}</p>` : ''}
+      ${s.story.map(p => P(p)).join('')}
+      ${s.events.length ? `<h3>What happened here</h3><ul class="events">${s.events.map(e => `<li><b>${esc(e[0])}</b><span>${esc(e[1].t)}${src(e[1].c)}</span></li>`).join('')}</ul>` : ''}
+      ${s.look ? `<h3>When you are there</h3>${P(s.look)}` : ''}
       ${s.photos.length > 1 ? `<h3>More pictures</h3>${s.photos.slice(1).map(photo).join('')}` : ''}
-      ${s.doubt ? `<h3>Not certain</h3><p>${esc(s.doubt)}</p>` : ''}
-      <p class="src">Sources: ${s.sources.map(k => link(W.sources[k].url, W.sources[k].short)).join(', ')}</p>
-      ${i >= 0 && nx ? `<p class="next"><strong>Next: ${esc(nx.title)}</strong><br>${km(s.next_m)}, about ${mins(s.next_m)} min on foot.${s.way ? ' ' + esc(s.way) : ''}</p>` : ''}`;
+      ${s.doubt ? `<h3>Not certain</h3>${P(s.doubt)}` : ''}
+      ${i >= 0 && nx ? `<p class="next"><strong>Next: ${esc(nx.title)}</strong><br>${km(s.next_m)}, about ${mins(s.next_m)} min ${ride ? 'riding' : 'on foot'}.${s.way ? ' ' + esc(s.way) : ''}</p>` : ''}`;
   }
 
   /* Map */
@@ -75,7 +79,7 @@
     $('nav').hidden = !s; panel.scrollTop = 0;
     $('#prev').disabled = i <= 0; $('#next').disabled = i < 0 || i === W.stops.length - 1;
     document.title = (s ? s.title + ' · ' : '') + W.title;
-    if (map && !(s && s.lat == null)) s ? map.easeTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 16), duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 700 }) : map.fitBounds(W.bounds, { padding: 44, duration: 0 });
+    if (map && !(s && s.lat == null)) s ? map.easeTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), ride ? 15 : 16), duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 700 }) : map.fitBounds(W.bounds, { padding: 44, duration: 0 });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   $('#prev').onclick = () => go(W.stops[W.stops.indexOf(cur()) - 1].id);
