@@ -143,10 +143,10 @@ Order within a status is the order shown.
 - area: personal
 - folder: walks
 - url: /walks
-- summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport). Plus a map of Auckland (/walks/auckland) with 54 sourced events, filters by kind and date, and a walk maker that joins up as many places as it can for a chosen start and length.
-- last: 2026-12-26 added 50 researched crime events to the Auckland map (now 104 events), from the Queen Street hangings to the Rainbow Warrior. 26 more crime events are held in walks/auckland/events-crime.md, mostly waiting for a second source or an exact place. Sensitive ones are in confirm-later.md.
+- summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport). Plus a map of Auckland (/walks/auckland) with 113 sourced events, filters by kind and date, and a walk maker that joins up as many places as it can for a chosen start and length.
+- last: 2026-12-27 added 9 more crime events to the Auckland map (now 113 events, 59 of them from the crime research), including the North Shore ones. 22 more are held in walks/auckland/events-crime.md, mostly waiting for a second source or an exact place. Sensitive ones are in confirm-later.md.
 - functional: nothing
-- features: Try the walk maker on a real walk; Go through the confirm-later list; Finish the held Auckland crime events and the North Shore leads; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
+- features: Try the walk maker on a real walk; Go through the confirm-later list; Finish the held Auckland crime events; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26
 
 ## Who's In, Who's Out

@@ -139,10 +139,10 @@ def maori():
 # number in events-crime.md: id (used in shared links, so never change one)
 C = {
 1: "firstexecution", 2: "stocks", 3: "temania", 4: "screws", 5: "shirt", 7: "lastpublichanging", 10: "francesmarshall", 12: "postmaster", 13: "fanlight", 14: "fortress",
-15: "norfolkstreet", 16: "gamblingraid", 17: "riot1932", 18: "nineteen", 20: "missingbride", 21: "floras", 24: "milkbar", 25: "jukebox", 26: "payroll", 27: "lastexecution",
-28: "nash", 29: "wilder", 30: "bassettroad", 31: "prisonriot", 32: "greer", 39: "riot1984", 40: "rainbowwarrior", 48: "emptysafe", 50: "motorbandits", 51: "maskedmen",
-52: "mareo", 54: "bankfight", 55: "franklinfire", 58: "policemensfire", 59: "easternstar", 60: "whiskystill", 61: "disguise", 62: "flourbombs", 65: "westfield", 66: "forgedtickets",
-68: "bastionpoint", 69: "onehungabank", 77: "otahuhumurders", 78: "elsiewalker", 79: "remuerabank", 101: "hauraki", 102: "hair", 103: "cointhief", 104: "kroadriot", 105: "bloodyfriday",
+15: "norfolkstreet", 16: "gamblingraid", 17: "riot1932", 18: "nineteen", 20: "missingbride", 21: "floras", 22: "ranchhod", 23: "leehoychong", 24: "milkbar", 25: "jukebox", 26: "payroll", 27: "lastexecution",
+28: "nash", 29: "wilder", 30: "bassettroad", 31: "prisonriot", 32: "greer", 38: "mainstreet", 39: "riot1984", 40: "rainbowwarrior", 48: "emptysafe", 50: "motorbandits", 51: "maskedmen",
+52: "mareo", 54: "bankfight", 55: "franklinfire", 56: "jervoisfire", 57: "opiumtins", 58: "policemensfire", 59: "easternstar", 60: "whiskystill", 61: "disguise", 62: "flourbombs", 65: "westfield", 66: "forgedtickets",
+68: "bastionpoint", 69: "onehungabank", 73: "northcotepoison", 74: "butchersafes", 75: "councilsafe", 76: "twohundredkeys", 77: "otahuhumurders", 78: "elsiewalker", 79: "remuerabank", 101: "hauraki", 102: "hair", 103: "cointhief", 104: "kroadriot", 105: "bloodyfriday",
 }
 
 
@@ -172,7 +172,8 @@ SITES = {"paperspast.natlib.govt.nz": "Newspaper, Papers Past", "whakatau.govt.n
          "dynamic-rsnz.natlib.govt.nz": "Newspaper, Papers Past", "teara.govt.nz": "Te Ara", "police.govt.nz": "New Zealand Police", "pacificarchaeology.org": "Journal of Pacific Archaeology",
          "heritageetal.blogspot.com": "Heritage et al, a history blog", "timespanner.blogspot.com": "Timespanner, a local historian", "remueraheritage.org.nz": "Remuera Heritage", "audioculture.co.nz": "AudioCulture",
          "legislation.govt.nz": "Act of Parliament", "blogs.loc.gov": "Library of Congress", "wgtn.ac.nz": "Victoria University, Lost Cases", "counterfutures.nz": "Counterfutures, a journal", "thespinoff.co.nz": "The Spinoff",
-         "parliament.nz": "New Zealand Parliament", "drugfoundation.org.nz": "NZ Drug Foundation", "cinematreasures.org": "Cinema Treasures"}
+         "parliament.nz": "New Zealand Parliament", "drugfoundation.org.nz": "NZ Drug Foundation", "cinematreasures.org": "Cinema Treasures",
+         "discoverwaikumetecemetery.blogspot.com": "Discover Waikumete Cemetery", "digitalnz.org": "DigitalNZ", "ngataonga.org.nz": "Ngā Taonga Sound & Vision", "speedy.co.nz": "Squire Speedy's memoir"}
 
 
 def devonport():

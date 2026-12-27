@@ -1,12 +1,13 @@
 # Auckland crime: researched events
 
-76 events, researched 2026-12-26 from the 80 leads in `leads-crime.md` plus five new finds (101 to 105). **50 are ready and on the map. 26 are held back** and are at the end of this file. Numbers match the lead list. The map is built straight from this file by `build.py`, so the format matters.
+81 events, researched 2026-12-26 and 27 from the 80 leads in `leads-crime.md` plus five new finds (101 to 105). **59 are ready and on the map. 22 are held back** and are at the end of this file. Numbers match the lead list. The map is built straight from this file by `build.py`, so the format matters.
 
 - Each fact was written from a page that was opened. **Some pages were read only through a tool that summarises**, because the full-text reader hit its daily limit. Those events say so in their notes. Read the originals before trusting a quotation or a small number.
 - Facts linked to dynamic-rsnz.natlib.govt.nz (events 16, 17, 50, 58, 65) were read there in summary. Read them again on Papers Past and change the links.
-- A killing needs two sources that were opened. Leads 22 and 23 are held for that reason alone.
+- A killing needs two sources that were opened.
 - Pins were checked by script against the street or building named, and for distance from burial land (map data: Overture Maps 2026-12-16). Nobody has checked them on the ground.
-- Leads 11, 19 and 33 were dropped by Sam. Leads 71 to 76 (the North Shore) are not researched yet: the run was cut off.
+- Leads 11, 19 and 33 were dropped by Sam. Lead 72 is told inside event 74.
+- Facts dated 2026-12-27 in the notes were read in full, not in summary. Papers Past then began asking for a security check, so reading stopped there.
 - Leads 10, 51, 61 and 65 were "do not publish" because no street was known. A street was found for each, so they are on the map.
 - Doubts and "There now" are shown to readers. Notes are not.
 
@@ -311,6 +312,44 @@
 - **Notes:** The number (17 to 19) is published by Te Ara and Stuff but left out here because these are homes. The Year is only for sorting. The Te Ara and RNZ pages were read through a tool that summarises, so check the wording, above all the short quote. The Stuff page also says the brothel ran in a building on Pitt Street. That clashes with its own heading (Ring Terrace), so it was left out.
 - **Tags:** crime, women's history, famous people, work and industry, scandal and hoaxes, homes
 
+## 22. The death of Govind Ranchhod, 19 April 1949
+
+- **Status:** Ready to map.
+- **Kind:** stretch
+- **Place:** Nelson Street, near Cook Street, below the cycleway. The house is gone.
+- **Position:** -36.851712, 174.758181. Inferred. The house was 129A Nelson Street. Today one address point covers numbers 109 to 137, and the pin is on the street in front of it.
+- **Line:** -36.851273, 174.758532 to -36.852100, 174.758010
+- **Year:** 1949
+- **Facts:**
+  - Govind Ranchhod was 58. He collected old bottles with a horse and cart and lived just down the road. On his morning round he called at a house here and went down to the wash-house for the bottles. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
+  - William Matthews, 28, was there in the dark room. He had come after his former partner and her new man. He killed Ranchhod instead, with a knife and an axe. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
+  - The jury found Matthews guilty of manslaughter, not murder. The judge said this was “beyond all comprehension” and gave him the longest sentence he could, life in prison with hard labour. An appeal failed. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
+  - At the trial the prosecutor said Matthews had come to the house eight days earlier, tried to start a fight and threatened to kill them both. Ranchhod often called there for empty bottles. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19490726.2.97)
+- **Doubts:** Most of this comes from one modern article that draws on the court reports, and part from a newspaper of the time. Street numbers may have changed since 1949, so the spot is approximate.
+- **There now:** The house is long gone and the site has been rebuilt.
+- **Notes:** Second source read in full 2026-12-27: Press, 26 July 1949, the first day of the trial. The Press of 27 July 1949 (CHP19490727.2.74, "Manslaughter verdict") was found but not opened.
+- **Tags:** crime, death, work and industry, grim content, gone
+
+## 23. The murder of Lee Hoy Chong, 22 May 1950
+
+- **Status:** Ready to map.
+- **Kind:** area
+- **Place:** City Works Depot, between Cook Street and Wellesley Street West. Baker Street ran through here and is gone.
+- **Position:** -36.849900, 174.757500. Approximate. The Herald puts 11 Baker Street in a car park at the City Works Depot. The pin is midway between the two streets, not on the house site.
+- **Year:** 1950
+- **Facts:**
+  - Lee Hoy Chong came from Canton in 1925 and worked as a market gardener. Neighbours called him Jimmy. They said he was a quiet man who gave ice creams to children. His wife and son were in China. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
+  - Two men, Francis O'Rourke and Ronald Malcolm, searched his house at 11 Baker Street and took a parcel of opium. They came back that night to look for cash. Lee came home and was killed with an axe. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
+  - They found four ten-shilling notes on him. O'Rourke then drove round Hamilton and Rotorua trying to sell the opium, but nobody would buy it. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
+  - A constable in a taxi chased his stolen car across the city from Newmarket. He left it in Pitt Street and ran, but was soon caught. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
+  - Both men were found guilty of murder and sentenced to life in prison. The jury asked for mercy for Malcolm, who said he had refused to pass the axe. Lee's ashes were sent home to China. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
+  - The prosecutor said Lee helped to run a fan-tan gambling house in Greys Avenue, and usually came home about midnight. The two men waited for him in the dark. [source](https://paperspast.natlib.govt.nz/newspapers/AG19500801.2.45)
+  - A bloody footprint on the carpet matched O'Rourke's shoe, and blood was found on the axe. [source](https://paperspast.natlib.govt.nz/newspapers/GISH19500708.2.96)
+- **Doubts:** The story of the night is mostly Malcolm's own account to the police. The verdict comes from one modern article. The exact house site is not known.
+- **There now:** Shops, restaurants and parking at the City Works Depot.
+- **Notes:** Two trial reports read in full 2026-12-27. The lead line is wrong about 200 pounds: the men got four 10s notes that night, plus 15s on the first visit. Verdict reports found but not opened: CHP19500804.2.87, ODT19500804.2.79; an appeal is mentioned in ODT19500818.2.27. A map from before 1950 would fix the line of Baker Street.
+- **Tags:** crime, death, Chinese community, grim content, gone
+
 ## 24. The milk bar shooting, March 1955
 
 - **Status:** Ready to map.
@@ -487,6 +526,24 @@
 - **Notes:** The words: the Herald names one. A search extract from The Age, 11 March 1972, says she was cleared on one word; it would not open, and the Press court report (page 3) was not read. Court building: https://www.lawsociety.org.nz/news/newsroom/chance-to-live-in-former-auckland-courthouse-on-offer/ (opened).
 - **Tags:** crime, protest, women's history, famous people
 
+## 38. The Mainstreet shooting, 1 July 1979
+
+- **Status:** Ready to map.
+- **Kind:** exact
+- **Place:** The corner of Queen Street and City Road, on the uphill side. Mainstreet Cabaret stood here. The building is gone.
+- **Position:** -36.856539, 174.762071. The crossing of Queen Street and City Road, from the map data. A walking tour by Auckland Live and AudioCulture names this corner, uphill side.
+- **Year:** 1979
+- **Facts:**
+  - Margaret Bell was 17 and a waitress at the Mainstreet cabaret. She was shot in the early hours of a Sunday while waiting for a taxi after work. [source](https://www.ngataonga.org.nz/search-use-collection/search/F26089)
+  - She was in the entrance. The shot came from a car and was meant for a bouncer, who had turned Brian McDonald away. [source](https://audioculture.co.nz/scenes/mainstreet)
+  - McDonald was arrested two weeks later and served nine years for her murder. The main evidence came from two other men. The judge called them equally guilty. [source](https://www.ngataonga.org.nz/search-use-collection/search/F26089)
+  - The hall opened in 1938 as the Metropole cabaret, then the biggest ballroom in Auckland. Mainstreet's last show was in 1985, and the building was then pulled down. [source](https://audioculture.co.nz/scenes/mainstreet)
+  - The two men who gave evidence had been promised they would not be prosecuted. McDonald always said he was innocent. He was convicted on 6 May 1980 and released in 1989. [source](https://nzhistory.govt.nz/culture/nz-crime-timeline)
+- **Doubts:** McDonald said he did not do it, and the three men gave different accounts of that night. Some lists put the hall a little downhill, at 464 Queen Street.
+- **There now:** The building was pulled down in 1985.
+- **Notes:** Place from https://stqry.app/projects/12/tour/12634/preview, read in full 2026-12-27. A Press report of 20 November 1984 is headed "Royal pardon sought" (CHP19841120.2.104.7), not opened. AudioCulture says he was sentenced to nine years; the other two pages say he served nine.
+- **Tags:** crime, death, sport and entertainment, arts and music, disputed, gone
+
 ## 39. The Aotea Square riot, 7 December 1984
 
 - **Status:** Ready to map.
@@ -636,6 +693,40 @@
 - **There now:** Not checked.
 - **Notes:** The lead gives 1888, which is the trial (12 March 1888). The fire was on 28 December 1887. Outcome found, but single source. The report puts the sentence as the judge saying he would not be justified in giving less than four years. What happened to her afterwards was not looked for.
 - **Tags:** crime, women's history, homes
+
+## 56. The Jervois Road fire, February 1910
+
+- **Status:** Ready to map.
+- **Kind:** stretch
+- **Place:** Jervois Road, Ponsonby. The shop was number 112 in 1910.
+- **Position:** -36.845242, 174.737513. Inferred. The corner of John Street, close to numbers 113 and 158 today. No 112 exists now, and the numbers may have changed.
+- **Line:** -36.844995, 174.740270 to -36.845185, 174.738096 to -36.845242, 174.737513 to -36.845310, 174.736690
+- **Year:** 1910
+- **Facts:**
+  - A passer-by saw fire or smoke at an ironmonger's shop at 112 Jervois Road and raised the alarm. Firemen broke open the door and found fire burning in three separate places. [source](https://paperspast.natlib.govt.nz/newspapers/AS19100324.2.47)
+  - A coroner found that the shopkeeper had set it alight to cheat two insurance companies. He was then charged with arson. [source](https://paperspast.natlib.govt.nz/newspapers/AS19100324.2.47)
+  - He owed money to his landlord and to his supplier. His lawyer said nothing tied him to the fire and he had little to gain. The jury found him guilty and he got three years in prison. [source](https://paperspast.natlib.govt.nz/newspapers/AS19100613.2.27)
+- **Doubts:** The report of the trial dates the fire to Saturday 26 February. The spot is worked out from the street numbers of today.
+- **There now:** Not checked.
+- **Notes:** Verdict read in full 2026-12-27. The lead gave 20 February, which was a Sunday. The shopkeeper was Walter Bates.
+- **Tags:** crime
+
+## 57. ⭐ The 437 tins of opium, May 1915
+
+- **Status:** Ready to map.
+- **Kind:** exact
+- **Place:** Queens Wharf, where the steamer Invertay was tied up.
+- **Position:** -36.841493, 174.768079. The middle of Queens Wharf, from the map data. The berth is not known.
+- **Year:** 1915
+- **Facts:**
+  - The Invertay arrived from New York. Customs officers looked her over and found nothing. Then they tore up the planks of the coal bunkers and found 437 tins of opium. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
+  - It was valued at £1000 or more. The paper called it probably the biggest haul ever made in New Zealand. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
+  - The ship had run out of coal off Cape Colville, and more was sent out so she could reach port. If the bunkers had not been empty, the opium would probably not have been found. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
+  - It was in small tins, packed inside biscuit tins, kerosene tins, an oil drum and an old watering can. It was carried to the Customs office on the wharf. The ship had been searched in New York too, but 1,500 tons of coal were on top of it then. [source](https://paperspast.natlib.govt.nz/newspapers/NZH19150508.2.34)
+- **Doubts:** We do not know which side of the wharf the ship was on, or whether anyone was charged.
+- **There now:** Not checked.
+- **Notes:** Wharf found 2026-12-27 in the Herald of 8 May 1915, read in full. "Watering can": the scan says "old water.ng-pot". Later 1915 items titled "Opium-smuggler fined" were not opened.
+- **Tags:** crime, ships and harbour
 
 ## 58. ⭐ The policemen's fire, 29 August 1928
 
@@ -810,6 +901,76 @@
 - **Notes:** Outcome not found. The line is the whole of Onehunga Mall because the 1989 number is unknown. The Press for the rest of September 1989 was not read.
 - **Tags:** crime
 
+## 73. ⭐ The Northcote poisoning, February 1930
+
+- **Status:** Ready to map.
+- **Kind:** stretch
+- **Place:** Richmond Avenue, Northcote Point. We leave out the house, which is a private home.
+- **Position:** -36.816102, 174.746748. The middle of the street, at Stafford Road.
+- **Line:** -36.818406, 174.746565 to -36.816102, 174.746748 to -36.813828, 174.746260
+- **Year:** 1930
+- **Facts:**
+  - Lillie Munn fell ill at home in this street and died on 11 February. The neighbours were shocked, and the borough council sent its sympathy to her husband Arthur, who had once sat on it. [source](https://paperspast.natlib.govt.nz/newspapers/PAHH19300311.2.55)
+  - Her doctor was suspicious and had samples tested. They showed strychnine, a poison. Arthur Munn had bought some, he said, to kill a cat. [source](https://discoverwaikumetecemetery.blogspot.com/2016/07/arthur-thomas-munn-death-penalty-for.html)
+  - The defence said she might have taken it herself. An expert told the court she must have been given at least two doses, a week apart. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19300519.2.79)
+  - Most of the house had been paid for with her money, and she had just made a will leaving him everything. He had also spoken of marriage to another woman while his wife lay ill. [source](https://discoverwaikumetecemetery.blogspot.com/2016/07/arthur-thomas-munn-death-penalty-for.html)
+  - He was found guilty and hanged at Mount Eden on 29 July 1930. He protested his innocence. [source](https://discoverwaikumetecemetery.blogspot.com/2016/07/arthur-thomas-munn-death-penalty-for.html)
+- **Doubts:** The motive, the verdict and the hanging come from one modern account written from newspapers of the time.
+- **There now:** A street of private homes. Please don't look for the house.
+- **Notes:** All three pages read in full 2026-12-27. The lead said rats, from WT19300402.2.41, which was not opened. The hanging: MUNN'S FATE, AS19300724.2.124, not opened.
+- **Tags:** crime, death, women's history, homes, grim content
+
+## 74. ⭐ The butcher shop safes, 24 September 1932
+
+- **Status:** Ready to map.
+- **Kind:** exact
+- **Place:** Hauraki Corner, Takapuna, where Hauraki Road, Jutland Road and Lake Road meet. Hellaby's butcher shop was on the corner.
+- **Position:** -36.797357, 174.778998. The crossing of the three roads, from the map data. Which corner is not known.
+- **Year:** 1932
+- **Facts:**
+  - At 1.45 in the morning someone set off gelignite in the safe of a butcher's shop in Lake Road. It only jammed the lock. Soon after three there was a second bang, at Hellaby's on this corner. That safe did not open either. [source](https://paperspast.natlib.govt.nz/newspapers/NZH19320926.2.109)
+  - Constable Butler had noticed two men by a telephone box in Devonport at 1 a.m., near another Hellaby's shop. When he heard a description of the Takapuna men, he got a car and drove back to Devonport. [source](https://paperspast.natlib.govt.nz/newspapers/NZH19320926.2.109)
+  - He found them at the ferry steps, let them board the launch, and told the police at Queens Wharf. They were met on the other side and arrested. [source](https://paperspast.natlib.govt.nz/newspapers/NZH19320926.2.109)
+  - It was not the first time. In May 1928 burglars had used explosives on Hellaby's safe here and failed. Two weeks before that, the gas company's safe in Takapuna was blown open. [source](https://paperspast.natlib.govt.nz/newspapers/WT19280526.2.38)
+- **Doubts:** We have not found what happened to the two men in court, so we don't say they did it.
+- **There now:** A busy crossroads with shops and a small reserve.
+- **Notes:** Both pages read in full 2026-12-27. The 1928 report says Lake and Jutland Roads, the 1932 one Hauraki and Jutland: all three meet at one point. Covers lead 72 as well.
+- **Tags:** crime, food and trade, ships and harbour
+
+## 75. The council safe, 5 July 1940
+
+- **Status:** Ready to map.
+- **Kind:** exact
+- **Place:** Nell Fisher Reserve, on the corner of Hinemoa Street and Rawene Road, Birkenhead. The council building stood here.
+- **Position:** -36.812841, 174.726484. The middle of the reserve, from the map data.
+- **Year:** 1940
+- **Facts:**
+  - People nearby heard a loud explosion in the night. The clock in the council office stopped at 2.40 a.m. Safeblowers had blown the door of the safe right off its hinges. [source](https://paperspast.natlib.govt.nz/newspapers/AS19400705.2.29)
+  - They took two cash boxes with about £80. Some of it was in pay envelopes for the fire brigade, all ready to be handed out that day. About £21 belonged to the power board. [source](https://paperspast.natlib.govt.nz/newspapers/AS19400705.2.29)
+  - The building was put up in 1906 in Hinemoa Street and later moved to this reserve. It has been pulled down, and the library stands on the site. [source](https://digitalnz.org/records/41703604)
+- **Doubts:** We have not found whether anyone was caught. The building was photographed on this site in 1949; a library caption dates the move to 1925.
+- **There now:** The reserve and the Birkenhead library.
+- **Notes:** Both pages read in full 2026-12-27. The date of the move, 1925, is from a search extract of a Kura photograph (28386), not opened. The newspaper came out on the day.
+- **Tags:** crime, Crown and government, gone
+
+## 76. ⭐ The thieves who stole 200 keys, 19 July 1945
+
+- **Status:** Ready to map.
+- **Kind:** stretch
+- **Place:** The Milford shops, Kitchener Road. Laurie Speedy's land office was in this road, but we don't know the number.
+- **Position:** -36.773011, 174.766456. Inferred. The corner of Kitchener Road and Milford Road, because the theatre was near the top of Milford Road.
+- **Line:** -36.773830, 174.769559 to -36.773011, 174.766456 to -36.772274, 174.763579
+- **Year:** 1945
+- **Facts:**
+  - Thieves broke into Laurie Speedy's office, the fourth break-in there in three years. His safe carried a sign: “No money or valuables in this safe, only books.” They tipped it on its back and went at it with chisels anyway. It would not open. [source](https://paperspast.natlib.govt.nz/newspapers/AS19450721.2.66)
+  - Instead they took more than 200 keys to buildings all over the North Shore, and went round trying them on shop doors. [source](https://paperspast.natlib.govt.nz/newspapers/AS19450721.2.66)
+  - They pulled off the tags, and some turned up in the grass near the Picturedrome theatre. “Now I don't know which keys are which,” said Speedy. [source](https://paperspast.natlib.govt.nz/newspapers/AS19450721.2.66)
+  - Speedy had opened the Picturedrome himself in 1922. It showed silent films, then turned into a dance hall. He sold land from a tiny mock-Tudor office in Kitchener Road. [source](http://speedy.co.nz/funmerchant)
+- **Doubts:** The report does not give the office's address. His son's book puts his first office, in 1924, in Kitchener Road. We have not found whether anyone was caught.
+- **There now:** The Milford shops.
+- **Notes:** Both pages read 2026-12-27, the second in part. The report says "Thursday night" in a paper of Saturday 21 July, so 19 July. The quotation on the safe has a dash in the original, changed to a comma. Cinema Treasures gives the theatre as 4 Milford Road. The report also names a draper and a shop in The Strand.
+- **Tags:** crime, work and industry, sport and entertainment
+
 ## 77. The Ōtāhuhu murders, September 1865
 
 - **Status:** Ready to map.
@@ -959,6 +1120,7 @@
 
 # Held back
 
+
 ## 6. A killing in Chancery Lane, before September 1856
 
 - **Status:** Held: no name, no date and no exact place found.
@@ -1000,41 +1162,6 @@
 - **There now:** Not checked.
 - **Notes:** No facts written, because nothing was read. The only known report is https://dynamic-rsnz.natlib.govt.nz/newspapers/HBWT18680817.2.11 (one fetch tool called the address invalid, then both page readers ran out of allowance). Next: read the Southern Cross and New Zealand Herald for early August 1868 on Papers Past. Search results also show two other Mount Eden escapes to look at: https://paperspast.natlib.govt.nz/newspapers/NZH18680110.2.11 and https://paperspast.natlib.govt.nz/newspapers/NZH18690715.2.31
 - **Tags:** crime
-
-## 22. The death of Govind Ranchhod, April 1949
-
-- **Status:** Held: a killing needs two sources and only one could be opened.
-- **Kind:** stretch
-- **Place:** Nelson Street, near Cook Street, below the cycleway. The house is gone.
-- **Position:** -36.851712, 174.758181. Inferred. The house was 129A Nelson Street. Today one address point covers numbers 109 to 137, and the pin is on the street in front of it.
-- **Line:** -36.851273, 174.758532 to -36.852100, 174.758010
-- **Year:** 1949
-- **Facts:**
-  - Govind Ranchhod was 58. He collected old bottles with a horse and cart and lived just down the road. On his morning round he called at a house here and went down to the wash-house for the bottles. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
-  - William Matthews, 28, was there in the dark room. He had come after his former partner and her new man. He killed Ranchhod instead, with a knife and an axe. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
-  - The jury found Matthews guilty of manslaughter, not murder. The judge said this was “beyond all comprehension” and gave him the longest sentence he could, life in prison with hard labour. An appeal failed. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-who-killed-for-love-sentenced-to-life-for-manslaughter/AU4LFUCUMBKQSYSP3UXNQBKOCM)
-- **Doubts:** This comes from one newspaper article that draws on the court reports of the time. Street numbers may have changed since 1949, so the spot is approximate.
-- **There now:** The house is long gone and the site has been rebuilt.
-- **Notes:** SINGLE SOURCE. The Press on Papers Past (April to August 1949) should give the second, and the day in April. It could not be opened in this session.
-- **Tags:** crime, death, work and industry, grim content, gone
-
-## 23. The murder of Lee Hoy Chong, 22 May 1950
-
-- **Status:** Held: a killing needs two sources and only one could be opened.
-- **Kind:** area
-- **Place:** City Works Depot, between Cook Street and Wellesley Street West. Baker Street ran through here and is gone.
-- **Position:** -36.849900, 174.757500. Approximate. The Herald puts 11 Baker Street in a car park at the City Works Depot. The pin is midway between the two streets, not on the house site.
-- **Year:** 1950
-- **Facts:**
-  - Lee Hoy Chong came from Canton in 1925 and worked as a market gardener. Neighbours called him Jimmy. They said he was a quiet man who gave ice creams to children. His wife and son were in China. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
-  - Two men, Francis O'Rourke and Ronald Malcolm, searched his house at 11 Baker Street and took a parcel of opium. They came back that night to look for cash. Lee came home and was killed with an axe. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
-  - They found four ten-shilling notes on him. O'Rourke then drove round Hamilton and Rotorua trying to sell the opium, but nobody would buy it. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
-  - A constable in a taxi chased his stolen car across the city from Newmarket. He left it in Pitt Street and ran, but was soon caught. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
-  - Both men were found guilty of murder and sentenced to life in prison. The jury asked for mercy for Malcolm, who said he had refused to pass the axe. Lee's ashes were sent home to China. [source](https://nzherald.co.nz/nz/the-h-files-aucklander-lee-hoy-chong-killed-for-200-and-a-packet-of-opium/BDYJ25OAJRLUX3PO5TRB2OZOZM)
-- **Doubts:** This comes from one newspaper article. The story of the night is mostly Malcolm's own account to the police. The exact house site is not known.
-- **There now:** Shops, restaurants and parking at the City Works Depot.
-- **Notes:** SINGLE SOURCE. The lead line is wrong about 200 pounds. The Herald headline's 200 is today's dollars: the men got four 10s notes that night, plus 15s on the first visit. A then-and-now photo page for Baker Street (donovanimages.co.nz) and any map before 1950 would fix the line of the street. Neither was opened.
-- **Tags:** crime, death, Chinese community, grim content, gone
 
 ## 34. The abortion clinic raid, September 1974
 
@@ -1102,22 +1229,6 @@
 - **There now:** Not checked.
 - **Notes:** The Press report also says that all charges against one man, Arthur George Harawira, were dismissed. Do not list him, or Hone Harawira, among those convicted from these sources. Every page read says only "common room". To clear the hold, find a university or student magazine page that names the building. Many people on both sides are still living, so names are kept to those quoted in the Herald.
 - **Tags:** crime, protest, Māori history
-
-## 38. The Mainstreet shooting, 1 July 1979
-
-- **Status:** Held: his claim of innocence and the exact building still need a source.
-- **Kind:** stretch
-- **Place:** Upper Queen Street. Mainstreet Cabaret was near the top of the street. The building is gone.
-- **Year:** 1979
-- **Facts:**
-  - Margaret Bell was 17 and a waitress at the Mainstreet cabaret. She was shot in the early hours of a Sunday while waiting for a taxi after work. [source](https://www.ngataonga.org.nz/search-use-collection/search/F26089)
-  - She was in the entrance. The shot came from a car and was meant for a bouncer, who had turned Brian McDonald away. [source](https://audioculture.co.nz/scenes/mainstreet)
-  - McDonald was arrested two weeks later and served nine years for murder. The main evidence came from two other men. The judge called them equally guilty. [source](https://www.ngataonga.org.nz/search-use-collection/search/F26089)
-  - The hall opened in 1938 as the Metropole cabaret, then the biggest ballroom in Auckland. Mainstreet's last show was in 1985, and the building was then pulled down. [source](https://audioculture.co.nz/scenes/mainstreet)
-- **Doubts:** The three men gave different accounts of that night. The exact spot of the entrance was not found.
-- **There now:** The building has been demolished. The site was not checked.
-- **Notes:** Do not publish McDonald's name until his claim of innocence is in the text. Best next page: the Privy Council case papers, https://knyvet.bailii.org/uk/cases/UKPC/1983/1983_13(image3).pdf, which should also place the building. Search extracts (not opened, so not used) suggest the building was just above City Road, at about 464 Queen Street, that the site is now a hotel, and that a Press report of 7 May 1980 is headed “Jail for life”. AudioCulture says he was sentenced to nine years; Ngā Taonga says he served nine years. Both pages were read through a summarising tool.
-- **Tags:** crime, death, sport and entertainment, arts and music, disputed, gone
 
 ## 41. Manure for a king, 1988
 
@@ -1196,16 +1307,17 @@
 
 ## 46. Three fires in one building, early 1889
 
-- **Status:** Held: the source has not been read.
+- **Status:** Held: no outcome found.
 - **Kind:** exact
-- **Place:** The lead line gives St Georges Bay Road and Russell Lane, Parnell. No source has been opened that says so.
+- **Place:** Russell Lane, off St Georges Bay Road, Parnell. The lane is not on today's map.
 - **Position:** None. Russell Lane is not in Parnell on today's map.
 - **Year:** 1889
 - **Facts:**
-  - None yet.
-- **Doubts:** Everything in the lead line is unchecked.
+  - In the early hours of 29 January 1889 a house of twelve rooms in Russell Lane burned down. As it burned, a man pulled some sacking from an air hole on the far side and found sticks alight under the floor. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18890129.2.21)
+  - The constable believed someone had set it on purpose. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18890129.2.21)
+- **Doubts:** Nobody is known to have been charged. The lead says three fires; this report describes two.
 - **There now:** Not checked.
-- **Notes:** The Police Gazette page in the lead opened cut short, and the part shown is about a different fire in Eden Terrace. Four likely Herald reports were found but not opened: NZH18890129.2.21 (Fire at Parnell), NZH18890205.2.62 and NZH18890219.2.50 (Borough Council meetings and "The late fire in Parnell", order not certain) and NZH18890325.2.56.5. Outcome not found.
+- **Notes:** First report read in full 2026-12-27. Next: NZH18890205.2.62, NZH18890219.2.50 and NZH18890325.2.56.5, and an old map for Russell Lane.
 - **Tags:** crime
 
 ## 47. The Newmarket arson, 1908
@@ -1254,36 +1366,6 @@
 - **There now:** Not checked.
 - **Notes:** One report read. It gives no street, and a search on the men's names found nothing more. Next: the New Zealand Herald for 7 to 24 August 1948.
 - **Tags:** crime, food and drink
-
-## 56. The Jervois Road fire, 20 February 1910
-
-- **Status:** Held: the outcome of the charge has been traced but not read.
-- **Kind:** exact
-- **Place:** Jervois Road, Ponsonby. The shop was number 112 in 1910.
-- **Position:** None. Today's address data has no 112 Jervois Road, and the old number has not been tied to a site.
-- **Year:** 1910
-- **Facts:**
-  - A passer-by saw fire or smoke at an ironmonger's shop at 112 Jervois Road and raised the alarm. Firemen broke open the door and found fire burning in three separate places. [source](https://paperspast.natlib.govt.nz/newspapers/AS19100324.2.47)
-  - A coroner found that the shopkeeper had set it alight to cheat two insurance companies. He was then charged with arson. [source](https://paperspast.natlib.govt.nz/newspapers/AS19100324.2.47)
-- **Doubts:** We have not read how the case ended.
-- **There now:** Not checked.
-- **Notes:** Do not publish until the verdict is read. The shopkeeper was Walter Bates, left unnamed above because he may have been acquitted. The Supreme Court reports are AS19100613.2.27 and NZH19100613.2.77, and many papers of 13 and 14 June 1910 carry "Ponsonby Arson Case". None opened. Single source.
-- **Tags:** crime
-
-## 57. ⭐ The 437 tins of opium, May 1915
-
-- **Status:** Held: place not found.
-- **Kind:** exact
-- **Place:** On board the steamer Invertay in Auckland. The wharf is not found.
-- **Year:** 1915
-- **Facts:**
-  - The Invertay arrived from New York. Customs officers looked her over and found nothing. Then they tore up the planks of the coal bunkers and found 437 tins of opium. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
-  - It was valued at £1000 or more. The paper called it probably the biggest haul ever made in New Zealand. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
-  - The ship had run out of coal off Cape Colville, and more was sent out so she could reach port. If the bunkers had not been empty, the opium would probably not have been found. [source](https://paperspast.natlib.govt.nz/newspapers/ODT19150508.2.34)
-- **Doubts:** The wharf is not known.
-- **There now:** Not checked.
-- **Notes:** Best report left to open: https://paperspast.natlib.govt.nz/newspapers/NZH19150508.2.34 . The Herald's shipping column of 8 May 1915 may give the berth. Whether anyone was charged was not found. Search results list later 1915 items titled "Opium-smuggler fined" and "Fine of £25 for opium smuggling", not opened.
-- **Tags:** crime, ships and harbour
 
 ## 63. Forged betting tickets, June 1909
 
@@ -1353,6 +1435,19 @@
 - **Notes:** Not covered in events-maori.md; Māori event 17 is the same hill in the 1740s. Held because John Logan Campbell is buried on the summit (https://thespinoff.co.nz/atea/15-04-2021/the-rise-and-fall-of-the-pine-on-one-tree-hill), right where the tree stood. The pin tool does not show this grave: it says the nearest burial land is 1,674 m away, so do not trust it here. If approved, a pin lower down would avoid the grave. Smith told 1News that local elders he spoke to had said "fine"; no iwi source confirms this, so it is left out. The sentence (a search extract from Hawke's Bay Today says six months' periodic detention) was not read in full, so it is left out.
 - **Tags:** crime, protest, Māori history, Crown and government, gone
 
+## 71. The Devonport shooting, 16 June 1886
+
+- **Status:** Held: no street found, and the verdict has been traced but not read.
+- **Kind:** exact
+- **Place:** A road a short walk from the ferry, Devonport.
+- **Year:** 1886
+- **Facts:**
+  - Michael Lunny met his wife on the road after she came over on the nine o'clock ferry with a friend. After some words he fired twice. One bullet hit her and one went through the friend's shawl. She lived. He was sent for trial for attempted murder. [source](https://paperspast.natlib.govt.nz/newspapers/NZH18860720.2.53)
+- **Doubts:** The road is not named.
+- **There now:** Not checked.
+- **Notes:** Read in full 2026-12-27. Clues to the place: she was carried to Mr Hopkins' house in Beach Road, and he was seen later near the Calliope boarding house. Verdict: AS18861006.2.45, not opened.
+- **Tags:** crime, women's history
+
 ## 80. The quiet hold-up, 14 May 1974
 
 - **Status:** Held: the bank building was not found.
@@ -1365,5 +1460,5 @@
   - The man turned right into Queen Street with about $106,000 and was lost in the crowd, which was swelled by children on holiday. It was the country's biggest bank robbery so far. Three women working at the back had not noticed. [source](https://paperspast.natlib.govt.nz/newspapers/CHP19740515.2.15)
 - **Doubts:** The report was written the same day. Whether anyone was caught was not found.
 - **There now:** Not checked.
-- **Notes:** The bank is answered: BNZ, Town Hall branch. The corner is not: no page we opened says where it stood. The name alone is not enough for a pin. Outcome not found. One search turned up nothing. Next steps: AudioCulture's “Riot going on”, which a search extract says has a 1984 photo of rioting outside this branch, and the Press for May to December 1974.
+- **Notes:** The bank is answered: BNZ, Town Hall branch. The corner is not: no page we opened says where it stood. The name alone is not enough for a pin. Outcome not found. A comment under a 1966 photograph of the St James Theatre block says the bank on that block was the Town Hall branch (seen only in a search result, 2026-12-27, so not used). Next steps: AudioCulture's “Riot going on”, which a search extract says has a 1984 photo of rioting outside this branch, and the Press for May to December 1974.
 - **Tags:** crime, work and industry
