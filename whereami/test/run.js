@@ -1,0 +1,13 @@
+// node whereami/test/run.js : sun times and compass correction against reference values
+// (PyEphem for the sun, the geomagnetism package's WMM 2025 for declination)
+const S=require('../sky.js'),assert=require('assert');
+const near=(a,b,e,n)=>assert(Math.abs(a-b)<=e,`${n}: ${a} not ${b}`);
+{const d=S.day(1798477200e3,1798477200e3+864e5,10.7295,106.709);near(d.rise.time/1e3,1798499393,10,'Saigon rise');near(d.rise.az,113.51,.05,'Saigon rise az');near(d.set.time/1e3,1798540811,10,'Saigon set');near(d.set.az,246.52,.05,'Saigon set az')}
+{const d=S.day(1798455600e3,1798455600e3+864e5,-36.8485,174.7622);near(d.rise.time/1e3,1798477358,10,'Auckland rise');near(d.rise.az,120.28,.05,'Auckland rise az');near(d.set.time/1e3,1798530161,10,'Auckland set');near(d.set.az,239.76,.05,'Auckland set az')}
+{const d=S.day(1813359600e3,1813359600e3+864e5,51.75,-1.25);near(d.rise.time/1e3,1813376753,10,'Oxford June rise');near(d.rise.az,48.67,.05,'Oxford June rise az');near(d.set.time/1e3,1813436811,10,'Oxford June set');near(d.set.az,311.35,.05,'Oxford June set az')}
+const T=Date.UTC(2026,11,29);
+near(S.declination(10.7295,106.709,T),-.63,.02,'Saigon declination');
+near(S.declination(-36.8485,174.7622,T),20.35,.02,'Auckland declination');
+near(S.declination(51.75,-1.25,T),.86,.02,'Oxford declination');
+assert.deepEqual(S.day(T,T+864e5,78,15),{rise:null,set:null,up:false});
+console.log('ok');
