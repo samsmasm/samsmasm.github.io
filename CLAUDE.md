@@ -186,6 +186,7 @@ Pattern for these sims (racecar and amoeba, 2026-11): pull the rules into a shar
 - `treethree/`: Build a sequence of coloured trees under TREE(3)-style rules by drag and drop.
 
 **Kids' games**
+- `5letters/`: Word machine, five-letter word guessing practice for Sam's daughters (easier, trickier or own words, never plurals). Single HTML, noindex, unlinked. Read its CLAUDE.md.
 - `anipics/`: Type an animal name, get its emoji.
 - `cookiejar-v2.0/`: Kids' addition game: answer to collect cookies.
 - `flyswat/`: 60-second fly-swatting game.

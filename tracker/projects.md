@@ -420,6 +420,17 @@ Order within a status is the order shown.
 - functional: nothing
 - features: Read the results at /busia-ab/ and choose long, short or a mix; Then turn AB_ENABLED off and retire the version not chosen
 
+## Word machine
+- status: check
+- area: personal
+- folder: 5letters
+- url: /5letters
+- summary: Five-letter word guessing practice for Sam's daughters: easier, trickier or your own words, reset any time, never plurals.
+- last: 2026-12-28 first version added (noindex, unlinked)
+- functional: nothing
+- features: Remove any odd words the girls come across
+- added: 2026-12-28
+
 ## Sums
 - status: check
 - area: personal
