@@ -145,20 +145,21 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 </g>
 <path d="M190 80l9 34h-18z" fill="var(--ink)"/>
 <path id="arc" fill="none" stroke="var(--hot)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+<path id="ptr" d="M186 190V92H176L190 64L204 92H194V190A4 4 0 0 1 186 190z" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" visibility="hidden"/>
 <g id="marks"></g>
 </g>
 </svg>
 <button id="start">Start compass</button>
 <div id="help" hidden><h2>How to unblock it</h2><ol id="steps"></ol><p id="why"></p></div>
 <div id="sky" hidden>
+<div class="ev" id="nowcard"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5"/><path d="M0-10L8 1H3V9H-3V1H-8z" fill="#0e2233"/></svg><div><h2>Sun now</h2><p id="nd"></p></div><strong id="nt"></strong></div>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--hot)"/><path d="M0-8L7 1H3V8H-3V1H-7z" fill="var(--on)"/></svg><div><h2>Sunrise</h2><p id="rd"></p></div><strong id="rt"></strong></div>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--ink)"/><path d="M0 8L7-1H3V-8H-3V-1H-7z" fill="var(--land)"/></svg><div><h2>Sunset</h2><p id="sd"></p></div><strong id="st"></strong></div>
 <div class="date"><label for="date">Day</label><button id="today">Today</button><button id="prev" aria-label="Day before">&lt;</button><input type="date" id="date"><button id="next" aria-label="Day after">&gt;</button></div>
 <div id="facts">
 <p id="for"></p>
 <p id="len"></p>
-<p id="now"></p>
-<p class="small">The dotted line is the sun's path across the sky. The rim is the horizon and the middle is straight overhead. Directions are from true north, for a flat horizon, and times are in your phone's time zone.</p>
+<p class="small">The yellow arrow points to the sun now, and is hollow when the sun is down. The dotted line is its path across the sky. The rim is the horizon and the middle is straight overhead. Directions are from true north, for a flat horizon, and times are in your phone's time zone.</p>
 <p class="small" id="mag"></p>
 </div>
 </div>
@@ -311,7 +312,7 @@ const deg=a=>Math.round(a)%360+'°';
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const turn=(to,from)=>Sky.mod(to-from+180,360)-180;
 
-let pos=null,heading=null,variation=0,live=false,wanted=false,ev=null,follow=true;
+let pos=null,heading=null,variation=0,live=false,nowSun=null,wanted=false,ev=null,follow=true;
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 let date=today();
 
@@ -337,6 +338,13 @@ function build(){
       const [x,y]=pt(s.az,s.alt);d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pen=true;
     }
     const now=Date.now(),s=Sky.sun(now,pos.lat,pos.lon);
+    if(follow){
+      const a=s.az*Math.PI/180;
+      put(190-26*Math.sin(a),190+26*Math.cos(a),'<text class="halo">Sun now</text>');
+      $('ptr').setAttribute('transform',`rotate(${s.az} 190 190)`);
+      $('ptr').setAttribute('fill',s.alt>-.833?'#ffb300':'none');
+    }
+    $('ptr').setAttribute('visibility',follow?'visible':'hidden');
     if(follow&&s.alt>-.833)put(...pt(s.az,s.alt),'<circle r="11" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5"/>');
     const mark=(e,word,disc,ink,arrow)=>{
       if(!e)return;
@@ -364,6 +372,7 @@ function draw(){
   for(const [e,x,y] of upright)e.setAttribute('transform',`translate(${x} ${y}) rotate(${h})`);
   if(live&&heading!==null)$('face').textContent=`${deg(h)} ${name(h)}`;
   if(!ev)return;
+  $('nd').textContent=where(nowSun)+(nowSun.alt>-.833?'':'. Below the horizon');
   $('rd').textContent=ev.rise?where(ev.rise):'No sunrise this day';
   $('sd').textContent=ev.set?where(ev.set):'No sunset this day';
 }
@@ -381,8 +390,9 @@ function calc(){
     $('st').textContent=ev.set?clock(ev.set.time):'';
     const m=ev.rise&&ev.set?Math.round((ev.set.time-ev.rise.time)/6e4):null;
     $('len').textContent=m>0?`Daylight: ${Math.floor(m/60)} h ${m%60} min.`:!ev.rise&&!ev.set?(ev.up?'The sun stays up all day.':'The sun stays down all day.'):'';
-    const s=Sky.sun(Date.now(),pos.lat,pos.lon);
-    $('now').textContent=s.alt>-.833?`The sun is now at ${deg(s.az)}, ${name(s.az)}, ${Math.max(0,Math.round(s.alt))}° above the horizon.`:'The sun is down now.';
+    nowSun=Sky.sun(Date.now(),pos.lat,pos.lon);
+    $('nowcard').hidden=!follow;
+    $('nt').textContent=nowSun.alt>-.833?`${Math.max(0,Math.round(nowSun.alt))}° up`:'Down';
     const v=Math.abs(variation);
     $('mag').textContent=`Magnetic north here is ${v.toFixed(1)}° ${variation<0?'west':'east'} of true north. ${live?'The compass is corrected for it.':'With an ordinary compass, '+(variation<0?'add':'subtract')+' that much.'}`;
   }

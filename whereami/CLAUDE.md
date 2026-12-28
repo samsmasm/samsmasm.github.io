@@ -2,7 +2,7 @@
 
 One button that gives the phone's exact position: latitude and longitude (6 decimals), degrees, minutes and seconds, accuracy, altitude, copy, and a Google Maps link. For Sam to use on his phone.
 
-Two tabs: **Coordinates**, and **Compass and sun** (`#sun`): a live compass dial that turns with the phone, with sunrise, sunset and the sun's path marked for any day.
+Two tabs: **Coordinates**, and **Compass and sun** (`#sun`): a live compass dial that turns with the phone, with sunrise, sunset and the sun's path marked for any day. A yellow arrow and a "Sun now" row show where the sun is at this moment (hollow when it is down, hidden on other days).
 
 - `index.html` plus `sky.js` (sun position, rise and set, magnetic correction from WMM 2025, good to the end of 2029), no libraries or fonts. Change `?v=` on the `sky.js` script tag when you edit it (4h cache). Run `node whereami/test/run.js` before committing.
 - The sun is always worked out from the phone's own position, never a set city. Phones report magnetic north; `reading()` adds the correction for where you are. iPhones and newer Chrome on Android need `requestPermission(true)` straight after a tap (true adds the magnetometer), and location is asked for only after that answer. Chrome leaves a listener dead if it was added before permission, so `listen()` removes and re-adds it after every answer; `AbsoluteOrientationSensor` is the backup after 1.2 s. If refused, the page still listens, and shows unblocking steps plus a "Details" line with the exact answer. Sam's phone is a Xiaomi 15T Pro (Android); it was blocked there on 2026-12-29.
