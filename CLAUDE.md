@@ -192,6 +192,7 @@ Pattern for these sims (racecar and amoeba, 2026-11): pull the rules into a shar
 - `flyswat/`: 60-second fly-swatting game.
 - `fractions/`: Kids' fraction games with Mr. Pizza: order pizzas, match equivalents, build a fraction; three difficulty levels and player profiles.
 - `guesswhoanimals/`: Suggests the best yes/no question to ask at each step of an animal Guess Who game.
+- `hex/`: Hex Stacks, hexagon stacking puzzle for Sam's daughters (random growing boards, mystery eggs, a frog to catch). Single HTML, noindex, unlinked. Read its CLAUDE.md.
 - `ipmemory/`: Timed card-matching memory game.
 - `kittymaze/`: Mobile-friendly cat maze game with difficulty levels and sounds.
 - `mousechase-v2/`: Pick a hunter and prey emoji and chase.

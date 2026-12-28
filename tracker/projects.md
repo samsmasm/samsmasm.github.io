@@ -420,6 +420,17 @@ Order within a status is the order shown.
 - functional: nothing
 - features: Read the results at /busia-ab/ and choose long, short or a mix; Then turn AB_ENABLED off and retire the version not chosen
 
+## Hex Stacks
+- status: works
+- area: personal
+- folder: hex
+- url: /hex
+- summary: Hexagon stacking puzzle for Sam's daughters: random boards that grow as you score, mystery eggs with rainbow tiles or a double points space, and a frog to box in.
+- last: 2026-12-28 first version added (noindex, unlinked)
+- functional: nothing
+- features: Seasons that change partway through a level (wind, snow); Colour mixing spaces; Hidden pictures and a sticker album
+- added: 2026-12-28
+
 ## Word machine
 - status: check
 - area: personal
