@@ -115,6 +115,10 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 #dial text{font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
 #dial .halo{stroke:var(--land);stroke-width:5;paint-order:stroke;font-size:16px}
 #start{display:block;width:100%;border:0;background:var(--hot);color:var(--on);margin:12px 0}
+#help{border:2px solid var(--ink);border-radius:14px;padding:14px 16px}
+#help h2{font-size:17px;line-height:1.25;margin:0}
+#help ol{margin:6px 0;padding-left:1.4em}
+#help p{margin:0;font-size:14px;overflow-wrap:anywhere}
 .ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--land);border-radius:14px;padding:14px 16px;margin-top:10px}
 .ev svg{width:36px;height:36px}
 .ev h2{font-size:17px;line-height:1.25;margin:0}
@@ -145,6 +149,7 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 </g>
 </svg>
 <button id="start">Start compass</button>
+<div id="help" hidden><h2>How to unblock it</h2><ol id="steps"></ol><p id="why"></p></div>
 <div id="sky" hidden>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--hot)"/><path d="M0-8L7 1H3V8H-3V1H-7z" fill="var(--on)"/></svg><div><h2>Sunrise</h2><p id="rd"></p></div><strong id="rt"></strong></div>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--ink)"/><path d="M0 8L7-1H3V-8H-3V-1H-7z" fill="var(--land)"/></svg><div><h2>Sunset</h2><p id="sd"></p></div><strong id="st"></strong></div>
@@ -392,7 +397,7 @@ function reading(mag){
   sx+=(Math.cos(a)-sx)*k;sy+=(Math.sin(a)-sy)*k;
   const first=!live;live=true;
   heading=Sky.mod(Math.atan2(sy,sx)*180/Math.PI+variation,360);
-  if(first){$('start').hidden=true;status();calc()}
+  if(first){compMsg='';$('start').hidden=true;$('help').hidden=true;status();calc()}
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
 }
 function orient(e){
@@ -415,26 +420,48 @@ function locate(){
 }
 function setPos(c){
   pos={lat:c.latitude,lon:c.longitude};locMsg='';
-  if(live||compMsg)$('start').hidden=live;
   calc();if(wanted)status();
 }
 addEventListener('gotplace',e=>setPos(e.detail));
+async function sensors(){
+  const out=[];
+  for(const n of ['accelerometer','gyroscope','magnetometer'])
+    try{out.push(n+' '+(await navigator.permissions.query({name:n})).state)}catch{}
+  return out.join(', ');
+}
+function help(why){
+  const android=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad/i.test(navigator.userAgent);
+  const steps=android?[
+      'Tap the icon at the left end of the address bar, then Permissions.',
+      'Set Motion sensors to Allow.',
+      'If it is not listed there, tap the three dots, then Settings, Site settings, Motion sensors, and turn it on.',
+      'Reload this page and tap Start compass.',
+      'Still blocked, or no address bar? Copy the address into Chrome itself and open it there.']
+    :ios?['Close this page completely and open it again.','Tap Start compass, then Allow.']
+    :['Allow motion sensors for this site in your browser settings, then reload.'];
+  $('steps').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  $('why').textContent=why?'Details: '+why:'';
+  $('help').hidden=false;
+}
+let waiting=0;
 $('start').onclick=async()=>{
-  wanted=true;compMsg='';
-  // iPhones only ask for the compass straight after a tap, so this goes first
-  const D=window.DeviceOrientationEvent,ask=D&&D.requestPermission?D.requestPermission().catch(()=>'denied'):Promise.resolve('granted');
-  locate();status();
-  if(await ask!=='granted'){
-    compMsg='The compass is blocked. Close this page, open it again and choose Allow. Until then the top of the dial is north.';
-    $('start').textContent='Try again';status();return;
-  }
-  removeEventListener('deviceorientationabsolute',orient);removeEventListener('deviceorientation',orient);
+  wanted=true;compMsg='';$('help').hidden=true;$('start').hidden=true;status();
+  // Listen whatever the permission answer is: some browsers say no and still send readings
   addEventListener('deviceorientationabsolute',orient);addEventListener('deviceorientation',orient);
-  setTimeout(()=>{
+  // Must come straight after the tap. true asks for the magnetometer too (Chrome); iPhones ignore it.
+  // Location waits for the answer: two permission prompts at once can cancel each other.
+  const D=window.DeviceOrientationEvent;
+  let answer='granted';
+  if(D&&D.requestPermission)try{answer=await D.requestPermission(true)}catch(e){answer=e.name+': '+e.message}
+  locate();
+  clearTimeout(waiting);
+  waiting=setTimeout(async()=>{
     if(live)return;
-    compMsg='No compass found on this device, so the top of the dial is north.';
-    $('start').textContent='Try again';status();
-  },2500);
+    const blocked=answer!=='granted';
+    compMsg=blocked?'The browser is blocking the compass. For now the top of the dial is north.':'No compass readings are arriving, so the top of the dial is north.';
+    $('start').textContent='Try again';$('start').hidden=false;status();
+    if(blocked||/Android|iPhone|iPad/i.test(navigator.userAgent))help(answer+'. '+await sensors());
+  },answer==='granted'?2500:800);
 };
 const move=n=>{follow=false;date=new Date(date.getFullYear(),date.getMonth(),date.getDate()+n);if(date.getTime()===today().getTime())follow=true;calc()};
 $('prev').onclick=()=>move(-1);
