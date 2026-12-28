@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where am I</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Press one button to get your latitude and longitude.">
+<link rel="icon" href="/geocornsmall.png">
+<link rel="apple-touch-icon" href="/geocorn.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Where am I">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#bfe1ee,#0c2536);--ink:light-dark(#0e2233,#e4f2f8);--land:light-dark(#f6e3a6,#1b3d52);--hot:light-dark(#b0125f,#ff7ab8);--on:light-dark(#fff,#2b0217)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:auto;padding:20px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:0;text-align:center}
+button,a.b{font:inherit;font-weight:600;min-height:48px;border-radius:10px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Where am I?</h1>
+
+<style>
+.rose{position:relative;width:min(100%,340px);aspect-ratio:1;margin:14px auto}
+.rose svg{width:100%;height:100%;display:block}
+#go{position:absolute;inset:27%;border:0;border-radius:50%;background:var(--hot);color:var(--on);font-size:20px;line-height:1.15;padding:8px}
+#go:active{transform:scale(.97)}
+.busy .needle{animation:t 1.6s linear infinite;transform-origin:170px 170px}
+@keyframes t{to{transform:rotate(360deg)}}
+#msg{text-align:center;margin:0 auto 18px;max-width:40ch;min-height:1.5em}
+</style>
+<div class="rose" id="rose">
+<svg viewBox="0 0 340 340" aria-hidden="true">
+<circle cx="170" cy="170" r="142" fill="var(--land)"/>
+<g fill="none" stroke="var(--ink)">
+<circle cx="170" cy="170" r="142" stroke-width="1.5"/>
+<circle cx="170" cy="170" r="112" stroke-width="1"/>
+<circle cx="170" cy="170" r="137" stroke-width="9" pathLength="360" stroke-dasharray=".5 4.5" stroke-dashoffset=".25"/>
+<circle cx="170" cy="170" r="132" stroke-width="19" pathLength="360" stroke-dasharray="1 29" stroke-dashoffset=".5"/>
+</g>
+<path class="needle" d="M170 32l10 32h-20z" fill="var(--hot)"/>
+<g fill="var(--ink)" font-size="18" font-weight="700" text-anchor="middle"><text x="170" y="20">N</text><text x="328" y="176">E</text><text x="170" y="334">S</text><text x="12" y="176">W</text></g>
+</svg>
+<button id="go">Find me</button>
+</div>
+<p id="msg" role="status">Press the button and allow location access.</p>
+
+<style>
+#out{background:var(--land);border-radius:14px;padding:18px}
+#tag{margin:0 0 10px;font-weight:700;color:var(--hot)}
+dl{margin:0}
+dt{font-size:15px}
+dd{margin:0 0 10px;font-variant-numeric:tabular-nums}
+dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.acts{display:grid;gap:10px;margin-top:8px}
+.acts button,.acts a{display:grid;place-items:center;border:2px solid var(--ink);background:none;color:var(--ink);text-decoration:none;width:100%}
+.acts #copy{background:var(--ink);color:var(--land)}
+</style>
+<section id="out" aria-label="Your coordinates" hidden>
+<p id="tag" hidden>Example only: Sky Tower, Auckland</p>
+<dl>
+<dt>Latitude</dt><dd class="big" id="lat"></dd>
+<dt>Longitude</dt><dd class="big" id="lon"></dd>
+<dt>Degrees, minutes, seconds</dt><dd id="dms"></dd>
+<div class="two">
+<div><dt>Accuracy</dt><dd id="acc"></dd></div>
+<div><dt>Altitude</dt><dd id="alt"></dd></div>
+</div>
+<dt>Reading taken</dt><dd id="when"></dd>
+</dl>
+<div class="acts">
+<button id="copy">Copy coordinates</button>
+<a class="b" id="map" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+</div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const GOOD=8, LIMIT=20000; // stop at 8 m accuracy, or after 20 seconds
+let watch=null,timer=null,best=null;
+
+const dms=(v,p,n)=>{
+  let t=Math.round(Math.abs(v)*36000);
+  const d=Math.floor(t/36000);t-=d*36000;
+  const m=Math.floor(t/600);t-=m*600;
+  return `${d}° ${String(m).padStart(2,'0')}′ ${(t/10).toFixed(1).padStart(4,'0')}″ ${v<0?n:p}`;
+};
+const pair=c=>`${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
+
+function show(c,time,example){
+  $('out').hidden=false;
+  $('tag').hidden=!example;
+  $('lat').textContent=c.latitude.toFixed(6);
+  $('lon').textContent=c.longitude.toFixed(6);
+  $('dms').textContent=dms(c.latitude,'N','S')+', '+dms(c.longitude,'E','W');
+  $('acc').textContent=c.accuracy==null?'Not measured':`Within ${Math.max(1,Math.round(c.accuracy))} m`;
+  $('alt').textContent=c.altitude==null?'Not available':`${Math.round(c.altitude)} m`;
+  $('when').textContent=example?'Not a real reading':new Date(time).toLocaleString();
+  $('map').href='https://www.google.com/maps?q='+encodeURIComponent(c.latitude.toFixed(6)+','+c.longitude.toFixed(6));
+  $('copy').textContent='Copy coordinates';
+  $('copy').dataset.v=pair(c);
+}
+function stop(text){
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  clearTimeout(timer);watch=null;
+  $('rose').classList.remove('busy');
+  $('go').textContent=best?'Find me again':'Find me';
+  $('msg').textContent=text;
+}
+function got(p){
+  if(best&&p.coords.accuracy>=best.coords.accuracy)return;
+  best=p;show(p.coords,p.timestamp,false);
+  if(p.coords.accuracy<=GOOD)stop('Got you.');
+  else $('msg').textContent='Got a position. Sharpening it…';
+}
+function finish(){
+  stop(!best?'No signal yet. Try near a window or outside.':
+    best.coords.accuracy>50?'This is the best reading available. Going outside should sharpen it.':'Got you.');
+}
+function failed(e){
+  if(best&&e.code!==1){finish();return}
+  if(e.code===1&&window.self!==window.top){
+    stop("Claude's viewer blocks location, so this is an example. The website version shows your real position.");
+    show({latitude:-36.848461,longitude:174.762183,accuracy:null,altitude:null},0,true);
+  }else if(e.code===1)stop("Location is blocked. Allow it for this site in your browser and phone settings, then try again.");
+  else if(e.code===3)finish();
+  else stop('Your phone could not work out its position. Check that location is on, then try again.');
+}
+$('go').addEventListener('click',()=>{
+  if(watch!==null){finish();return}
+  best=null;$('out').hidden=true;
+  if(!window.isSecureContext){stop('Location only works when the page is opened over https.');return}
+  if(!navigator.geolocation){stop('This browser does not offer location.');return}
+  $('rose').classList.add('busy');
+  $('go').textContent='Stop';
+  $('msg').textContent='Finding you…';
+  watch=navigator.geolocation.watchPosition(p=>{
+    if(!best)timer=setTimeout(finish,LIMIT);
+    got(p);
+  },failed,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('copy').dataset.v);$('copy').textContent='Copied'}
+  catch{$('copy').textContent=$('copy').dataset.v}
+});
+}
+</script>
+</body>
+</html>

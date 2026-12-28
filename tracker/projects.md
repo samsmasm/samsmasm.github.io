@@ -138,6 +138,17 @@ Order within a status is the order shown.
 - functional: Only tested on synthetic tiles: make a real map from OpenFreeMap and print it.
 - features: Print one for mum and see what she finds hard; Link it somewhere when ready
 
+## Where am I
+- status: check
+- area: personal
+- folder: whereami
+- url: /whereami
+- summary: One button that gives your exact coordinates, for use on a phone.
+- last: 2026-12-28 built and put live.
+- functional: nothing
+- features: Sam to try it on his phone
+- added: 2026-12-28
+
 ## City walks
 - status: works
 - area: personal
