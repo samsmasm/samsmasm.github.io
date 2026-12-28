@@ -34,6 +34,15 @@ const startSize=l=>Math.max(8,12-Math.ceil(l/3)), wavesOf=l=>l<4?2:3;
 const EGG=-1,WILD=-2,CRACKS=3,wildCount=()=>2+Math.floor(Math.random()*8),RAINBOW_CHANCE=.6;
 // the frog hops to a free space beside it after every turn; leave it nowhere to go to catch it
 const PET=-3,PET_POINTS=8,PET_FROM_LEVEL=2;
+// each board gets only some of the surprises: usually one, sometimes two, now and then none, and not the same mix twice running
+function pickMix(l,last){
+  const pool=['rainbow','gold'];if(l>=PET_FROM_LEVEL)pool.push('frog','frog'); // frog twice: as likely as an egg
+  for(;;){
+    const x=Math.random(),n=x<.15?0:x<.7?1:2,m=[];
+    while(m.length<n){const f=pool[Math.floor(Math.random()*pool.length)];if(!m.includes(f))m.push(f)}
+    m.sort();if(m.join()!=(last||[]).join()||!last)return m;
+  }
+}
 const $=i=>document.getElementById(i),SY=.88,rnd=n=>Math.floor(Math.random()*n),copy=o=>JSON.parse(JSON.stringify(o));
 const DIR=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
 let S,U=null,sel=null,drag=null,hot=null,busy=false;
@@ -48,7 +57,7 @@ function makeStack(c){
   return s;
 }
 const coloursNow=s=>Math.min(7,coloursOf(s.l)+(s.grown||0)),hand=s=>[0,1,2].map(()=>makeStack(coloursNow(s)));
-function makeBoard(l){ // grow a random mirrored shape out from the middle
+function makeBoard(l,last){ // grow a random mirrored shape out from the middle
   const b={'0,0':[]},want=16+rnd(7);
   while(Object.keys(b).length<want){
     const ks=Object.keys(b),[q,r]=ks[rnd(ks.length)].split(',').map(Number),d=DIR[rnd(6)],a=q+d[0],c=r+d[1];
@@ -56,7 +65,7 @@ function makeBoard(l){ // grow a random mirrored shape out from the middle
     b[a+','+c]=[];b[(-a-c)+','+c]=[];
   }
   // the shape grew outwards in order, so an early slice of it is a small board and the rest opens later
-  const ks=Object.keys(b),small={},more=[],W=wavesOf(l),first=startSize(l);
+  const ks=Object.keys(b),small={},more=[],W=wavesOf(l),mix=pickMix(l,last),eggs=mix.filter(f=>f!='frog'),frogAt=mix.includes('frog')?rnd(2):-1,first=startSize(l);
   const fill=(to,from,n,c)=>{for(let tries=60;n&&tries--;){
     const k=from[rnd(from.length)],s=makeStack(c);if(to[k].length||near(to,k).some(x=>to[x].length&&top1(to[x])==top1(s)))continue;
     to[k]=s;n--}};
@@ -65,18 +74,21 @@ function makeBoard(l){ // grow a random mirrored shape out from the middle
   for(let i=0;i<W;i++){
     const cells={};rest.slice(i*each,(i+1)*each).forEach(k=>cells[k]=[]);
     if(Object.keys(cells).length){fill(cells,Object.keys(cells),1+(l>4),Math.min(7,coloursOf(l)+i+1));
-      const free=Object.keys(cells).filter(k=>!cells[k].length),egg=i%2==0&&free.length?free[rnd(free.length)]:null;if(egg)cells[egg]=[EGG];
-      const pet=i==1&&l>=PET_FROM_LEVEL&&free.length?free[rnd(free.length)]:null;if(pet)cells[pet]=[PET];
-      more.push({egg,pet,at:Math.round(goalOf(l)*((i+1)/(W+1))**1.7),cells})}
+      const free=Object.keys(cells).filter(k=>!cells[k].length),egg=eggs[i]&&free.length?free[rnd(free.length)]:null;if(egg)cells[egg]=[EGG];
+      more.push({egg,prize:eggs[i],pet:i==frogAt,at:Math.round(goalOf(l)*((i+1)/(W+1))**1.7),cells})}
   }
-  return{b:small,more};
+  return{b:small,more,mix};
 }
 function grow(s){ // opens the next part of the board once the score is high enough
   if(!s.more||!s.more.length||s.score<s.more[0].at)return null;
   const w=s.more.shift();Object.assign(s.b,copy(w.cells));
-  if(w.egg){if(s.egg)s.b[w.egg]=[];else s.egg={k:w.egg,n:0}}
-  if(w.pet){if(s.pet)s.b[w.pet]=[];else s.pet=w.pet}
+  if(w.egg){if(s.egg)s.b[w.egg]=[];else s.egg={k:w.egg,n:0,prize:w.prize}}
+  if(w.pet){if(w.cells[w.pet])s.b[w.pet]=[];s.petDue=true} // old saves had a fixed frog space
   s.grown=(s.grown||0)+1;return Object.keys(w.cells);
+}
+function frogSpot(s){ // somewhere roomy, so it can always hop unless it gets boxed in on purpose; null means wait for space
+  const b=s.b,room=k=>near(b,k).filter(x=>!b[x].length).length,free=Object.keys(b).filter(k=>!b[k].length&&room(k)>1),best=free.filter(k=>room(k)>2),from=best.length?best:free;
+  return from.length?from[rnd(from.length)]:null;
 }
 function* resolve(s){ // yields after every tile that moves or pops
   const b=s.b;let hopped=false;
@@ -85,7 +97,8 @@ function* resolve(s){ // yields after every tile that moves or pops
     const wild=Object.keys(b).find(k=>top1(b[k])==WILD&&near(b,k).some(x=>top1(b[x])>=0));
     if(wild){const x=near(b,wild).filter(x=>top1(b[x])>=0).sort((x,y)=>run(b[y])-run(b[x]))[0],c=top1(b[x]);b[wild].fill(c);yield{t:'wild',k:wild,c}}
     const a=Object.keys(b).find(k=>b[k].length&&near(b,k).some(x=>b[x].length&&top1(b[x])==top1(b[k])));
-    if(!a){const cells=grow(s);if(cells){hopped=hopped||cells.includes(s.pet);yield{t:'grow',cells};continue}
+    if(!a){const cells=grow(s);if(cells){yield{t:'grow',cells};continue}
+      if(s.petDue&&!s.pet){const k=frogSpot(s);if(k){s.petDue=false;s.pet=k;b[k]=[PET];hopped=true;yield{t:'arrive',k};continue}}
       if(!s.pet||hopped)return;
       hopped=true;const from=s.pet,free=near(b,from).filter(k=>!b[k].length);b[from]=[];
       if(free.length){const to=s.pet=free[rnd(free.length)];b[to]=[PET];yield{t:'hop',from,to}}
@@ -99,7 +112,7 @@ function* resolve(s){ // yields after every tile that moves or pops
       if(s.egg){
         const k=s.egg.k;s.egg.n+=near(b,goal).includes(k)?2:1;yield{t:'crack',k};
         if(s.egg.n>=CRACKS){
-          const w=s.l==1||Math.random()<RAINBOW_CHANCE;s.egg=null;
+          const w=s.egg.prize?s.egg.prize=='rainbow':Math.random()<RAINBOW_CHANCE;s.egg=null;
           if(w)b[k]=Array(wildCount()).fill(WILD);else{b[k]=[];s.star=k}
           yield{t:'hatch',k,w};
         }
@@ -108,7 +121,7 @@ function* resolve(s){ // yields after every tile that moves or pops
 }
 const full=s=>Object.values(s.b).every(x=>x.length);
 function put(s,i,k){s.b[k]=s.h[i];s.h[i]=null;if(s.h.every(x=>!x))s.h=hand(s)}
-function start(l,board){const f=board||makeBoard(l),g=f.b?f:{b:f,more:[]};S={l,b:copy(g.b),more:copy(g.more),first:copy(g),score:0,grown:0,egg:null,star:null,pet:null};S.h=hand(S);U=null;sel=null;busy=false}
+function start(l,board){const f=board||makeBoard(l,S&&S.mix),g=f.b?f:{b:f,more:[]};S={l,b:copy(g.b),more:copy(g.more),first:copy(g),score:0,grown:0,egg:null,star:null,pet:null,petDue:false,mix:g.mix};S.h=hand(S);U=null;sel=null;busy=false}
 
 /* ---------- drawing ---------- */
 const set=(id,h)=>{const e=$(id);if(e.was!==h)e.innerHTML=e.was=h}; // only touch the page when something changed
@@ -173,6 +186,10 @@ function frogFx(e){
     const [x0,y0]=at(e.from),[x1,y1]=at(e.to);air[e.to]=1;draw();
     return anim(380,p=>frog(lerp(x0,x1,ease(p)),lerp(y0,y1,ease(p))-Math.sin(Math.PI*p)*R)).then(()=>{air={};draw()});
   }
+  if(e.t=='arrive'){
+    const [x,y]=at(e.k);air[e.k]=1;draw();
+    return anim(900,p=>frog(x,lerp(-50,y,Math.min(1,p*1.6)**2))+banner('A frog!',p)).then(()=>{air={};draw()});
+  }
   draw();const [x,y]=at(e.k);
   return anim(1100,p=>`<g opacity="${1-p*p}">${frog(x,y-Math.abs(Math.sin(p*9.42))*R*.9)}</g>`+Array.from({length:10},(_,i)=>`<circle cx="${x+Math.cos(i*.628)*p*R*2.4}" cy="${y+Math.sin(i*.628)*p*R*2.4}" r="${7-5*p}" opacity="${1-p}" fill="${COL[i%7]}"/>`).join('')+banner('Frog caught! +'+PET_POINTS,p));
 }
@@ -201,7 +218,7 @@ async function place(k,from){
     if(e.t=='move'){flights.push(flip(e));await sleep(70)}
     else if(e.t=='pop'){flights.push(pop(e));await sleep(45)}
     else if(['crack','hatch','wild'].includes(e.t))await eggFx(e);
-    else if(e.t=='hop'||e.t=='caught')await frogFx(e);
+    else if(['hop','caught','arrive'].includes(e.t))await frogFx(e);
     else if(e.t=='grow')await reveal(e.cells);
     else{await Promise.all(flights);flights=[];await sleep(60)}
   }

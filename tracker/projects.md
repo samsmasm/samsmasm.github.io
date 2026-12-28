@@ -426,7 +426,7 @@ Order within a status is the order shown.
 - folder: hex
 - url: /hex
 - summary: Hexagon stacking puzzle for Sam's daughters: random boards that grow as you score, mystery eggs with rainbow tiles or a double points space, and a frog to box in.
-- last: 2026-12-28 first version added (noindex, unlinked)
+- last: 2026-12-28 the frog only arrives where it has room to hop, and each board gets a random mix of the surprises instead of all of them
 - functional: nothing
 - features: Seasons that change partway through a level (wind, snow); Colour mixing spaces; Hidden pictures and a sticker album
 - added: 2026-12-28
