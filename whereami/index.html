@@ -400,7 +400,9 @@ function reading(mag){
   if(first){compMsg='';$('start').hidden=true;$('help').hidden=true;status();calc()}
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
 }
+const seen={abs:0,rel:0,empty:0,sensor:'not tried'};
 function orient(e){
+  if(e.alpha===null)seen.empty++;else if(e.absolute||e.type==='deviceorientationabsolute')seen.abs++;else seen.rel++;
   if(typeof e.webkitCompassHeading==='number'){
     if(e.webkitCompassHeading>=0&&!(e.webkitCompassAccuracy<0))reading(e.webkitCompassHeading);
   }else if(e.alpha!==null&&(e.absolute||e.type==='deviceorientationabsolute'))reading(360-e.alpha);
@@ -443,16 +445,35 @@ function help(why){
   $('why').textContent=why?'Details: '+why:'';
   $('help').hidden=false;
 }
-let waiting=0;
+// Chrome never wakes a listener that was added before permission was given, and adding the same
+// one again does nothing. So take it off and put it back after every answer, even a no.
+let waiting=0,sensor=null,backup=0;
+function listen(){
+  for(const t of ['deviceorientationabsolute','deviceorientation']){removeEventListener(t,orient);addEventListener(t,orient)}
+  clearTimeout(backup);
+  backup=setTimeout(()=>{
+    if(live)return;
+    if(!('AbsoluteOrientationSensor' in window)){seen.sensor='not in this browser';return}
+    try{
+      if(sensor)sensor.stop();
+      sensor=new AbsoluteOrientationSensor({frequency:30});
+      sensor.onreading=()=>{
+        const [x,y,z,w]=sensor.quaternion;seen.sensor='reading';
+        reading(Math.atan2(2*(x*y-w*z),1-2*(x*x+z*z))*180/Math.PI);
+      };
+      sensor.onerror=e=>{seen.sensor=e.error.name};
+      seen.sensor='started, silent';sensor.start();
+    }catch(e){seen.sensor=e.name}
+  },1200);
+}
 $('start').onclick=async()=>{
   wanted=true;compMsg='';$('help').hidden=true;$('start').hidden=true;status();
-  // Listen whatever the permission answer is: some browsers say no and still send readings
-  addEventListener('deviceorientationabsolute',orient);addEventListener('deviceorientation',orient);
   // Must come straight after the tap. true asks for the magnetometer too (Chrome); iPhones ignore it.
   // Location waits for the answer: two permission prompts at once can cancel each other.
   const D=window.DeviceOrientationEvent;
   let answer='granted';
   if(D&&D.requestPermission)try{answer=await D.requestPermission(true)}catch(e){answer=e.name+': '+e.message}
+  listen();
   locate();
   clearTimeout(waiting);
   waiting=setTimeout(async()=>{
@@ -460,8 +481,8 @@ $('start').onclick=async()=>{
     const blocked=answer!=='granted';
     compMsg=blocked?'The browser is blocking the compass. For now the top of the dial is north.':'No compass readings are arriving, so the top of the dial is north.';
     $('start').textContent='Try again';$('start').hidden=false;status();
-    if(blocked||/Android|iPhone|iPad/i.test(navigator.userAgent))help(answer+'. '+await sensors());
-  },answer==='granted'?2500:800);
+    if(blocked||/Android|iPhone|iPad/i.test(navigator.userAgent))help(`${answer}. ${await sensors()}. Events: ${seen.abs} absolute, ${seen.rel} relative, ${seen.empty} empty. Sensor: ${seen.sensor}.`);
+  },answer==='granted'?4000:1500);
 };
 const move=n=>{follow=false;date=new Date(date.getFullYear(),date.getMonth(),date.getDate()+n);if(date.getTime()===today().getTime())follow=true;calc()};
 $('prev').onclick=()=>move(-1);

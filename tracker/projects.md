@@ -144,7 +144,7 @@ Order within a status is the order shown.
 - folder: whereami
 - url: /whereami
 - summary: One button that gives your exact coordinates, plus a compass showing where the sun rises and sets, for use on a phone.
-- last: 2026-12-29 added the Compass and sun tab, then fixed how it asks for the compass on Android and added unblocking steps. Before that, 2026-12-28 built and put live, with copy-ready formats for Google Maps, AI chats, spreadsheets, GPS units, GeoJSON and GPX.
+- last: 2026-12-29 added the Compass and sun tab, then fixed the compass on Android (permission, then readings that never arrived) and added unblocking steps. Before that, 2026-12-28 built and put live, with copy-ready formats for Google Maps, AI chats, spreadsheets, GPS units, GeoJSON and GPX.
 - functional: nothing
 - features: Sam to try it on his phone
 - added: 2026-12-28
