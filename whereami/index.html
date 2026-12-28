@@ -68,7 +68,6 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 <dl>
 <dt>Latitude</dt><dd class="big" id="lat"></dd>
 <dt>Longitude</dt><dd class="big" id="lon"></dd>
-<dt>Degrees, minutes, seconds</dt><dd id="dms"></dd>
 <div class="two">
 <div><dt>Accuracy</dt><dd id="acc"></dd></div>
 <div><dt>Altitude</dt><dd id="alt"></dd></div>
@@ -76,9 +75,24 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 <dt>Reading taken</dt><dd id="when"></dd>
 </dl>
 <div class="acts">
-<button id="copy">Copy coordinates</button>
+<button id="copy">Copy for Google Maps</button>
 <a class="b" id="map" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
 </div>
+</section>
+
+<style>
+#more h2{font-size:22px;line-height:1.15;margin:28px 0 4px}
+#more ul{list-style:none;margin:0;padding:0}
+#more li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1.5px solid var(--ink)}
+#more li:first-child{border-top:0}
+#more h3{font-size:17px;line-height:1.25;margin:0}
+#more p{margin:0;font-size:15px;line-height:1.35}
+#more pre{grid-column:1/-1;margin:4px 0 0;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#more button{min-width:84px;border:2px solid var(--ink);background:none;color:var(--ink);padding:0 12px}
+</style>
+<section id="more" hidden>
+<h2>Copy it for something else</h2>
+<ul id="list"></ul>
 </section>
 </main>
 <script>
@@ -95,17 +109,68 @@ const dms=(v,p,n)=>{
 };
 const pair=c=>`${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
 
+// Full 10-digit plus code (Open Location Code), about 14 m square
+function plus(lat,lon){
+  const A='23456789CFGHJMPQRVWX';
+  let y=Math.min(1439999,Math.floor(Math.round((lat+90)*1e6)/125));
+  let x=Math.floor(Math.round((lon+180)*1e6)/125)%2880000;
+  let s='';
+  for(let i=0;i<5;i++){s=A[y%20]+A[x%20]+s;y=Math.floor(y/20);x=Math.floor(x/20)}
+  return s.slice(0,8)+'+'+s.slice(8);
+}
+const ddm=(v,p,n)=>{
+  const t=Math.round(Math.abs(v)*60000);
+  return `${v<0?n:p} ${Math.floor(t/60000)}° ${((t%60000)/1000).toFixed(3).padStart(6,'0')}'`;
+};
+function formats(c,time,example){
+  const la=c.latitude.toFixed(6),lo=c.longitude.toFixed(6),d=new Date(time);
+  const plain=s=>s.replace(/′/g,"'").replace(/″/g,'"').replace(/ (?=\d)/g,'').replace(/ (?=[NSEW])/g,'');
+  const acc=c.accuracy==null?'':`, accurate to about ${Math.max(1,Math.round(c.accuracy))} m`;
+  const alt=c.altitude==null?'':`, altitude ${Math.round(c.altitude)} m`;
+  const iso=example?'':d.toISOString();
+  return [
+    ['ChatGPT, Claude and other AI','A sentence that says which number is which',
+      example?`Example location, not where I am: latitude ${la}, longitude ${lo} (decimal degrees, WGS84).`
+      :`My current location is latitude ${la}, longitude ${lo} (decimal degrees, WGS84)${acc}${alt}. Reading taken ${d.toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'})} local time.`],
+    ['Map link','For a message or email. Opens in Google Maps',`https://www.google.com/maps?q=${la},${lo}`],
+    ['Plus code','Short code for Google Maps, handy where there is no street address',plus(c.latitude,c.longitude)],
+    ['Degrees, minutes, seconds','Google Earth, paper maps, Wikipedia style',plain(dms(c.latitude,'N','S'))+' '+plain(dms(c.longitude,'E','W'))],
+    ['Degrees and decimal minutes','Boat and handheld GPS units, geocaching',ddm(c.latitude,'N','S')+' '+ddm(c.longitude,'E','W')],
+    ['Spreadsheet','Pastes into two cells in Sheets or Excel: latitude, then longitude',la+'\t'+lo],
+    ['GeoJSON','Web maps, QGIS and code. Longitude comes first',
+      JSON.stringify({type:'Feature',geometry:{type:'Point',coordinates:[+lo,+la]},properties:iso?{time:iso}:{}})],
+    ['GPX','Garmin, Strava and hiking apps. Save it as a .gpx file',
+      `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Where am I" xmlns="http://www.topografix.com/GPX/1/1">\n<wpt lat="${la}" lon="${lo}">${c.altitude==null?'':`<ele>${c.altitude.toFixed(1)}</ele>`}${iso?`<time>${iso}</time>`:''}<name>${example?'Example':'My location'}</name></wpt>\n</gpx>`],
+  ];
+}
+function list(rows){
+  $('more').hidden=false;
+  $('list').replaceChildren(...rows.map(([name,use,text])=>{
+    const li=document.createElement('li'),w=document.createElement('div');
+    const add=(p,t,s)=>{const e=document.createElement(t);e.textContent=s;p.append(e);return e};
+    add(w,'h3',name);add(w,'p',use);li.append(w);
+    const b=add(li,'button','Copy');b.setAttribute('aria-label','Copy '+name);
+    b.onclick=async()=>{
+      try{await navigator.clipboard.writeText(text);b.textContent='Copied'}
+      catch{getSelection().selectAllChildren(pre);b.textContent='Selected'}
+      setTimeout(()=>{b.textContent='Copy'},2000);
+    };
+    const pre=add(li,'pre',text);
+    return li;
+  }));
+}
+
 function show(c,time,example){
+  list(formats(c,time,example));
   $('out').hidden=false;
   $('tag').hidden=!example;
   $('lat').textContent=c.latitude.toFixed(6);
   $('lon').textContent=c.longitude.toFixed(6);
-  $('dms').textContent=dms(c.latitude,'N','S')+', '+dms(c.longitude,'E','W');
   $('acc').textContent=c.accuracy==null?'Not measured':`Within ${Math.max(1,Math.round(c.accuracy))} m`;
   $('alt').textContent=c.altitude==null?'Not available':`${Math.round(c.altitude)} m`;
   $('when').textContent=example?'Not a real reading':new Date(time).toLocaleString();
   $('map').href='https://www.google.com/maps?q='+encodeURIComponent(c.latitude.toFixed(6)+','+c.longitude.toFixed(6));
-  $('copy').textContent='Copy coordinates';
+  $('copy').textContent='Copy for Google Maps';
   $('copy').dataset.v=pair(c);
 }
 function stop(text){
@@ -136,7 +201,7 @@ function failed(e){
 }
 $('go').addEventListener('click',()=>{
   if(watch!==null){finish();return}
-  best=null;$('out').hidden=true;
+  best=null;$('out').hidden=true;$('more').hidden=true;
   if(!window.isSecureContext){stop('Location only works when the page is opened over https.');return}
   if(!navigator.geolocation){stop('This browser does not offer location.');return}
   $('rose').classList.add('busy');
