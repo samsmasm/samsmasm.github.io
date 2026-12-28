@@ -10,4 +10,8 @@ near(S.declination(10.7295,106.709,T),-.63,.02,'Saigon declination');
 near(S.declination(-36.8485,174.7622,T),20.35,.02,'Auckland declination');
 near(S.declination(51.75,-1.25,T),.86,.02,'Oxford declination');
 assert.deepEqual(S.day(T,T+864e5,78,15),{rise:null,set:null,up:false});
+// Moon: full 2027-01-22 12:17 UTC, new 2027-01-07 20:24 UTC; Saigon to Oxford by WGS84 geodesic
+near(S.nextPhase(T,180)/6e4,Date.UTC(2027,0,22,12,17)/6e4,20,'full moon');
+near(S.nextPhase(T,0)/6e4,Date.UTC(2027,0,7,20,24)/6e4,20,'new moon');
+{const r=S.route(10.7295,106.709,51.752,-1.2577);near(r.az,323.84,.3,'route');near(r.km,10281.8,30,'distance')}
 console.log('ok');

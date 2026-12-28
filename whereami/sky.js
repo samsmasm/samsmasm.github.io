@@ -15,18 +15,79 @@ function sun(ms,lat,lon){
   };
 }
 
-// Sunrise and sunset between two times. The sun's top edge touches the horizon at -0.833 degrees.
-const EDGE=-.833;
-function day(from,to,lat,lon){
-  const f=t=>sun(t,lat,lon).alt-EDGE,out={rise:null,set:null,up:f(from)>0},step=3e5;
+// First upward and downward crossing of zero by f between two times
+function cross(f,from,to){
+  const out={rise:null,set:null,up:f(from)>0},step=3e5;
   for(let t=from;t<to;t+=step){
     let a=t,b=Math.min(t+step,to);const up=f(b)>0;
     if((f(a)>0)===up)continue;
     while(b-a>500){const m=(a+b)/2;if((f(m)>0)===up)b=m;else a=m}
     const k=up?'rise':'set';
-    if(!out[k])out[k]={time:b,az:sun(b,lat,lon).az};
+    if(!out[k])out[k]={time:b};
   }
   return out;
+}
+// Sunrise and sunset. The sun's top edge touches the horizon at -0.833 degrees.
+const EDGE=-.833;
+function day(from,to,lat,lon){
+  const o=cross(t=>sun(t,lat,lon).alt-EDGE,from,to);
+  for(const k of ['rise','set'])if(o[k])o[k].az=sun(o[k].time,lat,lon).az;
+  return o;
+}
+// Times when the sun is between two heights, to the minute. part: morning, evening, midday or midnight
+function bands(from,to,lat,lon,lo,hi){
+  const out=[],alt=t=>sun(t,lat,lon).alt;let a=null;
+  for(let t=from;t<=to+6e4;t+=6e4){
+    const h=alt(t),inside=t<=to&&h>=lo&&h<=hi;
+    if(inside&&a===null)a=t;
+    if(!inside&&a!==null){
+      const b=t-6e4,h0=alt(a),h1=alt(b),m=alt((a+b)/2);
+      out.push({from:a,to:b,az:sun((a+b)/2,lat,lon).az,part:m>h0&&m>h1?'midday':m<h0&&m<h1?'midnight':h1>h0?'morning':'evening'});a=null;
+    }
+  }
+  return out;
+}
+
+// The moon: Astronomical Almanac low-precision series, good to about 0.3 degrees.
+// alt is as seen from the ground. lit: 0 to 1. age: degrees past new moon. tilt: which way the lit
+// edge faces as you look at it, degrees clockwise from straight up.
+function moon(ms,lat,lon){
+  const d=ms/DAY-10957.5,T=d/36525,S=(a,b)=>Math.sin((a+b*T)*R),C=(a,b)=>Math.cos((a+b*T)*R);
+  const l=(218.32+481267.881*T+6.29*S(135,477198.87)-1.27*S(259.3,-413335.36)+.66*S(235.7,890534.22)+.21*S(269.9,954397.74)-.19*S(357.5,35999.05)-.11*S(186.5,966404.03));
+  const b=(5.13*S(93.3,483202.02)+.28*S(228.2,960400.89)-.28*S(318.3,6003.15)-.17*S(217.6,-407332.21))*R;
+  const px=.9508+.0518*C(135,477198.87)+.0095*C(259.3,-413335.36)+.0078*C(235.7,890534.22)+.0028*C(269.9,954397.74);
+  const L=l*R,e=(23.439-3.6e-7*d)*R;
+  const x=Math.cos(b)*Math.cos(L),y=Math.cos(e)*Math.cos(b)*Math.sin(L)-Math.sin(e)*Math.sin(b),z=Math.sin(e)*Math.cos(b)*Math.sin(L)+Math.cos(e)*Math.sin(b);
+  const H=(mod(18.697374558+24.06570982441908*d,24)*15+lon)*R-Math.atan2(y,x),dec=Math.asin(z),p=lat*R;
+  const h=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H));
+  const az=mod(Math.atan2(-Math.cos(dec)*Math.sin(H),Math.sin(dec)*Math.cos(p)-Math.cos(dec)*Math.cos(H)*Math.sin(p))/R,360);
+  const g=(357.529+.98560028*d)*R,sl=280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g);
+  const age=mod(l-sl,360),alt=h/R-px*Math.cos(h);
+  const s=sun(ms,lat,lon),sa=s.alt*R,ma=alt*R,da=(s.az-az)*R;
+  return {alt,az,px,age,lit:(1-Math.cos(b)*Math.cos(age*R))/2,
+    tilt:Math.atan2(Math.cos(sa)*Math.sin(da),Math.sin(sa)*Math.cos(ma)-Math.cos(sa)*Math.sin(ma)*Math.cos(da))/R};
+}
+const moonUp=m=>m.alt+.567+.2725*m.px;
+function moonDay(from,to,lat,lon){
+  const o=cross(t=>moonUp(moon(t,lat,lon)),from,to);
+  for(const k of ['rise','set'])if(o[k])o[k].az=moon(o[k].time,lat,lon).az;
+  return o;
+}
+// Next time the moon reaches an age (0 new, 180 full)
+function nextPhase(ms,age){
+  const f=t=>mod(moon(t,0,0).age-age+180,360)-180;
+  let a=ms;while(!(f(a)<0&&f(a+DAY/4)>=0&&f(a)>-90))a+=DAY/4;
+  let b=a+DAY/4;while(b-a>3e4){const m=(a+b)/2;if(f(m)>=0)b=m;else a=m}
+  return b;
+}
+
+// Shortest route over the globe (az, km) and the steady heading a flat Mercator map shows (flat)
+function route(lat1,lon1,lat2,lon2){
+  const a=lat1*R,b=lat2*R,dl=(mod(lon2-lon1+180,360)-180)*R;
+  const x=Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl),y=Math.sin(dl)*Math.cos(b);
+  const c=Math.atan2(Math.hypot(x,y),Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos(dl));
+  const M=v=>Math.log(Math.tan(Math.PI/4+Math.max(-1.5706,Math.min(1.5706,v))/2));
+  return {az:mod(Math.atan2(y,x)/R,360),km:c*6371.009,flat:mod(Math.atan2(dl,M(b)-M(a))/R,360)};
 }
 
 // World Magnetic Model 2025 (NOAA, public domain), good to the end of 2029.
@@ -61,6 +122,6 @@ function declination(lat,lon,ms){
   }
   return Math.atan2(Y,X*Math.cos(psi)-Z*Math.sin(psi))/R;
 }
-return {sun,day,declination,mod};
+return {sun,day,bands,moon,moonUp,moonDay,nextPhase,route,declination,mod};
 })();
 if(typeof module!=='undefined')module.exports=Sky;

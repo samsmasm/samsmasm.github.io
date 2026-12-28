@@ -143,8 +143,8 @@ Order within a status is the order shown.
 - area: personal
 - folder: whereami
 - url: /whereami
-- summary: One button that gives your exact coordinates, plus a compass showing where the sun rises and sets, for use on a phone.
-- last: 2026-12-29 added the Compass and sun tab, then fixed the compass on Android (permission, then readings that never arrived) and added unblocking steps, and a Sun now arrow. Before that, 2026-12-28 built and put live, with copy-ready formats for Google Maps, AI chats, spreadsheets, GPS units, GeoJSON and GPX.
+- summary: One button that gives your exact coordinates, plus a compass for the sun, shade, the moon and faraway places, for use on a phone.
+- last: 2026-12-29 added golden and blue hour, and Shade, Moon and Places tabs. Before that, the Compass and sun tab, then fixed the compass on Android (permission, then readings that never arrived) and added unblocking steps, and a Sun now arrow. Before that, 2026-12-28 built and put live, with copy-ready formats for Google Maps, AI chats, spreadsheets, GPS units, GeoJSON and GPX.
 - functional: nothing
 - features: Sam to try it on his phone
 - added: 2026-12-28

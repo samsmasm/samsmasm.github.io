@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Where am I</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Your latitude and longitude, plus a compass showing where the sun rises and sets.">
+<meta name="description" content="Your latitude and longitude, plus a compass for the sun, shade, the moon and faraway places.">
 <link rel="icon" href="/geocornsmall.png">
 <link rel="apple-touch-icon" href="/geocorn.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -27,13 +27,16 @@ button,a.b{font:inherit;font-weight:600;min-height:48px;border-radius:10px;curso
 <h1>Where am I?</h1>
 
 <style>
-.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 0;border-bottom:1.5px solid var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:12px 0 0;border-bottom:1.5px solid var(--ink)}
 .tabs button{border:0;border-bottom:5px solid transparent;border-radius:0;background:none;color:var(--ink);padding:6px 4px}
 .tabs [aria-selected=true]{border-bottom-color:var(--hot)}
 </style>
 <div class="tabs" role="tablist" aria-label="View">
-<button role="tab" id="t-place" aria-controls="v-place" aria-selected="true">Coordinates</button>
-<button role="tab" id="t-sun" aria-controls="v-sun" aria-selected="false" tabindex="-1">Compass and sun</button>
+<button role="tab" id="t-place" aria-controls="v-place" aria-selected="true">Here</button>
+<button role="tab" id="t-sun" aria-controls="v-comp" aria-selected="false" tabindex="-1">Sun</button>
+<button role="tab" id="t-shade" aria-controls="v-comp" aria-selected="false" tabindex="-1">Shade</button>
+<button role="tab" id="t-moon" aria-controls="v-comp" aria-selected="false" tabindex="-1">Moon</button>
+<button role="tab" id="t-places" aria-controls="v-comp" aria-selected="false" tabindex="-1">Places</button>
 </div>
 
 <div role="tabpanel" id="v-place" aria-labelledby="t-place">
@@ -124,18 +127,16 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 .ev h2{font-size:17px;line-height:1.25;margin:0}
 .ev p{margin:0;font-size:16px;line-height:1.35}
 .ev strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-#facts{margin:14px 0 0}
-#facts p{margin:0 0 6px}
-#facts .small{font-size:15px;margin-top:12px}
+#sky section>p{margin:12px 0 0}
+.small{font-size:15px;margin:12px 0 0}
 .date{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin-top:16px}
 .date label{grid-column:1/3;font-weight:600}
-.date #today{border:0;text-decoration:underline;padding:0;justify-self:end}
 .date button,.date input{font:inherit;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);padding:0 10px}
 </style>
-<div role="tabpanel" id="v-sun" aria-labelledby="t-sun" hidden>
+<div role="tabpanel" id="v-comp" aria-labelledby="t-sun" hidden>
 <p id="face"></p>
 <p id="hint" role="status">Start the compass, then hold your phone flat and turn around.</p>
-<svg id="dial" viewBox="0 0 380 380" role="img" aria-label="Compass dial with sunrise and sunset marked">
+<svg id="dial" viewBox="0 0 380 380" role="img" aria-label="Compass dial">
 <path d="M190 2l11 20h-22z" fill="var(--hot)"/>
 <g id="card">
 <circle cx="190" cy="190" r="130" fill="var(--land)" stroke="var(--ink)" stroke-width="1.5"/>
@@ -145,27 +146,107 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 </g>
 <path d="M190 80l9 34h-18z" fill="var(--ink)"/>
 <path id="arc" fill="none" stroke="var(--hot)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
-<path id="ptr" d="M186 190V92H176L190 64L204 92H194V190A4 4 0 0 1 186 190z" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" visibility="hidden"/>
+<g id="ptrs" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"></g>
 <g id="marks"></g>
 </g>
 </svg>
 <button id="start">Start compass</button>
 <div id="help" hidden><h2>How to unblock it</h2><ol id="steps"></ol><p id="why"></p></div>
+
 <div id="sky" hidden>
+<div class="date" id="dates"><label for="date">Day</label><button id="today">Today</button><button id="prev" aria-label="Day before">&lt;</button><input type="date" id="date"><button id="next" aria-label="Day after">&gt;</button></div>
+
+<section id="p-sun" aria-label="Sun">
 <div class="ev" id="nowcard"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5"/><path d="M0-10L8 1H3V9H-3V1H-8z" fill="#0e2233"/></svg><div><h2>Sun now</h2><p id="nd"></p></div><strong id="nt"></strong></div>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--hot)"/><path d="M0-8L7 1H3V8H-3V1H-7z" fill="var(--on)"/></svg><div><h2>Sunrise</h2><p id="rd"></p></div><strong id="rt"></strong></div>
 <div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--ink)"/><path d="M0 8L7-1H3V-8H-3V-1H-7z" fill="var(--land)"/></svg><div><h2>Sunset</h2><p id="sd"></p></div><strong id="st"></strong></div>
-<div class="date"><label for="date">Day</label><button id="today">Today</button><button id="prev" aria-label="Day before">&lt;</button><input type="date" id="date"><button id="next" aria-label="Day after">&gt;</button></div>
-<div id="facts">
-<p id="for"></p>
+<style>
+.head{font-size:22px;line-height:1.15;margin:26px 0 2px}
+#light{list-style:none;margin:0;padding:0}
+#light li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 12px;padding:10px 0;border-bottom:1.5px solid var(--ink)}
+#light li:last-child{border:0}
+#light i{grid-row:1/3;border-radius:4px;border:1.5px solid var(--ink)}
+#light b{font-variant-numeric:tabular-nums}
+#light span{font-size:16px;line-height:1.35}
+</style>
+<h2 class="head">Best light for photos</h2>
+<ul id="light"></ul>
+<p class="small">Golden hour is when the sun is between 6° above and 4° below the horizon. Blue hour is just outside it, from 4° to 6° below.</p>
 <p id="len"></p>
-<p class="small">The yellow arrow points to the sun now, and is hollow when the sun is down. The dotted line is its path across the sky. The rim is the horizon and the middle is straight overhead. Directions are from true north, for a flat horizon, and times are in your phone's time zone.</p>
+<p class="small">The yellow arrow points to the sun now, and is hollow when the sun is down. The dotted line is its path across the sky. The rim is the horizon and the middle is straight overhead.</p>
+</section>
+
+<section id="p-shade" aria-label="Shade" hidden>
+<style>
+#side{display:block;width:100%;background:var(--land);border-radius:14px;margin-top:12px}
+#side text{fill:var(--ink);font-size:14px;font-weight:600}
+#side .big{font-size:19px;font-weight:700}
+.time{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:16px}
+.time strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.time label{font-weight:600}
+.time input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.time button,.date #today{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0;justify-self:end}
+.ratio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;margin-top:12px}
+.ratio strong{font-size:clamp(34px,11vw,46px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ratio p,.calc p{margin:0}
+.calc{display:grid;grid-template-columns:auto 96px minmax(0,1fr);gap:10px;align-items:center;margin-top:14px}
+.calc input{font:inherit;width:100%;height:48px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);padding:0 10px}
+</style>
+<div class="time"><label for="slide">Time <strong id="stime"></strong></label><button id="snow">Now</button><input type="range" id="slide" step="5"></div>
+<svg id="side" viewBox="0 0 340 222" role="img" aria-label="Side view of the sun, a person and their shadow"></svg>
+<div class="ratio"><p id="rtext"></p><strong id="ratio"></strong></div>
+<div class="calc"><label for="tall">Something</label><input id="tall" type="number" inputmode="decimal" min="0.1" step="0.1" value="1.8"><p id="cast"></p></div>
+<p id="tip"></p>
+<p id="street"></p>
+<p class="small">On the dial, the dark bar is the shadow of something standing in the middle. The longer the bar, the longer the shadow.</p>
+</section>
+
+<section id="p-moon" aria-label="Moon" hidden>
+<style>
+.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:#0c2536;color:#f3f7f9;border-radius:14px;padding:14px 16px;margin-top:12px}
+.phase svg{width:100%}
+.phase h2{font-size:22px;line-height:1.15;margin:0}
+.phase p{margin:4px 0 0;font-size:16px;line-height:1.35}
+</style>
+<div class="phase"><svg viewBox="-50 -50 100 100" role="img" aria-label="The moon as it looks from here"><circle r="44" fill="#294659"/><path id="lit" fill="#fdf3cf"/></svg><div><h2 id="pname"></h2><p id="plit"></p><p id="plook"></p></div></div>
+<div class="ev" id="mnow"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/><path d="M0-10L8 1H3V9H-3V1H-8z" fill="#0e2233"/></svg><div><h2>Moon now</h2><p id="md"></p></div><strong id="mt"></strong></div>
+<div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--hot)"/><path d="M0-8L7 1H3V8H-3V1H-7z" fill="var(--on)"/></svg><div><h2>Moonrise</h2><p id="mrd"></p></div><strong id="mrt"></strong></div>
+<div class="ev"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="var(--ink)"/><path d="M0 8L7-1H3V-8H-3V-1H-7z" fill="var(--land)"/></svg><div><h2>Moonset</h2><p id="msd"></p></div><strong id="mst"></strong></div>
+<p id="mnext"></p>
+<p class="small">The white arrow points to the moon now, and is hollow when the moon is down. The dotted line is its path that day. Moon times can be a minute or two out.</p>
+</section>
+
+<section id="p-place" aria-label="Places" hidden>
+<style>
+#find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
+#find label{grid-column:1/-1;font-weight:600}
+#find input,#find button{height:48px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);padding:0 12px;font:inherit}
+#find button{background:var(--ink);color:var(--bg);font-weight:600}
+#hits{list-style:none;margin:8px 0 0;padding:0}
+#hits button{width:100%;text-align:left;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;color:var(--ink);padding:6px 0}
+#quick{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+#quick button{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:0}
+#quick [aria-pressed=true]{text-decoration-thickness:4px;text-decoration-color:var(--hot)}
+#km{font-size:clamp(34px,11vw,46px);line-height:1.1;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+#to{background:var(--land);border-radius:14px;padding:16px;margin-top:14px}
+#to h2{font-size:20px;line-height:1.2;margin:0}
+#to p+p{margin:4px 0 0}
+</style>
+<div id="to"><h2 id="tname"></h2><p id="km"></p><p id="tdir"></p></div>
+<p id="flat"></p>
+<form id="find"><label for="q">Point to somewhere else</label><input id="q" autocomplete="off" placeholder="City, or 10.73, 106.71"><button>Find</button></form>
+<p id="fmsg" class="small" role="status"></p>
+<ul id="hits"></ul>
+<div id="quick"></div>
+<p class="small">The pink arrow is the shortest way there over the globe. Searching sends only the name you type to Open-Meteo, never where you are.</p>
+</section>
+
+<p class="small" id="for"></p>
 <p class="small" id="mag"></p>
 </div>
 </div>
-</div>
 </main>
-<script src="sky.js?v=1"></script>
+<script src="sky.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -292,19 +373,20 @@ $('copy').addEventListener('click',async()=>{
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',DAY=864e5;
-const tabs=[['t-place','v-place'],['t-sun','v-sun']];
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',RAD=Math.PI/180;
+const TABS=['t-place','t-sun','t-shade','t-moon','t-places'],MODES=['','sun','shade','moon','place'];
+const HASH=['','#sun','#shade','#moon','#places'];
+let mode='';
 function tab(n,focus){
-  tabs.forEach(([t,v],i)=>{$(t).setAttribute('aria-selected',i===n);$(t).tabIndex=i===n?0:-1;$(v).hidden=i!==n});
-  if(focus)$(tabs[n][0]).focus();
-  if(n)quiet();
+  mode=MODES[n];
+  TABS.forEach((t,i)=>{$(t).setAttribute('aria-selected',i===n);$(t).tabIndex=i===n?0:-1});
+  $('v-place').hidden=n>0;$('v-comp').hidden=!n;
+  if(n)$('v-comp').setAttribute('aria-labelledby',TABS[n]);
+  for(const m of MODES.slice(1))$('p-'+m).hidden=m!==mode;
+  $('dates').hidden=mode==='place';
+  if(focus)$(TABS[n]).focus();
+  if(n){calc();quiet()}
 }
-tabs.forEach(([t],i)=>{
-  $(t).onclick=()=>{tab(i);history.replaceState(null,'',i?'#sun':location.pathname)};
-  $(t).onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();tab(1-i,true)}};
-});
-const fromHash=()=>tab(location.hash==='#sun'?1:0);
-addEventListener('hashchange',fromHash);fromHash();
 
 const NAMES=['north','north-northeast','northeast','east-northeast','east','east-southeast','southeast','south-southeast','south','south-southwest','southwest','west-southwest','west','west-northwest','northwest','north-northwest'];
 const name=a=>NAMES[Math.round(a/22.5)%16];
@@ -312,56 +394,45 @@ const deg=a=>Math.round(a)%360+'°';
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const turn=(to,from)=>Sky.mod(to-from+180,360)-180;
 
-let pos=null,heading=null,variation=0,live=false,nowSun=null,wanted=false,ev=null,follow=true;
+let pos=null,heading=null,variation=0,live=false,wanted=false,follow=true;
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 let date=today();
+const span=()=>[date.getTime(),new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime()];
 
-// Dial: angle clockwise from north, height above the horizon (rim 0, middle 90)
-const pt=(az,alt)=>{const r=130*(90-Math.max(0,alt))/90,a=az*Math.PI/180;return [190+r*Math.sin(a),190-r*Math.cos(a)]};
-const upright=[];
-function put(x,y,html){
-  const e=document.createElementNS(NS,'g');e.innerHTML=html;$('marks').append(e);
-  upright.push([e,x,y]);
+// Dial. Angle clockwise from north, height above the horizon (rim 0, middle 90)
+const pt=(az,alt)=>{const r=130*(90-Math.max(0,alt))/90;return [190+r*Math.sin(az*RAD),190-r*Math.cos(az*RAD)]};
+const upright=[];   // things on the dial that stay the right way up
+let marked=[];      // directions already carrying a label
+let rows=[];        // [element, direction, words after it]
+const YELLOW='#ffb300',HOT='var(--hot)',INK='var(--ink)',LAND='var(--land)';
+const UP='M0-8L7 1H3V8H-3V1H-7z',DOWN='M0 8L7-1H3V-8H-3V-1H-7z';
+function put(x,y,html){const e=document.createElementNS(NS,'g');e.innerHTML=html;$('marks').append(e);upright.push([e,x,y])}
+const label=(az,r,t)=>put(190+r*Math.sin(az*RAD),190-r*Math.cos(az*RAD),`<text class="halo">${t}</text>`);
+function pointer(az,fill,t){
+  $('ptrs').insertAdjacentHTML('beforeend',`<path transform="rotate(${az} 190 190)" d="M186 190V92H176L190 64L204 92H194V190A4 4 0 0 1 186 190z" fill="${fill}"/>`);
+  if(!t)return;
+  // Put the words near the middle, wherever they are clear of everything else
+  const taken=[az,...marked],gap=a=>Math.min(...taken.map(b=>Math.abs(turn(a,b))));
+  let best=az+180;for(let a=0;a<360;a+=15)if(gap(a)>gap(best)+5)best=a;
+  label(best,30,t);
 }
-function build(){
-  $('marks').replaceChildren();upright.length=0;
-  [['N',0],['E',90],['S',180],['W',270]].forEach(([c,a])=>{
-    const r=a*Math.PI/180;put(190+155*Math.sin(r),190-155*Math.cos(r),`<text font-size="21">${c}</text>`);
-  });
-  let d='';
-  if(pos&&ev){
-    const end=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime();
-    let pen=false;
-    for(let t=date.getTime();t<=end;t+=6e5){
-      const s=Sky.sun(t,pos.lat,pos.lon);
-      if(s.alt<-.9){pen=false;continue}
-      const [x,y]=pt(s.az,s.alt);d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pen=true;
-    }
-    const now=Date.now(),s=Sky.sun(now,pos.lat,pos.lon);
-    if(follow){
-      const a=s.az*Math.PI/180;
-      put(190-26*Math.sin(a),190+26*Math.cos(a),'<text class="halo">Sun now</text>');
-      $('ptr').setAttribute('transform',`rotate(${s.az} 190 190)`);
-      $('ptr').setAttribute('fill',s.alt>-.833?'#ffb300':'none');
-    }
-    $('ptr').setAttribute('visibility',follow?'visible':'hidden');
-    if(follow&&s.alt>-.833)put(...pt(s.az,s.alt),'<circle r="11" fill="#ffb300" stroke="var(--ink)" stroke-width="1.5"/>');
-    const mark=(e,word,disc,ink,arrow)=>{
-      if(!e)return;
-      const [x,y]=pt(e.az,0),a=e.az*Math.PI/180;
-      put(x,y,`<circle r="16" fill="${disc}"/><path d="${arrow}" fill="${ink}"/>`);
-      put(190+84*Math.sin(a),190-84*Math.cos(a),`<text class="halo">${word}</text>`);
-    };
-    mark(ev.rise,'Sunrise','var(--hot)','var(--on)','M0-8L7 1H3V8H-3V1H-7z');
-    mark(ev.set,'Sunset','var(--ink)','var(--land)','M0 8L7-1H3V-8H-3V-1H-7z');
+function mark(e,t,disc,ink,arrow){
+  if(!e)return;
+  put(...pt(e.az,0),`<circle r="14" fill="${disc}"/><path d="${arrow}" fill="${ink}"/>`);
+  label(e.az,84,t);
+}
+function path(f,low){
+  const [from,to]=span();let d='',pen=false;
+  for(let t=from;t<=to;t+=6e5){
+    const s=f(t);if(s.alt<low){pen=false;continue}
+    const [x,y]=pt(s.az,s.alt);d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pen=true;
   }
   $('arc').setAttribute('d',d);
-  draw();
 }
-function where(e){
-  let t=`${deg(e.az)}, ${name(e.az)}`;
+function where(az){
+  let t=`${deg(az)}, ${name(az)}`;
   if(live&&heading!==null){
-    const a=Math.round(turn(e.az,heading));
+    const a=Math.round(turn(az,heading));
     t+=Math.abs(a)<=3?'. Straight ahead':`. ${Math.abs(a)}° to your ${a>0?'right':'left'}`;
   }
   return t;
@@ -371,33 +442,167 @@ function draw(){
   $('card').setAttribute('transform',`rotate(${-h} 190 190)`);
   for(const [e,x,y] of upright)e.setAttribute('transform',`translate(${x} ${y}) rotate(${h})`);
   if(live&&heading!==null)$('face').textContent=`${deg(h)} ${name(h)}`;
-  if(!ev)return;
-  $('nd').textContent=where(nowSun)+(nowSun.alt>-.833?'':'. Below the horizon');
-  $('rd').textContent=ev.rise?where(ev.rise):'No sunrise this day';
-  $('sd').textContent=ev.set?where(ev.set):'No sunset this day';
+  for(const [e,az,more] of rows)e.textContent=where(az)+(more||'');
 }
+const event=(e,dir,time,none)=>{$(time).textContent=e?clock(e.time):'';if(e)rows.push([$(dir),e.az]);else $(dir).textContent=none};
+const height=(up,alt)=>up?`${Math.max(0,Math.round(alt))}° up`:'Down';
+
 function calc(){
+  if(!mode)return;
   if(follow)date=today();
   const f=n=>String(n).padStart(2,'0');
   $('date').value=`${date.getFullYear()}-${f(date.getMonth()+1)}-${f(date.getDate())}`;
+  $('marks').replaceChildren();$('ptrs').replaceChildren();$('arc').setAttribute('d','');upright.length=0;rows=[];
+  [['N',0],['E',90],['S',180],['W',270]].forEach(([c,a])=>put(190+158*Math.sin(a*RAD),190-158*Math.cos(a*RAD),`<text font-size="21">${c}</text>`));
   if(pos){
-    const from=date.getTime(),to=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime();
-    ev=Sky.day(from,to,pos.lat,pos.lon);
-    variation=Sky.declination(pos.lat,pos.lon,Date.now());
     $('sky').hidden=false;
-    $('for').textContent=`Worked out for where you are: ${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}.`;
-    $('rt').textContent=ev.rise?clock(ev.rise.time):'';
-    $('st').textContent=ev.set?clock(ev.set.time):'';
-    const m=ev.rise&&ev.set?Math.round((ev.set.time-ev.rise.time)/6e4):null;
-    $('len').textContent=m>0?`Daylight: ${Math.floor(m/60)} h ${m%60} min.`:!ev.rise&&!ev.set?(ev.up?'The sun stays up all day.':'The sun stays down all day.'):'';
-    nowSun=Sky.sun(Date.now(),pos.lat,pos.lon);
-    $('nowcard').hidden=!follow;
-    $('nt').textContent=nowSun.alt>-.833?`${Math.max(0,Math.round(nowSun.alt))}° up`:'Down';
-    const v=Math.abs(variation);
-    $('mag').textContent=`Magnetic north here is ${v.toFixed(1)}° ${variation<0?'west':'east'} of true north. ${live?'The compass is corrected for it.':'With an ordinary compass, '+(variation<0?'add':'subtract')+' that much.'}`;
+    variation=Sky.declination(pos.lat,pos.lon,Date.now());
+    ({sun:showSun,shade:showShade,moon:showMoon,place:showPlace})[mode]();
+    $('for').textContent=`Worked out for where you are: ${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}. ${mode==='place'?'':"Times are in your phone's time zone, for a flat horizon. "}Directions are from true north.`;
+    $('mag').textContent=`Magnetic north here is ${Math.abs(variation).toFixed(1)}° ${variation<0?'west':'east'} of true north. ${live?'The compass is corrected for it.':'With an ordinary compass, '+(variation<0?'add':'subtract')+' that much.'}`;
   }
-  build();
+  draw();
 }
+
+function showSun(){
+  const {lat,lon}=pos,[from,to]=span(),ev=Sky.day(from,to,lat,lon),s=Sky.sun(Date.now(),lat,lon),up=s.alt>-.833;
+  path(t=>Sky.sun(t,lat,lon),-.9);
+  marked=[ev.rise,ev.set].filter(Boolean).map(e=>e.az);
+  if(follow){
+    pointer(s.az,up?YELLOW:'none','Sun now');
+    if(up)put(...pt(s.az,s.alt),`<circle r="11" fill="${YELLOW}" stroke="var(--ink)" stroke-width="1.5"/>`);
+    rows.push([$('nd'),s.az,up?'':'. Below the horizon']);$('nt').textContent=height(up,s.alt);
+  }
+  $('nowcard').hidden=!follow;
+  mark(ev.rise,'Sunrise',HOT,'var(--on)',UP);mark(ev.set,'Sunset',INK,LAND,DOWN);
+  event(ev.rise,'rd','rt','No sunrise this day');event(ev.set,'sd','st','No sunset this day');
+  const m=ev.rise&&ev.set?Math.round((ev.set.time-ev.rise.time)/6e4):0;
+  $('len').textContent=m>0?`Daylight: ${Math.floor(m/60)} h ${m%60} min.`:!ev.rise&&!ev.set?(ev.up?'The sun stays up all day.':'The sun stays down all day.'):'';
+  const light=[...Sky.bands(from,to,lat,lon,-4,6).map(b=>({...b,k:'golden'})),...Sky.bands(from,to,lat,lon,-6,-4).map(b=>({...b,k:'blue'}))].sort((a,b)=>a.from-b.from);
+  const word={morning:'Morning',evening:'Evening',midday:'Midday',midnight:'Midnight'};
+  $('light').innerHTML=light.map(b=>`<li><i style="background:${b.k==='golden'?YELLOW:'#2f5fc4'}"></i><b>${clock(b.from)} to ${clock(b.to)}</b><span>${word[b.part]} ${b.k} hour. Look ${name(b.az)}, ${deg(b.az)}</span></li>`).join('')||'<li><i></i><b>None this day</b><span>The sun never gets to that height.</span></li>';
+}
+
+let shadeT=null;   // minutes after midnight once the slider is moved, else null for now
+function showShade(){
+  const {lat,lon}=pos,[from,to]=span(),ev=Sky.day(from,to,lat,lon),now=Date.now(),mins=t=>(t-from)/6e4;
+  let lo=0,hi=1435;
+  if(ev.rise&&ev.set&&ev.set.time>ev.rise.time){lo=Math.ceil(mins(ev.rise.time)/5)*5;hi=Math.floor(mins(ev.set.time)/5)*5}
+  const upNow=follow&&Sky.sun(now,lat,lon).alt>0;
+  $('snow').hidden=!upNow||shadeT===null;
+  let m=shadeT===null?(upNow?mins(now):(lo+hi)/2):shadeT;
+  m=Math.min(hi,Math.max(lo,m));
+  const slide=$('slide');slide.min=lo;slide.max=hi;slide.value=m;
+  const t=from+m*6e4,s=Sky.sun(t,lat,lon),away=Sky.mod(s.az+180,360),up=s.alt>.3,r=up?1/Math.tan(s.alt*RAD):Infinity;
+  $('stime').textContent=clock(t);slide.setAttribute('aria-valuetext',clock(t));
+  pointer(s.az,up?YELLOW:'none');label(s.az,50,'Sun');
+  if(up){
+    const L=Math.min(112,Math.max(12,34*r));
+    $('ptrs').insertAdjacentHTML('beforeend',`<path transform="rotate(${away} 190 190)" d="M181 190V${190-L+9}A9 9 0 0 1 199 ${190-L+9}V190z" fill="#0e2233" fill-opacity=".72" stroke="none"/>`);
+    label(away,L>70?L-22:L+14,'Shade');
+  }
+  put(190,190,`<circle r="9" fill="${HOT}" stroke="var(--ink)" stroke-width="1.5"/>`);
+  $('side').innerHTML=side(s,r,up,away);
+  const far=r>50,n=r<10?r.toFixed(2).replace(/0$/,''):r.toFixed(0);
+  $('ratio').textContent=!up?'No shadow':far?'1 : 50+':'1 : '+n;
+  $('rtext').textContent=!up?'The sun is down.':r<.03?'Height to shadow. The sun is overhead, so there is almost no shade.':far?'Height to shadow. The sun is on the horizon, so shadows go on and on.':`Height to shadow. A shadow is ${n} times as long as the thing is tall.`;
+  const h=parseFloat($('tall').value);
+  $('cast').textContent=!(h>0)?'metres tall. Type a height.':!up?'m tall casts no shadow.':far?`m tall casts a shadow over ${Math.round(h*50)} m long.`:`m tall casts a ${(h*r).toFixed(h*r<10?1:0)} m shadow.`;
+  $('tip').textContent=up?`Shade falls to the ${name(away)} (${deg(away)}), so sit on the ${name(away)} side of an umbrella, tree or wall.`:'';
+  $('street').textContent=up?`On a street with buildings on both sides, the shady footpath is the one on the ${name(s.az)} side, nearest the sun.`:'';
+}
+// Side view, to scale: sun on the left, shadow on the right
+function side(s,r,up,away){
+  const G=160,X=96,ground=`<path d="M0 ${G}H340V222H0z" fill="var(--ink)" fill-opacity=".12"/><path d="M0 ${G}H340" stroke="var(--ink)" stroke-width="2"/>`;
+  const who=H=>`<g transform="translate(${X} ${G}) scale(${H/100})" fill="var(--ink)"><circle cy="-88" r="12"/><path d="M-9-73H9A8 8 0 0 1 17-65V-36A3.500 3.500 0 0 1 10-36V-60H9V-3A3.500 3.500 0 0 1 1.500-3V-36H-1.500V-3A3.500 3.500 0 0 1-9-3V-60H-10V-36A3.500 3.500 0 0 1-17-36V-65A8 8 0 0 1-9-73z"/></g>`;
+  if(!up)return ground+who(80)+`<text x="170" y="196" text-anchor="middle">The sun is down</text>`;
+  const H=Math.max(9,Math.min(80,208/r)),raw=X+H*r,tip=Math.min(338,raw),a=s.alt*RAD,top=G-H;
+  const d=Math.min((X-24)/Math.max(.001,Math.cos(a)),(top-26)/Math.max(.001,Math.sin(a))),sx=X-d*Math.cos(a),sy=top-d*Math.sin(a);
+  const n=r>50?'50+':r<10?r.toFixed(2).replace(/0$/,''):r.toFixed(0);
+  const rays=Array.from({length:8},(_,i)=>`<path d="M0-19V-25" transform="rotate(${i*45})" stroke="${YELLOW}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  const mid=Math.max(X+34,Math.min(300,(X+tip)/2));
+  return ground+`<path d="M${sx} ${sy}L${raw} ${G}" stroke="${HOT}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`+
+    `<path d="M${X} ${G+4}H${tip}" stroke="var(--ink)" stroke-width="8"/>`+who(H)+
+    `<g transform="translate(${sx} ${sy})">${rays}<circle r="14" fill="${YELLOW}" stroke="var(--ink)" stroke-width="1.5"/></g>`+
+    `<text class="big" x="${X-22}" y="${Math.min(G-6,G-H/2+6)}" text-anchor="end">1</text><text class="big" x="${mid}" y="${G+27}" text-anchor="middle">${n}</text>`+
+    `<text x="326" y="26" text-anchor="end">Sun ${Math.round(s.alt)}° up</text>`+
+    `<text x="12" y="${G+52}">Sun: ${name(s.az)}</text><text x="328" y="${G+52}" text-anchor="end">Shade: ${name(away)}</text>`;
+}
+
+const PHASE=a=>a<7||a>353?'New moon':a<83?'Waxing crescent':a<=97?'First quarter':a<173?'Waxing gibbous':a<=187?'Full moon':a<263?'Waning gibbous':a<=277?'Last quarter':'Waning crescent';
+function showMoon(){
+  const {lat,lon}=pos,[from,to]=span(),ev=Sky.moonDay(from,to,lat,lon),at=t=>Sky.moon(t,lat,lon);
+  const now=at(Date.now()),up=Sky.moonUp(now)>0;
+  path(at,-.5);
+  marked=[ev.rise,ev.set].filter(Boolean).map(e=>e.az);
+  if(follow){
+    pointer(now.az,up?'#fff':'none','Moon now');
+    if(up)put(...pt(now.az,now.alt),`<circle r="11" fill="#fff" stroke="#0e2233" stroke-width="1.5"/>`);
+    rows.push([$('md'),now.az,up?'':'. Below the horizon']);$('mt').textContent=height(up,now.alt);
+  }
+  $('mnow').hidden=!follow;
+  mark(ev.rise,'Moonrise',HOT,'var(--on)',UP);mark(ev.set,'Moonset',INK,LAND,DOWN);
+  event(ev.rise,'mrd','mrt','No moonrise this day');event(ev.set,'msd','mst','No moonset this day');
+  // Picture: now if it is up, otherwise when it is highest that day
+  let t=Date.now();
+  if(!follow||!up){let best=-99;for(let k=from;k<to;k+=9e5){const a=at(k).alt;if(a>best){best=a;t=k}}}
+  const p=at(t),R=44,k=p.lit,ry=R*Math.abs(1-2*k);
+  $('lit').setAttribute('d',`M${-R} 0A${R} ${R} 0 0 1 ${R} 0A${R} ${ry} 0 0 ${k<.5?0:1} ${-R} 0z`);
+  $('lit').setAttribute('transform',`rotate(${p.tilt})`);
+  $('pname').textContent=PHASE(p.age);
+  $('plit').textContent=`${Math.round(k*100)}% lit${p.age<180?', growing':', shrinking'}`;
+  $('plook').textContent=follow&&up?'Drawn the way it is tilted in your sky now.':p.alt>0?`Drawn the way it is tilted in your sky at ${clock(t)}, when it is highest.`:'It stays below the horizon here this day.';
+  const start=follow?Date.now():from,day=t=>new Date(t).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+  const next=[['full moon',Sky.nextPhase(start,180)],['new moon',Sky.nextPhase(start,0)]].sort((a,b)=>a[1]-b[1]);
+  $('mnext').textContent=`Next ${next[0][0]}: ${day(next[0][1])}. Next ${next[1][0]}: ${day(next[1][1])}.`;
+}
+
+const QUICK=[['Auckland',-36.8485,174.7633],['Oxford',51.752,-1.2577],['Hong Kong',22.3193,114.1694],['Tokyo',35.6762,139.6503],['Sydney',-33.8688,151.2093],['New York',40.7128,-74.006],['Cape Town',-33.9249,18.4241],['North Pole',90,0]];
+let place=QUICK[0];
+function showPlace(){
+  const [n,la,lo]=place,r=Sky.route(pos.lat,pos.lon,la,lo),near=r.km<.1;
+  $('tname').textContent=n;
+  $('km').textContent=r.km<10?`${r.km.toFixed(1)} km`:`${Math.round(r.km).toLocaleString()} km`;
+  $('quick').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',QUICK[i]===place));
+  if(near){$('tdir').textContent='You are there.';$('flat').textContent='';return}
+  const gap=Math.abs(turn(r.flat,r.az)),far=gap>=5&&la<89.9&&la>-89.9;
+  if(far){
+    const [x,y]=pt(r.flat,20);
+    $('arc').setAttribute('d',`M190 190L${x} ${y}`);
+    label(r.flat,gap>25?72:112,'Flat map');
+  }
+  marked=far?[r.flat]:[];pointer(r.az,HOT,'This way');
+  rows.push([$('tdir'),r.az]);
+  $('flat').textContent=far?`A straight line on a flat (Mercator) map points ${deg(r.flat)}, ${name(r.flat)}. That is ${Math.round(gap)}° off the shortest route, because flat maps stretch the globe. It is the dotted line on the dial.`:'';
+}
+function choose(p){place=p;$('hits').replaceChildren();$('fmsg').textContent='';calc()}
+QUICK.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=()=>choose(p);$('quick').append(b)});
+let search=0;
+$('find').onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('q').value.trim(),c=q.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/),id=++search;
+  if(!q)return;
+  if(c){
+    if(Math.abs(c[1])>90||Math.abs(c[2])>180){$('fmsg').textContent='Latitude goes from -90 to 90, and longitude from -180 to 180.';return}
+    choose([q,+c[1],+c[2]]);return;
+  }
+  $('hits').replaceChildren();$('fmsg').textContent='Searching…';
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q));
+    if(!r.ok)throw 0;
+    const hits=(await r.json()).results||[];
+    if(id!==search)return;
+    $('fmsg').textContent=hits.length?'Which one?':'Nothing found. Try the nearest town.';
+    $('hits').replaceChildren(...hits.map(h=>{
+      const li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.textContent=[h.name,h.admin1,h.country].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');
+      b.onclick=()=>choose([b.textContent,h.latitude,h.longitude]);li.append(b);return li;
+    }));
+  }catch{if(id===search)$('fmsg').textContent='Search is not working right now. You can still type coordinates.'}
+};
+$('slide').oninput=()=>{shadeT=+$('slide').value;calc()};
+$('snow').onclick=()=>{shadeT=null;calc()};
+$('tall').oninput=calc;
 
 // Compass. Phones report magnetic north; variation turns it into true north.
 let sx=0,sy=0,frame=0;
@@ -422,7 +627,7 @@ function status(){
   $('hint').textContent=locMsg||compMsg||(live?(pos?'Hold your phone flat. The top of it points at the pink arrow.':'Finding where you are…'):'Starting the compass…');
 }
 function locate(){
-  if(!window.isSecureContext||!navigator.geolocation){locMsg='Location is not available here, so the sun cannot be placed.';status();return}
+  if(!window.isSecureContext||!navigator.geolocation){locMsg='Location is not available here, so nothing can be worked out.';status();return}
   locMsg='';
   navigator.geolocation.getCurrentPosition(p=>{setPos(p.coords)},e=>{
     if(pos)return;
@@ -508,10 +713,15 @@ setInterval(()=>{if(!document.hidden)calc()},3e4);
 async function quiet(){
   try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}
   catch{if(!pos)return}
-  if(!$('v-sun').hidden)locate();
+  if(mode)locate();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){calc();quiet()}});
-calc();
+TABS.forEach((t,i)=>{
+  $(t).onclick=()=>{tab(i);history.replaceState(null,'',HASH[i]||location.pathname)};
+  $(t).onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();const n=(i+d+5)%5;tab(n,true);history.replaceState(null,'',HASH[n]||location.pathname)}};
+});
+const fromHash=()=>tab(Math.max(0,HASH.indexOf(location.hash)));
+addEventListener('hashchange',fromHash);fromHash();
 }
 </script>
 </body>
