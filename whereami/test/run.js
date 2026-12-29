@@ -14,4 +14,8 @@ assert.deepEqual(S.day(T,T+864e5,78,15),{rise:null,set:null,up:false});
 near(S.nextPhase(T,180)/6e4,Date.UTC(2027,0,22,12,17)/6e4,20,'full moon');
 near(S.nextPhase(T,0)/6e4,Date.UTC(2027,0,7,20,24)/6e4,20,'new moon');
 {const r=S.route(10.7295,106.709,51.752,-1.2577);near(r.az,323.84,.3,'route');near(r.km,10281.8,30,'distance')}
+// Tide: same answers as tide-fit/final.py, then real gauge peaks on 27 Dec 2026 (Nha Be 05:00 and 19:00, Phu An 06:00 and 20:00)
+const W=require('../tide.js'),vn=(d,h)=>Date.parse(d+'T'+h+':00+07:00');
+near(W.level(vn('2026-12-29','07:00')),1.3076,.001,'tide a');near(W.level(vn('2027-01-15','13:00')),-.3508,.001,'tide b');near(W.level(vn('2027-07-01','03:00')),.5333,.001,'tide c');
+{const q=W.turns(vn('2026-12-27','00:00'),vn('2026-12-28','00:00')).filter(x=>x.high);assert.equal(q.length,2);near(q[0].time/6e4,vn('2026-12-27','05:30')/6e4,45,'high 1');near(q[1].time/6e4,vn('2026-12-27','19:30')/6e4,45,'high 2')}
 console.log('ok');

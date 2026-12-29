@@ -27,7 +27,7 @@ button,a.b{font:inherit;font-weight:600;min-height:48px;border-radius:10px;curso
 <h1>Where am I?</h1>
 
 <style>
-.tabs{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:12px 0 0;border-bottom:1.5px solid var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;margin:12px 0 0;border-bottom:1.5px solid var(--ink)}
 .tabs button{border:0;border-bottom:5px solid transparent;border-radius:0;background:none;color:var(--ink);padding:6px 4px}
 .tabs [aria-selected=true]{border-bottom-color:var(--hot)}
 </style>
@@ -37,6 +37,7 @@ button,a.b{font:inherit;font-weight:600;min-height:48px;border-radius:10px;curso
 <button role="tab" id="t-shade" aria-controls="v-comp" aria-selected="false" tabindex="-1">Shade</button>
 <button role="tab" id="t-moon" aria-controls="v-comp" aria-selected="false" tabindex="-1">Moon</button>
 <button role="tab" id="t-places" aria-controls="v-comp" aria-selected="false" tabindex="-1">Places</button>
+<button role="tab" id="t-tide" aria-controls="v-tide" aria-selected="false" tabindex="-1">Tide</button>
 </div>
 
 <div role="tabpanel" id="v-place" aria-labelledby="t-place">
@@ -193,7 +194,7 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 .time input{grid-column:1/-1;width:100%;height:48px;margin:0;accent-color:var(--hot);touch-action:pan-y}
 .time span{font-size:15px}
 .ends{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:-8px}
-#snow,.date #today{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0;justify-self:end}
+#snow,.date #today,.date .plain{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0;justify-self:end}
 .calc{display:grid;grid-template-columns:minmax(0,1fr) 48px 72px 48px;gap:8px;align-items:center;margin-top:18px}
 .calc label{font-weight:600}
 .calc input,.calc button{font:inherit;font-weight:600;width:100%;height:48px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);padding:0;text-align:center}
@@ -256,8 +257,38 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 <p class="small" id="mag"></p>
 </div>
 </div>
+<div role="tabpanel" id="v-tide" aria-labelledby="t-tide" hidden>
+<style>
+#v-tide h2{font-size:22px;line-height:1.15;margin:18px 0 8px}
+#wnow{background:var(--land);border-radius:14px;padding:14px 16px}
+#wnow p{margin:0}
+#wnow .way{font-size:clamp(30px,9.5vw,40px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+#wave{display:block;width:100%;background:var(--land);border-radius:14px;margin-top:16px}
+#wave text{fill:var(--ink);font-size:14px;font-weight:600;text-anchor:middle}
+#wave .h{stroke:var(--land);stroke-width:4;paint-order:stroke}
+#wtab{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+#wtab caption{text-align:left;font-size:22px;line-height:1.15;font-weight:700;padding-bottom:8px}
+#wtab th,#wtab td{text-align:left;vertical-align:top;padding:9px 0;border-top:1.5px solid var(--ink);font-size:16px;line-height:1.45}
+#wtab thead th{border-top:0;padding:0 0 4px}
+#wtab th[scope=row]{padding-right:10px;white-space:nowrap}
+#wtab td div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4px;padding-right:12px;white-space:nowrap}
+#wtab td div span+span{text-align:right}
+#wtab td:last-child div{padding-right:0}
+#v-tide a{color:inherit}
+#v-tide .small{margin-top:14px}
+</style>
+<h2>Phu My Hung tide</h2>
+<div id="wnow"><p class="way" id="wway"></p><p id="wnext"></p><p id="wthen"></p></div>
+<div class="date"><label for="wdate">Day</label><button id="wtoday" class="plain">Today</button><button id="wprev" aria-label="Day before">&lt;</button><input type="date" id="wdate"><button id="wfwd" aria-label="Day after">&gt;</button></div>
+<svg id="wave" viewBox="0 0 340 210" role="img"></svg>
+<table id="wtab"><caption>Next 14 days</caption><thead><tr><th scope="col">Day</th><th scope="col">High</th><th scope="col">Low</th></tr></thead><tbody id="wrows"></tbody></table>
+<p class="small"><b>This is a trial.</b> On days it had not seen, half the times were within about 25 minutes of the river gauges and about 9 in 10 within an hour. Heights were typically 15 to 20 cm out. Heavy rain, wind and dam releases are not included. Do not rely on it for boats or flooding.</p>
+<p class="small">To check it, watch the water level, not the current: the river can keep flowing the same way for a while after high or low water.</p>
+<p class="small">Heights are metres on the official gauges' scale, where 0 is roughly the average river level. Worked out from 31 days of gauge readings at Nha Be and Phu An between September and December 2026, taking Phu My Hung as halfway between. Times are Vietnam time. The <a href="https://sonnmt.hochiminhcity.gov.vn/kttv/BanTin/TinTuc" target="_blank" rel="noopener noreferrer">weather office's daily bulletin</a> has the official forecast.</p>
+</div>
 </main>
 <script src="sky.js?v=2"></script>
+<script src="tide.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -384,19 +415,78 @@ $('copy').addEventListener('click',async()=>{
 </script>
 <script>
 {
+const $=i=>document.getElementById(i),DAY=864e5,VN='Asia/Ho_Chi_Minh';
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:VN});
+const day=(t,o)=>new Date(t).toLocaleDateString([],{...o,timeZone:VN});
+const metres=m=>{const s=Math.abs(m).toFixed(2);return (m<0&&+s?'\u2212':'')+s};
+const iso=t=>new Date(t+Tide.ZONE).toISOString().slice(0,10);
+let from=null;   // midnight in Vietnam of the chosen day, or null for today
+const gap=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return (h?h+' h ':'')+(m%60)+' min'};
+function draw(){
+  if($('v-tide').hidden)return;
+  const now=Date.now(),start=from??Tide.midnight(now);
+  // Now, always
+  const [a,b]=Tide.turns(now,now+2*DAY);
+  $('wway').textContent=`${a.high?'Rising':'Falling'}, ${metres(Tide.level(now))} m`;
+  const say=x=>`${x.high?'High':'Low'} at ${clock(x.time)}, ${metres(x.m)} m`;
+  $('wnext').textContent=`${say(a)}, in ${gap(a.time-now)}.`;
+  $('wthen').textContent=`Then ${say(b).replace(/^./,c=>c.toLowerCase())}.`;
+  $('wdate').value=iso(start);
+  // The chosen day. The scale never changes, so days can be compared
+  const X=t=>(t-start)/DAY*340,Y=m=>30+(1.9-m)/4.5*150;let d='';
+  for(let t=start;t<=start+DAY;t+=6e5)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Tide.level(t)).toFixed(1);
+  let h=`<path d="${d}V186H0z" fill="var(--bg)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 186H340M85 186v6M170 186v6M255 186v6" stroke="var(--ink)" stroke-width="1.5"/>`;
+  [6,12,18].forEach(k=>h+=`<text x="${k/24*340}" y="205">${new Date(Date.UTC(2026,0,1,k)).toLocaleTimeString([],{hour:'numeric',timeZone:'UTC'})}</text>`);
+  const here=Tide.turns(start,start+DAY);
+  if(now>=start&&now<start+DAY)h+=`<path d="M${X(now)} ${Y(Tide.level(now))}V186" stroke="var(--hot)" stroke-width="2"/><circle cx="${X(now)}" cy="${Y(Tide.level(now))}" r="7" fill="var(--hot)" stroke="var(--land)" stroke-width="2"/>`;
+  for(const x of here){
+    const y=x.high?Y(x.m)-10:Math.min(181,Y(x.m)+19);
+    h+=`<circle cx="${X(x.time)}" cy="${Y(x.m)}" r="3.5" fill="var(--ink)"/><text class="h" x="${Math.min(306,Math.max(34,X(x.time)))}" y="${y}">${clock(x.time)}</text>`;
+  }
+  $('wave').innerHTML=h;
+  $('wave').setAttribute('aria-label',`River level through ${day(start,{weekday:'long',day:'numeric',month:'long'})}: ${here.map(say).join('; ')}`);
+  // Two weeks from the chosen day
+  $('wtab').caption.textContent=from===null?'Next 14 days (metres)':`14 days from ${day(start,{day:'numeric',month:'short'})} (metres)`;
+  $('wrows').replaceChildren(...Array.from({length:14},(_,i)=>{
+    const s=start+i*DAY,q=Tide.turns(s,s+DAY),tr=document.createElement('tr'),th=document.createElement('th');
+    th.scope='row';th.append(day(s,{weekday:'short'}),document.createElement('br'),day(s,{day:'numeric',month:'short'}));tr.append(th);
+    for(const high of [true,false]){
+      const td=document.createElement('td');
+      for(const x of q.filter(x=>x.high===high)){
+        const w=document.createElement('div');
+        for(const v of [clock(x.time),metres(x.m)]){const e=document.createElement('span');e.textContent=v;w.append(e)}
+        td.append(w);
+      }
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
+const go=t=>{from=t===Tide.midnight(Date.now())?null:t;draw()};
+const move=n=>go((from??Tide.midnight(Date.now()))+n*DAY);
+$('wprev').onclick=()=>move(-1);$('wfwd').onclick=()=>move(1);$('wtoday').onclick=()=>go(Tide.midnight(Date.now()));
+$('wdate').onchange=()=>{const t=Date.parse($('wdate').value+'T00:00:00+07:00');if(Number.isFinite(t))go(t);else draw()};
+addEventListener('showtide',draw);
+setInterval(()=>{if(!document.hidden)draw()},3e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+}
+</script>
+<script>
+{
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',RAD=Math.PI/180;
-const TABS=['t-place','t-sun','t-shade','t-moon','t-places'],MODES=['','sun','shade','moon','place'];
-const HASH=['','#sun','#shade','#moon','#places'];
+const TABS=['t-place','t-sun','t-shade','t-moon','t-places','t-tide'],MODES=['','sun','shade','moon','place','tide'];
+const HASH=['','#sun','#shade','#moon','#places','#tide'];
 let mode='';
 function tab(n,focus){
   mode=MODES[n];
   TABS.forEach((t,i)=>{$(t).setAttribute('aria-selected',i===n);$(t).tabIndex=i===n?0:-1});
-  $('v-place').hidden=n>0;$('v-comp').hidden=!n;
-  if(n)$('v-comp').setAttribute('aria-labelledby',TABS[n]);
-  for(const m of MODES.slice(1))$('p-'+m).hidden=m!==mode;
+  const tide=mode==='tide';
+  $('v-place').hidden=n>0;$('v-comp').hidden=!n||tide;$('v-tide').hidden=!tide;
+  if(n&&!tide)$('v-comp').setAttribute('aria-labelledby',TABS[n]);
+  for(const m of MODES.slice(1,5))$('p-'+m).hidden=m!==mode;
   $('dates').hidden=mode==='place';
   if(focus)$(TABS[n]).focus();
-  if(n){calc();quiet()}
+  if(tide)dispatchEvent(new Event('showtide'));else if(n){calc();quiet()}
 }
 
 const NAMES=['north','north-northeast','northeast','east-northeast','east','east-southeast','southeast','south-southeast','south','south-southwest','southwest','west-southwest','west','west-northwest','northwest','north-northwest'];
@@ -461,7 +551,7 @@ const event=(e,dir,time,none)=>{$(time).textContent=e?clock(e.time):'';$(dir).cl
 const height=(up,alt)=>up?`${Math.max(0,Math.round(alt))}° up`:'Down';
 
 function calc(){
-  if(!mode)return;
+  if(!mode||mode==='tide')return;
   if(follow)date=today();
   const f=n=>String(n).padStart(2,'0');
   $('date').value=`${date.getFullYear()}-${f(date.getMonth()+1)}-${f(date.getDate())}`;
@@ -758,12 +848,12 @@ setInterval(()=>{if(!document.hidden)calc()},3e4);
 async function quiet(){
   try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}
   catch{if(!pos)return}
-  if(mode)locate();
+  if(mode&&mode!=='tide')locate();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){calc();quiet()}});
 TABS.forEach((t,i)=>{
   $(t).onclick=()=>{tab(i);history.replaceState(null,'',HASH[i]||location.pathname)};
-  $(t).onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();const n=(i+d+5)%5;tab(n,true);history.replaceState(null,'',HASH[n]||location.pathname)}};
+  $(t).onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();const n=(i+d+TABS.length)%TABS.length;tab(n,true);history.replaceState(null,'',HASH[n]||location.pathname)}};
 });
 const fromHash=()=>tab(Math.max(0,HASH.indexOf(location.hash)));
 addEventListener('hashchange',fromHash);fromHash();
