@@ -263,7 +263,13 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 #wnow{background:var(--land);border-radius:14px;padding:14px 16px}
 #wnow p{margin:0}
 #wnow .way{font-size:clamp(30px,9.5vw,40px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
-#wave{display:block;width:100%;background:var(--land);border-radius:14px;margin-top:16px}
+#wave{display:block;width:100%;background:var(--land);border-radius:14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#wave:active{cursor:grabbing}
+#wspan{font-weight:600;margin:16px 0 6px}
+.zoom{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;align-items:center;margin-top:8px}
+.zoom p{margin:0;font-size:15px;line-height:1.35}
+.zoom button{border:2px solid var(--ink);background:none;color:var(--ink);padding:0;font-size:22px}
+.zoom button:disabled{opacity:.4;cursor:default}
 #wave text{fill:var(--ink);font-size:14px;font-weight:600;text-anchor:middle}
 #wave .h{stroke:var(--land);stroke-width:4;paint-order:stroke}
 #wtab{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
@@ -280,7 +286,9 @@ dd.big{font-size:clamp(30px,10vw,42px);line-height:1.1;font-weight:700}
 <h2>Phu My Hung tide</h2>
 <div id="wnow"><p class="way" id="wway"></p><p id="wnext"></p><p id="wthen"></p></div>
 <div class="date"><label for="wdate">Day</label><button id="wtoday" class="plain">Today</button><button id="wprev" aria-label="Day before">&lt;</button><input type="date" id="wdate"><button id="wfwd" aria-label="Day after">&gt;</button></div>
-<svg id="wave" viewBox="0 0 340 210" role="img"></svg>
+<p id="wspan"></p>
+<svg id="wave" viewBox="0 0 340 210" role="img" tabindex="0"></svg>
+<div class="zoom"><p>Drag to move. Pinch to stretch or squeeze. Today goes back.</p><button id="wout" aria-label="Show more time">&minus;</button><button id="win" aria-label="Show less time">+</button></div>
 <table id="wtab"><caption>Next 14 days</caption><thead><tr><th scope="col">Day</th><th scope="col">High</th><th scope="col">Low</th></tr></thead><tbody id="wrows"></tbody></table>
 <p class="small"><b>This is a trial.</b> On days it had not seen, half the times were within about 25 minutes of the river gauges and about 9 in 10 within an hour. Heights were typically 15 to 20 cm out. Heavy rain, wind and dam releases are not included. Do not rely on it for boats or flooding.</p>
 <p class="small">To check it, watch the water level, not the current: the river can keep flowing the same way for a while after high or low water.</p>
@@ -421,6 +429,79 @@ const day=(t,o)=>new Date(t).toLocaleDateString([],{...o,timeZone:VN});
 const metres=m=>{const s=Math.abs(m).toFixed(2);return (m<0&&+s?'\u2212':'')+s};
 const iso=t=>new Date(t+Tide.ZONE).toISOString().slice(0,10);
 let from=null;   // midnight in Vietnam of the chosen day, or null for today
+// The graph has its own window on time once it is dragged or stretched; null means the chosen day
+const HOUR=36e5,W=340,LEAST=3*HOUR,MOST=14*DAY;
+let view=null;
+const seen=()=>view||{t:from??Tide.midnight(Date.now()),span:DAY};
+function graph(){
+  const {t:start,span}=seen(),end=start+span,now=Date.now();
+  // The height scale never changes, so days can be compared
+  const X=t=>(t-start)/span*W,Y=m=>30+(1.9-m)/4.5*150;let d='';
+  for(let i=0;i<=200;i++){const t=start+span*i/200;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(Tide.level(t)).toFixed(1)}
+  let h=`<path d="${d}V186H0z" fill="var(--bg)"/>`,ticks='',words='';
+  const step=[1,3,6,12,24,48,96].find(k=>k*HOUR/span*W>=54)*HOUR,first=Tide.midnight(start);
+  for(let t=first;t<=end;t+=step){
+    if(t<start)continue;
+    const x=X(t).toFixed(1),mid=Tide.midnight(t)===t;
+    if(mid&&x>1&&x<W-1)h+=`<path d="M${x} 0V186" stroke="var(--ink)" stroke-dasharray="2 5"/>`;
+    ticks+=`M${x} 186v6`;
+    if(x>24&&x<W-24)words+=`<text x="${x}" y="205">${mid?day(t,{day:'numeric',month:'short'}):new Date(t).toLocaleTimeString([],{hour:'numeric',timeZone:VN})}</text>`;
+  }
+  h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 186H${W}${ticks}" stroke="var(--ink)" stroke-width="1.5"/>${words}`;
+  if(now>=start&&now<end){const x=X(now).toFixed(1),y=Y(Tide.level(now)).toFixed(1);h+=`<path d="M${x} ${y}V186" stroke="var(--hot)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="var(--hot)" stroke="var(--land)" stroke-width="2"/>`}
+  const here=Tide.turns(start,end),put={true:[],false:[]};
+  // Biggest tides first, so they keep their times when space is short
+  for(const q of [...here].sort((a,b)=>Math.abs(b.m)-Math.abs(a.m))){
+    const x=X(q.time),y=Y(q.m);
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${span>3.5*DAY?2:3.5}" fill="var(--ink)"/>`;
+    const lx=Math.min(W-34,Math.max(34,x));
+    if(span>3.5*DAY||put[q.high].some(o=>Math.abs(o-lx)<66))continue;   // no room for its time
+    put[q.high].push(lx);
+    h+=`<text class="h" x="${lx.toFixed(1)}" y="${(q.high?y-10:Math.min(181,y+19)).toFixed(1)}">${clock(q.time)}</text>`;
+  }
+  $('wave').innerHTML=h;
+  const long={weekday:'short',day:'numeric',month:'short'},a=day(start,long),b=day(end-1,long);
+  $('wspan').textContent=a===b?a:a+' to '+b;
+  $('win').disabled=span<=LEAST;$('wout').disabled=span>=MOST;
+  $('wave').setAttribute('aria-label',`River level, ${$('wspan').textContent}. `+(here.length<9?here.map(q=>`${q.high?'High':'Low'} at ${clock(q.time)}, ${metres(q.m)} m`).join('; '):'The table below has the times.'));
+}
+let wait=0;
+const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;graph()})};
+// Keep the moment under x (0 to 1 across) where it is while the span changes
+function stretch(k,x=.5){
+  const v=seen(),span=Math.min(MOST,Math.max(LEAST,v.span*k));
+  view={t:v.t+(v.span-span)*x,span};later();
+}
+const slide=part=>{const v=seen();view={t:v.t-part*v.span,span:v.span};later()};
+{
+  const el=$('wave'),on=new Map(),at=e=>{const r=el.getBoundingClientRect();return (e.clientX-r.left)/r.width};
+  let grip=null;   // the moments under the fingers, held there as they move
+  const hold=()=>{const v=seen();grip=[...on.values()].slice(0,2).map(x=>v.t+x*v.span)};
+  el.onpointerdown=e=>{if(e.button)return;el.setPointerCapture(e.pointerId);on.set(e.pointerId,at(e));hold()};
+  el.onpointermove=e=>{
+    if(!on.has(e.pointerId))return;
+    on.set(e.pointerId,at(e));
+    const x=[...on.values()],v=seen();
+    if(x.length===1){view={t:grip[0]-x[0]*v.span,span:v.span}}
+    else{
+      const wide=x[1]-x[0],time=grip[1]-grip[0];
+      // Fingers too close together, or crossed over, say nothing useful
+      const span=Math.abs(wide)>.05&&wide*time>0?Math.min(MOST,Math.max(LEAST,time/wide)):v.span;
+      view={t:(grip[0]+grip[1])/2-(x[0]+x[1])/2*span,span};
+    }
+    later();
+  };
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(on.delete(e.pointerId))hold()};
+  el.addEventListener('wheel',e=>{
+    if(e.ctrlKey){e.preventDefault();stretch(Math.exp(e.deltaY*.01),at(e))}
+    else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();slide(-e.deltaX/el.clientWidth)}
+  },{passive:false});
+  el.onkeydown=e=>{
+    const f={ArrowLeft:()=>slide(.25),ArrowRight:()=>slide(-.25),'+':()=>stretch(.5),'=':()=>stretch(.5),'-':()=>stretch(2)}[e.key];
+    if(f){e.preventDefault();f()}
+  };
+}
+$('win').onclick=()=>stretch(.5);$('wout').onclick=()=>stretch(2);
 const gap=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return (h?h+' h ':'')+(m%60)+' min'};
 function draw(){
   if($('v-tide').hidden)return;
@@ -432,19 +513,7 @@ function draw(){
   $('wnext').textContent=`${say(a)}, in ${gap(a.time-now)}.`;
   $('wthen').textContent=`Then ${say(b).replace(/^./,c=>c.toLowerCase())}.`;
   $('wdate').value=iso(start);
-  // The chosen day. The scale never changes, so days can be compared
-  const X=t=>(t-start)/DAY*340,Y=m=>30+(1.9-m)/4.5*150;let d='';
-  for(let t=start;t<=start+DAY;t+=6e5)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Tide.level(t)).toFixed(1);
-  let h=`<path d="${d}V186H0z" fill="var(--bg)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 186H340M85 186v6M170 186v6M255 186v6" stroke="var(--ink)" stroke-width="1.5"/>`;
-  [6,12,18].forEach(k=>h+=`<text x="${k/24*340}" y="205">${new Date(Date.UTC(2026,0,1,k)).toLocaleTimeString([],{hour:'numeric',timeZone:'UTC'})}</text>`);
-  const here=Tide.turns(start,start+DAY);
-  if(now>=start&&now<start+DAY)h+=`<path d="M${X(now)} ${Y(Tide.level(now))}V186" stroke="var(--hot)" stroke-width="2"/><circle cx="${X(now)}" cy="${Y(Tide.level(now))}" r="7" fill="var(--hot)" stroke="var(--land)" stroke-width="2"/>`;
-  for(const x of here){
-    const y=x.high?Y(x.m)-10:Math.min(181,Y(x.m)+19);
-    h+=`<circle cx="${X(x.time)}" cy="${Y(x.m)}" r="3.5" fill="var(--ink)"/><text class="h" x="${Math.min(306,Math.max(34,X(x.time)))}" y="${y}">${clock(x.time)}</text>`;
-  }
-  $('wave').innerHTML=h;
-  $('wave').setAttribute('aria-label',`River level through ${day(start,{weekday:'long',day:'numeric',month:'long'})}: ${here.map(say).join('; ')}`);
+  graph();
   // Two weeks from the chosen day
   $('wtab').caption.textContent=from===null?'Next 14 days (metres)':`14 days from ${day(start,{day:'numeric',month:'short'})} (metres)`;
   $('wrows').replaceChildren(...Array.from({length:14},(_,i)=>{
@@ -462,7 +531,7 @@ function draw(){
     return tr;
   }));
 }
-const go=t=>{from=t===Tide.midnight(Date.now())?null:t;draw()};
+const go=t=>{view=null;from=t===Tide.midnight(Date.now())?null:t;draw()};
 const move=n=>go((from??Tide.midnight(Date.now()))+n*DAY);
 $('wprev').onclick=()=>move(-1);$('wfwd').onclick=()=>move(1);$('wtoday').onclick=()=>go(Tide.midnight(Date.now()));
 $('wdate').onchange=()=>{const t=Date.parse($('wdate').value+'T00:00:00+07:00');if(Number.isFinite(t))go(t);else draw()};
