@@ -57,6 +57,10 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
   await open(); ok(r.add && r.gone && await p.evaluate(() => !players.some(x => x.id === 'b1') && loadP('a1').log.length > 5), 'a child can be added and removed, and stays removed');
   ok(await theirs() === before, 'nothing saved by /sums has changed');
 
+  // how it works: offered under a sheet that is new, not once it has been done; and where a sheet is chosen
+  r = await p.evaluate(async () => { go('who:a1'); P.log = P.log.filter(e => e.a !== 'bal'); startSheet('bal', 1, { fresh: true }); await waitMs(200); const isNewHere = !$('#lvHow').hidden; $('#lvHow').click(); const open = !$('#showS').hidden; closeHow(); await solve(); hideDone(); startSheet('bal', 1, { fresh: true }); const later = $('#lvHow').hidden; startSheet('clock', 1, { fresh: true }); const none = $('#lvHow').hidden; S = null; cards.forEach(c => { c.strokes = []; }); go('take:addsub:4'); app.querySelector('.seehow').click(); const take = !$('#showS').hidden; closeHow(); return { isNewHere, open, later, none, take }; });
+  ok(Object.values(r).every(Boolean), 'how it works: under a new sheet and where one is chosen ' + JSON.stringify(r));
+
   // little ones: the first tap says it, the second does it
   r = await p.evaluate(async () => { players[0].year = 1; go('who:a1'); go('else'); const x = app.querySelector('.alt'); x.click(); const still = where === 'else' && x.classList.contains('armed') && screen === 'app'; x.click(); return still && screen !== 'app'; });
   ok(r, 'Years 0 to 2: one tap names it, two open it');

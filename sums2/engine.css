@@ -397,15 +397,36 @@
   .foot button { padding: 3px 9px; font-size: 14px; white-space: nowrap; }
   .foot .undo { margin-left: auto; }
   .foot .undo, .foot .clear { border-color: var(--line); color: var(--faint); }
-  .retry, .override, .mark { display: none; }
+  .retry, .override, .mark, .showme { display: none; }
+  .foot .showme::before { content: ""; display: inline-block; border: 5px solid transparent; border-left: 8px solid; border-right: 0; margin-right: 6px; }
+  #howBtn svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 600px) { .foot .showme, .foot .showme + .retry { padding: 3px 6px; font-size: 13px; } .foot .showme::before { display: none; } }
 
   .card[data-state="right"] { border-color: var(--right); border-width: 2.5px; }
   .card[data-state="right"] .mark { display: inline; color: var(--right); }
   .card[data-state="wrong"] { border-color: var(--wrong); border-width: 2.5px; }
   .card[data-state="wrong"] .mark { display: inline; color: var(--wrong); }
   .card[data-state="wrong"] .retry { display: inline-block; margin-left: auto; }
+  .card[data-state="wrong"] .showme { display: inline-block; margin-left: auto; }
+  .card[data-state="wrong"] .showme:not([hidden]) + .retry { margin-left: 0; }
   .card[data-state="right"][data-claim="1"] .override { display: inline-block; margin-left: auto; }
   .card[data-state="right"] .undo, .card[data-state="right"] .clear,
   .card[data-state="wrong"] .undo, .card[data-state="wrong"] .clear { display: none; }
   .card[data-state="right"] .work, .card[data-state="wrong"] .work { pointer-events: none; }
   .fixed { color: var(--faint); font-size: 15px; font-weight: 400; }
+
+  /* "Show me": a plain white page over everything */
+  #showS { position: fixed; inset: 0; z-index: 30; background: var(--paper); display: flex; flex-direction: column; align-items: center; overscroll-behavior: contain; padding: 0 max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .showTop { align-self: stretch; min-height: var(--head); display: flex; align-items: center; gap: 10px; flex: none; }
+  #showT { font-size: 20px; margin: 0; }
+  #showNew { margin-left: auto; }
+  .showTop button, .showBtns button { min-height: 42px; white-space: nowrap; }
+  #showEq { flex: none; font-size: clamp(26px, 6vmin, 44px); font-weight: 700; white-space: pre; margin: 4px 0; }
+  #showPic { flex: 1; min-height: 0; width: 100%; max-width: 900px; }
+  #showPic text { font-family: inherit; }
+  #showCap { flex: none; border: 0; font-size: clamp(19px, 3.6vmin, 27px); font-weight: 600; line-height: 1.3; min-height: 4.1em; max-width: 27em; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; padding: 0 6px; background: none; }
+  .showBtns { flex: none; display: flex; gap: 10px; }
+  .showBtns button { min-width: 92px; min-height: 50px; font-size: 18px; }
+  .little .showBtns button { min-width: 104px; min-height: 62px; }
+  @media (max-width: 600px) { #showT { display: none; } }
+  @media (max-height: 480px) { #showCap { min-height: 2.7em; } .showBtns button { min-height: 42px; } }

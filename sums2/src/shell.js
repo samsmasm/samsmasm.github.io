@@ -65,6 +65,7 @@ function bringOver() {
 // ---------- small pieces ----------
 const app = $('#app');
 const icon = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   go: '<svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   tick: '<svg viewBox="0 0 24 24"><path d="M4 13l5 6L20 5" fill="none" stroke="#1d6b35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -243,7 +244,7 @@ function drawTake(keep) {
   page('take', bar(nameOf(a), '', 'The drawers', 'drawer:' + drawerOf(a)) + `<div class="takew"><button class="paper what" data-go="more"><b>This is what you get</b><span class="q4">${A.make ? samples(a, c, 4).map(q => question(q)).join('') : peek(a, i)}</span>${A.make ? '<span>Tap for different ones.</span>' : ''}</button><div class="how">${kinds}`
     + (steps.length > 1 ? `<h2>How hard?</h2><div class="picks"><button data-go="hard:-1" ${i ? '' : 'disabled'}>${ic('down')}Easier</button><button aria-pressed="true" data-go="more">This one</button><button data-go="hard:1" ${i < steps.length - 1 ? '' : 'disabled'}>${ic('up')}Harder</button></div>` : '')
     + (A.noCount ? '' : `<h2>How many?</h2><div class="picks">${countsOf(a).map(n => `<button data-go="many:${n}" aria-pressed="${n === c.n}">${n}</button>`).join('')}</div>`)
-    + btn('Start', 'begin', 'main') + `</div></div>`, { back: 'drawer:' + drawerOf(a), keep });
+    + btn('Start', 'begin', 'main') + (howForSheet(a, c) ? btn(ic('play') + 'See how it works', 'how', 'quiet seehow') : '') + `</div></div>`, { back: 'drawer:' + drawerOf(a), keep });
 }
 GO.more = () => drawTake(true);
 GO.hard = d => { O.i += +d; const n = O.over.n; O.over = n ? { n } : {}; drawTake(true); };
@@ -253,6 +254,7 @@ GO.kind = (key, v) => {
   if (on.includes(v)) { if (on.length > 1) O.over[key] = on.filter(x => x !== v); } else O.over[key] = [...on, v];
   drawTake(true);
 };
+GO.how = () => openHow(howForSheet(O.a, O.c));
 GO.begin = () => startSheet(O.a, O.i, { over: O.over });
 
 // ---------- a sheet ----------
@@ -322,12 +324,16 @@ $('#markBtn').onclick = () => { if (screen === 'grid' ? G && G.done : sheetDone)
 
 // a bit easier, a bit harder: under every sheet, on past their own year both ways
 let sure = 0;
+const isNew = (a, i) => !!P && !P.log.some(e => e.a === a && e.i === i && !e.part && e.id !== (S && S.id));
+$('#lvHow').onclick = () => openHow(howForSheet(S.a, cfg));
 function levelBar() {
   const on = (screen === 'sheet' || screen === 'grid') && S && S.i != null && PATH[S.a].length > 1;
   $('#lvl').hidden = !on; document.body.classList.toggle('lvl', !!on);
   if (!on) return;
   sure = 0;
   $('#lvDown').innerHTML = ic('down') + 'A bit easier'; $('#lvDown').disabled = S.i <= 0;
+  // new to her: how it works, if there is an animation of it (openHow, from /sums)
+  $('#lvHow').hidden = !(isNew(S.a, S.i) && howForSheet(S.a, cfg)); $('#lvHow').innerHTML = ic('play') + 'See how it works';
   $('#lvUp').innerHTML = ic('up') + 'A bit harder'; $('#lvUp').disabled = S.i >= PATH[S.a].length - 1;
 }
 function level(d, b) {

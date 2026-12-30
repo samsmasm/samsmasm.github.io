@@ -14,6 +14,8 @@ A trial of a new front for /sums, live at unisam.nz/sums2. The name is not decid
 
 A new activity in /sums needs a row in `PATH` and a place in `DRAWERS`.
 
+**How it works** (2026-12-30): `/sums` has short animations (`openHow`, see "Show me" in `sums/CLAUDE.md`). Here "See how it works" is also in the bar under a sheet whose step she has not finished before (`isNew`), and under Start where she chooses a sheet.
+
 ## How levels work
 
 - A skill starts at the child's year and is replayed from the log each time (`follow`), so the rules can change without touching saved data.
