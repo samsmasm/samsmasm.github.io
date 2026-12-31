@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Rail crossings check</title></head>
+<body><h1>Where the track crosses water</h1>
+<p>Works out, from the same OpenFreeMap tiles the rail map uses, where the railway crosses water near each sight. Copy positions into build_sights.py.</p>
+<pre id="out">Working...</pre>
+<script type="module">
+import Pbf from 'https://esm.sh/pbf@3.2.1';
+import {VectorTile} from 'https://esm.sh/@mapbox/vector-tile@1.3.1';
+const Z = 14, N = 2 ** Z, out = [], show = t => { out.push(t); document.getElementById('out').textContent = out.join('\n'); };
+const tx = lon => (lon + 180) / 360 * N, ty = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * N;
+const ll = (x, y) => [x / N * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / N))) * 180 / Math.PI];
+const m = (a, b) => Math.hypot((a[0] - b[0]) * Math.cos(a[1] * Math.PI / 180), a[1] - b[1]) * 111200;
+const cache = {};
+const load = (t, x, y) => cache[x + '/' + y] ||= fetch(t.replace('{z}', Z).replace('{x}', x).replace('{y}', y)).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength ? new VectorTile(new Pbf(new Uint8Array(b))) : null).catch(() => { show('tile failed ' + x + '/' + y); return null; });
+const inside = (p, rings) => { let c = false; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < (r[j].x - r[i].x) * (p.y - r[i].y) / (r[j].y - r[i].y) + r[i].x) c = !c; return c; };
+const each = (L, f) => { for (let i = 0; L && i < L.length; i++) f(L.feature(i)); };
+async function near(url, at, k) {
+  const X = Math.floor(tx(at[0])), Y = Math.floor(ty(at[1])), jobs = [];
+  for (let x = X - k; x <= X + k; x++) for (let y = Y - k; y <= Y + k; y++) jobs.push(load(url, x, y).then(v => ({v, x, y})));
+  return (await Promise.all(jobs)).filter(o => o.v);
+}
+function crossings(tiles) {
+  const rail = [], wet = [], names = [];
+  for (const {v, x, y} of tiles) {
+    const g = p => ll(x + p.x / 4096, y + p.y / 4096), water = [];
+    each(v.layers.water, f => { if (!/pond|pool/.test(f.properties.class)) water.push(f.loadGeometry()); });
+    each(v.layers.waterway, f => { const n = f.properties.name; if (n) for (const l of f.loadGeometry()) for (const p of l) names.push([n, g(p)]); });
+    each(v.layers.transportation, f => {
+      if (f.properties.class !== 'rail' || f.properties.service) return;
+      for (const l of f.loadGeometry()) for (let i = 1; i < l.length; i++) {
+        const a = l[i - 1], b = l[i], n = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 20));
+        for (let s = 0; s <= n; s++) { const p = {x: a.x + (b.x - a.x) * s / n, y: a.y + (b.y - a.y) * s / n};
+          if (p.x < 0 || p.y < 0 || p.x > 4096 || p.y > 4096) continue;
+          const q = g(p); rail.push(q); if (water.some(w => inside(p, w))) wet.push(q); }
+      }
+    });
+  }
+  const groups = [];
+  for (const q of wet) { const hit = groups.filter(g => g.some(p => m(p, q) < 60)); const j = [q].concat(...hit); hit.forEach(h => groups.splice(groups.indexOf(h), 1)); groups.push(j); }
+  return {rail, groups: groups.map(g => {
+    let best = [0, g[0], g[0]]; for (const a of g) { const d = m(g[0], a); if (d > best[0]) best = [d, a, a]; }
+    const a = best[1]; let e = [0, a]; for (const b of g) { const d = m(a, b); if (d > e[0]) e = [d, b]; }
+    const mid = [(a[0] + e[1][0]) / 2, (a[1] + e[1][1]) / 2], at = g.reduce((s, p) => m(p, mid) < m(s, mid) ? p : s);
+    const n = names.map(([n, p]) => [m(p, at), n]).filter(o => o[0] < 600).sort((p, q) => p[0] - q[0])[0];
+    return {len: e[0], at, name: n ? n[1] : '-'};
+  })};
+}
+const f = p => p[1].toFixed(5) + ', ' + p[0].toFixed(5);
+const url = (await (await fetch('https://tiles.openfreemap.org/planet')).json()).tiles[0];
+for (const s of await (await fetch('../sights.json?' + Date.now())).json()) {
+  if (s.side !== 'B') continue;
+  const {rail, groups} = crossings(await near(url, s.at, 2));
+  const r = rail.length && rail.reduce((a, p) => m(p, s.at) < m(a, s.at) ? p : a);
+  show(`\n${s.n} (now ${f(s.at)}) nearest track ${r ? f(r) + ', ' + Math.round(m(r, s.at)) + ' m away' : 'none'}`);
+  if (s.tag === 'water') for (const g of groups.filter(g => g.len > 40).sort((a, b) => b.len - a.len).slice(0, 6)) show(`   crossing ${f(g.at)}  ${Math.round(g.len)} m wide  ${Math.round(m(g.at, s.at))} m from the dot  ${g.name}`);
+}
+show('\nNames near the Quan Âm statue');
+for (const {v, x, y} of await near(url, [108.880, 15.152], 1)) for (const k of ['poi', 'mountain_peak']) each(v.layers[k], q => { const p = q.loadGeometry()[0][0]; if (q.properties.name && (k !== 'poi' || /worship|attraction|monument|artwork|viewpoint|museum/.test(q.properties.class + q.properties.subclass))) show(`   ${q.properties.name}  ${q.properties.subclass || k}  ${f(ll(x + p.x / 4096, y + p.y / 4096))}`); });
+show('\nDONE');
+</script></body></html>
