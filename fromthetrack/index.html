@@ -292,7 +292,7 @@ function style() {
       sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
       ...(NZ ? {route: {type: 'geojson', data: NONE}} : {
       oldrail: {type: 'geojson', data: new URL('oldrail.json', location.href).href},
-      overview: {type: 'geojson', data: new URL('overview.json?v=3', location.href).href, attribution: 'Overview rail: Natural Earth'}}),
+      overview: {type: 'geojson', data: new URL('overview.json?v=2', location.href).href, attribution: 'Overview rail: Natural Earth'}}),
     }, layers: L};
 }
 
@@ -461,7 +461,7 @@ map.on('zoom', () => { if (me) drawTrain(); });
 map.on('idle', () => { // tiles for a new view or zoom have arrived
   if (me && (me.view !== `${map.getZoom() >= 8}${Math.round(map.getZoom())}` || !me.on)) { me.view = `${map.getZoom() >= 8}${Math.round(map.getZoom())}`; const was = me.track?.length; me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); if (was !== me.track.length) drawTrain(); }
 });
-if (!NZ) fetch('overview.json?v=3').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
+if (!NZ) fetch('overview.json?v=2').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
 const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? `Show my ${RIDE}` : follow ? 'Following' : `Back to my ${RIDE}`; };
 function setCountry(c) { try { localStorage.setItem('railmap-country', c); } catch (e) {} const now = c === 'auto' ? last || (NZ ? 'nz' : 'vn') : c; if ((now === 'nz') !== NZ) { history.replaceState(null, '', location.pathname); location.reload(); } else { choice = c; draw(); } }
@@ -752,7 +752,7 @@ setInterval(() => { // without GPS (tunnels) the train keeps to its timetable pl
   }
   showTrip(); checkAlerts();
 }, 15000);
-if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=3').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
+if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=2').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
 
 // Beep about a minute before we are closest to a sight. A web page only runs while the screen is on, so it keeps the
 // screen awake and offers a black screen (nearly no power on an OLED phone) in place of switching it off.
