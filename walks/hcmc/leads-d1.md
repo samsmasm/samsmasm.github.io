@@ -1,6 +1,6 @@
 # Ho Chi Minh City, District 1: leads, round 1
 
-Collected 2026-12-31. All themes. 60 leads, 25 starred. **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. It does not mean the fact was checked against a second source. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
+Collected 2026-12-31. All themes. 60 leads: 58 in, 2 held for later review (22 and 57). 24 starred. **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. It does not mean the fact was checked against a second source. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
 
 A star means it would show by default. To answer, give the numbers to drop. The rest stay in.
 
@@ -99,10 +99,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
 21. **The French take the city back.** 23 September 1945. With British troops standing by, French soldiers seized the police posts, the treasury and City Hall.
    - Where: City Hall, Nguyễn Huệ and Lê Thánh Tôn. Exactness: exact building.
    - Source: opened, https://connla.substack.com/p/thirteen-days-in-saigon
-   - Sam: 
-22. **The Hérault massacre.** Night of 24 September 1945. French and mixed-race families were taken hostage and many were killed. Who did it is still argued over.
-   - Where: A housing estate in the Tân Định area. Street not found. Exactness: **hold**: sensitive, and no exact place.
-   - Source: opened, https://indochine.uqam.ca/fr/le-dictionnaire/583-herault-massacre.html
    - Sam: 
 23. **The police cells on Catinat.** 1940s and 1950s. The secret police questioned and tortured prisoners near the cathedral.
    - Where: 164 Đồng Khởi. The building was already marked for demolition when Doling wrote. Check what stands there now. Exactness: exact site.
@@ -258,11 +254,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Source: opened, https://vnexpress.net/ket-luan-dieu-tra-chuyen-an-nam-cam-phan-2-vu-giet-dung-ha-2052238.html
    - Note: Passes your rule on crimes after 1996, I think: it was a national case.
    - Sam: 
-57. ⭐ **The ITC fire.** 29 October 2002. Welding in a disco set fire to a shopping and office block. 60 people died.
-   - Where: The block of Nam Kỳ Khởi Nghĩa, Lê Lợi, Lê Thánh Tôn and Nguyễn Trung Trực. Exactness: exact block. Check what is there now.
-   - Source: opened, https://tuoitre.vn/10-nam-sau-vu-chay-itc-518010.htm; opened, https://vnexpress.net/xet-xu-phuc-tham-vu-chay-toa-nha-itc-2018141.html
-   - Note: Recent, with living families.
-   - Sam: 
 
 ## Legends
 
@@ -283,9 +274,23 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Source: search extract only, http://e.vnexpress.net/news/life/culture/inside-the-pagoda-obama-plans-to-visit-3406870.html; search extract only, https://pbs.org/newshour/world/obama-pushes-for-better-rights-in-vietnam-after-arms-deal
    - Sam: 
 
+## For later review
+
+Sam said no to these for now, but wants them kept (2026-12-31). Don't research or publish them until he comes back to them.
+
+22. **The Hérault massacre.** Night of 24 September 1945. French and mixed-race families were taken hostage and many were killed. Who did it is still argued over.
+   - Where: A housing estate in the Tân Định area. Street not found. Exactness: **hold**: sensitive, and no exact place.
+   - Source: opened, https://indochine.uqam.ca/fr/le-dictionnaire/583-herault-massacre.html
+   - Sam: no for now, keep for later review (2026-12-31)
+57. **The ITC fire.** 29 October 2002. Welding in a disco set fire to a shopping and office block. 60 people died.
+   - Where: The block of Nam Kỳ Khởi Nghĩa, Lê Lợi, Lê Thánh Tôn and Nguyễn Trung Trực. Exactness: exact block. Check what is there now.
+   - Source: opened, https://tuoitre.vn/10-nam-sau-vu-chay-itc-518010.htm; opened, https://vnexpress.net/xet-xu-phuc-tham-vu-chay-toa-nha-itc-2018141.html
+   - Note: Recent, with living families.
+   - Sam: no for now, keep for later review (2026-12-31)
+
 ## Outside District 1, so left out
 
-The shooting of Legrand (1931, District 3), the death of Captain Barbé (1860, District 3) and the USS Card (1964, berth probably District 4). The killing of Diệm and Nhu was in Chợ Lớn.
+The shooting of Legrand (1931, District 3), the death of Captain Barbé (1860, District 3) and the USS Card (1964, berth probably District 4). The killing of Diệm and Nhu was in Chợ Lớn. All four are now in round 2, `leads-around-d1.md`.
 
 ## Gaps
 
