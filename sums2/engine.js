@@ -6150,7 +6150,8 @@ window.sumsReportContext = () => {
 // state per step in k: { x, y, o (opacity), f (fill), at: [from, to] (its part of the
 // step's time; ax and ay for one direction only) }; null means "as before". Everything between steps is worked out, so
 // Back plays the same thing the other way.
-const HOW_NAME = { split: 'Split it up', near: 'Use a nearby ten', half: 'Double and halve', share: 'Share it out', divs: 'Split it up', ten: 'Make ten first', carry: 'Make a new ten', brk: 'Break up a ten', bal: 'Keep it balanced' };
+const HOW_NAME = { split: 'Split it up', near: 'Use a nearby ten', half: 'Double and halve', share: 'Share it out', divs: 'Split it up', ten: 'Make ten first', carry: 'Make a new ten', brk: 'Break up a ten', bal: 'Keep it balanced',
+  count: 'Count up', back: 'Back to ten first', twice: 'Double it', clk: 'Count in fives', hop: 'Hop up', rnd: 'Which is nearer?', by10: 'Slide the digits', frof: 'Share into parts' };
 const howText = (x, y, t, fs = 1.5, k = [{}], more = '') => ({ s: `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" ${more}>${t}</text>`, k });
 const howDot = (x, y) => `<circle cx="${x}" cy="${y}" r=".39"/>`;
 const howCube = (x, y) => `<rect x="${x + 0.05}" y="${y + 0.05}" width=".9" height=".9" rx=".1"/>`;
@@ -6311,6 +6312,148 @@ const HOW = {
       box: [-9.8, -7.4, 19.6, 10.6], rot: [-6, -6, 0, 0], ms: [0, 1500, 1500, 500], items,
     };
   },
+  // R rows (or bags) of C, one more each step
+  count({ R, C, bag }) {
+    const items = [], thing = bag ? 'bag' : 'row', H1 = 1.35;
+    range(0, R - 1).forEach(r => {
+      const lit = k => range(0, R).map(i => i === 0 || i === r + 1 ? k(i) : null);
+      if (bag) items.push({ s: `<rect x="-.25" y="${r * H1 - 0.08}" width="${C + 0.5}" height="1.16" rx=".35" fill="none" stroke="${INK}" stroke-width=".07"/>`, k: [ON] });
+      items.push({ s: howBlock(0, r * H1, C, 1), k: lit(i => i ? ON : { o: 0.2 }) });
+      items.push(howText(C + 1.5, r * H1 + 0.5, C * (r + 1), 1.2, range(0, R).map(i => i === 0 ? { o: 0, ...BLUE } : i === r + 1 ? ON : i === r + 2 ? { f: INK } : null)));
+    });
+    return {
+      eq: s => [[bag ? `${R} bags of ${C}` : `${R} × ${C}`, 1], [` ${bag ? 'is' : '='} ${R * C}`, s >= R]],
+      caps: [`Here are ${R} ${thing}s of ${C}. Count them one ${thing} at a time.`, ...range(1, R).map(i => (i === 1 ? `One ${thing} is ${C}.` : `${C * (i - 1)} and ${C} more is ${C * i}.`) + (i === R ? ` So ${bag ? `${R} bags of ${C}` : `${R} × ${C}`} is ${R * C}!` : ''))],
+      box: [-0.6, -0.4, C + 3.4, R * H1 + 0.5], ms: Array(R + 1).fill(600), items,
+    };
+  },
+  // a − b past a ten (a may be in the twenties): back to the ten first, then the rest
+  back({ a, b }) {
+    const u = a % 10, r = b - u, full = (a - u) / 10, top = full * 10, items = [], X = i => i * 6.2, y1 = 3.6;
+    const at = (f, i) => [X(f) + i % 5 + 0.5, Math.floor(i / 5) + 0.5];
+    for (let f = 0; f <= full; f++) {
+      let s = `<rect x="${X(f)}" y="0" width="5" height="2"/><path d="M${X(f)} 1h5`; for (let i = 1; i < 5; i++) s += `M${X(f) + i} 0v2`;
+      items.push({ s: `<g fill="none" stroke="${INK}" stroke-width=".07">${s}"/></g>`, k: [ON] });
+    }
+    // j: which one it is of those taken away, 0 first
+    const away = (x, y, j, step) => { const w = 0.5 / (step === 1 ? u : r), i = step === 1 ? j : j - u, to = { x: j + 0.5 + (j >= u ? 0.5 : 0), y: y1 + 0.5, ...BLUE, at: [i * w, i * w + 0.5] }; items.push({ s: howDot(0, 0), k: step === 1 ? [{ x, y }, to] : [{ x, y }, null, to] }); };
+    for (let f = 0; f < full - 1; f++) items.push({ s: range(0, 9).map(i => howDot(...at(f, i))).join(''), k: [ON] });
+    range(0, 9 - r).forEach(i => { const [x, y] = at(full - 1, i); items.push({ s: howDot(x, y), k: [ON] }); });
+    range(0, r - 1).forEach(j => { const [x, y] = at(full - 1, 9 - j); away(x, y, u + j, 2); });
+    range(0, u - 1).forEach(j => { const [x, y] = at(full, u - 1 - j); away(x, y, j, 1); });
+    for (let f = 0; f < full - 1; f++) items.push(howText(X(f) + 2.5, -0.9, 10, 1.3));
+    items.push(howText(X(full - 1) + 2.5, -0.9, 10, 1.3, [ON, null, OFF]), howText(X(full - 1) + 2.5, -0.9, 10 - r, 1.3, [OFF, null, ON]), howText(X(full) + 2.5, -0.9, u, 1.3, [ON, OFF]),
+      howText(u / 2, y1 + 1.8, `− ${u}`, 1.3, [{ o: 0, ...BLUE }, ON]), howText(u + 0.5 + r / 2, y1 + 1.8, `− ${r}`, 1.3, [{ o: 0, ...BLUE }, null, ON]));
+    return {
+      eq: s => [[`${a} − ${b}`, 1], [` = ${top} − ${r} = ${a - b}`, s >= 3]],
+      caps: [`Here is ${a}. We want to take away ${b}.`, `Take away ${u} first. That gets us back to ${top}.`, `We need to take away ${b}, and we have taken ${u}. So take ${r} more.`, `${top} take away ${r} is ${a - b}. So ${a} − ${b} is ${a - b}!`],
+      box: [-0.8, -1.9, Math.max(X(full) + 5, 10) + 1.4, 8.2], ms: [0, 1400, 1400, 500], items,
+    };
+  },
+  // double C: the same again underneath; over ten, the tens and the ones on their own
+  twice({ C }) {
+    const cut = C - C % 10, B = C % 10, G = cut ? 0.9 : 0, items = [], P = [[0, cut], [cut, B]].filter(p => p[1]);
+    P.forEach(([x, n], i) => { const g = i || !cut ? G : 0; // i: 0 tens, 1 ones
+      const dim = i || !cut ? [null, null, { o: 1, x: g }, { o: 0.22 }, { o: 1 }, { x: 0 }] : [null, null, null, null, { o: 0.22 }, { o: 1 }];
+      items.push({ s: howBlock(x, 0, n, 1), k: cut ? [ON, ...dim.slice(1)] : [ON] }, { s: howBlock(x, 1.1, n, 1), k: [{ o: 0, y: 1.6, ...BLUE }, { o: 1, y: 0 }, ...(cut ? dim.slice(2) : [])] }); });
+    if (!cut) {
+      items.push(howText(C + 1.2, 0.5, C, 1.2), howText(C + 1.2, 1.6, C, 1.2, [{ o: 0, ...BLUE }, ON]));
+      return { eq: s => [[`double ${C}`, 1], [` = ${C} + ${C} = ${2 * C}`, s >= 2]], caps: [`Here is ${C}. Let’s double it.`, 'Doubling means the same again. Put another row underneath.', `${C} and ${C} is ${2 * C}. So double ${C} is ${2 * C}!`], box: [-1, -0.9, C + 3.2, 4], items };
+    }
+    items.push({ s: `<line x1="${cut + G / 2}" x2="${cut + G / 2}" y1="-.6" y2="2.7" stroke="${INK}" stroke-width=".12" stroke-dasharray=".35 .25"/>`, k: [OFF, null, ON, null, null, OFF] },
+      howText(C / 2, -1.1, C, 1.5, [ON, null, OFF]), howText(cut / 2, -1.1, cut, 1.5, [OFF, null, ON]), howText(cut + B / 2, -1.1, B, 1.5, [OFF, null, { o: 1, x: G }, null, null, { x: 0 }]),
+      howText(cut / 2, 3.3, 2 * cut, 1.7, [OFF, null, null, ON]), howText(cut + B / 2, 3.3, 2 * B, 1.7, [{ o: 0, x: G }, null, null, null, ON, { x: 0 }]), howText((cut * 2 + C) / 4, 3.3, '+', 1.4, [OFF, null, null, null, null, ON]));
+    return {
+      eq: s => [[`double ${C}`, 1], [` = ${2 * cut} + ${2 * B} = ${2 * C}`, s >= 5]],
+      caps: [`Here is ${C}. Let’s double it.`, 'Doubling means the same again. Put another row underneath.', `Cut it into two easier parts. ${C} is ${cut} and ${B}.`, `Double ${cut} is ${2 * cut}.`, `Double ${B} is ${2 * B}.`, `${2 * cut} and ${2 * B} is ${2 * C}. So double ${C} is ${2 * C}!`],
+      box: [-0.6, -2.1, C + G + 1.2, 6.6], items,
+    };
+  },
+  // read a clock: the hour from the short hand, then count round in fives
+  clk({ h, m }) {
+    const f = m - m % 5, e = m % 5, next = h % 12 + 1, P = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)], items = [], end = e ? 4 : 3;
+    let t = ''; for (let i = 0; i < 60; i++) { const [x, y] = P(5, i * 6), [X, Y] = P(i % 5 ? 4.75 : 4.55, i * 6); t += `M${x.toFixed(2)} ${y.toFixed(2)}L${X.toFixed(2)} ${Y.toFixed(2)}`; }
+    items.push({ s: `<g fill="none" stroke="${INK}"><circle r="5" stroke-width=".16"/><path d="${t}" stroke-width=".07"/></g>`, k: [ON] });
+    range(1, 12).forEach(i => items.push(howText(...P(3.95, i * 30), i, 0.95, [i === h || i === next ? {} : ON, i === h ? BLUE : null, i === h ? { f: INK } : null])));
+    const hand = (len, w, d, k) => ({ s: `<g transform="rotate(${d})"><rect x="${-w / 2}" y="${-len}" width="${w}" height="${len + 0.5}" rx="${w / 2}"/></g>`, k });
+    items.push(hand(2.4, 0.42, (h % 12) * 30 + m / 2, [ON, BLUE, { f: INK }]), hand(3.3, 0.24, m * 6, [ON, null, BLUE, ...(e ? [null] : []), { f: INK }]), { s: '<circle r=".34"/>', k: [ON] });
+    const w = 0.7 / (f / 5 || 1);
+    range(1, f / 5).forEach(i => items.push(howText(...P(5.85, i * 30), i * 5, 0.95, [{ o: 0, ...BLUE }, null, { o: 1, at: [(i - 1) * w, (i - 1) * w + 0.3] }])));
+    if (e) { const [x, y] = P(5.6, m * 6); items.push({ s: `<circle cx="${x}" cy="${y}" r=".2"/>`, k: [{ o: 0, ...BLUE }, null, null, ON] }); }
+    const mm = String(m).padStart(2, '0');
+    return {
+      eq: s => [[s >= 1 ? `${h} : ` : '☐ : ', 1], [s >= end ? mm : '☐', 1]],
+      caps: ['What time is it? Look at the short hand first.', `The short hand has gone past ${h}, but it isn’t at ${next} yet. So the hour is ${h}.`,
+        f ? `Now the long hand. Start at the top and count round in fives. ${range(1, f / 5).map(i => i * 5).join(', ')}.` : 'Now the long hand. It is not at the first 5 yet.', ...(e ? [`Now count on the little lines. ${range(f + 1, m).join(', ')}.`] : []),
+        `The long hand says ${m} ${m === 1 ? 'minute' : 'minutes'}. So the time is ${h}:${mm}!`],
+      box: [-6.7, -6.6, 13.4, 13.2], ms: [0, 700, Math.max(900, f / 5 * 380), 700, 600], items,
+    };
+  },
+  // a + ☐ = c on an empty number line: up to the next ten, along the tens, then the rest
+  hop({ a, c }) {
+    const h1 = 10 - a % 10, tens = c - c % 10 - a - h1, hops = [h1, tens, c % 10].filter(x => x > 0), items = [], at = [a], xs = [0];
+    hops.forEach(v => { at.push(at[at.length - 1] + v); xs.push(xs[xs.length - 1] + (v >= 10 ? 5.5 : 3.5)); });
+    const W = xs[xs.length - 1], n = hops.length;
+    items.push({ s: `<path d="M-1 0H${W + 1}" stroke="${INK}" stroke-width=".14"/>`, k: [ON] });
+    const when = i => range(0, n + 1).map(s => s === 0 ? { o: 0 } : s === i ? { o: 1 } : null);
+    at.forEach((v, i) => items.push({ s: `<path d="M${xs[i]} -.35V.35" stroke="${INK}" stroke-width=".14"/>`, k: i && i < n ? when(i) : [ON] }, howText(xs[i], 1.3, v, 1.3, i && i < n ? when(i) : [ON])));
+    hops.forEach((v, i) => { const x = xs[i], X = xs[i + 1], r = (X - x) / 2;
+      items.push({ s: `<path d="M${x} -.3A${r} ${r * 0.75} 0 0 1 ${X} -.3" fill="none" stroke="${BLOCK.blue}" stroke-width=".16"/>`, k: when(i + 1) }, howText(x + r, -r * 0.75 - 1.2, `+ ${v}`, 1.2, when(i + 1).map((k, s) => s === 0 ? { o: 0, ...BLUE } : k))); });
+    items.push({ s: '<circle r=".34"/>', k: range(0, n + 1).map(s => s === 0 ? { x: 0, y: 0, ...BLUE } : s <= n ? { x: xs[s] } : null) });
+    const tot = c - a;
+    return {
+      eq: s => [[`${a} + `, 1], [s > n ? tot : '☐', 1], [` = ${c}`, 1]],
+      caps: [`${a} and how many more makes ${c}? Let’s hop from ${a} to ${c}.`, ...hops.map((v, i) => i === 0 ? `First hop to the next ten. ${a} and ${v} more is ${at[1]}.` : v >= 10 && v % 10 === 0 ? `Now a big hop of ${v}. That gets to ${at[i + 1]}.` : `Then ${v} more gets to ${c}.`), `Add up the hops: ${hops.join(' + ')} = ${tot}. So ${a} + ${tot} = ${c}!`],
+      box: [-1.8, -4.6, W + 3.6, 7], items,
+    };
+  },
+  // round n: which end is it nearer to?
+  rnd({ n, unit }) {
+    const lo = Math.floor(n / unit) * unit, hi = lo + unit, mid = lo + unit / 2, W = 20, x = (n - lo) / unit * W, up = n >= mid, to = up ? hi : lo, half = n === mid;
+    let t = `M0 0H${W}`; for (let i = 0; i <= 10; i++) t += `M${i * 2} ${i % 10 ? -0.35 : -0.7}V${i % 10 ? 0.35 : 0.7}`;
+    return {
+      eq: s => [[`${n} rounds to `, 1], [s >= 3 ? to : '☐', 1]],
+      caps: [`${n} is between ${lo} and ${hi}. Which one is it nearer to?`, `Halfway is ${mid}.`, half ? `${n} is exactly halfway. When it’s halfway, we always go up.` : `${n} is ${up ? 'past' : 'before'} halfway, so it’s nearer to ${to}.`, `So ${n} rounds to ${to}!`],
+      box: [-2.2, -4.4, W + 4.4, 7.6], ms: [0, 700, 900, 1500],
+      items: [{ s: `<path d="${t}" fill="none" stroke="${INK}" stroke-width=".14" stroke-linecap="round"/>`, k: [ON] },
+        howText(0, 1.9, lo, 1.5, [ON, null, null, up ? null : BLUE]), howText(W, 1.9, hi, 1.5, [ON, null, null, up ? BLUE : null]),
+        { s: `<line x1="${W / 2}" x2="${W / 2}" y1="-2.300" y2="1" stroke="${INK}" stroke-width=".12" stroke-dasharray=".35 .25"/>`, k: [OFF, ON] }, howText(W / 2, 1.9, mid, 1.2, [OFF, ON]),
+        { s: `<path d="M${x} 0H${up ? W : 0}" stroke="${BLOCK.blue}" stroke-width=".34" opacity=".55"/>`, k: [OFF, null, ON] },
+        howText(0, -3.4, n, 1.5, [{ x, ...BLUE }]), { s: `<path d="M0 -.5l-.55 -1.300h1.100z"/>`, k: [{ x, y: 0, ...BLUE }] }, { s: '<circle r=".42"/>', k: [{ x, ...BLUE }, null, null, { x: up ? W : 0 }] }],
+    };
+  },
+  // × and ÷ by 10 or 100: the digits slide along, the point stays still. ds: the digits, k: places
+  by10({ ds, k, op }) {
+    const w = 3, n = ds.length, p = 10 ** k, small = +(ds[0] + '.' + ds.slice(1).join('')), large = +(small * p).toFixed(3), from = op === '×' ? small : large, to = op === '×' ? large : small;
+    // columns from the biggest place to the smallest; the ones sit at column k
+    const cols = [...(k === 2 ? ['Hundreds'] : []), 'Tens', 'Ones', 'Tenths', ...(n > 2 ? ['Hundredths'] : [])], X = c => c * w + (c > k ? 0.8 : 0) + w / 2, W = cols.length * w + 0.8, dx = c => X(c) - w / 2, px = dx(k + 1) - 0.4;
+    const word = k === 1 ? 'one place' : 'two places', side = op === '×' ? 'left' : 'right';
+    const items = [];
+    cols.forEach((c, i) => items.push({ s: `<rect x="${dx(i)}" y="0" width="${w}" height="3.6" fill="none" stroke="#bbb" stroke-width=".07"/>`, k: [ON] }, howText(X(i), -0.7, c, k === 2 ? 0.52 : 0.62)));
+    items.push({ s: `<circle cx="${px}" cy="2.75" r=".24"/>`, k: [ON] });
+    ds.forEach((d, i) => { const a = X(i + k), b = X(i); items.push(howText(0, 1.85, d, 2.6, op === '×' ? [{ x: a }, BLUE, { x: b }, { f: INK }] : [{ x: b }, BLUE, { x: a }, { f: INK }])); });
+    return {
+      eq: s => [[`${from} ${op} ${p}`, 1], [` = ${to}`, s >= 3]],
+      caps: [`Here is ${from}. Each digit sits in its own place.`, op === '×' ? `Times ${p} makes every digit worth ${p} times more.` : `Dividing by ${p} makes every digit worth ${p} times less.`, `So every digit slides ${word} to the ${side}. The point doesn’t move!`, `Now it says ${to}. So ${from} ${op} ${p} is ${to}!`],
+      box: [-0.5, -1.6, W + 1, 5.8], ms: [0, 500, k === 2 ? 2400 : 1700, 500], items,
+    };
+  },
+  // m parts out of p of w: share it into p equal parts, then take m of them
+  frof({ w, p, m, bag }) {
+    const k = w / p, D = DEN_WORD[p], Ds = p === 2 ? 'halves' : D + 's', name = m === 1 ? `a ${D}` : `${m} ${Ds}`, Name = m === 1 ? `A ${D}` : name;
+    const B = 3, GAP = 0.6, bars = p * B + (p - 1) * GAP, per = Math.min(w, 10), wide = Math.max(bars, per), rows = Math.ceil(w / 10), y0 = rows + 1, bh = Math.ceil(k / 2) * 1.15 + 0.5, X = b => (wide - bars) / 2 + b * (B + GAP), x0 = (wide - per) / 2;
+    const items = [], last = m > 1 ? 3 : 2, q = 0.6 / w;
+    range(0, p - 1).forEach(b => items.push({ s: `<rect x="${X(b)}" y="${y0}" width="${B}" height="${bh}" rx=".2" fill="none" stroke="${INK}" stroke-width=".09"/>`, k: [OFF, ON] }));
+    range(0, m - 1).forEach(b => items.push({ s: `<rect x="${X(b) - 0.14}" y="${y0 - 0.14}" width="${B + 0.28}" height="${bh + 0.28}" rx=".3" fill="none" stroke="${BLOCK.blue}" stroke-width=".22"/>`, k: last === 3 ? [OFF, null, null, ON] : [OFF, null, ON] }));
+    range(0, w - 1).forEach(i => { const b = i % p, r = Math.floor(i / p), blue = b < m ? BLUE : null; items.push({ s: howDot(0, 0), k: [{ x: x0 + i % 10 + 0.5, y: Math.floor(i / 10) + 0.5 }, { x: X(b) + (r % 2 ? 2.1 : 0.9), y: y0 + 0.8 + Math.floor(r / 2) * 1.15, at: [i * q, i * q + 0.4] }, last === 2 ? blue : null, last === 3 ? blue : null] }); });
+    range(0, p - 1).forEach(b => items.push(howText(X(b) + B / 2, y0 + bh + 1, k, 1.4, [OFF, null, ON, last === 3 && b < m ? BLUE : null])));
+    const sum = Array(m).fill(k).join(' + ');
+    return {
+      eq: s => [[`${name} of ${w}`, 1], [` ${bag ? 'is' : '='} ${m * k}`, s >= last]],
+      caps: [`Here are ${w} dots. What is ${name} of ${w}?`, `${Ds[0].toUpperCase() + Ds.slice(1)} means ${p} equal parts. So share the ${w} into ${p} parts.`, m === 1 ? `Each part has ${k}. ${Name} is one of the parts, so ${name} of ${w} is ${k}!` : `Each part has ${k}. That’s a ${D}.`, ...(m > 1 ? [`We want ${m} of the parts: ${sum} = ${m * k}. So ${name} of ${w} is ${m * k}!`] : [])],
+      box: [-0.5, -0.3, wide + 1, y0 + bh + 2.3], ms: [0, 2200, 700, 700], items,
+    };
+  },
 };
 // the columns sum on the left and the tens and ones beside it (carry and brk)
 const howMat = {
@@ -6327,6 +6470,14 @@ const howMat = {
 const howTimes = h => ({ R: rnd(3, 6), C: h.big ? pickOne([12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 26, 28]) : rnd(6, 9) });
 const howShare = h => { const d = rnd(h.rem ? 3 : 2, 5), k = rnd(3, Math.min(6, Math.floor((h.bag ? 20 : 24) / d))), r = h.rem ? rnd(1, d - 1) : 0; return { n: d * k + r, d, r, bag: h.bag }; };
 const howNums = {
+  count: h => { let R, C; do { R = rnd(3, 5); C = h.bag ? rnd(2, 5) : pickOne(h.big ? [6, 7, 8, 9] : [2, 3, 5, 10]); } while (h.bag && R * C > 20); return { R, C, bag: h.bag }; },
+  back: h => { const u = rnd(1, 6), b = rnd(u + 1, 9); return { a: u + (h.big ? pickOne([10, 20]) : 10), b }; },
+  twice: h => ({ C: h.big ? pickOne([12, 13, 14, 15, 16, 17, 18, 23, 24, 26]) : rnd(3, 9) }),
+  clk: h => ({ h: rnd(1, 12), m: h.by === 15 ? pickOne([15, 30, 45]) : h.by === 1 ? rnd(2, 11) * 5 + rnd(1, 4) : rnd(2, 11) * 5 }),
+  hop: h => { const a = h.big ? rnd(2, 6) * 10 + rnd(2, 9) : rnd(6, 9); return { a, c: Math.floor(a / 10) * 10 + (h.big ? pickOne([10, 20, 30]) : 10) + rnd(1, 8) }; },
+  rnd: h => { const unit = h.unit || 10, lo = rnd(2, 8) * unit; return { n: lo + (h.half ? 5 : pickOne([1, 2, 3, 4, 6, 7, 8, 9])) * unit / 10, unit }; },
+  by10: h => ({ ds: shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, h.k === 2 ? 3 : 2), k: h.k || 1, op: h.op || pickOne(['×', '÷']) }),
+  frof: h => { const p = h.bag ? rnd(2, 4) : rnd(3, 5), k = rnd(2, p > 4 ? 4 : 5); return { w: p * k, p, m: h.many ? rnd(2, p - 1) : 1, bag: h.bag }; },
   split: howTimes, near: howTimes, half: howTimes,
   share: howShare,
   divs: () => { const d = rnd(3, 6), k = rnd(12, 16); return { n: d * k, d }; },
@@ -6338,18 +6489,22 @@ const howNums = {
 // can this method show these numbers? (switching method keeps them if so)
 const howFits = {
   split: n => n.C > 5 && n.C % 10 > 0, near: n => n.C % 10 >= 7, half: n => n.C % 2 === 0,
+  count: n => n.C <= 10 && n.R <= 5,
+  ten: n => n.b < 10 && n.a < 20 && n.a % 10 + n.b > 10, back: n => n.b < 10 && n.a > 10 && n.a < 30 && n.a % 10 > 0 && n.a % 10 < n.b,
+  carry: n => n.a > 9 && n.b > 9 && n.a % 10 + n.b % 10 > 10 && Math.floor(n.a / 10) + Math.floor(n.b / 10) <= 5, brk: n => n.b > 9 && n.a < 60 && n.a % 10 > 0 && n.a % 10 < n.b % 10 && n.a - n.b > 10,
   share: n => n.n <= 28 && n.d <= 5, divs: n => n.n / n.d > 10 && !n.r,
 };
-const TIMES_HOW = ['split', 'near', 'half'], DIV_HOW = ['share', 'divs'];
+const TIMES_HOW = ['count', 'split', 'near', 'half'], DIV_HOW = ['share', 'divs'];
 const howFit = (id, n) => (TIMES_HOW.includes(id) ? !!n.R : DIV_HOW.includes(id) ? !!n.d : true) && (!howFits[id] || howFits[id](n));
-const howAns = (id, n) => n.R ? n.R * n.C : n.d ? Math.floor(n.n / n.d) : id === 'brk' ? n.a - n.b : id === 'bal' ? n.b - (n.c - n.a) : n.a + n.b;
+const HOW_ANS = { back: n => n.a - n.b, twice: n => 2 * n.C, clk: n => `${n.h}:${String(n.m).padStart(2, '0')}`, hop: n => n.c - n.a, rnd: n => Math.floor(n.n / n.unit + 0.5) * n.unit, by10: n => { const v = +(n.ds[0] + '.' + n.ds.slice(1).join('')); return n.op === '×' ? +(v * 10 ** n.k).toFixed(3) : v; }, frof: n => n.w / n.p * n.m };
+const howAns = (id, n) => HOW_ANS[id] ? HOW_ANS[id](n) : n.R ? n.R * n.C : n.d ? Math.floor(n.n / n.d) : id === 'brk' ? n.a - n.b : id === 'bal' ? n.b - (n.c - n.a) : n.a + n.b;
 // numbers that share no answer with the card, and are not the last ones shown
 function howOk(id, n, q, last) {
   if (!howFit(id, n) || (last && JSON.stringify(n) === JSON.stringify(last))) return false;
   if (!q) return true;
-  const card = [q.a, q.b, q.r, q.c, q.g, q.k, q.kind === 'mgrp' ? q.g * q.k : 0, ...(String(q.text || '').match(/\d+/g) || []).map(Number)].filter(x => x > 0);
-  const shown = n.R ? [n.R, n.C] : n.d ? [n.n, n.d] : id === 'bal' ? [n.a, n.b, n.c] : [n.a, n.b], a = howAns(id, n);
-  return a !== q.ans && !(q.rem && a === q.parts[0]) && !(id === 'bal' && n.a + n.b === q.ans) && !shown.every(x => card.includes(x));
+  const card = [q.a, q.b, q.r, q.c, q.g, q.k, q.g * q.k || 0, +q.n || 0, q.d, q.whole, q.h, q.m, q.total, q.showing, ...(String(q.text || '').match(/\d+/g) || []).map(Number)].filter(x => x > 0);
+  const shown = HOW_ANS[id] ? id === 'by10' ? [] : Object.values(n).filter(x => typeof x === 'number') : n.R ? [n.R, n.C] : n.d ? [n.n, n.d] : id === 'bal' ? [n.a, n.b, n.c] : [n.a, n.b], a = howAns(id, n);
+  return String(a) !== String(q.ans) && !(q.rem && a === q.parts[0]) && !(id === 'bal' && n.a + n.b === q.ans) && !(shown.length && shown.every(x => card.includes(x)));
 }
 function howPick(h, id, last) {
   const got = [];
@@ -6363,7 +6518,9 @@ const past10 = (a, b, op) => { let c = 0; while (a || b) { const x = a % 10, y =
 // × by one digit: the methods that suit these two numbers, the best one first
 function howForTimes(a, b, yr) {
   const lo = Math.min(a, b), hi = Math.max(a, b), big = hi > 10, ids = [];
-  if (lo < 2 || lo > 9 || yr <= 2) return null;
+  if (lo < 2 || lo > 9) return null;
+  if (yr <= 2) return hi <= 10 ? { ids: ['count'] } : null;
+  if (yr === 3 && !big) ids.push('count');
   if (hi < 100 && hi % 10 === 9) ids.push('near');
   if (hi > 5 && hi % 10) ids.push('split');
   if (hi < 100 && hi % 10 === 8) ids.push('near');
@@ -6371,21 +6528,37 @@ function howForTimes(a, b, yr) {
   return ids.length ? { ids, big } : null;
 }
 const howForDiv = (n, d) => d < 2 || n / d < 2 ? null : { ids: n / d > 10 ? ['share', 'divs'] : ['share'] };
+const howForBack = (a, b) => b < 10 && a > 10 && a < 100 && a % 10 > 0 && a % 10 < b ? { ids: ['back'], big: a > 19 } : null;
+const howForHop = (a, c) => a > 0 && a % 10 && c <= 1000 && Math.floor(a / 10) < Math.floor(c / 10) ? { ids: ['hop'], big: c > 20 } : null; // only past a ten
 function howFor(q, yr = (cfg && cfg.yr) || year) {
-  if (q.kind === 'mgrp') return q.form === 'share' ? { ids: ['share'], bag: true } : null;
+  if (q.kind === 'mgrp') return { ids: [q.form === 'share' ? 'share' : 'count'], bag: true };
   if (q.kind === 'div') return q.rem ? { ids: ['share', 'divs'], rem: true } : howForDiv(q.a, q.b);
   if (q.kind === 'col') {
     if (q.op === '*') return howForTimes(q.a, q.b, Math.max(3, yr));
     if (q.op === '+' && q.a < 10 && q.b < 10) return q.a + q.b > 10 ? { ids: ['ten'] } : null;
+    if (q.op === '-' && q.b < 10 && q.a < 100) return howForBack(q.a, q.b);
     if (q.op === '-' && q.a < 20) return null;
     return past10(q.a, q.b, q.op) ? { ids: [q.op === '+' ? 'carry' : 'brk'] } : null;
   }
   if (q.kind === 'array') return howForTimes(q.r, q.c, Math.max(3, yr));
+  if (q.kind === 'expr' || (q.kind === 'dec' && q.form === 'expr')) { // 6.4 × 10, 88 ÷ 10: only where there is a point, before or after
+    const m = /^([\d.]+) ([×÷]) (100?)$/.exec(q.text); if (m && (m[1].includes('.') || (m[2] === '÷' && m[1] % m[3]))) return { ids: ['by10'], k: m[3].length - 1, op: m[2] };
+    const d = /^double (\d+)$/.exec(q.text); if (d) return +d[1] > 1 ? { ids: ['twice'], big: +d[1] > 9 } : null;
+  }
+  if (q.kind === 'dpic') return q.dbl ? { ids: ['twice'] } : null;
+  if (q.kind === 'clock') return q.m && !q.words ? { ids: ['clk'], by: q.m % 5 ? 1 : yr <= 2 ? 15 : 5 } : null;
+  if (q.kind === 'miss') return q.op === '+' ? howForHop(q.hide === 'a' ? q.b : q.a, q.c) : null;
+  if (q.kind === 'splat') return q.hid && q.showing ? howForHop(q.showing, q.total) : null;
+  if (q.kind === 'story' && q.type === 'need') { const m = q.text.match(/\d+/g).map(Number); return m.length === 2 ? howForHop(Math.min(...m), Math.max(...m)) : null; }
+  if (q.kind === 'rline' || q.kind === 'rnum') { const u = q.hi - q.lo; return { ids: ['rnd'], unit: u < 10 ? 10 : Math.min(u, 1000), half: q.pos === 0.5 }; }
+  if (q.kind === 'fof') return q.part && !q.pct ? { ids: ['frof'], many: q.n > 1 } : null;
+  if (q.kind === 'share') return q.whole ? null : { ids: ['frof'], bag: true };
   if (q.kind === 'expr' && !q.two) {
-    const m = /^(\d+) ([+×÷]) (\d+)$/.exec(q.text); if (!m) return null;
+    const m = /^(\d+) ([−+×÷]) (\d+)$/.exec(q.text); if (!m) return null;
     const a = +m[1], b = +m[3];
     if (m[2] === '×') return howForTimes(a, b, yr);
     if (m[2] === '÷') return howForDiv(a, b);
+    if (m[2] === '−') return howForBack(a, b);
     return Math.min(a, b) < 10 && Math.max(a, b) < 100 && a % 10 + b % 10 > 10 ? { ids: ['ten'], big: Math.max(a, b) > 9 } : null;
   }
   if (q.kind === 'bal') return /^[\d☐]+ \+ [\d☐]+ = [\d☐]+ \+ [\d☐]+$/.test(q.text) ? { ids: ['bal'] } : null;
@@ -6395,22 +6568,31 @@ function howFor(q, yr = (cfg && cfg.yr) || year) {
 function howForSheet(a, c) {
   if (!c) return null;
   const has = o => (c.ops || []).includes(o);
-  if (a === 'addsub' && c.yr > 0) return c.yr <= 2 ? has('+') ? { ids: ['ten'], big: c.yr === 2 } : null : { ids: [...(has('+') ? ['carry'] : []), ...(has('-') ? ['brk'] : [])] };
+  if (a === 'addsub' && c.yr > 0) return c.yr <= 2 ? { ids: [...(has('+') ? ['ten'] : []), ...(has('-') ? ['back'] : [])], big: c.yr === 2 } : { ids: [...(has('+') ? ['carry'] : []), ...(has('-') ? ['brk'] : [])] };
   if (a === 'muldiv' && c.yr <= 5) {
-    const y = c.yr, t = !has('*') || y <= 2 ? [] : y === 3 ? ['split', 'near'] : ['split', 'near', 'half'];
+    const y = c.yr, t = !has('*') ? [] : y <= 2 ? ['count'] : y === 3 ? ['count', 'split', 'near'] : ['split', 'near', 'half'];
     const v = !has('/') ? [] : y <= 2 ? ['share'] : ['share', 'divs']; // Sam: share it out opens first, it's the easier one
     if (!t.length && !v.length) return null;
     return { ids: [...v, ...t], big: y >= 4, bag: y === 1, rem: y === 5 };
   }
-  if (a === 'arrays') return c.pb.some(x => x > 5) ? { ids: ['split', 'near'] } : null;
+  if (a === 'arrays') return c.pb.some(x => x > 5) ? { ids: ['split', 'near'] } : { ids: ['count'] };
   if (a === 'bal' && c.yr <= 4) return { ids: ['bal'] };
+  const kind = k => (c.kinds || []).includes(k);
+  if (a === 'missing' && has('+')) return { ids: ['hop'], big: c.a > 1 };
+  if (a === 'splat' && c.yr === 3) return { ids: ['hop'], big: true };
+  if (a === 'dbl' && kind('double')) return { ids: ['twice'], big: c.yr > 2 };
+  if (a === 'clock' && c.yr > 1 && kind('face')) return { ids: ['clk'], by: c.yr === 2 ? 15 : c.yr === 3 ? 5 : 1 };
+  if (a === 'round') return { ids: ['rnd'], unit: c.yr === 2 ? 10 : 100 };
+  if (a === 'dec' && kind('ten')) return { ids: ['by10'], k: c.yr === 4 ? 1 : 2 };
+  if (a === 'fof' && kind('part')) return { ids: ['frof'], many: c.yr > 4 };
+  if (a === 'parts' && kind('write')) return { ids: ['frof'], bag: true };
   return null;
 }
 
 // the page it plays on. H: what is showing now
 let H = null;
 const howStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); // INK is #111
 const ease = x => x * x * (3 - 2 * x), clamp1 = x => Math.max(0, Math.min(1, x));
 function openHow(h, q = null) {
   if (!h) return;

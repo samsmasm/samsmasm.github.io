@@ -4598,18 +4598,20 @@ const fakeSpeech = () => {
     await p4.setViewport({ width: 1180, height: 820 });
     await p4.goto(URL); await p4.evaluate(HELPERS);
     const bad = await p4.evaluate(() => {
-      const out = [], seen = {}, sets = [['addsub', 1], ['addsub', 2], ['addsub', 3], ['addsub', 4], ['addsub', 5], ['muldiv', 1], ['muldiv', 2], ['muldiv', 3], ['muldiv', 4], ['muldiv', 5], ['bal', 1], ['bal', 2], ['bal', 3], ['bal', 4], ['bal', 5], ['arrays', 0], ['sums', 0]];
+      const out = [], seen = {}, sets = [['addsub', 1], ['addsub', 2], ['addsub', 3], ['addsub', 4], ['addsub', 5], ['muldiv', 1], ['muldiv', 2], ['muldiv', 3], ['muldiv', 4], ['muldiv', 5], ['bal', 1], ['bal', 2], ['bal', 3], ['bal', 4], ['bal', 5], ['arrays', 0], ['sums', 0], ['missing', 0], ['splat', 3], ['dbl', 1], ['dbl', 2], ['dbl', 4], ['clock', 2], ['clock', 3], ['clock', 4], ['round', 2], ['round', 4], ['round', 5], ['dec', 4], ['dec', 5], ['fof', 3], ['fof', 5], ['fof', 6], ['parts', 1], ['parts', 2], ['story', 2]];
       for (const [a, yr] of sets) for (let t = 0; t < 250; t++) {
-        const c = { ...ACTS[a].defaults(8), ...(yr ? { yr } : {}), ...(ACTS[a].options && a !== 'bal' ? { ops: a === 'addsub' ? ['+', '-'] : ['*', '/'] } : {}) };
+        const c = { ...ACTS[a].defaults(8), ...(yr ? { yr } : {}), ...(a === 'dec' ? { kinds: ['ten'] } : a === 'parts' ? { kinds: ['write'] } : {}), ...(a === 'addsub' || a === 'muldiv' ? { ops: a === 'addsub' ? ['+', '-'] : ['*', '/'] } : {}) };
         const q = ACTS[a].make(c), hh = howFor(q, yr || 4); if (!hh) continue;
         for (const id of hh.ids) { const h = { ...hh, q, id };
         seen[id] = (seen[id] || 0) + 1;
         const n = howPick(h, id), S = HOW[id](n), text = S.caps.join(' ') + S.eq(9).map(x => x[0]).join('');
-        if (howAns(h.id, n) === q.ans) out.push(`${h.id} gives away ${q.ans}`);
+        if (String(howAns(h.id, n)) === String(q.ans)) out.push(`${h.id} gives away ${q.ans}`);
         if (!text.includes(String(howAns(h.id, n)))) out.push(h.id + ' never says its own answer');
-        if (/NaN|undefined|-\d/.test(text + S.items.map(i => i.s).join('').replace(/[xy]\d?="-[^"]*"|h-3z/g, ''))) out.push(h.id + ' bad text ' + JSON.stringify(n));
+        if (/NaN|undefined|-\d/.test(text + S.items.map(i => i.s).join('').replace(/<[^>]*>/g, x => /NaN|undefined/.test(x) ? 'NaN' : ''))) out.push(h.id + ' bad text ' + JSON.stringify(n));
         if (!howFit(id, n)) out.push(id + ' does not suit ' + JSON.stringify(n));
         if (id === 'share' && (n.r >= n.d || (n.n - n.r) % n.d)) out.push('share ' + JSON.stringify(n));
+        if (id === 'back' && !(n.a % 10 < n.b && n.a % 10)) out.push('back ' + JSON.stringify(n));
+        if (id === 'hop' && !(n.a % 10 && n.c > n.a)) out.push('hop ' + JSON.stringify(n));
         if (id === 'divs' && n.n % n.d) out.push('divs ' + JSON.stringify(n));
         if (h.id === 'bal' && (n.b <= n.c - n.a || n.c > 10)) out.push('bal ' + JSON.stringify(n));
         if (h.id === 'brk' && (n.a % 10 >= n.b % 10 || n.a - n.b < 10)) out.push('brk ' + JSON.stringify(n));
@@ -4641,6 +4643,7 @@ const fakeSpeech = () => {
       await w(1600); at(innerWidth / 2, innerHeight / 2); out.anywhere = H.step === 2;
       await w(1600); $('#showNext').click(); out.next = H.step === 3;
       await w(1600); $('#showBack').click(); out.back = H.step === 2; $('#showPlay').click(); out.start = H.step === 0;
+      closeHow(); openHow({ ids: ['carry', 'brk'] }); newHow({ a: 26, b: 37 }); $('#showTabs').children[1].click(); out.swapsafe = H.nums.a > H.nums.b; closeHow(); openHow({ ids: ['split', 'near', 'half'], big: true });
       H.nums = { R: 4, C: 18 }; $('#showTabs').children[2].click(); out.same = H.id === 'half' && H.nums.C === 18 && H.step === 0;
       H.nums = { R: 4, C: 16 }; $('#showTabs').children[1].click(); out.other = H.id === 'near' && H.nums.C % 10 >= 7;
       for (let i = 0; i < 9; i++) { H.busy = 0; nextHow(); } out.end = H.step === H.scene.caps.length - 1 && $('#showNext').disabled && !$('#showS').hidden;
@@ -4651,14 +4654,14 @@ const fakeSpeech = () => {
     ok(voice.s === 1 && voice.said.length === 2 && voice.sp && !voice.bare, 'show me: Years 0 to 2 hear each step ' + JSON.stringify(voice));
     for (const [w, h] of [[1180, 820], [820, 1180], [390, 844], [844, 390]]) {
       await p4.setViewport({ width: w, height: h });
-      const off = await p4.evaluate(() => { const out = []; for (const id in HOW) for (const big of [false, true]) for (let go = 0; go < 4; go++) { year = go % 2 ? 1 : 4; openHow({ ids: TIMES_HOW.includes(id) ? [id, ...TIMES_HOW.filter(x => x !== id), 'divs'] : [id], big, rem: big }); H.run++;
+      const off = await p4.evaluate(() => { const out = []; for (const id in HOW) for (const big of [false, true]) for (let go = 0; go < 4; go++) { year = go % 2 ? 1 : 4; openHow({ ids: TIMES_HOW.includes(id) ? [id, ...TIMES_HOW.filter(x => x !== id), 'divs'] : [id], big, rem: big, many: big, bag: !big && go > 1, unit: big ? 1000 : 10, half: go === 3, k: big ? 2 : 1, by: big ? 1 : 5 }); H.run++;
         for (let s = 0; s < H.scene.caps.length; s++) { stepHow(s); H.run++; drawHow(s);
           for (const e of [...document.querySelectorAll('#showS button, #showEq, #showCap, #showPic .hi')]) { if (e.closest('.hi') && +e.getAttribute('opacity') === 0) continue; const b = e.getBoundingClientRect(); if (b.width && (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)) out.push(id + s + ' ' + (e.id || e.textContent)); }
           const cap = $('#showCap').getBoundingClientRect(); for (const e of document.querySelectorAll('#showPic .hi')) if (+e.getAttribute('opacity') && e.getBoundingClientRect().bottom > cap.top + 6) out.push(id + s + ' over the words'); }
         closeHow(); } year = 4; return [...new Set(out)]; });
       ok(!off.length, `show me: everything fits at ${w} by ${h} ${off.slice(0, 4).join('; ')}`);
     }
-    if (SHOTS) { await p4.setViewport({ width: 1180, height: 820 }); for (const id of ['split', 'near', 'half', 'share', 'divs', 'ten', 'carry', 'brk', 'bal']) { await p4.evaluate(id => { openHow({ ids: [id], big: true, rem: true }); const s = H.scene.caps.length - 1; stepHow(s); H.run++; drawHow(s); }, id); await p4.screenshot({ path: `${SHOTS}/show-${id}.png` }); await p4.evaluate(() => closeHow()); } }
+    if (SHOTS) { await p4.setViewport({ width: 1180, height: 820 }); for (const id of ['split', 'near', 'half', 'share', 'divs', 'ten', 'carry', 'brk', 'bal', 'count', 'back', 'twice', 'clk', 'hop', 'rnd', 'by10', 'frof']) { await p4.evaluate(id => { openHow({ ids: [id], big: true, rem: true }); const s = H.scene.caps.length - 1; stepHow(s); H.run++; drawHow(s); }, id); await p4.screenshot({ path: `${SHOTS}/show-${id}.png` }); await p4.evaluate(() => closeHow()); } }
     await p4.close();
   }
 
