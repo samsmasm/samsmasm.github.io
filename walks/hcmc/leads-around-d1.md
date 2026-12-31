@@ -1,8 +1,8 @@
 # Ho Chi Minh City, around District 1: leads, round 2
 
-Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 39 leads, 15 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
+Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 38 leads, 15 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
 
-A star means it would show by default. To answer, give the numbers to drop. The rest stay in.
+A star means it would show by default. To answer, give the numbers to drop. The rest stay in. There is no 97.
 
 **Areas Claude chose:** District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. The other side of the Tân Thuận bridge is already in `southsaigon/`. Districts were abolished on 1 July 2025, so the old names are used.
 
@@ -187,11 +187,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Where: The old landing, opposite Mê Linh Square. Exactness: close. Landing to find.
    - Source: opened, https://saigoneer.com/saigon-heritage/14026-a-brief-history-of-saigon-s-now-defunct-thu-thiem-ferry-service
    - Note: Exact end date to check.
-   - Sam: 
-97. **The cleared district.** Late 1990s on. About 15,000 households were moved for a new city centre. Many say they were underpaid. A church stayed.
-   - Where: Thủ Thiêm church. Exactness: exact church, area for the rest.
-   - Source: opened, https://www.asianews.it/en/south-east-asia/vietnam/ho-chi-minh-city-land-expropriation-in-thu-thiem-15000-households-without-a-home
-   - Note: **Sensitive:** still a live dispute. The source is a Catholic news agency, so the city's side is needed too.
    - Sam: 
 
 ## Held: burial places

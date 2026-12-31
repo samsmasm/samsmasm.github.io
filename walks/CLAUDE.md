@@ -132,12 +132,12 @@ Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.
 
 **Status:** round 1 is done: 60 leads, 25 starred, in `hcmc/leads-d1.md`. Sam asked for "a round of research for D1 HCMC" with no theme, so Claude covered all themes. Leads only: nothing is on the site and no positions are worked out. Sam said no to 22 and 57 for now but wants them kept, so they sit under "For later review" in that file. The rest of round 1 stays in.
 
-Round 2 is done too: 39 leads, 15 starred, numbered 61 to 99, in `hcmc/leads-around-d1.md`. Sam asked to "expand outward from D1 including d4". Claude chose the areas: District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. Those last ones had only a light search. Number any further round from 100.
+Round 2 is done too: 38 leads, 15 starred, numbered 61 to 99 with no 97, in `hcmc/leads-around-d1.md`. Sam asked to "expand outward from D1 including d4". Claude chose the areas: District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. Those last ones had only a light search. Number any further round from 100.
 
 Next: Sam gives the numbers to drop from round 2, then the starred ones from both are researched in full into `hcmc/events-d1.md`, in the same form as `auckland/events-crime.md`.
 
 - **Choices Claude made, not confirmed by Sam:** the folder name `hcmc/`; the old District 1 boundary (the district was abolished on 1 July 2025 and is now four wards); the crime rules above used for all themes.
-- **Held:** 10, 14, 48, 90 and 94 have no exact place yet. 98 and 99 are burial places. 59 (a former cemetery) and 97 (a live land dispute) are sensitive.
+- **Held:** 10, 14, 48, 90 and 94 have no exact place yet. 98 and 99 are burial places. 59 (a former cemetery) is sensitive.
 - **Both sides:** Vietnamese official accounts and American ones differ on numbers and names. Give both.
 - **Street names changed two or three times.** The old names are at the top of the lead list. House numbers may have changed too, so don't trust an old number without a second source.
 - **Good sources:** historicvietnam.com (Tim Doling, address by address), saigoneer.com, history.state.gov, indochine.uqam.ca, and the Vietnamese papers (tuoitre.vn, thanhnien.vn, vnexpress.net, sggp.org.vn). TinyFish opens all of them, and its search shows extracts. Doling's posts are about ten years old, so check that a building still stands.

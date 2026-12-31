@@ -165,7 +165,7 @@ Order within a status is the order shown.
 - folder: walks
 - url: /walks
 - summary: Maps of historic places on today's streets, with a source after every fact. The Battle of Huế 1968 on foot, old District 7 and Nhà Bè by motorbike (/walks/southsaigon), and Devonport, Auckland on foot (/walks/devonport). Plus a map of Auckland (/walks/auckland) with 113 sourced events, filters by kind and date, and a walk maker that joins up as many places as it can for a chosen start and length.
-- last: 2026-12-31 two research rounds for Ho Chi Minh City: 60 leads in District 1 (2 of them held for later) and 39 around it, District 4 and District 3 first, in walks/hcmc/. Nothing on the site yet. Before that (2026-12-27) the Auckland map reached 113 events, with 22 crime events held in walks/auckland/events-crime.md.
+- last: 2026-12-31 two research rounds for Ho Chi Minh City: 60 leads in District 1 (2 of them held for later) and 38 around it, District 4 and District 3 first, in walks/hcmc/. Nothing on the site yet. Before that (2026-12-27) the Auckland map reached 113 events, with 22 crime events held in walks/auckland/events-crime.md.
 - functional: nothing
 - features: Go through the leads around District 1 (61 to 99) and drop the ones not wanted; Try the walk maker on a real walk; Go through the confirm-later list; Finish the held Auckland crime events; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26
