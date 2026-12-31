@@ -138,6 +138,16 @@ Order within a status is the order shown.
 - functional: Only tested on synthetic tiles: make a real map from OpenFreeMap and print it.
 - features: Print one for mum and see what she finds hard; Link it somewhere when ready
 
+## Vietnam rail map
+- status: works
+- area: personal
+- folder: railmap
+- url: /railmap
+- summary: Vietnam's rail lines in black over pale grey roads, with each road type hidden, grey or highlighted.
+- last: 2026-12-31 built and put live.
+- functional: nothing
+- features: Things to see from the window between Da Nang and Ho Chi Minh City; Then the rest of the main line
+
 ## Where am I
 - status: check
 - area: personal
