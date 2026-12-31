@@ -10,6 +10,7 @@ Run: python3 fromthetrack/build_trains.py   (prints how well the drawn line matc
 import csv, glob, json, os
 from build_sights import dist, HERE
 import heapq
+from build_stations import load, project
 
 EXTRA = """
 SE11 Hà Nội 20:40 20:40|Phủ Lý 21:42 21:45|Nam Định 22:19 22:22|Ninh Bình 22:56 22:59|Vinh 03:52 03:59|Yên Trung 04:30 04:33|Hương Phố 05:29 05:32|Đồng Lê 06:33 06:36|Đồng Hới 08:20 08:32|Đông Hà 10:10 10:13|Huế 11:26 11:31|Đà Nẵng 14:50 15:05|Trà Kiệu 15:47 15:50|Tam Kỳ 16:28 16:31|Núi Thành 17:00 17:03|Quảng Ngãi 17:43 17:48|Đức Phổ 18:31 18:34|Bồng Sơn 19:25 19:30|Diêu Trì 21:09 21:21|Nha Trang 01:44 01:54|Tháp Chàm 04:20 04:23|Sông Mao 05:40 05:43|Bình Thuận 06:48 06:58|Long Khánh 09:01 09:06|Biên Hòa 10:23 10:26|Dĩ An 10:40 10:48|Sài Gòn 11:20 11:20
@@ -88,6 +89,22 @@ for a, b in zip(names, names[1:]):
     seg = [[round(x, 4), round(y, 4), round(KM[a] + real * k / c[-1], 2)] for (x, y), k in zip(p, c)]
     if line and b == names[names.index("Đà Nẵng") + 1]: parts = [line, []]; line = parts[1]   # trains reverse at Da Nang, so the line is kept in two parts
     line += seg if not line else seg[1:]
-json.dump({"checked": "2026-12-31", "km": dict(sorted(KM.items(), key=lambda x: x[1])), "line": [parts[0], line], "trains": trains},
+# Pin the line to the true position of every timetable stop (stations.txt): Huế was 7.5 km out before this
+parts = [parts[0], line]
+hits = sorted((project(parts, (x, y))[1:], KM[n]) for l, n, x, y in load() if l == "main" and n in KM)
+assert [k for _, k in hits] == sorted(KM.values())
+knots = [(h[3], k) for h, k in hits]
+def warp(m):
+    for (a, ka), (b, kb) in zip(knots, knots[1:]):
+        if m <= b: return ka + (kb - ka) * (m - a) / (b - a)
+    return knots[-1][1]
+new = []
+for i, part in enumerate(parts):
+    pts = [(p[2], p[0], p[1]) for p in part]
+    for (h, j, t, m), k in hits:
+        if h == i and 0 < t < 1: a, b = part[j], part[j + 1]; pts.append((m, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    new.append([[round(x, 4), round(y, 4), round(max(0, warp(m)), 2)] for m, x, y in sorted(pts)])
+parts = new
+json.dump({"checked": "2026-12-31", "km": dict(sorted(KM.items(), key=lambda x: x[1])), "line": parts, "trains": trains},
           open(HERE + "/trains.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(trains), "trains,", os.path.getsize(HERE + "/trains.json"), "bytes")
