@@ -495,10 +495,13 @@ function showTrip() {
     const row = (cells, cls, tag = 'td') => { const e = document.createElement('tr'); e.className = cls || ''; for (const c of cells) { const d = document.createElement(tag); d.textContent = c; e.append(d); } return e; };
     const all = [...list.map(o => ({m: o.eta - now, c: [o.n, o.due === undefined ? '' : clock(o.due), clock(o.eta), soon(o.eta - now)]})),
       ...seen().filter(s => s.side !== 'B').map(s => ({m: sightEta(s), c: [s.n + (hand(s) ? ` (${hand(s)})` : ''), '', '', ''], sight: true})).filter(o => o.m !== null).map(o => { o.c[2] = '~' + clock(now + o.m); o.c[3] = soon(o.m); return o; })].sort((a, b) => a.m - b.m);
-    $('stops').replaceChildren(row(['', 'Due', 'Expect', ''], '', 'th'), ...all.map(o => row(o.c, o.sight ? 's' : '')));
-    $('tripnote').textContent = (tr ? 'Timetable from Vietnam Railways (data by elpwc, CC BY 4.0), checked 31 December 2026. ' : 'Without a timetable these come from our speed alone. ') + 'Times are estimates: the line is single track, so trains wait for each other. Sights are rougher than stations.';
+    const now2 = JSON.stringify(all.map(o => o.c)); if (now2 !== $('stops').was) $('stops').replaceChildren(row(['', 'Due', 'Expect', ''], '', 'th'), ...all.map(o => row(o.c, o.sight ? 's' : ''))); $('stops').was = now2;
+    const note = (tr ? 'Timetable from Vietnam Railways (data by elpwc, CC BY 4.0), checked 31 December 2026. ' : 'Without a timetable these come from our speed alone. ') + 'Times are estimates: the line is single track, so trains wait for each other. Sights are rougher than stations.'; if ($('tripnote').textContent !== note) $('tripnote').textContent = note;
   }
-  if ($('which').value !== (trip.pick || 'auto') || !$('which').options.length) drawWhich(); else $('which').options[0].textContent = autoText();
+  // Never touch the menu while it may be open, or without a real change: a phone redraws its open list on every edit
+  const w = $('which');
+  if (!w.options.length) drawWhich();
+  else if (document.activeElement !== w && w.options[0].textContent !== autoText()) w.options[0].textContent = autoText();
 }
 const autoText = () => 'Work it out' + (trip.guess ? ` (${trip.guess})` : '');
 function drawWhich() {
@@ -508,7 +511,7 @@ function drawWhich() {
   $('which').replaceChildren(opt('auto', autoText()), opt('none', "My train isn't here"), group('Going south', names(1)), group('Going north', names(-1)));
   $('which').value = trip.pick || 'auto';
 }
-$('which').onchange = e => { trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} track(); };
+$('which').onchange = e => { trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
 $('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('see').open = $('panel').open = false; showTrip(); };
 setInterval(() => { // without GPS (tunnels) the train keeps to its timetable plus the lateness we last knew
   if (!TT || !me) return;
