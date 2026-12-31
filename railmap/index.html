@@ -174,6 +174,16 @@ const ROADS = [
 ];
 const TAGS = {sea: ['Sea', '#0369a1'], mountain: ['Mountains', '#4d7c0f'], tower: ['Towers and temples', '#b91c1c'], water: ['Rivers and lagoons', '#0e7490'], farm: ['Farms and salt', '#a16207'], landmark: ['Landmarks', '#7e22ce']};
 const SIDES = {E: 'East', W: 'West', B: 'Both sides', '?': 'Side not confirmed'};
+// Side names by line. Main: E is the left going south. Branches: W is always the left going out, E the right, whatever the compass says
+const LINES = {
+  main: {E: 'East', W: 'West', left: 'E', out: 'going south', back: 'going north'},
+  laocai: {name: 'Lào Cai line', E: 'Northeast', W: 'Southwest', left: 'W', out: 'going to Lào Cai', back: 'coming back'},
+  langson: {name: 'Lạng Sơn line', E: 'Southeast', W: 'Northwest', left: 'W', out: 'going to Lạng Sơn', back: 'coming back'},
+  haiphong: {name: 'Hải Phòng line', E: 'South', W: 'North', left: 'W', out: 'going to Hải Phòng', back: 'coming back', across: true},
+  halong: {name: 'Hạ Long line', E: 'South', W: 'North', left: 'W', out: 'going to Hạ Long', back: 'coming back', across: true},
+  dalat: {name: 'Đà Lạt line', E: 'South', W: 'North', left: 'W', out: 'going to Trại Mát', back: 'coming back', across: true},
+};
+const lineOf = s => LINES[s.line || 'main'];
 let SIGHTS = [];
 const DEF = () => ({roads: Object.fromEntries(ROADS.map(r => [r.id, 'grey'])), places: true, refs: true, tags: Object.keys(TAGS), sides: 'all'});
 let S = DEF();
@@ -402,8 +412,8 @@ map.on('dragstart', () => { if (follow) { follow = false; button(); } });
 navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') start(); }).catch(() => {});
 
 const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-const seen = () => SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || (s.side === 'B' && S.sides !== '?')));
-const sideText = s => s.side === '?' || s.side === 'B' ? SIDES[s.side] : SIDES[s.side] + (s.sure ? '' : ', likely');
+const seen = () => SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || ((s.side === 'B' || (lineOf(s).across && s.side !== '?')) && S.sides !== '?')));
+const sideText = s => s.side === '?' || s.side === 'B' ? SIDES[s.side] : lineOf(s)[s.side] + (s.sure ? '' : ', likely');
 const sightData = () => map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, label: sideText(s) + (tally(s) ? ', ' + tally(s) : '')}}))});
 function apply() {
   sightData();
@@ -496,12 +506,13 @@ function etaAt(k) { // minutes from now to mark k, or null if behind us or unkno
   return Math.max(0, m);
 }
 const way = () => running()?.dir || trip.way;
-const hand = s => !way() || !'EW'.includes(s.side) ? '' : (s.side === 'E') === (way() > 0) ? 'left' : 'right';
+const hand = s => s.line || !way() || !'EW'.includes(s.side) ? '' : (s.side === 'E') === (way() > 0) ? 'left' : 'right';
 function place(s) { if (s.mark === undefined) { const m = mark(s.at); s.mark = m.km; s.pass = m.d / 1000; } } // where on the line we come closest to it, and how close
-function sightEta(s) { if (!TT || trip.k === null) return null; place(s); return etaAt(s.mark); }
+function sightEta(s) { if (!TT || trip.k === null || s.line) return null; // only the main line has a timetable
+  place(s); return etaAt(s.mark); }
 const kms = d => d < 1 ? 'under 1 km' : `${Math.round(d)} km`;
 function passing(s, now) { // "Closest 2 km in 9 min. Now 8 km away"
-  const here = `Now ${kms(now)} away`; if (!TT || trip.k === null) return here;
+  const here = `Now ${kms(now)} away`; if (!TT || trip.k === null || s.line) return here;
   place(s); const m = sightEta(s), gone = way() && (s.mark - trip.k) * way() < 0;
   return gone ? `Passed. ${here}` : m === null ? `Closest ${kms(s.pass)}. ${here}` : m < 1 ? `Closest now, ${kms(now)}` : `Closest ${kms(s.pass)} ${soon(m)}. ${here}`;
 }
@@ -511,7 +522,7 @@ function showTrip() {
   const tr = running(), now = vnMin(), list = ahead(), name = trip.pick || trip.guess, set = (id, t) => { $(id).textContent = t; };
   const late = Math.round(trip.late), how = late > 3 ? `about ${late < 60 ? late + ' min' : Math.floor(late / 60) + ' h ' + String(late % 60).padStart(2, '0')} late` : late < -3 ? `about ${-late} min early` : 'on time';
   const bold = (id, b, rest) => { const e = document.createElement('strong'); e.textContent = b; $(id).replaceChildren(e, rest); };
-  if (trip.k === null) { set('trip1', 'You are not near the main line'); set('trip2', ''); set('trip3', ''); }
+  if (trip.k === null) { set('trip1', 'You are not near the main line'); set('trip2', 'Train times only work on the Hanoi to Saigon line.'); set('trip3', 'The map, sights and pointer work here.'); }
   else {
     if (tr) bold('trip1', name, `${trip.pick ? '' : ' (my guess)'}, ${how}`);
     else bold('trip1', trip.pick && trip.pick !== 'none' ? trip.pick + ' does not fit here' : 'Train not known', trip.speed ? `, ${Math.round(trip.speed)} km/h` : '');
@@ -706,7 +717,7 @@ function stopAim() {
   sensor?.stop(); sensor = null; head = null; heard = 0;
 }
 let auto = null;
-const behind = s => { if (!TT || trip.k === null || !way()) return false; place(s); return (s.mark - trip.k) * way() < -.3; }; // passed ones count as three times as far
+const behind = s => { if (!TT || trip.k === null || !way() || s.line) return false; place(s); return (s.mark - trip.k) * way() < -.3; }; // passed ones count as three times as far
 const aimAt = s => { target = s; $('any').hidden = false; popup?.remove(); buildTape(); };
 function closest() { // ignores "both sides" ones (a river or fields have no one direction); keeps the current one until another is clearly closer
   let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1) * (behind(s) ? 3 : 1); if (x < d) { d = x; best = s; } }
@@ -764,7 +775,7 @@ function tick(now) {
     const m = sightEta(o1.s);
     $('aimp').textContent = passing(o1.s, o1.km);
     $('aimw').textContent = (on ? 'Straight ahead. ' : t > 150 ? 'Behind you. ' : t > 60 ? `Turn ${side}. ` : `A little to the ${side}. `) + (target ? 'You picked this one. ' : 'The closest sight. ') + (m === null ? '' : sightWhen(o1.s) + '.');
-  } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on under Things to see.'; }
+  } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on in Settings.'; }
   const s = o1?.s || null;
   if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); }
   if (on && !was) navigator.vibrate?.(30); was = on;
@@ -787,10 +798,10 @@ function open(s) {
   const el = document.createElement('div'), add = (t, x) => { const e = document.createElement(t); e.textContent = x; el.append(e); return e; };
   el.className = 'pop';
   add('h2', s.n);
-  add('strong', s.side === 'E' ? 'East: left going south, right going north' : s.side === 'W' ? 'West: right going south, left going north' : s.side === 'B' ? 'Both sides' : 'Side not confirmed: look both ways');
+  add('strong', 'EW'.includes(s.side) ? `${lineOf(s)[s.side]}: ${s.side === lineOf(s).left ? 'left' : 'right'} ${lineOf(s).out}, ${s.side === lineOf(s).left ? 'right' : 'left'} ${lineOf(s).back}` : s.side === 'B' ? 'Both sides' : 'Side not confirmed: look both ways');
   if (!s.sure && s.side !== '?') add('p', 'The side is likely but not confirmed.');
   add('p', s.note);
-  add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track'));
+  add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track') + (s.line ? `. ${lineOf(s).name}` : ''));
   if (sightWhen(s)) add('p', sightWhen(s));
   el.append(confirmBox(s));
   const pt = add('button', 'Point me to it'); pt.className = 'btn'; pt.onclick = () => aim(s);
@@ -825,7 +836,7 @@ for (const id of ['sights', 'sight-names']) {
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
 }
-fetch('sights.json?v=4').then(r => r.json()).then(d => { SIGHTS = d; change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
+fetch('sights.json?v=5').then(r => r.json()).then(d => { SIGHTS = d; change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };

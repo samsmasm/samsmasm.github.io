@@ -48,7 +48,7 @@ function crossings(tiles) {
 const f = p => p[1].toFixed(5) + ', ' + p[0].toFixed(5);
 const url = (await (await fetch('https://tiles.openfreemap.org/planet')).json()).tiles[0];
 for (const s of await (await fetch('../sights.json?' + Date.now())).json()) {
-  if (s.side !== 'B') continue;
+  if (s.side !== 'B') continue; if (new URLSearchParams(location.search).get('from') && !(s.at[1] > 16.08 || s.line)) continue;
   const {rail, groups} = crossings(await near(url, s.at, 2));
   const r = rail.length && rail.reduce((a, p) => m(p, s.at) < m(a, s.at) ? p : a);
   show(`\n${s.n} (now ${f(s.at)}) nearest track ${r ? f(r) + ', ' + Math.round(m(r, s.at)) + ' m away' : 'none'}`);
