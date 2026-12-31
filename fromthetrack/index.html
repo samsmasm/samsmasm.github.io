@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From the track</title>
-<meta name="description" content="A map of Vietnam with the rail lines in black and everything else in pale grey. Choose which types of road to highlight.">
+<meta name="description" content="Things to see from the train in Vietnam and from the car in New Zealand, on a live map.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/geocornsmall.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +40,11 @@ main{flex:1;position:relative;min-height:0}
 .maplibregl-popup-content{font:15px/1.4 'Atkinson Hyperlegible',sans-serif;color:var(--ink);border-radius:10px;padding:12px 34px 12px 14px;box-shadow:none;border:1px solid #b9b5aa}
 .maplibregl-popup-content h2{font:600 18px/1.2 'Fraunces',Georgia,serif;margin-bottom:4px}
 .maplibregl-popup-content p{margin-top:5px}
+.kind{display:flex;align-items:center;gap:7px;font-weight:700}
+.dot,.sq{flex:none;width:13px;height:13px;border-radius:50%;background:var(--c);display:inline-block}.sq{border-radius:3px;width:15px;height:15px;color:#fff;font:700 11px/15px sans-serif;text-align:center}
+.pop dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}.pop dt{color:var(--muted)}
+#stops.nz td:first-child{line-height:1.25}#stops.nz small{display:block;color:var(--muted);font-size:13px}#stops.nz .town td{font-weight:700;background:var(--surface-2);padding-left:6px}
+#stops.nz .sq,#stops.nz .dot{margin-right:7px;vertical-align:-1px}#stops.nz button{font-weight:700}
 .maplibregl-popup-close-button{font-size:22px;width:36px;height:36px}
 .pop{max-height:46vh;overflow:auto}
 .pop a{color:var(--ink)}
@@ -67,6 +72,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #trip[open] summary::before{content:'\25BE'}
 #trip summary{list-style:none}#trip summary::-webkit-details-marker{display:none}
 #trip summary span{display:block}
+#trip td:has(>.sq),#trip td:has(>.dot){position:relative;padding-left:24px}#trip td>.sq,#trip td>.dot{position:absolute;left:3px;top:12px}
 #trip label{display:flex;align-items:center;gap:8px;padding:4px 0 8px;font-size:15px}
 #trip select{font:inherit;flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 8px}
 #stops{width:100%;border-collapse:collapse;font-size:15px}
@@ -120,9 +126,11 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   <details id="panel">
     <summary aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.700 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.700 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1)"/></svg><span>Settings</span></summary>
     <div class="in">
+      <h2>Country</h2>
+      <div class="chips" id="country" role="group" aria-label="Country"><button data-c="auto">Work it out</button><button data-c="vn">Vietnam</button><button data-c="nz">New Zealand</button></div>
       <h2>Warnings</h2>
-      <label class="row"><span>Beep before each sight<small>About a minute ahead, while the screen is on</small></span> <input type="checkbox" id="bell"></label>
-      <h2>Sights to show</h2>
+      <label class="row"><span id="belltext">Beep before each sight<small>About a minute ahead, while the screen is on</small></span> <input type="checkbox" id="bell"></label>
+      <h2 id="showh">Sights to show</h2>
       <div class="chips" id="tags" role="group" aria-label="Kinds of sight"></div>
       <div class="chips" id="sides" role="group" aria-label="Side of the track"></div>
       <h2>Roads and labels</h2>
@@ -138,7 +146,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   <details id="trip" hidden>
     <summary><span id="trip1"></span><span id="trip2"></span><span id="trip3"></span></summary>
     <div class="in">
-      <label>Train <select id="which"></select></label>
+      <label><span id="whichl">Train</span> <select id="which"></select></label>
       <table id="stops"></table>
       <p class="note" id="tripnote"></p>
     </div>
@@ -162,7 +170,16 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 <script>
 {
 const $ = id => document.getElementById(id);
-const VN = [[102.1, 8.3], [109.6, 23.5]];
+// Which country: picked by hand in Settings, or worked out from the last GPS position (before any GPS, from the phone's time zone).
+// Changing country reloads the page, so the train side and the car side never mix. Vietnam's saved choices keep their own names.
+let choice = 'auto', last = null;
+try { choice = localStorage.getItem('railmap-country') || 'auto'; last = localStorage.getItem('railmap-country-last'); } catch (e) {}
+const ask = new URLSearchParams(location.search).get('country');
+if (ask === 'nz' || ask === 'vn') { choice = ask; try { localStorage.setItem('railmap-country', ask); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); }
+const NZ = (choice === 'auto' ? last || (/^(Pacific\/(Auckland|Chatham)|NZ|Antarctica\/McMurdo)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'nz' : 'vn') : choice) === 'nz';
+const inNZ = p => p[0] > 165 && p[0] < 179.5 && p[1] > -48 && p[1] < -33, inVN = p => p[0] > 101 && p[0] < 111 && p[1] > 8 && p[1] < 24;
+const VN = NZ ? [[166.3, -47.4], [178.7, -34.3]] : [[102.1, 8.3], [109.6, 23.5]];
+const KEY = NZ ? 'railmap-nz' : 'railmap';
 // Each road type: OpenMapTiles classes, the zoom its data starts, grey, highlight colour, widths at zoom 5, 10, 14, 18
 const ROADS = [
   {id: 'motorway',  name: 'Expressways',       cls: ['motorway'],  from: 5,  grey: '#a9a9a9', hi: '#c2410c', w: [.8, 2.2, 5, 18]},
@@ -172,10 +189,11 @@ const ROADS = [
   {id: 'tertiary',  name: 'Local roads',       cls: ['tertiary'],  from: 11, grey: '#dadada', hi: '#be185d', w: [.3, .7, 2.4, 11]},
   {id: 'minor',     name: 'Streets and lanes', cls: ['minor', 'service', 'track'], from: 12, grey: '#e4e4e4', hi: '#854d0e', w: [.2, .4, 1.4, 9]},
 ];
-const TAGS = {sea: ['Sea', '#0369a1'], mountain: ['Mountains', '#4d7c0f'], tower: ['Towers and temples', '#b91c1c'], water: ['Rivers and lagoons', '#0e7490'], farm: ['Farms and salt', '#a16207'], landmark: ['Landmarks', '#7e22ce']};
+const TAGS = NZ ? {sea: ['Sea and coast', '#0369a1'], mountain: ['Mountains', '#4d7c0f'], water: ['Rivers and lakes', '#0e7490'], landmark: ['Landmarks', '#7e22ce'], history: ['History', '#9a3412'], maori: ['Māori history', '#b91c1c'],
+  quirky: ['Quirky', '#be185d'], waterfall: ['Waterfall', '#1d4ed8'], wildlife: ['Wildlife', '#15803d'], walk: ['Short walk', '#3f6212'], lookout: ['Lookout', '#6d28d9'], garden: ['Garden', '#047857'], play: ['Playground', '#c2410c'], food: ['Food', '#a16207'], toilets: ['Toilets', '#475569']} : {sea: ['Sea', '#0369a1'], mountain: ['Mountains', '#4d7c0f'], tower: ['Towers and temples', '#b91c1c'], water: ['Rivers and lagoons', '#0e7490'], farm: ['Farms and salt', '#a16207'], landmark: ['Landmarks', '#7e22ce']};
 const SIDES = {E: 'East', W: 'West', B: 'Both sides', '?': 'Side not confirmed'};
 // Side names by line. Main: E is the left going south. Branches: W is always the left going out, E the right, whatever the compass says
-const LINES = {
+const LINES = NZ ? {main: {E: 'Left', W: 'Right', left: 'E', out: '', back: ''}} : {
   main: {E: 'East', W: 'West', left: 'E', out: 'going south', back: 'going north'},
   laocai: {name: 'Lào Cai line', E: 'Northeast', W: 'Southwest', left: 'W', out: 'going to Lào Cai', back: 'coming back'},
   langson: {name: 'Lạng Sơn line', E: 'Southeast', W: 'Northwest', left: 'W', out: 'going to Lạng Sơn', back: 'coming back'},
@@ -185,16 +203,17 @@ const LINES = {
 };
 const lineOf = s => LINES[s.line || 'main'];
 let SIGHTS = [];
-const DEF = () => ({roads: Object.fromEntries(ROADS.map(r => [r.id, 'grey'])), places: true, refs: true, tags: Object.keys(TAGS), sides: 'all'});
+const DEF = () => ({roads: Object.fromEntries(ROADS.map(r => [r.id, 'grey'])), places: true, refs: true, tags: NZ ? [] : Object.keys(TAGS), sides: 'all'}); // in New Zealand tags is "only show these", empty for everything
 let S = DEF();
-try { const o = JSON.parse(localStorage.getItem('railmap')); if (o) S = {...S, ...o, roads: {...S.roads, ...o.roads}}; } catch (e) {}
-const save = () => { try { localStorage.setItem('railmap', JSON.stringify(S)); } catch (e) {} };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = {...S, ...o, roads: {...S.roads, ...o.roads}}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const ramp = (...stops) => ['interpolate', ['exponential', 1.4], ['zoom'], ...stops];
 const roadW = (w, k = 1) => ramp(5, w[0] * k, 10, w[1] * k, 14, w[2] * k, 18, w[3] * k);
 const railW = add => ramp(5, 1.8 + add, 8, 2.6 + add, 12, 3.6 + add, 16, 6 + add);
 const isIn = (key, list) => ['in', ['get', key], ['literal', list]];
-const name = ['coalesce', ['get', 'name:vi'], ['get', 'name']];
+const name = NZ ? ['get', 'name'] : ['coalesce', ['get', 'name:vi'], ['get', 'name']];
+if (NZ) ROADS.forEach((r, i) => { r.grey = ['#c2c2c2', '#cccccc', '#d4d4d4', '#dcdcdc', '#e2e2e2', '#e9e9e9'][i]; }); // the route must stand out
 const round = {'line-cap': 'round', 'line-join': 'round'};
 const text = (size, font = 'Noto Sans Regular') => ({'text-font': [font], 'text-size': size});
 const halo = (color, width = 1.6) => ({'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': width});
@@ -213,20 +232,26 @@ function style() {
   border('border', {'line-color': '#a08db3', 'line-width': ramp(4, 1.2, 8, 1.8, 14, 2.6), 'line-dasharray': [4, 2]});
   for (const r of [...ROADS].reverse()) L.push({id: 'road-' + r.id, type: 'line', source: 'osm', 'source-layer': 'transportation',
     filter: isIn('class', r.cls), layout: round, paint: {'line-color': r.grey, 'line-width': roadW(r.w)}});
+  if (NZ) { // the chosen route is the strongest line, railways are faint
+    L.push({id: 'rail-faint', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 9, filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]], paint: {'line-color': '#bdb7ac', 'line-width': 1, 'line-dasharray': [5, 3]}});
+    const own = {source: 'osm', 'source-layer': 'transportation_name', minzoom: 13, filter: ['==', ['get', 'ref'], '-']};
+    const both = (id, extra) => { L.push({id: id + '-edge', type: 'line', ...extra, layout: round, paint: {'line-color': '#fff', 'line-width': railW(2.4)}}); L.push({id, type: 'line', ...extra, layout: round, paint: {'line-color': '#000', 'line-width': railW(0)}}); };
+    both('route', {source: 'route'}); both('route-exact', own); // the saved line is within 25 m, so close in the map's own road takes over
+  }
   // Rail sits above every road, with a white edge so it stays clear where a road runs beside it
   const rail = (id, source, extra) => {
     L.push({id: id + '-edge', type: 'line', source, ...extra, layout: round, paint: {'line-color': '#fff', 'line-width': railW(2.4)}});
     L.push({id, type: 'line', source, ...extra, layout: round, paint: {'line-color': '#000', 'line-width': railW(0)}});
   };
-  L.push({id: 'rail-yard', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 12,
+  if (!NZ) L.push({id: 'rail-yard', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 12,
     filter: ['all', ['==', ['get', 'class'], 'rail'], ['has', 'service']], paint: {'line-color': '#444', 'line-width': 1.2}});
-  L.push({id: 'metro', type: 'line', source: 'osm', 'source-layer': 'transportation',
+  if (!NZ) L.push({id: 'metro', type: 'line', source: 'osm', 'source-layer': 'transportation',
     filter: ['==', ['get', 'class'], 'transit'], paint: {'line-color': '#000', 'line-width': 2.4, 'line-dasharray': [2.5, 1.2]}});
   // Closed railways: pale and dashed, never like a working line (only when zoomed out, as their exact course is not in the tiles)
-  L.push({id: 'rail-old', type: 'line', source: 'oldrail', maxzoom: 8, paint: {'line-color': '#b3b3b3', 'line-width': 1.4, 'line-dasharray': [3, 3]}});
-  L.push({id: 'rail-old-name', type: 'symbol', source: 'oldrail', minzoom: 6.5, maxzoom: 8, layout: {...text(11), 'symbol-placement': 'line', 'text-field': 'closed railway', 'text-offset': [0, -.9]}, paint: halo('#8a8a8a')});
-  rail('rail-overview', 'overview', {maxzoom: 8});
-  rail('rail', 'osm', {'source-layer': 'transportation', minzoom: 8,
+  if (!NZ) L.push({id: 'rail-old', type: 'line', source: 'oldrail', maxzoom: 8, paint: {'line-color': '#b3b3b3', 'line-width': 1.4, 'line-dasharray': [3, 3]}});
+  if (!NZ) L.push({id: 'rail-old-name', type: 'symbol', source: 'oldrail', minzoom: 6.5, maxzoom: 8, layout: {...text(11), 'symbol-placement': 'line', 'text-field': 'closed railway', 'text-offset': [0, -.9]}, paint: halo('#8a8a8a')});
+  if (!NZ) rail('rail-overview', 'overview', {maxzoom: 8});
+  if (!NZ) rail('rail', 'osm', {'source-layer': 'transportation', minzoom: 8,
     filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]]});
   L.push({id: 'refs', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 8,
     filter: ['all', ['has', 'ref'], isIn('class', ['motorway', 'trunk', 'primary'])],
@@ -234,7 +259,7 @@ function style() {
     paint: halo('#777')});
   L.push({id: 'street-names', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 14,
     filter: ['has', 'name'], layout: {...text(11), 'symbol-placement': 'line', 'text-field': name}, paint: halo('#8a8a8a')});
-  L.push({id: 'stations', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 11,
+  if (!NZ) L.push({id: 'stations', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 11,
     filter: ['all', ['==', ['get', 'class'], 'railway'], isIn('subclass', ['station', 'halt'])],
     layout: {...text(13, 'Noto Sans Bold'), 'icon-image': 'dot', 'icon-allow-overlap': true, 'text-optional': true,
       'text-field': name, 'text-anchor': 'left', 'text-offset': [.8, 0], 'text-justify': 'left'},
@@ -247,6 +272,10 @@ function style() {
   place('city', ['city'], 4, ramp(5, 12, 10, 17), '#444', 'Noto Sans Bold');
   const tagColor = ['match', ['get', 'tag'], ...Object.entries(TAGS).flatMap(([k, t]) => [k, t[1]]), '#000'];
   L.push({id: 'sights', type: 'circle', source: 'sights', paint: {'circle-color': tagColor, 'circle-radius': ramp(5, 4, 9, 7, 14, 10), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
+  if (NZ) { // two kinds, two shapes: a ring for things seen from the car, a square P sign for places to stop
+    Object.assign(L.at(-1), {filter: ['==', ['get', 'kind'], 'see']}); L.at(-1).paint = {'circle-color': '#fff', 'circle-stroke-color': tagColor, 'circle-radius': ramp(5, 2.5, 9, 4.5, 14, 6.5), 'circle-stroke-width': ramp(5, 2, 9, 3.5, 14, 4.5)};
+    L.push({id: 'sight-stops', type: 'symbol', source: 'sights', filter: ['==', ['get', 'kind'], 'stop'], layout: {'icon-image': ['concat', 'stop-', ['get', 'tag']], 'icon-size': ramp(5, .5, 9, .85, 14, 1.1), 'icon-allow-overlap': true, 'icon-ignore-placement': true}});
+  }
   L.push({id: 'sight-names', type: 'symbol', source: 'sights', minzoom: 7,
     layout: {...text(13, 'Noto Sans Bold'), 'text-field': ['format', ['get', 'n'], {}, ['concat', '\n', ['get', 'label']], {'font-scale': .85}],
       'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .9, 'text-justify': 'auto', 'text-max-width': 9},
@@ -260,8 +289,9 @@ function style() {
       wedge: {type: 'geojson', data: NONE},
       train: {type: 'geojson', data: NONE},
       sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+      ...(NZ ? {route: {type: 'geojson', data: NONE}} : {
       oldrail: {type: 'geojson', data: new URL('oldrail.json', location.href).href},
-      overview: {type: 'geojson', data: new URL('overview.json?v=2', location.href).href, attribution: 'Overview rail: Natural Earth'},
+      overview: {type: 'geojson', data: new URL('overview.json?v=2', location.href).href, attribution: 'Overview rail: Natural Earth'}}),
     }, layers: L};
 }
 
@@ -297,7 +327,26 @@ function trainIcon(id) {
   else { g.fillStyle = '#fff'; g.fillRect(5, 5, 8, 1.6); g.fillRect(5, 12, 8, 1.6); g.fillRect(5, 19, 8, 1.6); }
   map.addImage(id, g.getImageData(0, 0, 54, 78), {pixelRatio: 3});
 }
+// The car seen from above, nose up
+function carIcon() {
+  const c = Object.assign(document.createElement('canvas'), {width: 66, height: 96}), g = c.getContext('2d'), box = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
+  g.scale(3, 3);
+  for (const [x, y] of [[2.6, 6.5], [16.6, 6.5], [2.6, 21], [16.6, 21]]) box(x, y, 2.8, 5.5, 1.2, '#222');
+  g.beginPath(); g.roundRect(4, 2, 14, 28, [6, 6, 4, 4]); g.lineWidth = 2.4; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#d62828'; g.fill();
+  g.beginPath(); g.moveTo(5.8, 12.5); g.quadraticCurveTo(11, 8.4, 16.2, 12.5); g.lineTo(15, 16); g.lineTo(7, 16); g.closePath(); g.fillStyle = '#dff1fb'; g.fill(); // windscreen
+  box(7, 16, 8, 6.6, 1, '#b51f1f'); box(7.2, 23.4, 7.6, 2.6, 1, '#dff1fb');
+  box(6, 3.6, 2.8, 1.5, .7, '#fff3c4'); box(13.2, 3.6, 2.8, 1.5, .7, '#fff3c4');
+  map.addImage('car', g.getImageData(0, 0, 66, 96), {pixelRatio: 3});
+}
+function stopIcon(id) {
+  const c = Object.assign(document.createElement('canvas'), {width: 72, height: 72}), g = c.getContext('2d'); g.scale(3, 3);
+  g.beginPath(); g.roundRect(2, 2, 20, 20, 4); g.fillStyle = TAGS[id.slice(5)]?.[1] || '#000'; g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); g.fill();
+  g.fillStyle = '#fff'; g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P', 12.4, 12.8);
+  map.addImage(id, g.getImageData(0, 0, 72, 72), {pixelRatio: 3});
+}
 map.on('styleimagemissing', e => {
+  if (e.id === 'car' && !map.hasImage('car')) return carIcon();
+  if (e.id.startsWith('stop-') && !map.hasImage(e.id)) return stopIcon(e.id);
   if (e.id === 'bluedot' && !map.hasImage('bluedot')) return blueDot();
   if (e.id === 'marker' && !map.hasImage('marker')) return markerIcon();
   if ((e.id === 'engine' || e.id === 'coach') && !map.hasImage(e.id)) return trainIcon(e.id); // station marker: white dot, black ring
@@ -306,14 +355,19 @@ map.on('styleimagemissing', e => {
   g.beginPath(); g.arc(14, 14, 10, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.stroke();
   map.addImage('dot', g.getImageData(0, 0, 28, 28), {pixelRatio: 2});
 });
+let quiet = 0, warned = false;
 map.on('error', e => {
+  if (NZ && !navigator.onLine) { if (warned) return; warned = true; } // say it once, not for every missing square
   if (!e.sourceId && !/fetch|load/i.test(e.error?.message || '')) return;
+  if (NZ && !navigator.onLine) { $('msg').textContent = 'No signal. The route, sights and notes still work. The map behind them may be rough or blank.'; $('msg').hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { if (/^No signal/.test($('msg').textContent)) $('msg').hidden = true; }, 8000); return; }
   $('msg').textContent = 'Some of the map did not load. Check your connection, then reload the page.'; $('msg').hidden = false;
 });
 map.on('idle', () => { if (map.areTilesLoaded() && /did not load/.test($('msg').textContent)) $('msg').hidden = true; });
 
 // Live train: follows the phone's GPS until the map is dragged
-const TRAIN = `<svg viewBox="0 0 62 40" aria-hidden="true"><path d="M3 9q0-4 4-4h33q12 0 18 14l1.5 6q.5 5-5 5H7q-4 0-4-4z" fill="#d62828" stroke="#fff" stroke-width="2.5"/>
+const RIDE = NZ ? 'car' : 'train';
+const TRAIN = NZ ? `<svg viewBox="0 0 62 40" aria-hidden="true"><path d="M4 27v-7q0-4 4-5l8-1 8-8q2-2 5-2h12q3 0 5 2l7 8 3 1q3 1 3 4v8z" fill="#d62828" stroke="#fff" stroke-width="2.5"/>
+  <path d="M20 14l6-6q1-1 3-1h3v7zM36 7h5q2 0 3 1l5 6H36z" fill="#dff1fb"/><g fill="#222" stroke="#fff" stroke-width="2"><circle cx="17" cy="28" r="6"/><circle cx="46" cy="28" r="6"/></g></svg>` : `<svg viewBox="0 0 62 40" aria-hidden="true"><path d="M3 9q0-4 4-4h33q12 0 18 14l1.5 6q.5 5-5 5H7q-4 0-4-4z" fill="#d62828" stroke="#fff" stroke-width="2.5"/>
   <path d="M3.5 22h54" stroke="#fff" stroke-width="2.5"/><path d="M9 10h8v7H9zM21 10h8v7h-8zM33 10h6v7h-6zM43 10q6 1 9 7h-9z" fill="#dff1fb"/>
   <g fill="#222" stroke="#fff" stroke-width="1.5"><circle cx="13" cy="32" r="4.5"/><circle cx="24" cy="32" r="4.5"/><circle cx="38" cy="32" r="4.5"/><circle cx="49" cy="32" r="4.5"/></g></svg>`;
 $('train').firstElementChild.innerHTML = TRAIN;
@@ -328,6 +382,7 @@ const perPixel = () => 78271.5 * Math.cos((me ? me.at[1] : 14) * rad) / 2 ** map
 
 // Track pieces near a point: the exact OSM line once its tiles are in, or the simplified overview line when zoomed out
 function trackNear(p, reach) {
+  if (NZ) return roadsNear(p);
   const exact = map.getZoom() >= 8, dx = reach / 105000, dy = reach / 110574, out = [];
   const lines = !exact ? OVER : map.querySourceFeatures('osm', {sourceLayer: 'transportation', filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]]})
     .flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates);
@@ -347,22 +402,43 @@ function nearest(p, track) {
   }
   return best;
 }
+// New Zealand: keep to the chosen route while we are on it, so the car never jumps to a side road. Off the route, use whatever road we are really on.
+// The saved route line is only good to 25 m, so near it we draw on the map's own road when that piece of map is loaded.
+let ROUTE = null;
+const DRIVE = [...ROADS.flatMap(r => r.cls)].filter(c => c !== 'track');
+function routeNear(p, reach) {
+  if (!ROUTE) return []; const dx = reach / 85000, dy = reach / 110574, l = ROUTE.line, out = [];
+  for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (Math.max(a[0], b[0]) > p[0] - dx && Math.min(a[0], b[0]) < p[0] + dx && Math.max(a[1], b[1]) > p[1] - dy && Math.min(a[1], b[1]) < p[1] + dy) out.push([a, b]); }
+  return out;
+}
+function roadsNear(p) {
+  const R = routeNear(p, 1500), z = map.getZoom(), at = nearest(me.at, R), slack = Math.min(150, Math.max(me.onRoute ? 90 : 60, me.acc * 1.5));
+  me.onRoute = !!at && at.d < slack;
+  if (z < 12) return me.onRoute ? R : [];
+  const dx = 600 / 85000, dy = 600 / 110574, roads = [];
+  for (const f of map.querySourceFeatures('osm', {sourceLayer: 'transportation', filter: isIn('class', DRIVE)})) for (const l of f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates) for (let i = 1; i < l.length; i++) {
+    const a = l[i - 1], b = l[i]; if (Math.max(a[0], b[0]) > p[0] - dx && Math.min(a[0], b[0]) < p[0] + dx && Math.max(a[1], b[1]) > p[1] - dy && Math.min(a[1], b[1]) < p[1] + dy) roads.push([a, b]);
+  }
+  if (!me.onRoute) return roads;
+  const same = roads.filter(([a, b]) => { const n = nearest([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], R), t = n && Math.abs(turn(n.brg, bearing(a, b))); return n && n.d < 45 && (t < 30 || t > 150); });
+  return nearest(me.at, same)?.d < 90 ? same : R;
+}
 const along = (brg, want) => Math.abs(turn(brg, want)) > 90 ? (brg + 180) % 360 : brg;
 function drawTrain() {
   if (!me) return;
   const step = 32 * perPixel(), exact = map.getZoom() >= 8, track = me.track || [], cars = [];
   let n = nearest(me.show, track), at = me.show, brg = me.dir;
-  me.on = !!n && n.d < (exact ? Math.max(400, me.acc * 2) : 5000);
+  me.on = !!n && n.d < (NZ ? me.onRoute ? 400 : Math.max(60, Math.min(150, me.acc * 1.5)) : exact ? Math.max(400, me.acc * 2) : 5000);
   if (me.on) { at = n.at; brg = along(n.brg, me.dir); }
   me.brg = brg; me.drawn = at;
   // Icons keep their size on screen, so far out a whole train would cover tens of kilometres: carriages join one by one from zoom 12
-  const z = map.getZoom(), long = S.dot || z < 11 ? 1 : Math.max(1, Math.min(4, Math.floor(z * 2 - 22)));
+  const z = map.getZoom(), long = NZ || S.dot || z < 11 ? 1 : Math.max(1, Math.min(4, Math.floor(z * 2 - 22)));
   for (let i = 0; i < long; i++) {
     if (i) {
       const back = shift(at, brg + 180, step); n = me.on && nearest(back, track);
       if (n && n.d < step * .6) { at = n.at; brg = along(n.brg, brg); } else at = back;
     }
-    cars.push({type: 'Feature', geometry: {type: 'Point', coordinates: at}, properties: {icon: S.dot ? 'bluedot' : i ? 'coach' : z < 11 ? 'marker' : 'engine', brg, z: 9 - i, o: me.old ? .5 : 1}});
+    cars.push({type: 'Feature', geometry: {type: 'Point', coordinates: at}, properties: {icon: S.dot ? 'bluedot' : i ? 'coach' : z < 11 ? 'marker' : NZ ? 'car' : 'engine', brg, z: 9 - i, o: me.old ? .5 : 1}});
   }
   map.getSource('train')?.setData({type: 'FeatureCollection', features: cars});
 }
@@ -377,11 +453,17 @@ map.on('zoom', () => { if (me) drawTrain(); });
 map.on('idle', () => { // tiles for a new view or zoom have arrived
   if (me && (me.view !== `${map.getZoom() >= 8}${Math.round(map.getZoom())}` || !me.on)) { me.view = `${map.getZoom() >= 8}${Math.round(map.getZoom())}`; const was = me.track?.length; me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); if (was !== me.track.length) drawTrain(); }
 });
-fetch('overview.json?v=2').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
+if (!NZ) fetch('overview.json?v=2').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
 const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
-const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? 'Show my train' : follow ? 'Following' : 'Back to my train'; };
+const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? `Show my ${RIDE}` : follow ? 'Following' : `Back to my ${RIDE}`; };
+function setCountry(c) { try { localStorage.setItem('railmap-country', c); } catch (e) {} const now = c === 'auto' ? last || (NZ ? 'nz' : 'vn') : c; if ((now === 'nz') !== NZ) { history.replaceState(null, '', location.pathname); location.reload(); } else { choice = c; draw(); } }
 function moved(p) {
   const at = [p.coords.longitude, p.coords.latitude], first = !me, acc = p.coords.accuracy || 50;
+  if (first) {
+    const here = inNZ(at) ? 'nz' : inVN(at) ? 'vn' : null;
+    if (here) { last = here; try { localStorage.setItem('railmap-country-last', here); } catch (e) {} if (choice === 'auto' && (here === 'nz') !== NZ) { history.replaceState(null, '', location.pathname); return location.reload(); } }
+    if (NZ && here !== 'nz') { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); if (!auto1) say('You are not in New Zealand, so there is no car to show. You can still look through the route.'); else say(''); setTimeout(() => { if (/^You are not in/.test($('msg').textContent)) say(''); }, 9000); return; }
+  }
   if (first) { me = {at, show: at, anchor: at, dir: 180, acc}; say(''); }
   me.at = at; me.acc = acc; me.old = false;
   // Which way we are going: the GPS heading when moving, or how far we have come since the last sure point
@@ -394,31 +476,33 @@ function moved(p) {
   track();
 }
 function lost(e) {
-  if (e.code === 1) { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); say('Location is blocked. Allow location for this site in your browser settings, then tap Show my train again.'); }
+  if (e.code === 1) { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); say(`Location is blocked. Allow location for this site in your browser settings, then tap Show my ${RIDE} again.`); }
   else if (me) { me.old = true; drawTrain(); }
-  else say('Looking for GPS. It works best beside a window.');
+  else say(NZ ? 'Looking for GPS.' : 'Looking for GPS. It works best beside a window.');
 }
 function start() {
   if (!navigator.geolocation) return say('This browser cannot share its location.');
   follow = true;
-  if (watch === null) { say('Finding your train...'); watch = navigator.geolocation.watchPosition(moved, lost, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); }
+  if (watch === null) { say(`Finding your ${RIDE}...`); watch = navigator.geolocation.watchPosition(moved, lost, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); }
   else if (me) map.flyTo({center: me.at, zoom: Math.max(map.getZoom(), 12)});
   button();
 }
-$('train').onclick = start;
+let auto1 = false; // true when the page starts the GPS by itself
+$('train').onclick = () => { auto1 = false; start(); };
+if (NZ) button();
 function drawLook() { // the button shows what a tap changes to
   $('look').innerHTML = S.dot ? TRAIN : '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 14 7 2a14 14 0 0 1 14 0z" fill="#1a73e8" opacity=".35"/><circle cx="14" cy="15" r="8" fill="#fff" stroke="#c9c9c9"/><circle cx="14" cy="15" r="5.8" fill="#1a73e8"/></svg>';
-  $('look').title = S.dot ? 'Show a train' : 'Show a blue dot'; $('look').setAttribute('aria-label', $('look').title);
+  $('look').title = S.dot ? `Show a ${RIDE}` : 'Show a blue dot'; $('look').setAttribute('aria-label', $('look').title);
 }
 $('look').onclick = () => { S.dot = !S.dot; save(); drawLook(); drawTrain(); };
 drawLook();
 map.on('dragstart', () => { if (follow) { follow = false; button(); } });
-navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') start(); }).catch(() => {});
+navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') { auto1 = true; start(); } }).catch(() => {});
 
 const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-const seen = () => SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || ((s.side === 'B' || (lineOf(s).across && s.side !== '?')) && S.sides !== '?')));
-const sideText = s => s.side === '?' || s.side === 'B' ? SIDES[s.side] : lineOf(s)[s.side] + (s.sure ? '' : ', likely');
-const sightData = () => map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, label: sideText(s) + (tally(s) ? ', ' + tally(s) : '')}}))});
+const seen = () => NZ ? SIGHTS.filter(s => (!S.tags.length || s.tags.some(t => S.tags.includes(t))) && (S.sides === 'all' || s.kind === S.sides)) : SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || ((s.side === 'B' || (lineOf(s).across && s.side !== '?')) && S.sides !== '?')));
+const sideText = s => NZ ? [s.kind === 'stop' ? s.off >= .2 ? `stop, ${s.off} km off` : 'stop' : '', hand(s) && 'on the ' + hand(s), s.sure ? '' : 'likely'].filter(Boolean).join(', ') : s.side === '?' || s.side === 'B' ? SIDES[s.side] : lineOf(s)[s.side] + (s.sure ? '' : ', likely');
+const sightData = () => map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, kind: s.kind || '', label: sideText(s) + (tally(s) ? ', ' + tally(s) : '')}}))});
 function apply() {
   sightData();
   for (const r of ROADS) {
@@ -432,7 +516,7 @@ function apply() {
 }
 // Trip: which train this probably is, how late it is, and when we reach stations and sights.
 // Position becomes an official kilometre mark (Hanoi 0, Saigon 1726); lateness = the time now minus when the train is due at that mark.
-let TT = null, trip = {pick: null, guess: null, late: null, k: null, way: 0, trail: []};
+let TT = null, TOLD = 0, trip = {pick: null, guess: null, late: null, k: null, way: 0, trail: []};
 try { const o = JSON.parse(localStorage.getItem('railmap-trip')); if (o && Date.now() - o.t < 36 * 36e5) trip.pick = o.pick; } catch (e) {}
 const vnMin = (t = Date.now()) => (t / 60000 + 420) % 1440; // minutes since midnight in Vietnam
 const clock = m => { m = Math.round(m); return `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`; };
@@ -468,9 +552,13 @@ const cost = late => late < 0 ? -late * 4 : late; // trains run late far more of
 function track() { // called on every GPS reading
   if (!TT || !me) return;
   const m = mark(me.at), now = vnMin(), t = Date.now(); if (!m || m.d > 6000) { trip.k = null; return showTrip(); }
+  if (NZ && trip.k !== null && Math.abs(m.km - trip.k) > 5) trip.trail = []; // a jump: lost GPS for a while
+  const wayWas = way(), off = NZ && m.d > 250; // on a side trip to a stop: the direction stays as it was, and the voice waits
+  if (NZ) { trip.off = off; const n = !off && !trip.way && me.sureDir && nearest(me.at, routeNear(me.at, 1500)), t = n && Math.abs(turn(me.dir, n.brg)); if (n && t < 60) trip.way = 1; else if (n && t > 120) trip.way = -1; }
   trip.k = m.km; trip.seen = t;
-  const tr = trip.trail; tr.push([t, m.km]); while (tr.length > 2 && t - tr[0][0] > 6 * 60000) tr.shift();
+  const tr = trip.trail; if (off) tr.length = 0; tr.push([t, m.km]); while (tr.length > 2 && t - tr[0][0] > 6 * 60000) tr.shift();
   const gone = m.km - tr[0][1]; if (Math.abs(gone) > .4) trip.way = Math.sign(gone);
+  if (NZ && wayWas !== way()) sightData(); // left and right have swapped
   trip.speed = t - tr[0][0] > 60000 ? Math.abs(gone) / ((t - tr[0][0]) / 36e5) : null;
   if (!trip.pick) {
     const list = Object.entries(TT.trains).filter(([, x]) => !trip.way || x.dir === trip.way).map(([n, x]) => ({n, l: lateness(x, m.km, now)})).filter(o => o.l).sort((a, b) => cost(a.l.late) - cost(b.l.late));
@@ -497,7 +585,9 @@ function ahead() { // stations still to come: [{n, km, due, eta}], times on toda
   }
   return out;
 }
+const minAt = k => { const l = ROUTE.line; let a = 0, b = l.length - 1; while (b - a > 1) { const m = a + b >> 1; l[m][2] <= k ? a = m : b = m; } return l[a][3] + (l[b][3] - l[a][3]) * Math.max(0, Math.min(1, (k - l[a][2]) / (l[b][2] - l[a][2] || 1))); };
 function etaAt(k) { // minutes from now to mark k, or null if behind us or unknown
+  if (NZ) { const w = trip.fix || trip.way || 1; if (trip.k === null || (k - trip.k) * w < 0) return null; const m = Math.abs(minAt(k) - minAt(trip.k)), left = Math.abs(k - trip.k); return left < 8 && trip.speed > 30 ? m * .4 + left / trip.speed * 60 * .6 : m; }
   const tr = running(); if (trip.k === null) return null;
   const way = tr ? tr.dir : trip.way, left = (k - trip.k) * way; if (!way || left < 0) return null;
   let m;
@@ -509,12 +599,12 @@ function etaAt(k) { // minutes from now to mark k, or null if behind us or unkno
   if (left < 20 && trip.speed > 20) { const w = .6 * (1 - left / 20); m = m * (1 - w) + left / trip.speed * 60 * w; } // close by, trust our own speed more
   return Math.max(0, m);
 }
-const way = () => running()?.dir || trip.way;
+const way = () => NZ ? trip.fix || trip.way || 1 : running()?.dir || trip.way;
 const hand = s => s.line || !way() || !'EW'.includes(s.side) ? '' : (s.side === 'E') === (way() > 0) ? 'left' : 'right';
 function place(s) { if (s.mark === undefined) { const m = mark(s.at); s.mark = m.km; s.pass = m.d / 1000; } } // where on the line we come closest to it, and how close
 function sightEta(s) { if (!TT || trip.k === null || s.line) return null; // only the main line has a timetable
   place(s); return etaAt(s.mark); }
-const kms = d => d < 1 ? 'under 1 km' : `${Math.round(d)} km`;
+const kms = d => NZ && d < 10 ? d < 1 ? `${Math.max(1, Math.round(d * 10)) * 100} m` : `${d.toFixed(1)} km` : d < 1 ? 'under 1 km' : `${Math.round(d)} km`;
 function passing(s, now) { // "Closest 2 km in 9 min. Now 8 km away"
   const here = `Now ${kms(now)} away`; if (!TT || trip.k === null || s.line) return here;
   place(s); const m = sightEta(s), gone = way() && (s.mark - trip.k) * way() < 0;
@@ -522,6 +612,7 @@ function passing(s, now) { // "Closest 2 km in 9 min. Now 8 km away"
 }
 const sightWhen = s => { const m = sightEta(s); return m === null ? '' : `${m < 1 ? 'Now' : soon(m).replace('in', 'In about')}${m < 1 ? '' : `, around ${clock(vnMin() + m)}`}${hand(s) ? `, on the ${hand(s)}` : ''}`; };
 function showTrip() {
+  if (NZ) return showDrive();
   $('trip').hidden = !me || !TT || aiming; if ($('trip').hidden) return;
   const tr = running(), now = vnMin(), list = ahead(), name = trip.pick || trip.guess, set = (id, t) => { $(id).textContent = t; };
   const late = Math.round(trip.late), how = late > 3 ? `about ${late < 60 ? late + ' min' : Math.floor(late / 60) + ' h ' + String(late % 60).padStart(2, '0')} late` : late < -3 ? `about ${-late} min early` : 'on time';
@@ -551,6 +642,79 @@ function showTrip() {
   else if (document.activeElement !== w && w.options[0].textContent !== autoText()) w.options[0].textContent = autoText();
 }
 const autoText = () => 'Work it out' + (trip.guess ? ` (${trip.guess})` : '');
+// New Zealand: the card shows the next three places with distance, time and side. The list is built once and then only its numbers change, so it never flashes or loses its place.
+const rows = new Map();
+const about = m => m < 1.5 ? '1 min' : m < 60 ? `${Math.round(m)} min` : `${Math.floor(Math.round(m) / 60)} h ${String(Math.round(m) % 60).padStart(2, '0')}`;
+const offText = s => s.off >= .2 ? `${s.off} km off the route, ${s.extra} min extra driving there and back` : 'Right beside the road';
+const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function showDrive() {
+  $('trip').hidden = !ROUTE || aiming; if ($('trip').hidden) return;
+  const live = !!me && trip.k !== null, w = way(), from = live ? trip.k : w > 0 ? 0 : ROUTE.km, [a, b] = w > 0 ? [ROUTE.a, ROUTE.b] : [ROUTE.b, ROUTE.a];
+  const all = [...seen().map(s => ({id: s.id, n: s.n, k: s.k, s})), ...ROUTE.towns.map(([n, k]) => ({id: 'town-' + n, n, k}))].map(o => ({...o, left: (o.k - from) * w, m: Math.abs(minAt(o.k) - minAt(from))})).filter(o => o.left > (live ? -.05 : -.5)).sort((x, y) => x.left - y.left);
+  const line = (id, o) => { const e = $(id); if (!o) return put(e, ''); const t = `${kms(o.left)}, ${about(etaAt(o.k) ?? o.m)}${hand(o.s) ? `, ${hand(o.s)}` : ''}${o.s.kind === 'stop' ? ', stop' : ''}`; if (e.dataset.t === o.n + t) return; e.dataset.t = o.n + t; const s = document.createElement('strong'); s.textContent = o.n; e.replaceChildren(s, ' ' + t); };
+  const next = all.filter(o => o.s && o.left > .05).slice(0, 3), head = $('trip1');
+  if (live) { line('trip1', next[0] || null); line('trip2', next[1]); line('trip3', next[2]); if (!next[0]) { head.dataset.t = ''; put(head, `No more sights before ${b}`); } }
+  else { const t = `${a} to ${b}`; if (head.dataset.t !== t) { head.dataset.t = t; const s = document.createElement('strong'); s.textContent = t; head.replaceChildren(s); }
+    for (const i of ['trip2', 'trip3']) $(i).dataset.t = '';
+    put($('trip2'), `${ROUTE.road}, ${Math.round(ROUTE.km)} km, about ${about(ROUTE.min)} without stops`); put($('trip3'), me ? 'You are not near this route' : `${all.filter(o => o.s).length} places. Tap for the list`); }
+  if ($('trip').open) {
+    const want = all.map(o => o.id), T = $('stops'); T.className = 'nz';
+    for (const [id, r] of rows) if (!want.includes(id)) { r.e.remove(); rows.delete(id); }
+    if (rows.dir !== w) { T.replaceChildren(); rows.clear(); rows.dir = w; }
+    let prev = null;
+    for (const o of all) {
+      let r = rows.get(o.id);
+      if (!r) {
+        const e = document.createElement('tr'), [c1, c2, c3] = [1, 2, 3].map(() => document.createElement('td')); e.append(c1, c2, c3); e.className = o.s ? '' : 'town';
+        if (o.s) { const i = document.createElement('i'), bt = document.createElement('button'), sm = document.createElement('small'); i.className = o.s.kind === 'stop' ? 'sq' : 'dot'; i.style.setProperty('--c', TAGS[o.s.tag][1]); if (o.s.kind === 'stop') i.textContent = 'P'; bt.textContent = o.n; bt.onclick = () => pick(o.s);
+          sm.textContent = [hand(o.s) && `On the ${hand(o.s)}`, !o.s.sure && 'likely', o.s.kind === 'stop' && [o.s.off >= .2 ? `${o.s.off} km off` : 'beside the road', o.s.stay, paid(o.s) ? 'paid' : 'free'].join(', ')].filter(Boolean).join(', '); c1.append(i, bt, sm); }
+        else c1.textContent = o.n;
+        rows.set(o.id, r = {e, c2, c3});
+      }
+      if (prev ? prev.nextSibling !== r.e : T.firstChild !== r.e) prev ? prev.after(r.e) : T.prepend(r.e);
+      prev = r.e; put(r.c2, kms(Math.max(0, o.left))); put(r.c3, about(etaAt(o.k) ?? o.m));
+    }
+    if (!$('tripnote').firstChild) { $('tripnote').innerHTML = 'For passengers. The driver should never need to touch or read the phone: turn on the voice in Settings.<br>Times allow for bends and towns, not for stops or traffic. Places were checked on ' + ROUTE.checked + '. <a href="https://www.journeys.nzta.govt.nz/" target="_blank" rel="noopener">Check for closed roads (NZTA Journey Planner)</a>'; }
+  }
+  const sel = $('which'); if (!sel.options.length) drawRoutes(); else if (document.activeElement !== sel && sel.options[0].textContent !== autoRoute()) sel.options[0].textContent = autoRoute();
+}
+const paid = s => s.tags.includes('paid');
+const autoRoute = () => `Work it out${me && trip.k !== null && trip.way ? ` (to ${trip.way > 0 ? ROUTE.b : ROUTE.a})` : ''}`;
+let LIST = [];
+function drawRoutes() {
+  const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+  $('which').replaceChildren(opt('auto', autoRoute()), ...LIST.flatMap(r => [opt(r.id + ':1', `${r.a} to ${r.b}`), opt(r.id + ':-1', `${r.b} to ${r.a}`)]));
+  $('which').value = drive.pick || 'auto';
+}
+let drive = {pick: null}; if (NZ) try { drive.pick = localStorage.getItem('railmap-nz-route'); } catch (e) {}
+const nearestRoute = p => LIST.map(r => ({r, d: Math.min(...r.shape.map(q => away(p, q)))})).sort((a, b) => a.d - b.d)[0]?.r;
+async function openRoute(id) {
+  if (ROUTE?.id === id) return; const d = await (await fetch(`nz/${id}.json?v=1`)).json();
+  for (const s of d.places) { s.tag = s.tags[0]; s.mark = s.k; s.pass = s.km; s.side = {L: 'E', R: 'W'}[s.side] || s.side; } // E is the left going out, as on the train lines
+  ROUTE = d; TT = {line: [d.line.map(p => p.slice(0, 3))], km: {}, trains: {}}; SIGHTS = d.places; rows.clear(); $('stops').replaceChildren(); trip.k = null; trip.trail = []; trip.way = 0;
+  const paint = () => { map.getSource('route').setData({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: d.line.map(p => p.slice(0, 2))}});
+    const xs = d.line.map(p => p[0]), ys = d.line.map(p => p[1]), w = [Math.min(...xs) - .05, Math.min(...ys) - .02, Math.max(...xs) + .05, Math.max(...ys) + .02], area = {type: 'Polygon', coordinates: [[[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]], [w[0], w[1]]]]};
+    for (const l of ['route-exact', 'route-exact-edge']) map.setFilter(l, ['all', isIn('ref', d.refs), ['within', area]]); };
+  map.style?._loaded ? paint() : map.once('style.load', paint);
+  if (!me && !location.hash.slice(1).includes('/')) map.fitBounds(d.line.reduce((b, p) => b.extend(p.slice(0, 2)), new maplibregl.LngLatBounds()), {padding: {top: 40, left: 40, right: 60, bottom: 190}, duration: 0});
+  change(); connect(); track(); showTrip(); if (me) findTrack(); keepOffline(d);
+}
+// Two lines for one road look wrong close in, so the saved line steps back once the map's own road is there. With no signal it stays.
+if (NZ) map.on('idle', () => { if (!ROUTE || !map.getLayer('route')) return; const own = map.getZoom() >= 13 && map.querySourceFeatures('osm', {sourceLayer: 'transportation_name', filter: isIn('ref', ROUTE.refs)}).length > 0, o = own ? 0 : 1;
+  if (map.getPaintProperty('route', 'line-opacity') !== o) for (const l of ['route', 'route-edge']) map.setPaintProperty(l, 'line-opacity', o); });
+async function startDrives() {
+  LIST = await (await fetch('nz/routes.json?v=1')).json();
+  const [id, d] = (drive.pick || '').split(':'), known = LIST.find(r => r.id === id); if (!known) drive.pick = null; trip.fix = known ? +d : 0;
+  await openRoute(known?.id || (me && nearestRoute(me.at)?.id) || LIST[0].id);
+}
+// Works with no signal: a service worker keeps the page, the route, and a rough map along it (up to zoom 11)
+async function keepOffline(d) {
+  if (!('serviceWorker' in navigator)) return;
+  try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; const tiles = new Set();
+    for (let z = 4; z <= 11; z++) for (const [x, y] of d.line) { const n = 2 ** z, X = Math.floor((x + 180) / 360 * n), Y = Math.floor((1 - Math.asinh(Math.tan(y * rad)) / Math.PI) / 2 * n); for (let i = z > 9 ? 0 : -1; i <= (z > 9 ? 0 : 1); i++) for (let j = z > 9 ? 0 : -1; j <= (z > 9 ? 0 : 1); j++) tiles.add(`${z}/${X + i}/${Y + j}`); }
+    r.active.postMessage({keep: [location.pathname, `nz/routes.json?v=1`, `nz/${d.id}.json?v=1`, '/geocornsmall.png', ...document.querySelectorAll('link[rel=stylesheet],script[src*="unpkg"]')].map(e => typeof e === 'string' ? new URL(e, location.href).href : e.href || e.src), tiles: navigator.connection?.saveData ? [] : [...tiles]});
+  } catch (e) {}
+}
 function drawWhich() {
   const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
   const names = d => Object.entries(TT.trains).filter(([, x]) => x.dir === d).sort((a, b) => a[0].localeCompare(b[0], 'en', {numeric: true})).map(([n, x]) => opt(n, `${n}: ${x.stops[0][0]} ${clock(x.stops[0][1])} to ${x.stops.at(-1)[0]}`));
@@ -558,7 +722,9 @@ function drawWhich() {
   $('which').replaceChildren(opt('auto', autoText()), opt('none', "My train isn't here"), group('Going south', names(1)), group('Going north', names(-1)));
   $('which').value = trip.pick || 'auto';
 }
-$('which').onchange = e => { trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
+$('which').onchange = e => { if (NZ) { const v = e.target.value, [id, d] = v.split(':'); drive.pick = v === 'auto' ? null : v; try { v === 'auto' ? localStorage.removeItem('railmap-nz-route') : localStorage.setItem('railmap-nz-route', v); } catch (x) {} trip.fix = +d || 0; $('which').blur();
+    const go = v === 'auto' ? me && nearestRoute(me.at)?.id || ROUTE.id : id; return (go === ROUTE.id ? Promise.resolve() : openRoute(go)).then(() => { sightData(); track(); showTrip(); $('trip').scrollTop = 0; }); }
+  trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
 $('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('panel').open = false; showTrip(); };
 setInterval(() => { // without GPS (tunnels) the train keeps to its timetable plus the lateness we last knew
   if (!TT || !me) return;
@@ -569,7 +735,7 @@ setInterval(() => { // without GPS (tunnels) the train keeps to its timetable pl
   }
   showTrip(); checkAlerts();
 }, 15000);
-fetch('trains.json?v=2').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
+if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=2').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
 
 // Beep about a minute before we are closest to a sight. A web page only runs while the screen is on, so it keeps the
 // screen awake and offers a black screen (nearly no power on an OLED phone) in place of switching it off.
@@ -584,9 +750,22 @@ function beep() {
     o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .27);
   }
 }
+// New Zealand: say it aloud, so nobody driving has to look. Beeps stay for phones with no voice.
+const voice = () => { const v = speechSynthesis.getVoices(); return v.find(x => /en[-_]NZ/i.test(x.lang)) || v.find(x => /en[-_]AU/i.test(x.lang)) || v.find(x => /en[-_]GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)); };
+function speak(t) { if (!('speechSynthesis' in window)) return beep(); try { const u = new SpeechSynthesisUtterance(t), v = voice(); if (v) u.voice = v; u.lang = v?.lang || 'en-NZ'; u.rate = .95; speechSynthesis.speak(u); navigator.vibrate?.(200); } catch (e) { beep(); } }
+const aloud = s => s.kind === 'stop' ? `${s.off >= .2 ? `In about ${about(sightEta(s))}, a place to stop` : 'Coming up, a place to stop'}${hand(s) ? ` on the ${hand(s)}` : ''}: ${s.n}. ${s.off >= 1 ? `${s.off} kilometres off the road. ` : s.off >= .2 ? 'Just off the road. ' : ''}Allow ${s.stay.split(',')[0].replace('min', 'minutes')}.` : `Coming up${hand(s) ? ` on the ${hand(s)}` : ''}, ${s.n}.`;
+function checkDrive() { // a minute ahead, or four for a stop that needs a turn-off, so there is time to decide
+  if (!alerts || trip.k === null || !me || trip.off || !(trip.fix || trip.way)) return; const all = seen().map(s => ({s, m: sightEta(s)})).filter(o => o.m !== null).sort((a, b) => a.m - b.m);
+  const o = all.find(o => o.m <= (o.s.kind === 'stop' && o.s.off >= .2 ? 4 : 1.2) && Date.now() - (told.get(o.s.id) || 0) > 2 * 36e5);
+  if (o && Date.now() - TOLD > 9000) { // one at a time
+    TOLD = lit = Date.now(); told.set(o.s.id, TOLD); speak(aloud(o.s)); say(`Coming up: ${o.s.n}${hand(o.s) ? `, on the ${hand(o.s)}` : ''}`); setTimeout(() => { if ($('msg').textContent.startsWith('Coming up')) say(''); }, 20000);
+    $('dark1').textContent = o.s.n; $('dark2').textContent = [hand(o.s) && `On the ${hand(o.s)}`, soon(o.m)].filter(Boolean).join(', '); $('dark').classList.add('now');
+  } else if (Date.now() - lit > 45000) { const n = all.find(o => !told.has(o.s.id)); $('dark').classList.remove('now'); put($('dark1'), n ? n.s.n : 'No sights ahead'); put($('dark2'), n ? soon(n.m) : ''); }
+}
 async function keepAwake() { if (alerts && !document.hidden) try { awake = await navigator.wakeLock.request('screen'); } catch (e) { awake = null; } }
 document.addEventListener('visibilitychange', () => { if (alerts && !document.hidden) { keepAwake(); sound?.resume?.(); track(); } });
 function checkAlerts() {
+  if (NZ) return checkDrive();
   if (!alerts || !TT || trip.k === null) return;
   const due = seen().filter(s => s.side !== 'B').map(s => ({s, m: sightEta(s)})).filter(o => o.m !== null && o.m <= 1.2 && Date.now() - (told.get(o.s.id) || 0) > 2 * 36e5);
   if (due.length) {
@@ -604,9 +783,9 @@ function setAlerts(on, quiet) {
   if (!on) { awake?.release?.(); awake = null; say(''); return; }
   keepAwake(); lit = 0;
   if (quiet) return addEventListener('pointerdown', () => { if (alerts) unmute(); }, {once: true}); // remembered from last time: phones allow sound only after a tap
-  unmute(); beep(); if (watch === null) start();
-  say('Beeps are on. Keep the screen on: tap the moon to make it black.');
-  setTimeout(() => { if ($('msg').textContent.startsWith('Beeps are on')) say(''); }, 12000);
+  unmute(); NZ ? speak('The voice is on. Have a good drive.') : beep(); if (watch === null) start();
+  say(`${NZ ? 'The voice is on' : 'Beeps are on'}. Keep the screen on: tap the moon to make it black.`);
+  setTimeout(() => { if ($('msg').textContent.match(/^(Beeps are|The voice is) on/)) say(''); }, 12000);
   checkAlerts();
 }
 const unmute = () => { try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); sound.resume?.(); } catch (e) {} };
@@ -659,7 +838,7 @@ setInterval(() => { if (Object.values(mine).some(m => !m.sent)) connect(); }, 60
 function confirmBox(s) {
   const el = document.createElement('div'); el.className = 'seen'; el.dataset.id = s.id;
   const fill = () => {
-    const n = tally(s), note = document.createElement('small'), pick = [[s.side === '?' ? 'B' : s.side, 'I can see it'], ['N', "Couldn't see it"]];
+    const n = tally(s), note = document.createElement('small'), pick = [[NZ || s.side === '?' ? 'B' : s.side, 'I can see it'], ['N', "Couldn't see it"]];
     note.textContent = (n ? n[0].toUpperCase() + n.slice(1) : 'Not checked yet') + (iSaw(s) && !mine[s.id].sent ? '. Saved on this phone, not shared yet' : '');
     el.replaceChildren(...pick.map(([side, t]) => {
       const b = document.createElement('button'), on = iSaw(s) && (mine[s.id].side === 'N') === (side === 'N');
@@ -706,6 +885,7 @@ function listen() {
 async function aim(s) {
   target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; $('panel').open = false; $('point').setAttribute('aria-pressed', true);
   popup?.remove();
+  if (NZ && !aim.told) { aim.told = true; say('The pointer is for passengers, not the driver.'); setTimeout(() => { if (/^The pointer is for/.test($('msg').textContent)) say(''); }, 5000); }
   const D = window.DeviceOrientationEvent; let ok = 'granted';
   if (D?.requestPermission) try { ok = await D.requestPermission(true); } catch (e) { ok = 'error'; } // must come straight after the tap
   listen();
@@ -724,7 +904,7 @@ let auto = null;
 const behind = s => { if (!TT || trip.k === null || !way() || s.line) return false; place(s); return (s.mark - trip.k) * way() < -.3; }; // passed ones count as three times as far
 const aimAt = s => { target = s; $('any').hidden = false; popup?.remove(); buildTape(); };
 function closest() { // ignores "both sides" ones (a river or fields have no one direction); keeps the current one until another is clearly closer
-  let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1) * (behind(s) ? 3 : 1); if (x < d) { d = x; best = s; } }
+  let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1) * (behind(s) ? NZ ? 8 : 3 : 1); if (x < d) { d = x; best = s; } }
   return auto = best;
 }
 function buildTape() {
@@ -792,9 +972,9 @@ $('more').onclick = () => { const open = $('aimm').hidden; $('aimm').hidden = !o
 $('any').onclick = () => { target = null; $('any').hidden = true; buildTape(); };
 $('lineup').onclick = () => { // the train's steel can pull the compass off, so set it from the track
   if (!head || !me) return;
-  if (!me.sureDir) return say('This works once the train is moving.');
+  if (!me.sureDir) return say(`This works once the ${RIDE} is moving.`);
   off = turn(me.brg, Math.atan2(head[0], head[1]) / rad); try { sessionStorage.setItem('railmap-off', off); } catch (e) {}
-  say('Compass set. That works if the phone was pointing straight ahead, the way the train is going.'); setTimeout(() => say(''), 6000);
+  say(`Compass set. That works if the phone was pointing straight ahead, the way the ${RIDE} is going.`); setTimeout(() => say(''), 6000);
 };
 
 let popup = null;
@@ -802,18 +982,35 @@ function open(s) {
   const el = document.createElement('div'), add = (t, x) => { const e = document.createElement(t); e.textContent = x; el.append(e); return e; };
   el.className = 'pop';
   add('h2', s.n);
+  if (NZ) fillPlace(s, el, add); else {
   add('strong', 'EW'.includes(s.side) ? `${lineOf(s)[s.side]}: ${s.side === lineOf(s).left ? 'left' : 'right'} ${lineOf(s).out}, ${s.side === lineOf(s).left ? 'right' : 'left'} ${lineOf(s).back}` : s.side === 'B' ? 'Both sides' : 'Side not confirmed: look both ways');
   if (!s.sure && s.side !== '?') add('p', 'The side is likely but not confirmed.');
   add('p', s.note);
   add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track') + (s.line ? `. ${lineOf(s).name}` : ''));
-  if (sightWhen(s)) add('p', sightWhen(s));
-  el.append(confirmBox(s));
+  if (sightWhen(s)) add('p', sightWhen(s)); }
+  if (s.kind !== 'stop') el.append(confirmBox(s));
   const pt = add('button', 'Point me to it'); pt.className = 'btn'; pt.onclick = () => aim(s);
   if (s.src) { const a = document.createElement('a'); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read more'; add('p', '').append(a); }
   popup?.remove();
   popup = new maplibregl.Popup({maxWidth: '290px', anchor: 'bottom', offset: 8}).setLngLat(s.at).setDOMContent(el).addTo(map);
 }
+function fillPlace(s, el, add) {
+  const stop = s.kind === 'stop', k = add('p', ''), i = document.createElement('i'); k.className = 'kind'; i.className = stop ? 'sq' : 'dot'; i.style.setProperty('--c', TAGS[s.tag][1]); if (stop) i.textContent = 'P'; k.append(i, stop ? 'Worth a stop' : 'See it from the car');
+  const h = hand(s), to = way() > 0 ? ROUTE.b : ROUTE.a, here = trip.k !== null && me && sightEta(s);
+  add('p', (h ? `On the ${h} going to ${to}` : 'On both sides of the road') + (stop || s.side === 'B' || s.km < 1 ? '' : `, about ${Math.round(s.km)} km away`) + '.' + (s.sure ? '' : ' Likely, but nobody has checked that you can see it from the road.'));
+  if (here) add('p', `${kms(Math.abs(s.k - trip.k))} ahead, ${about(here)}.`);
+  add('p', s.note);
+  if (s.release) add('p', nextRelease(s.release));
+  if (stop) { const d = add('dl', ''); for (const [t, v] of [['Off route', offText(s)], ['Allow', s.stay], ['Cost', s.cost], ['Children', s.kids]]) { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = v; d.append(a, b); } }
+  add('p', s.tags.map(t => t === 'paid' ? 'Paid' : TAGS[t][0]).join(' \u00b7 ')).style.color = 'var(--muted)';
+}
+function nextRelease(r) { // dam gate times, by New Zealand's own clock
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-NZ', {timeZone: 'Pacific/Auckland', month: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts().map(x => [x.type, +x.value]));
+  const list = p.month >= 10 || p.month <= 3 ? r.summer : r.winter, h = list.find(h => h * 60 > p.hour * 60 + p.minute), t = h => h === 12 ? '12 noon' : h > 12 ? `${h - 12}pm` : `${h}am`;
+  return `Next release: ${h ? 'today at ' + t(h) : 'tomorrow at ' + t(list[0])}. Every day at ${list.map(t).join(', ')}.`;
+}
 function drawSights() {
+  for (const b of document.querySelectorAll('#country button')) b.setAttribute('aria-pressed', choice === b.dataset.c);
   for (const b of document.querySelectorAll('#tags button')) b.setAttribute('aria-pressed', S.tags.includes(b.dataset.t));
   for (const b of document.querySelectorAll('#sides button')) b.setAttribute('aria-pressed', S.sides === b.dataset.s);
 }
@@ -832,21 +1029,24 @@ $('roads').innerHTML = ROADS.map(r => `<div class="row"><span>${r.name}${r.from 
 const far = () => document.querySelectorAll('.far').forEach(e => e.hidden = map.getZoom() >= +e.dataset.from);
 const change = () => { draw(); save(); if (aiming) buildTape(); if (map.style?._loaded) apply(); };
 $('tags').innerHTML = Object.entries(TAGS).map(([k, t]) => `<button data-t="${k}" style="--c:${t[1]}">${t[0]}</button>`).join('');
-$('sides').innerHTML = [['all', 'All'], ['E', 'East'], ['W', 'West'], ['?', 'Unsure']].map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
+$('sides').innerHTML = (NZ ? [['all', 'Everything'], ['see', 'See from the car'], ['stop', 'Worth a stop']] : [['all', 'All'], ['E', 'East'], ['W', 'West'], ['?', 'Unsure']]).map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
 $('tags').onclick = e => { const t = e.target.dataset.t; if (t) { S.tags = S.tags.includes(t) ? S.tags.filter(x => x !== t) : [...S.tags, t]; change(); } };
+$('country').onclick = e => { if (e.target.dataset.c) setCountry(e.target.dataset.c); };
+if (NZ) { $('showh').textContent = 'Only show'; $('sides').after($('tags')); $('sides').setAttribute('aria-label', 'Seen from the car, or worth a stop'); $('whichl').textContent = 'Route'; $('home').textContent = 'Whole route'; $('lineup').textContent = 'Line up with the car';
+  $('belltext').innerHTML = 'Say each sight aloud<small>About a minute ahead, while the screen is on. The driver never needs to look</small>'; }
 $('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset.s; change(); } };
-for (const id of ['sights', 'sight-names']) {
+for (const id of NZ ? ['sights', 'sight-stops', 'sight-names'] : ['sights', 'sight-names']) {
   map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s && aiming) aimAt(s); else if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
 }
-fetch('sights.json?v=6').then(r => r.json()).then(d => { SIGHTS = d; change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
+if (!NZ) fetch('sights.json?v=6').then(r => r.json()).then(d => { SIGHTS = d; change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
 $('reset').onclick = () => { S = {...DEF(), dot: S.dot, beep: S.beep}; change(); };
 addEventListener('pointerdown', e => { if ($('panel').open && !$('panel').contains(e.target)) $('panel').open = false; });
-$('home').onclick = () => { $('panel').open = false; follow = false; button(); map.fitBounds(VN, {padding: 20}); };
+$('home').onclick = () => { $('panel').open = false; follow = false; button(); NZ && ROUTE ? map.fitBounds(ROUTE.line.reduce((b, p) => b.extend(p.slice(0, 2)), new maplibregl.LngLatBounds()), {padding: {top: 40, left: 40, right: 60, bottom: 190}}) : map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
 draw(); far();
 }

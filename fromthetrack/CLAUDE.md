@@ -2,11 +2,11 @@
 
 **Renamed 2026-12-31.** `/railmap` only forwards here. The storage names (`railmap`, `railmap-seen`, `railmap-trip`), the Firestore collection `railmapConfirms` and `window.railmap` keep the old name on purpose, so nothing already saved is lost: do not rename them.
 
-**Next (Sam, 2026-12-31):** New Zealand attractions along common driving routes, added to this page, not a separate site. There the live marker is a car on roads, not a train.
+**Two countries on one page (Sam, 2026-12-31):** Vietnam by train, New Zealand by car. See "New Zealand road trips" at the end. Vietnam must keep working exactly as it does: compare before and after every change.
 
 Rail lines in black over pale grey roads, so Sam can follow the line without zooming right in. Built 2026-12-31. Noindex, not linked from any index. Option B masthead; the map itself is deliberately white and grey.
 
-- `index.html`: everything (MapLibre 4.7.1, own style over OpenFreeMap vector tiles, OpenMapTiles schema). Each road type can be hidden, grey or highlighted. Choices in localStorage `railmap`, map position in the URL hash.
+- `index.html`: everything, both countries (MapLibre 4.7.1, own style over OpenFreeMap vector tiles, OpenMapTiles schema). Each road type can be hidden, grey or highlighted. Choices in localStorage `railmap`, map position in the URL hash.
 - `overview.json`: rail below zoom 8, because the tiles have no rail there. Natural Earth (public domain), within about 1 to 1.5 km of the real line; from zoom 8 the real OSM line takes over. Rebuild with `build_overview.py`.
 - **Closed railways** (Dĩ An to Lộc Ninh, Tháp Chàm to Đà Lạt) are in `oldrail.json`, drawn pale and dashed below zoom 8 and never used for snapping the train (Sam, 2026-12-31: not as a dark black line).
 - **Live train:** an engine and three carriages seen from above (`trainIcon`, `drawTrain`), snapped to the nearest track piece and turned along it, carriages bending with the line. Track comes from the rendered OSM tiles at zoom 8 and up, from `overview.json` below. Direction comes from GPS heading, or distance moved over 40 m. If the GPS is more than 400 m from any track it shows where the GPS says. Below zoom 11 it is a small red marker with a nose, then the engine alone, then carriages join at zoom 12, 12.5 and 13 (Sam, 2026-12-31: the full train covered 20 to 30 km when zoomed out). A small button under the zoom buttons swaps it for a blue dot with a beam in the direction of travel (`S.dot`, remembered). Follows until dragged; fades when GPS drops.
@@ -26,3 +26,18 @@ Rail lines in black over pale grey roads, so Sam can follow the line without zoo
 - **Country borders:** a pale purple band with a fine dashed line (Sam, 2026-12-31: clearer, but light, never near-black).
 - `window.railmap` is the map object, for tests.
 - The cloud sandbox can't reach OpenFreeMap; check real tiles on the live page.
+
+## New Zealand road trips
+
+Built 2026-12-31. **Only route 1 (Auckland to Wellington, SH1) exists. Sam wants to judge it before any other route is researched.** Order after that: Auckland to Rotorua and Taupō; Cape Reinga; Coromandel; Picton to Christchurch; Christchurch to Queenstown via Tekapo and Aoraki/Mount Cook; Queenstown to Milford; West Coast, Nelson to Wānaka via Haast; Christchurch to Dunedin and Invercargill; Arthur's Pass; New Plymouth and the Forgotten World Highway.
+
+- **Country:** `NZ` is set once at load, from the choice in Settings (`railmap-country`), else GPS, else the last one used (`railmap-country-last`). Changing country reloads the page, so train and car code never mix. `?country=nz` or `?country=vn` sets the choice. New Zealand settings live in `railmap-nz`, the picked route in `railmap-nz-route`.
+- **Files:** `nz/routes.json` (route list) and `nz/akl-wgtn.json` (line, towns, places), both made by `build_nz.py`: edit the lists there and run it. It works out the kilometre mark, side and drive time. Loaded only in New Zealand mode. `nz/akl-wgtn.line.txt` is the traced road.
+- **Tracing a road:** open `/fromthetrack/tools/roads.html` on the live site (`?line=akl-wgtn&show=line`, also `stats`, `detour`, `rivers`, `peaks`, `stops`, `find`). It follows the road through the map data in the browser and prints text; route waypoints are in `tools/roads.json`. Distance off the route comes from `show=detour`, never from a guess. The sandbox can't reach the tiles and must not try to bring them in another way.
+- **Inside the code** a route borrows the train's parts: `TT.line` is the road, side `E` is the left going out and `W` the right, `way()` is 1 going out and -1 coming back, `minAt(k)` is drive minutes at a kilometre mark. Drive times use a speed for each stretch, slower on bends, in `build_nz.py`.
+- **Two kinds of place:** `see` (from the car, a ring on the map) and `stop` (a P square; has distance off the route, extra driving, time to allow, cost, children). `off` is recorded on every stop so a "how far off the route" filter can come later. **Paid is a tag, not a category, and has no filter (Sam, 2026-12-31).** `sure: 0` shows as "likely". Every place has a source link.
+- **Left out on purpose:** Taupiri maunga (burial place), Motutaiko Island, Castle Pamela (opening unclear), Motutere (little parking). Check any new place for burial or restricted sites, and take Māori history from the iwi or Te Ara.
+- **Voice:** the beep switch becomes "Say each sight aloud" (`checkDrive`): about a minute ahead for sights, about 4 minutes for stops that need a turn-off, one at a time. It stays quiet more than 250 m off the route. The driver never needs to look; the page says tapping and pointing are for passengers.
+- **Car:** `carIcon`, snapped to the chosen route when close and going the same way, otherwise to the road it is really on (`roadsNear`, `routeNear`). The card changes its numbers in place and the list is never rebuilt on a GPS reading.
+- **Offline:** `sw.js` is registered only once a New Zealand route opens. It keeps the page, map code, fonts, the route's data and the map tiles along the route to zoom 11, so closer in the background map is rough offline. The page and data are fetched fresh when there is signal. Put new files the page needs in its list.
+- **Not certain:** only a real drive can confirm the "likely" sights, the voice timing and pulling over. Hand-placed points: Lake Taupō and the Rangipo Desert. The Blue Spring marker is the Whites Road car park; the short walk is from Leslie Road, about 4 km on. Hamilton Gardens' own pages give two prices ($20 and $27.50).
