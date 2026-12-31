@@ -526,6 +526,10 @@ function apply() {
 // Position becomes an official kilometre mark (Hanoi 0, Saigon 1726); lateness = the time now minus when the train is due at that mark.
 let TT = null, TOLD = 0, trip = {pick: null, guess: null, late: null, k: null, way: 0, trail: []};
 try { const o = JSON.parse(localStorage.getItem('railmap-trip')); if (o && Date.now() - o.t < 36 * 36e5) trip.pick = o.pick; } catch (e) {}
+// The guessed run: {n: train, d0: the Vietnam day it set off, since: when we first moved with it}. Kept over a reload; it ends by itself once it no longer fits.
+try { trip.run = JSON.parse(localStorage.getItem('railmap-run')); trip.guess = trip.run?.n || null; } catch (e) {}
+const keepRun = r => { trip.run = r; trip.guess = r?.n || null; try { r ? localStorage.setItem('railmap-run', JSON.stringify(r)) : localStorage.removeItem('railmap-run'); } catch (e) {} };
+const vnDay = t => Math.floor((t / 60000 + 420) / 1440);
 const vnMin = (t = Date.now()) => (t / 60000 + 420) % 1440; // minutes since midnight in Vietnam
 const clock = m => { m = Math.round(m); return `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`; };
 const soon = m => m < 1 ? 'now' : m < 60 ? `in ${Math.round(m)} min` : `in ${Math.floor(Math.round(m / 5) * 5 / 60)} h ${String(Math.round(m / 5) * 5 % 60).padStart(2, '0')}`;
@@ -547,16 +551,30 @@ function due(tr, k) { // minutes after midnight of its first day: [arrive, leave
   }
   return null;
 }
-function lateness(tr, k, now) { // best over trains that left today, yesterday or the day before
+function lateness(tr, k, now, max = 420, days = [0, 1, 2]) { // best over trains that left today, yesterday or the day before
   const d = due(tr, k); if (!d) return null;
   let best = null;
-  for (const day of [0, 1, 2]) {
+  for (const day of days) {
     const n = now + day * 1440, late = n < d[0] ? n - d[0] : n > d[1] ? n - d[1] : 0;
-    if (late > -45 && late < 420 && (!best || cost(late) < cost(best.late))) best = {late, day};
+    if (late > -45 && late < max && (!best || cost(late) < cost(best.late))) best = {late, day};
   }
   return best;
 }
 const cost = late => late < 0 ? -late * 4 : late; // trains run late far more often than early
+// Which run are we on? The least late one that fits is only a first guess. After 15 minutes of moving with it we stay with it however late it gets:
+// a delay makes some other train look punctual, but nobody changes trains between stations. Only 5 minutes of not fitting at all (off its route, or going the other way) ends it.
+function guessRun(k, now, t) {
+  let r = trip.run; const x = r && TT.trains[r.n], l = x && lateness(x, k, now, 720, [vnDay(t) - r.d0]);
+  if (r?.since && t - r.since > 15 * 60000 && x) {
+    if (l && (trip.trail[0][1] - k) * x.dir < 4) { trip.odd = 0; return; }
+    trip.odd ||= t; if (t - trip.odd < 5 * 60000) return;
+  }
+  trip.odd = 0;
+  const list = Object.entries(TT.trains).filter(([, x]) => !trip.way || x.dir === trip.way).map(([n, x]) => ({n, l: lateness(x, k, now)})).filter(o => o.l).sort((a, b) => cost(a.l.late) - cost(b.l.late));
+  const top = list[0], old = l && list.find(o => o.n === r.n);
+  if (old && cost(l.late) <= cost(top.l.late) + 25) { if (!r.since && trip.way) keepRun({...r, since: t}); return; } // don't flicker between two close ones
+  keepRun(top ? {n: top.n, d0: vnDay(t) - top.l.day, since: trip.way ? t : 0} : null);
+}
 function track() { // called on every GPS reading
   if (!TT || !me) return;
   const m = mark(me.at), now = vnMin(), t = Date.now(); if (NZ && m) changeRoute(m.d); if (!m || m.d > 6000) { trip.k = null; return showTrip(); }
@@ -568,12 +586,8 @@ function track() { // called on every GPS reading
   const gone = m.km - tr[0][1]; if (Math.abs(gone) > .4) trip.way = Math.sign(gone);
   if (NZ && wayWas !== way()) sightData(); // left and right have swapped
   trip.speed = t - tr[0][0] > 60000 ? Math.abs(gone) / ((t - tr[0][0]) / 36e5) : null;
-  if (!trip.pick) {
-    const list = Object.entries(TT.trains).filter(([, x]) => !trip.way || x.dir === trip.way).map(([n, x]) => ({n, l: lateness(x, m.km, now)})).filter(o => o.l).sort((a, b) => cost(a.l.late) - cost(b.l.late));
-    const old = list.find(o => o.n === trip.guess);
-    if (!old || cost(old.l.late) > cost(list[0].l.late) + 25) trip.guess = list[0]?.n || null; // don't flicker between two close ones
-  }
-  const x = TT.trains[trip.pick || trip.guess], l = x && lateness(x, m.km, now);
+  if (!trip.pick && !NZ) guessRun(m.km, now, t);
+  const x = TT.trains[trip.pick || trip.guess], l = x && lateness(x, m.km, now, 720, trip.pick ? [0, 1, 2] : [vnDay(t) - trip.run.d0]);
   trip.late = l ? l.late : null; trip.day = l ? l.day : 0;
   showTrip(); checkAlerts();
 }
@@ -741,7 +755,7 @@ function drawWhich() {
 }
 $('which').onchange = e => { if (NZ) { const v = e.target.value, [id, d] = v.split(':'); drive.pick = v === 'auto' ? null : v; try { v === 'auto' ? localStorage.removeItem('railmap-nz-route') : localStorage.setItem('railmap-nz-route', v); } catch (x) {} trip.fix = +d || 0; $('which').blur();
     const go = v === 'auto' ? me && nearestRoute(me.at)?.id || ROUTE.id : id; return (go === ROUTE.id ? Promise.resolve() : openRoute(go)).then(() => { sightData(); track(); showTrip(); $('trip').scrollTop = 0; }); }
-  trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
+  trip.pick = e.target.value === 'auto' ? null : e.target.value; if (!trip.pick) keepRun(null); try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
 $('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('panel').open = false; showTrip(); };
 setInterval(() => { // without GPS (tunnels) the train keeps to its timetable plus the lateness we last knew
   if (!TT || !me) return;
