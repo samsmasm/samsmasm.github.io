@@ -55,6 +55,19 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #train{position:absolute;right:10px;bottom:44px;z-index:2;margin:0;font-weight:700;display:flex;align-items:center;gap:8px;min-height:46px}
 #train svg{width:38px;height:24px}
 #train[aria-pressed=true]{background:var(--masthead);color:#fff}
+#trip{position:absolute;left:10px;right:10px;bottom:98px;z-index:3;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:12px;max-height:calc(100% - 230px);overflow:auto}
+#trip summary{font-weight:400;padding:9px 14px;line-height:1.35;list-style-position:outside;padding-left:28px;position:relative}
+#trip summary::before{content:'\25B4';position:absolute;left:11px;color:var(--muted)}
+#trip[open] summary::before{content:'\25BE'}
+#trip summary{list-style:none}#trip summary::-webkit-details-marker{display:none}
+#trip summary span{display:block}
+#trip label{display:flex;align-items:center;gap:8px;padding:4px 0 8px;font-size:15px}
+#trip select{font:inherit;flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 8px}
+#stops{width:100%;border-collapse:collapse;font-size:15px}
+#stops th{text-align:left;font-size:13px;color:var(--muted);font-weight:400;padding:3px 0}
+#stops td{border-top:1px solid var(--line);padding:7px 6px 7px 0}
+#stops .s td{font-size:14px;color:var(--muted)}
+#stops td:nth-child(n+2),#stops th:nth-child(n+2){text-align:right;white-space:nowrap}
 #look{position:absolute;right:9px;top:80px;z-index:2;width:33px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #dcdad3;border-radius:6px;cursor:pointer}
 #look svg{width:28px;height:28px}
 #point{position:absolute;left:10px;bottom:44px;z-index:2;margin:0;font-weight:700;min-height:46px}
@@ -108,6 +121,14 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   </div>
   <button id="look"></button>
   <button class="btn" id="point" aria-pressed="false">Point my phone</button>
+  <details id="trip" hidden>
+    <summary><span id="trip1"></span><span id="trip2"></span><span id="trip3"></span></summary>
+    <div class="in">
+      <label>Train <select id="which"></select></label>
+      <table id="stops"></table>
+      <p class="note" id="tripnote"></p>
+    </div>
+  </details>
   <section id="aim" aria-label="Phone pointer" hidden>
     <div id="tape"></div>
     <div id="aimt"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 43 24 34 7 43z"/></svg><div><h2 id="aimh"></h2><p id="aimp"></p></div></div>
@@ -335,6 +356,7 @@ function moved(p) {
   if (first || away(me.show, at) > 3000) { glide++; me.show = at; drawTrain(); } else glideTo(at);
   if (follow) first ? map.flyTo({center: at, zoom: Math.max(map.getZoom(), 12)}) : map.easeTo({center: at, duration: 900, easing: t => t});
   if (aiming) buildTape();
+  track();
 }
 function lost(e) {
   if (e.code === 1) { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); say('Location is blocked. Allow location for this site in your browser settings, then tap Show my train again.'); }
@@ -373,6 +395,132 @@ function apply() {
   for (const id of ['place-small', 'place-town', 'place-city']) show(id, S.places);
   show('refs', S.refs);
 }
+// Trip: which train this probably is, how late it is, and when we reach stations and sights.
+// Position becomes an official kilometre mark (Hanoi 0, Saigon 1726); lateness = the time now minus when the train is due at that mark.
+let TT = null, trip = {pick: null, guess: null, late: null, k: null, way: 0, trail: []};
+try { const o = JSON.parse(localStorage.getItem('railmap-trip')); if (o && Date.now() - o.t < 36 * 36e5) trip.pick = o.pick; } catch (e) {}
+const vnMin = (t = Date.now()) => (t / 60000 + 420) % 1440; // minutes since midnight in Vietnam
+const clock = m => { m = Math.round(m); return `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`; };
+const soon = m => m < 1 ? 'now' : m < 60 ? `in ${Math.round(m)} min` : `in ${Math.floor(Math.round(m / 5) * 5 / 60)} h ${String(Math.round(m / 5) * 5 % 60).padStart(2, '0')}`;
+function mark(p) { // nearest point on the main line: {km, d}
+  let best = null;
+  for (const part of TT.line) for (let i = 1; i < part.length; i++) {
+    const a = part[i - 1], b = part[i], [ax, ay] = metres(p, a), [bx, by] = metres(p, b), dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy;
+    if (!q) continue;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / q)), d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (!best || d < best.d) best = {d, km: a[2] + t * (b[2] - a[2])};
+  }
+  return best;
+}
+function due(tr, k) { // minutes after midnight of its first day: [arrive, leave] at mark k, or null if off its route
+  const f = tr.dir, at = tr.stops;
+  for (let i = 0; i < at.length; i++) {
+    const a = TT.km[at[i][0]]; if (Math.abs(a - k) < .7) return [at[i][1], at[i][2]];
+    if (i + 1 < at.length) { const b = TT.km[at[i + 1][0]]; if ((k - a) * f > 0 && (b - k) * f > 0) { const t = at[i][2] + (at[i + 1][1] - at[i][2]) * (k - a) / (b - a); return [t, t]; } }
+  }
+  return null;
+}
+function lateness(tr, k, now) { // best over trains that left today, yesterday or the day before
+  const d = due(tr, k); if (!d) return null;
+  let best = null;
+  for (const day of [0, 1, 2]) {
+    const n = now + day * 1440, late = n < d[0] ? n - d[0] : n > d[1] ? n - d[1] : 0;
+    if (late > -45 && late < 420 && (!best || cost(late) < cost(best.late))) best = {late, day};
+  }
+  return best;
+}
+const cost = late => late < 0 ? -late * 4 : late; // trains run late far more often than early
+function track() { // called on every GPS reading
+  if (!TT || !me) return;
+  const m = mark(me.at), now = vnMin(), t = Date.now(); if (!m || m.d > 6000) { trip.k = null; return showTrip(); }
+  trip.k = m.km; trip.seen = t;
+  const tr = trip.trail; tr.push([t, m.km]); while (tr.length > 2 && t - tr[0][0] > 6 * 60000) tr.shift();
+  const gone = m.km - tr[0][1]; if (Math.abs(gone) > .4) trip.way = Math.sign(gone);
+  trip.speed = t - tr[0][0] > 60000 ? Math.abs(gone) / ((t - tr[0][0]) / 36e5) : null;
+  if (!trip.pick) {
+    const list = Object.entries(TT.trains).filter(([, x]) => !trip.way || x.dir === trip.way).map(([n, x]) => ({n, l: lateness(x, m.km, now)})).filter(o => o.l).sort((a, b) => cost(a.l.late) - cost(b.l.late));
+    const old = list.find(o => o.n === trip.guess);
+    if (!old || cost(old.l.late) > cost(list[0].l.late) + 25) trip.guess = list[0]?.n || null; // don't flicker between two close ones
+  }
+  const x = TT.trains[trip.pick || trip.guess], l = x && lateness(x, m.km, now);
+  trip.late = l ? l.late : null; trip.day = l ? l.day : 0;
+  showTrip();
+}
+const running = () => trip.late === null ? null : TT.trains[trip.pick || trip.guess];
+function ahead() { // stations still to come: [{n, km, due, eta}], times on today's clock (over 1440 is tomorrow)
+  const tr = running(), now = vnMin();
+  if (!tr) { // no timetable: speed only
+    if (trip.k === null || !trip.way) return [];
+    const v = Math.max(trip.speed || 0, 30) || 50;
+    return Object.entries(TT.km).filter(([, k]) => (k - trip.k) * trip.way > .7).sort((a, b) => (a[1] - b[1]) * trip.way).map(([n, km]) => ({n, km, eta: now + Math.abs(km - trip.k) / (trip.speed > 15 ? v : 50) * 60}));
+  }
+  let late = trip.late; const out = [], shift0 = trip.day * 1440;
+  for (const [n, a, d] of tr.stops) {
+    const km = TT.km[n]; if ((km - trip.k) * tr.dir < .7) continue;
+    out.push({n, km, due: a - shift0, eta: a - shift0 + late});
+    const leave = Math.max(d, a + late + Math.min(d - a, 3)); late = leave - d; // a late train cuts long stops short; an early one waits
+  }
+  return out;
+}
+function etaAt(k) { // minutes from now to mark k, or null if behind us or unknown
+  const tr = running(); if (trip.k === null) return null;
+  const way = tr ? tr.dir : trip.way, left = (k - trip.k) * way; if (!way || left < 0) return null;
+  let m;
+  if (tr) {
+    const d = due(tr, k); if (!d) return null;
+    let late = trip.late; for (const o of ahead()) { if ((o.km - k) * way >= 0) break; const st = tr.stops.find(z => z[0] === o.n); late = Math.max(st[2], st[1] + late + Math.min(st[2] - st[1], 3)) - st[2]; }
+    m = d[0] - trip.day * 1440 + late - vnMin();
+  } else m = left / (trip.speed > 15 ? trip.speed : 50) * 60;
+  if (left < 20 && trip.speed > 20) { const w = .6 * (1 - left / 20); m = m * (1 - w) + left / trip.speed * 60 * w; } // close by, trust our own speed more
+  return Math.max(0, m);
+}
+const way = () => running()?.dir || trip.way;
+const hand = s => !way() || !'EW'.includes(s.side) ? '' : (s.side === 'E') === (way() > 0) ? 'left' : 'right';
+function sightEta(s) { if (!TT || trip.k === null) return null; s.mark ??= mark(s.at).km; return etaAt(s.mark); }
+const sightWhen = s => { const m = sightEta(s); return m === null ? '' : `${m < 1 ? 'Now' : soon(m).replace('in', 'In about')}${m < 1 ? '' : `, around ${clock(vnMin() + m)}`}${hand(s) ? `, on the ${hand(s)}` : ''}`; };
+function showTrip() {
+  $('trip').hidden = !me || !TT || aiming; if ($('trip').hidden) return;
+  const tr = running(), now = vnMin(), list = ahead(), name = trip.pick || trip.guess, set = (id, t) => { $(id).textContent = t; };
+  const late = Math.round(trip.late), how = late > 3 ? `about ${late < 60 ? late + ' min' : Math.floor(late / 60) + ' h ' + String(late % 60).padStart(2, '0')} late` : late < -3 ? `about ${-late} min early` : 'on time';
+  const bold = (id, b, rest) => { const e = document.createElement('strong'); e.textContent = b; $(id).replaceChildren(e, rest); };
+  if (trip.k === null) { set('trip1', 'You are not near the main line'); set('trip2', ''); set('trip3', ''); }
+  else {
+    if (tr) bold('trip1', name, `${trip.pick ? '' : ' (my guess)'}, ${how}`);
+    else bold('trip1', trip.pick && trip.pick !== 'none' ? trip.pick + ' does not fit here' : 'Train not known', trip.speed ? `, ${Math.round(trip.speed)} km/h` : '');
+    const n = list[0]; n ? bold('trip2', n.n, ` ${soon(n.eta - now)}, around ${clock(n.eta)}`) : set('trip2', trip.way || tr ? 'Last stop' : 'Times appear once we are moving');
+    const sights = seen().filter(s => s.side !== 'B').map(s => ({s, m: sightEta(s)})).filter(o => o.m !== null && o.m > .5).sort((a, b) => a.m - b.m), o = sights[0];
+    set('trip3', o ? `${o.s.n} ${soon(o.m)}${hand(o.s) ? `, on the ${hand(o.s)}` : ''}` : '');
+  }
+  if ($('trip').open) {
+    const row = (cells, cls, tag = 'td') => { const e = document.createElement('tr'); e.className = cls || ''; for (const c of cells) { const d = document.createElement(tag); d.textContent = c; e.append(d); } return e; };
+    const all = [...list.map(o => ({m: o.eta - now, c: [o.n, o.due === undefined ? '' : clock(o.due), clock(o.eta), soon(o.eta - now)]})),
+      ...seen().filter(s => s.side !== 'B').map(s => ({m: sightEta(s), c: [s.n + (hand(s) ? ` (${hand(s)})` : ''), '', '', ''], sight: true})).filter(o => o.m !== null).map(o => { o.c[2] = '~' + clock(now + o.m); o.c[3] = soon(o.m); return o; })].sort((a, b) => a.m - b.m);
+    $('stops').replaceChildren(row(['', 'Due', 'Expect', ''], '', 'th'), ...all.map(o => row(o.c, o.sight ? 's' : '')));
+    $('tripnote').textContent = (tr ? 'Timetable from Vietnam Railways (data by elpwc, CC BY 4.0), checked 31 December 2026. ' : 'Without a timetable these come from our speed alone. ') + 'Times are estimates: the line is single track, so trains wait for each other. Sights are rougher than stations.';
+  }
+  if ($('which').value !== (trip.pick || 'auto') || !$('which').options.length) drawWhich(); else $('which').options[0].textContent = autoText();
+}
+const autoText = () => 'Work it out' + (trip.guess ? ` (${trip.guess})` : '');
+function drawWhich() {
+  const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+  const names = d => Object.entries(TT.trains).filter(([, x]) => x.dir === d).sort((a, b) => a[0].localeCompare(b[0], 'en', {numeric: true})).map(([n, x]) => opt(n, `${n}: ${x.stops[0][0]} ${clock(x.stops[0][1])} to ${x.stops.at(-1)[0]}`));
+  const group = (l, o) => { const g = document.createElement('optgroup'); g.label = l; g.append(...o); return g; };
+  $('which').replaceChildren(opt('auto', autoText()), opt('none', "My train isn't here"), group('Going south', names(1)), group('Going north', names(-1)));
+  $('which').value = trip.pick || 'auto';
+}
+$('which').onchange = e => { trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} track(); };
+$('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('see').open = $('panel').open = false; showTrip(); };
+setInterval(() => { // without GPS (tunnels) the train keeps to its timetable plus the lateness we last knew
+  if (!TT || !me) return;
+  const tr = running();
+  if (tr && trip.k !== null && Date.now() - trip.seen > 90000) {
+    const n = vnMin() + trip.day * 1440 - trip.late;
+    for (let i = 1; i < tr.stops.length; i++) { const [a, , d] = tr.stops[i - 1], [b, t] = tr.stops[i]; if (n >= d && n <= t) { const k = TT.km[a] + (TT.km[b] - TT.km[a]) * (n - d) / (t - d); if ((k - trip.k) * tr.dir > 0) trip.k = k; } }
+  }
+  showTrip();
+}, 15000);
+fetch('trains.json?v=1').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
+
 // Confirmations. Kept on this phone first, then shared through Firestore (coldwar-d8109, collection railmapConfirms) when there is signal
 let mine = {}, shared = {}, uid = null, db = null, F = null, link = 'waiting';
 try { mine = JSON.parse(localStorage.getItem('railmap-seen')) || {}; } catch (e) {}
@@ -460,7 +608,7 @@ function listen() {
   }, 1200);
 }
 async function aim(s) {
-  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('any').hidden = !target; $('point').setAttribute('aria-pressed', true);
+  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; $('point').setAttribute('aria-pressed', true);
   if (innerWidth < 700) $('see').open = $('panel').open = false;
   popup?.remove();
   const D = window.DeviceOrientationEvent; let ok = 'granted';
@@ -473,7 +621,7 @@ async function aim(s) {
 }
 function stopAim() {
   map.easeTo({padding: {bottom: 0, top: 0, left: 0, right: 0}, ...(me && follow ? {center: me.at} : {})});
-  aiming = false; $('aim').hidden = true; $('point').setAttribute('aria-pressed', false); map.getSource('wedge')?.setData(NONE);
+  aiming = false; $('aim').hidden = true; showTrip(); $('point').setAttribute('aria-pressed', false); map.getSource('wedge')?.setData(NONE);
   for (const t of ['deviceorientationabsolute', 'deviceorientation']) removeEventListener(t, orient);
   sensor?.stop(); sensor = null; head = null; heard = 0;
 }
@@ -511,7 +659,7 @@ function tick(now) {
     $('arrow').style.transform = `rotate(${o1.t}deg)`;
     const t = Math.abs(o1.t), side = o1.t > 0 ? 'right' : 'left';
     $('aimh').textContent = o1.s.n;
-    $('aimp').textContent = (on ? 'You are pointing at it' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little to the ${side}`) + (o1.km < 1 ? ', under 1 km away' : `, ${Math.round(o1.km)} km away`) + (target ? '. You picked this one' : '. The closest sight');
+    $('aimp').textContent = (on ? 'You are pointing at it' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little to the ${side}`) + (o1.km < 1 ? ', under 1 km away' : `, ${Math.round(o1.km)} km away`) + (target ? '. You picked this one' : '. The closest sight') + (sightWhen(o1.s) ? '. ' + sightWhen(o1.s) : '');
   } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on under Things to see.'; }
   const s = o1?.s || null;
   if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); }
@@ -538,6 +686,7 @@ function open(s) {
   if (!s.sure && s.side !== '?') add('p', 'The side is likely but not confirmed.');
   add('p', s.note);
   add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track'));
+  if (sightWhen(s)) add('p', sightWhen(s));
   el.append(confirmBox(s));
   const pt = add('button', 'Point me to it'); pt.className = 'btn'; pt.onclick = () => aim(s);
   if (s.src) { const a = document.createElement('a'); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read more'; add('p', '').append(a); }
