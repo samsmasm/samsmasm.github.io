@@ -222,6 +222,9 @@ function style() {
     filter: ['all', ['==', ['get', 'class'], 'rail'], ['has', 'service']], paint: {'line-color': '#444', 'line-width': 1.2}});
   L.push({id: 'metro', type: 'line', source: 'osm', 'source-layer': 'transportation',
     filter: ['==', ['get', 'class'], 'transit'], paint: {'line-color': '#000', 'line-width': 2.4, 'line-dasharray': [2.5, 1.2]}});
+  // Closed railways: pale and dashed, never like a working line (only when zoomed out, as their exact course is not in the tiles)
+  L.push({id: 'rail-old', type: 'line', source: 'oldrail', maxzoom: 8, paint: {'line-color': '#b3b3b3', 'line-width': 1.4, 'line-dasharray': [3, 3]}});
+  L.push({id: 'rail-old-name', type: 'symbol', source: 'oldrail', minzoom: 6.5, maxzoom: 8, layout: {...text(11), 'symbol-placement': 'line', 'text-field': 'closed railway', 'text-offset': [0, -.9]}, paint: halo('#8a8a8a')});
   rail('rail-overview', 'overview', {maxzoom: 8});
   rail('rail', 'osm', {'source-layer': 'transportation', minzoom: 8,
     filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]]});
@@ -257,7 +260,8 @@ function style() {
       wedge: {type: 'geojson', data: NONE},
       train: {type: 'geojson', data: NONE},
       sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
-      overview: {type: 'geojson', data: new URL('overview.json', location.href).href, attribution: 'Overview rail: Natural Earth'},
+      oldrail: {type: 'geojson', data: new URL('oldrail.json', location.href).href},
+      overview: {type: 'geojson', data: new URL('overview.json?v=2', location.href).href, attribution: 'Overview rail: Natural Earth'},
     }, layers: L};
 }
 
@@ -373,7 +377,7 @@ map.on('zoom', () => { if (me) drawTrain(); });
 map.on('idle', () => { // tiles for a new view or zoom have arrived
   if (me && (me.view !== `${map.getZoom() >= 8}${Math.round(map.getZoom())}` || !me.on)) { me.view = `${map.getZoom() >= 8}${Math.round(map.getZoom())}`; const was = me.track?.length; me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); if (was !== me.track.length) drawTrain(); }
 });
-fetch('overview.json').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
+fetch('overview.json?v=2').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
 const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? 'Show my train' : follow ? 'Following' : 'Back to my train'; };
 function moved(p) {
