@@ -295,6 +295,6 @@ The shooting of Legrand (1931, District 3), the death of Captain Barbé (1860, D
 ## Gaps
 
 - **Balance.** Most of the war leads are attacks by one side, told by American sources or by Vietnamese official ones. Look for bystanders' accounts, and for what the Saigon government did.
-- **Thin:** life after 1975 (the campaigns against traders, people leaving by boat), Chinese, Indian and Khmer Saigon, women, work, food, and anything before 1859.
+- **Thin:** life after 1975, Chinese, Indian and Khmer Saigon, women, work, food, and anything before 1859.
 - **Not searched:** French newspapers (Gallica) and Vietnamese ones from the time. They would help most with 4, 10, 14 and 16.
 - **Several leads share a spot:** the library at 69 Lý Tự Trọng, the palace, Bến Thành Market and Lam Sơn Square. That suits a walk.

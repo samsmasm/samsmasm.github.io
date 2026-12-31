@@ -1,12 +1,12 @@
 # Ho Chi Minh City, around District 1: leads, round 2
 
-Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 38 leads, 15 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
+Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 33 leads, 14 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
 
-A star means it would show by default. To answer, give the numbers to drop. The rest stay in. There is no 97.
+A star means it would show by default. To answer, give the numbers to drop. The rest stay in. The numbers have gaps.
 
 **Areas Claude chose:** District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. The other side of the Tân Thuận bridge is already in `southsaigon/`. Districts were abolished on 1 July 2025, so the old names are used.
 
-**Old street names:** Jean Eudel, then Trình Minh Thế, is Nguyễn Tất Thành. Phan Đình Phùng is Nguyễn Đình Chiểu. Phan Thanh Giản is Điện Biên Phủ. Lê Văn Duyệt is Cách Mạng Tháng Tám. Minh Mạng is Ngô Gia Tự. Yên Đỗ is Lý Chính Thắng. Trần Quý Cáp is Võ Văn Tần here, but one source gives it as Nguyễn Đình Chiểu.
+**Old street names:** Jean Eudel, then Trình Minh Thế, is Nguyễn Tất Thành. Phan Đình Phùng is Nguyễn Đình Chiểu. Lê Văn Duyệt is Cách Mạng Tháng Tám. Minh Mạng is Ngô Gia Tự. Yên Đỗ is Lý Chính Thắng. Trần Quý Cáp is Võ Văn Tần here, but one source gives it as Nguyễn Đình Chiểu.
 
 ## District 4
 
@@ -61,11 +61,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Source: opened, http://www.quan4.hochiminhcity.gov.vn/tintuc/default.aspx?Source=/tintuc&Category=&ItemID=1560&Mode=1
    - Note: One side only. It needs a second account.
    - Sam: 
-72. ⭐ **The last big ship out.** 30 April 1975, early afternoon. The Trường Xuân, loaded with scrap iron, left hours after the surrender with 3,628 people. She broke down at sea and a Danish ship took them on.
-   - Where: Warehouse 5 (Kho 5), Khánh Hội docks. Exactness: dock number known. Its place on today's map is still to find.
-   - Source: opened, https://vietbao.com/a252123/tau-truong-xuan-chuyen-hai-hanh-dinh-menh-cua-mot-con-tau-noi-tieng-trong-ngay-mat-nuoc; search extract only, https://heartsoffreedom.org/wp-content/uploads/2019/09/The-Freedom-Voyage-of-the-Truong-Xuan.pdf
-   - Note: The dock number and the time (1.25 pm) come from search extracts.
-   - Sam: 
 73. ⭐ **The gambling alley.** 1986 to 1993. The gang boss Năm Cam ran casinos in this alley. Neighbours say nobody would marry a man from there. He was executed about twenty years ago.
    - Where: Mouth of alley 148, Tôn Đản. Exactness: exact, but people live there. Pin the street end only.
    - Source: opened, https://vietnamnet.vn/mot-thoi-o-hem-nam-cam-trai-kho-lay-duoc-vo-noi-khac-gai-khong-the-ga-di-xa-2331398.html; opened, https://vnexpress.net/ket-luan-dieu-tra-chuyen-an-nam-cam-phan-35-ly-lich-truong-van-cam-2055820.html
@@ -107,11 +102,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Where: 287/70 Nguyễn Đình Chiểu. Exactness: exact, a listed historic site.
    - Source: opened, https://dantri.com.vn/du-lich/kham-pha-can-ham-bi-mat-giua-long-tphcm-20250516105309546.htm
    - Sam: 
-82. **The bomb under the professor's car.** 10 November 1971. Nguyễn Văn Bông, tipped as the next prime minister, stopped at a red light. A young man threw a briefcase bomb under his car.
-   - Where: Corner of Cao Thắng and Điện Biên Phủ. Exactness: corner.
-   - Source: opened, https://phanba.wordpress.com/2019/08/27/nhung-nguoi-giet-giao-su-nguyen-van-bong-bay-gio-o-dau/
-   - Note: The source names people said to have done it. Leave the names out unless a court record or their own account backs them.
-   - Sam: 
 83. ⭐ **The turtle that held down a dragon (legend).** 1967 on. A fortune teller is said to have told President Thiệu to pin the dragon's tail under a turtle. The real turtle was blown up in early 1976.
    - Where: Turtle Lake (Hồ Con Rùa), Võ Văn Tần and Trần Cao Vân. Exactness: exact, visible.
    - Source: opened, https://tienphong.vn/ho-con-rua-va-giai-thoai-tran-yem-long-mach-o-sai-gon-post895633.tpo
@@ -120,13 +110,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Where: Trần Quốc Thảo street. Exactness: exact, open to visit. Number to confirm.
    - Source: opened, https://vnexpress.net/ngoi-chua-kien-truc-khmer-dau-tien-o-sai-gon-3786061.html
    - Note: Weak on events. Kept because Khmer Saigon is thin.
-   - Sam: 
-
-## Just inside District 1, or on its edge
-
-85. **Three shots at the politician's car.** 7 December 1966. Trần Văn Văn, an elected critic of the government, was shot from a motorbike. The government blamed the Việt Cộng. His family suspected the government. A later account from the other side claims it.
-   - Where: Where Phan Đình Phùng (now Nguyễn Đình Chiểu) met Phan Kế Bính. Exactness: corner. District to check.
-   - Source: opened, https://petruskyaus.net/vu-am-sat-dan-bieu-tran-van-van-ngay-07-12-1966-lam-vinh-the/; search extract only, https://usvietnam.uoregon.edu/en/the-assassination-of-deputy-tran-van-van-on-december-7-1966-part-2/
    - Sam: 
 
 ## Bình Thạnh and Phú Nhuận
@@ -171,11 +154,6 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Source: opened, https://en.wikipedia.org/wiki/Execution_of_Nguy%E1%BB%85n_V%C4%83n_L%C3%A9m; opened, https://linkedin.com/pulse/saigon-execution-i-visited-famous-1968-vietnam-war-photo-vinh-ho-vpote
    - Note: Match the photo to the street before pinning.
    - Sam: 
-94. **The day the shops were shut.** 23 March 1978. Police sealed off Chợ Lớn and seized traders' goods. About 3,000 big merchants were hit, most of them Chinese. Many people later left by boat.
-   - Where: Chợ Lớn. No street yet. Exactness: **do not publish** until a street or market is found.
-   - Source: search extract only, https://spiegel.de/spiegel/print/d-40615581.html; search extract only, https://cambridge.org/core/product/identifier/cbo9780511481659.032/type/journal_article
-   - Note: It fills the biggest gap in round 1.
-   - Sam: 
 95. **The escape from Chí Hòa.** Night of 26 March 1995. A man on death row, known as Phước Eight Fingers, broke his leg irons and got out. He robbed and killed again before he was caught.
    - Where: Chí Hòa Prison. Exactness: exact, but a working prison. View from the street, no photos.
    - Source: search extract only, https://tuoitre.vn/plo/chien-dich-truy-lung-tu-tu-vuot-nguc-dem-kinh-hoang-o-chi-hoa-109155465.htm; search extract only, https://vi.wikipedia.org/wiki/Ph%C6%B0%E1%BB%9Bc_t%C3%A1m_ng%C3%B3n
@@ -189,20 +167,15 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Note: Exact end date to check.
    - Sam: 
 
-## Held: burial places
+## Held: burial place
 
 98. **The grave of the 1,831.** 1835. Rebels and their families were killed after the citadel fell and put in one pit.
    - Where: Around Điện Biên Phủ, Cách Mạng Tháng Tám and Ba Tháng Hai. Exactness: **hold**: burial place, and the exact spot is disputed.
    - Source: opened, https://saigoneer.com/saigon-heritage/2516-the-story-of-saigon-s-graveyard-of-traitors
    - Sam: 
-99. **The soldiers under the park.** July 2026. Nine bodies from the 1968 fighting were found. About 900 may be there.
-   - Where: Lê Thị Riêng Park. Exactness: **hold**: burial place, still being dug.
-   - Source: opened, https://saigoneer.com/saigon-news/29090-saigon-uncovers-9-of-possible-900-human-remains-from-1968-t%E1%BA%BFt-offensive-beneath-local-park
-   - Sam: 
 
 ## Left out
 
-- The 1965 killing of the newspaper editor Từ Chung, outside his home in Chợ Lớn. Only an extract, and only a street.
 - Four journalists killed in Chợ Lớn on 5 May 1968. The street was not found.
 - The battle for Saigon in 1955 as a whole. It needs one exact place. 69 and 91 stand in for it.
 
@@ -210,4 +183,4 @@ A star means it would show by default. To answer, give the numbers to drop. The 
 
 - **Thin:** Bình Thạnh, Phú Nhuận and Chợ Lớn had only a light search. Chinese Chợ Lớn needs a round of its own.
 - **Balance:** 71, 81 and 87 are told by one side.
-- **Best next digs:** a newspaper of 1953 for the fire (68), a port plan for 70 and 72, and the 1968 photo matched to the street (93).
+- **Best next digs:** a newspaper of 1953 for the fire (68), a port plan for 70, and the 1968 photo matched to the street (93).
