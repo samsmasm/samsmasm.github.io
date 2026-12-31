@@ -134,7 +134,7 @@ Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.
 
 Round 2 is done too: 33 leads, 14 starred, numbered 61 to 98 with gaps, in `hcmc/leads-around-d1.md`. Sam asked to "expand outward from D1 including d4". Claude chose the areas: District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. Those last ones had only a light search. Number any further round from 100.
 
-Next: Sam gives the numbers to drop from round 2, then the starred ones from both are researched in full into `hcmc/events-d1.md`, in the same form as `auckland/events-crime.md`.
+**Paused by Sam, 2026-12-31.** Later work on this city is kept outside this repo, because everything here is public. Ask Sam before going on, and put nothing new about it here until he has picked what to publish.
 
 - **Choices Claude made, not confirmed by Sam:** the folder name `hcmc/`; the old District 1 boundary (the district was abolished on 1 July 2025 and is now four wards); the crime rules above used for all themes.
 - **Held:** 10, 14, 48 and 90 have no exact place yet. 98 is a burial place. 59 (a former cemetery) is sensitive.
