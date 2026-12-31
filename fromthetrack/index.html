@@ -235,7 +235,7 @@ function style() {
     filter: isIn('class', r.cls), layout: round, paint: {'line-color': r.grey, 'line-width': roadW(r.w)}});
   if (NZ) { // the chosen route is the strongest line, railways are faint
     L.push({id: 'rail-faint', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 9, filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]], paint: {'line-color': '#bdb7ac', 'line-width': 1, 'line-dasharray': [5, 3]}});
-    const own = {source: 'osm', 'source-layer': 'transportation_name', minzoom: 13, filter: ['==', ['get', 'ref'], '-']};
+    const own = {source: 'osm', 'source-layer': 'transportation_name', minzoom: 14, filter: ['==', ['get', 'ref'], '-']};
     const both = (id, extra) => { L.push({id: id + '-edge', type: 'line', ...extra, layout: round, paint: {'line-color': '#fff', 'line-width': railW(2.4)}}); L.push({id, type: 'line', ...extra, layout: round, paint: {'line-color': '#000', 'line-width': railW(0)}}); };
     both('route', {source: 'route'}); both('route-exact', own); // the saved line is within 25 m, so close in the map's own road takes over
   }
@@ -716,8 +716,8 @@ async function openRoute(id) {
   if (!me && !location.hash.slice(1).includes('/')) map.fitBounds(d.line.reduce((b, p) => b.extend(p.slice(0, 2)), new maplibregl.LngLatBounds()), {padding: {top: 40, left: 40, right: 60, bottom: 190}, duration: 0});
   change(); connect(); track(); showTrip(); if (me) findTrack(); keepOffline(d);
 }
-// Two lines for one road look wrong close in, so the saved line steps back once the map's own road is there. With no signal it stays.
-if (NZ) map.on('idle', () => { if (!ROUTE || !map.getLayer('route')) return; const own = map.getZoom() >= 13 && map.querySourceFeatures('osm', {sourceLayer: 'transportation_name', filter: ownRoads(ROUTE)}).length > 0, o = own ? 0 : 1;
+// Two lines for one road look wrong close in, so the saved line fades once the map's own road is there. It never goes completely, because the map leaves the road number off some bridges and town streets. With no signal it stays.
+if (NZ) map.on('idle', () => { if (!ROUTE || !map.getLayer('route')) return; const own = map.getZoom() >= 14 && map.querySourceFeatures('osm', {sourceLayer: 'transportation_name', filter: ownRoads(ROUTE)}).length > 0, o = own ? .35 : 1;
   if (map.getPaintProperty('route', 'line-opacity') !== o) for (const l of ['route', 'route-edge']) map.setPaintProperty(l, 'line-opacity', o); });
 async function startDrives() {
   LIST = await (await fetch('nz/routes.json?v=3')).json();
