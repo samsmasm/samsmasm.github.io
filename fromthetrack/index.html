@@ -1066,6 +1066,11 @@ $('reset').onclick = () => { S = {...DEF(), dot: S.dot, beep: S.beep}; change();
 addEventListener('pointerdown', e => { if ($('panel').open && !$('panel').contains(e.target)) $('panel').open = false; });
 $('home').onclick = () => { $('panel').open = false; follow = false; button(); NZ && ROUTE ? map.fitBounds(ROUTE.line.reduce((b, p) => b.extend(p.slice(0, 2)), new maplibregl.LngLatBounds()), {padding: {top: 40, left: 40, right: 60, bottom: 190}}) : map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
+// Phones take back graphics memory from a tab left in the background. MapLibre 4 then starts drawing again but keeps its old, now empty, tiles,
+// so only what is sent afresh (our own dot) shows on white. Rebuild the whole style; icons come back through styleimagemissing.
+map.on('webglcontextrestored', () => map.setStyle(map.getStyle() || style(), {diff: false}));
+// If the phone never gives the graphics back, only a fresh page helps (position and train are kept). Not without a signal, unless saved for offline.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { if (!document.hidden && map.painter.context.gl.isContextLost() && (NZ || navigator.onLine)) location.reload(); }, 3000); });
 draw(); far();
 }
 </script>
