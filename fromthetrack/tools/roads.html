@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Road scan</title></head>
 <body><h1>What the map data holds along each driving route</h1>
-<p>?line=akl-wgtn&amp;show=stats (the road, traced through the map tiles), show=line&amp;tol=20 (the line itself, simplified to that many metres), show=rivers, show=peaks, show=stops, show=find. Places come from roads.json. Distances are along the road from the first end; side is for that direction.</p>
+<p>?line=akl-wgtn&amp;show=stats (the road, traced through the map tiles), show=line&amp;tol=25 (the line itself, simplified to that many metres), show=detour (how far off the route each stop is by road), show=rivers, show=peaks, show=stops, show=find. Places come from roads.json. Distances are along the road from the first end; side is for that direction.</p>
 <pre id="out">Working...</pre>
 <script type="module">
 import Pbf from 'https://esm.sh/pbf@3.2.1';
@@ -66,10 +66,21 @@ if (what === 'stats') {
 }
 const slim = (L, tol) => { const keep = new Uint8Array(L.length); keep[0] = keep[L.length - 1] = 1; const st = [[0, L.length - 1]];
   while (st.length) { const [a, b] = st.pop(), c = Math.cos(L[a][0] * rad); let w = 0, at = -1; for (let i = a + 1; i < b; i++) { const ay = (L[a][0] - L[i][0]) * 111200, ax = (L[a][1] - L[i][1]) * 111200 * c, dy = (L[b][0] - L[a][0]) * 111200, dx = (L[b][1] - L[a][1]) * 111200 * c, Q = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / Q)), d = Math.hypot(ax + t * dx, ay + t * dy); if (d > w) { w = d; at = i; } } if (w > tol) { keep[at] = 1; st.push([a, at], [at, b]); } } return L.filter((_, i) => keep[i]); };
-if (what === 'line') { // encoded polyline (5 places), in rows, each with its number and a check sum
-  const L = slim(R, +(q.get('tol') || 20)); let s = '', a = 0, o = 0; const enc = v => { v = v < 0 ? ~(v << 1) : v << 1; let t = ''; while (v >= 32) { t += String.fromCharCode((32 | v & 31) + 63); v >>= 5; } return t + String.fromCharCode(v + 63); };
-  for (const p of L) { const A = Math.round(p[0] * 1e5), O = Math.round(p[1] * 1e5); s += enc(A - a) + enc(O - o); a = A; o = O; }
-  show(`${L.length} points, ${s.length} characters, ${K.at(-1).toFixed(3)} km`); if (!q.get('count')) for (let i = 0; i < s.length; i += 200) { const t = s.slice(i, i + 200); show(`${i / 200} ${[...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 99991, 7)} ${t}`); }
+if (what === 'line') { // plain coordinates, ten to a row: lat lon
+  const L = slim(R, +(q.get('tol') || 25)); show(`${L.length} points, ${K.at(-1).toFixed(3)} km`);
+  if (!q.get('count')) for (let i = 0; i < L.length; i += 10) show(L.slice(i, i + 10).map(p => p[0].toFixed(4) + ' ' + p[1].toFixed(4)).join(','));
+}
+if (what === 'detour') for (const [n, la, lo] of D.stops[id]) { // shortest drive from the route to each stop, on any public road, from the zoom 14 tiles
+  const c = near([la, lo]), on = R[K.findIndex(k => k >= c.km - .001)] || R.at(-1), N2 = new Map(), Q = [], A = [], tips = [], seg2 = [];
+  const nd = (X, Y) => { const k = X + '/' + Y; if (!N2.has(k)) { N2.set(k, Q.length); Q.push(LL(14, X, Y)); A.push([]); } return N2.get(k); }, link = (a, b, e = 0) => { const d = m(Q[a], Q[b]) + e; A[a].push([b, d]); A[b].push([a, d]); };
+  for (const {x, y, v} of await around(dense([on, [la, lo]], 1000), 14, 2)) each(v.layers.transportation, r => { const p = r.properties; if (!/^(motorway|trunk|primary|secondary|tertiary|minor|service)/.test(p.class) || p.access === 'no') return;
+    for (const l of r.loadGeometry()) { for (let i = 1; i < l.length; i++) { const a = nd(l[i - 1].x + x * 4096, l[i - 1].y + y * 4096), b = nd(l[i].x + x * 4096, l[i].y + y * 4096); if (a !== b) { link(a, b); seg2.push([a, b]); } } for (const z of [l[0], l.at(-1)]) tips.push(nd(z.x + x * 4096, z.y + y * 4096)); } });
+  const g2 = new Map(), key = p => Math.round(p[0] * 2000) + '/' + Math.round(p[1] * 2000); seg2.forEach(([a, b], i) => { const n = Math.ceil(m(Q[a], Q[b]) / 30); for (let s = 0; s <= n; s++) { const k = key([Q[a][0] + (Q[b][0] - Q[a][0]) * s / (n || 1), Q[a][1] + (Q[b][1] - Q[a][1]) * s / (n || 1)]); (g2.get(k) || g2.set(k, new Set()).get(k)).add(i); } });
+  for (const e of new Set(tips)) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const s of g2.get((Math.round(Q[e][0] * 2000) + i) + '/' + (Math.round(Q[e][1] * 2000) + j)) || []) { const [a, b] = seg2[s]; if (a === e || b === e) continue; const da = m(Q[a], Q[e]), db = m(Q[b], Q[e]), ab = m(Q[a], Q[b]); if (da + db - ab < .4) { link(e, a, 1); link(e, b, 1); } }
+  const D2 = new Float64Array(Q.length).fill(1e18), H2 = []; Q.forEach((p, i) => { if (m(p, on) < 9000 && near(p).d < 6) { D2[i] = 0; H2.push([0, i]); } }); H.length = 0; H2.forEach(h => push(...h));
+  while (H.length) { const [c, u] = pop(); if (c > D2[u]) continue; for (const [n, w] of A[u]) if (c + w < D2[n]) { D2[n] = c + w; push(c + w, n); } }
+  let w = null; Q.forEach((p, i) => { const d = m(p, [la, lo]); if (D2[i] < 1e17 && (!w || d < w[0])) w = [d, D2[i]]; });
+  show(`${n} | ${c.km.toFixed(1)} ${(c.d / 1000).toFixed(2)} ${c.side} | ${w ? `drive ${(w[1] / 1000).toFixed(1)} km each way, road ends ${Math.round(w[0])} m from it` : 'no road found'}`); for (const k in cache) if (k.startsWith('14')) delete cache[k];
 }
 if (what === 'rivers') { const rows = [];
   const tiles = await around(dense(R, 1500), 14, 0), names = [], wet = [];
