@@ -37,7 +37,14 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 .btn:hover{background:var(--surface-2)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .seg :focus-visible{outline-offset:-3px}
-#msg{position:absolute;left:10px;right:10px;bottom:44px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#train{position:absolute;right:10px;bottom:44px;z-index:2;margin:0;font-weight:700;display:flex;align-items:center;gap:8px;min-height:46px}
+#train svg{width:38px;height:24px}
+#train[aria-pressed=true]{background:var(--masthead);color:#fff}
+.me{width:62px;height:40px;pointer-events:none}
+.me svg{width:62px;height:40px;display:block}
+.me.west svg{transform:scaleX(-1)}
+.me.old{opacity:.5}
+#msg{position:absolute;left:10px;right:10px;bottom:100px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 @media(max-width:600px){header h1{font-size:19px}#panel{width:300px}}
 </style>
 </head>
@@ -55,6 +62,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
       <button class="btn" id="home">Whole country</button><button class="btn" id="reset">Reset</button>
     </div>
   </details>
+  <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
 </main>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -136,7 +144,6 @@ const map = window.railmap = new maplibregl.Map({container: 'map', style: style(
   hash: true, minZoom: 4, maxZoom: 18, dragRotate: false, pitchWithRotate: false, attributionControl: {compact: true}});
 map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
-map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}, trackUserLocation: true}), 'top-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 map.on('styleimagemissing', e => { // station marker: white dot, black ring
   if (e.id !== 'dot' || map.hasImage('dot')) return;
@@ -148,7 +155,42 @@ map.on('error', e => {
   if (!e.sourceId && !/fetch|load/i.test(e.error?.message || '')) return;
   $('msg').textContent = 'Some of the map did not load. Check your connection, then reload the page.'; $('msg').hidden = false;
 });
-map.on('idle', () => { if (map.areTilesLoaded()) $('msg').hidden = true; });
+map.on('idle', () => { if (map.areTilesLoaded() && /did not load/.test($('msg').textContent)) $('msg').hidden = true; });
+
+// Live train: follows the phone's GPS until the map is dragged
+const TRAIN = `<svg viewBox="0 0 62 40" aria-hidden="true"><path d="M3 9q0-4 4-4h33q12 0 18 14l1.5 6q.5 5-5 5H7q-4 0-4-4z" fill="#d62828" stroke="#fff" stroke-width="2.5"/>
+  <path d="M3.5 22h54" stroke="#fff" stroke-width="2.5"/><path d="M9 10h8v7H9zM21 10h8v7h-8zM33 10h6v7h-6zM43 10q6 1 9 7h-9z" fill="#dff1fb"/>
+  <g fill="#222" stroke="#fff" stroke-width="1.5"><circle cx="13" cy="32" r="4.5"/><circle cx="24" cy="32" r="4.5"/><circle cx="38" cy="32" r="4.5"/><circle cx="49" cy="32" r="4.5"/></g></svg>`;
+$('train').firstElementChild.innerHTML = TRAIN;
+$('train').firstElementChild.style.display = 'flex';
+let watch = null, follow = false, me = null, last = null;
+const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
+const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? 'Show my train' : follow ? 'Following' : 'Back to my train'; };
+function moved(p) {
+  const at = [p.coords.longitude, p.coords.latitude], first = !me;
+  if (first) {
+    const el = document.createElement('div'); el.className = 'me'; el.innerHTML = TRAIN; el.setAttribute('aria-label', 'Your train');
+    me = new maplibregl.Marker({element: el}).setLngLat(at).addTo(map); last = at; say('');
+  }
+  me.setLngLat(at); me.getElement().classList.remove('old');
+  if (Math.abs(at[0] - last[0]) > .0002) { me.getElement().classList.toggle('west', at[0] < last[0]); last = at; } // nose points the way we are going
+  if (follow) first ? map.flyTo({center: at, zoom: Math.max(map.getZoom(), 11)}) : map.easeTo({center: at, duration: 800});
+}
+function lost(e) {
+  if (e.code === 1) { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); say('Location is blocked. Allow location for this site in your browser settings, then tap Show my train again.'); }
+  else if (me) me.getElement().classList.add('old');
+  else say('Looking for GPS. It works best beside a window.');
+}
+function start() {
+  if (!navigator.geolocation) return say('This browser cannot share its location.');
+  follow = true;
+  if (watch === null) { say('Finding your train...'); watch = navigator.geolocation.watchPosition(moved, lost, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); }
+  else if (me) map.flyTo({center: me.getLngLat(), zoom: Math.max(map.getZoom(), 11)});
+  button();
+}
+$('train').onclick = start;
+map.on('dragstart', () => { if (follow) { follow = false; button(); } });
+navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') start(); }).catch(() => {});
 
 const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
 function apply() {
@@ -174,7 +216,7 @@ $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roa
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
 $('reset').onclick = () => { S = DEF(); change(); };
-$('home').onclick = () => map.fitBounds(VN, {padding: 20});
+$('home').onclick = () => { follow = false; button(); map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
 $('panel').open = innerWidth > 700;
 draw(); far();
