@@ -207,6 +207,14 @@ map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 // Train seen from above, nose up: an engine and carriages, turned to follow the track
+// Zoomed out, a small red marker with a nose instead: its middle is the exact spot
+function markerIcon() {
+  const c = Object.assign(document.createElement('canvas'), {width: 66, height: 66}), g = c.getContext('2d');
+  g.scale(3, 3); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.fillStyle = '#d62828';
+  g.beginPath(); g.moveTo(11, 1.5); g.lineTo(16, 8); g.arc(11, 11, 5.8, -.55, Math.PI + .55); g.closePath(); g.stroke(); g.fill();
+  g.beginPath(); g.arc(11, 11, 2, 0, 7); g.fillStyle = '#fff'; g.fill();
+  map.addImage('marker', g.getImageData(0, 0, 66, 66), {pixelRatio: 3});
+}
 function trainIcon(id) {
   const c = Object.assign(document.createElement('canvas'), {width: 54, height: 78}), g = c.getContext('2d'), nose = id === 'engine';
   g.scale(3, 3); g.lineWidth = 2; g.strokeStyle = '#fff';
@@ -216,6 +224,7 @@ function trainIcon(id) {
   map.addImage(id, g.getImageData(0, 0, 54, 78), {pixelRatio: 3});
 }
 map.on('styleimagemissing', e => {
+  if (e.id === 'marker' && !map.hasImage('marker')) return markerIcon();
   if ((e.id === 'engine' || e.id === 'coach') && !map.hasImage(e.id)) return trainIcon(e.id); // station marker: white dot, black ring
   if (e.id !== 'dot' || map.hasImage('dot')) return;
   const c = Object.assign(document.createElement('canvas'), {width: 28, height: 28}), g = c.getContext('2d');
@@ -271,12 +280,14 @@ function drawTrain() {
   me.on = !!n && n.d < (exact ? Math.max(400, me.acc * 2) : 5000);
   if (me.on) { at = n.at; brg = along(n.brg, me.dir); }
   me.brg = brg; me.drawn = at;
-  for (let i = 0; i < 4; i++) {
+  // Icons keep their size on screen, so far out a whole train would cover tens of kilometres: carriages join one by one from zoom 12
+  const z = map.getZoom(), long = z < 11 ? 1 : Math.max(1, Math.min(4, Math.floor(z * 2 - 22)));
+  for (let i = 0; i < long; i++) {
     if (i) {
       const back = shift(at, brg + 180, step); n = me.on && nearest(back, track);
       if (n && n.d < step * .6) { at = n.at; brg = along(n.brg, brg); } else at = back;
     }
-    cars.push({type: 'Feature', geometry: {type: 'Point', coordinates: at}, properties: {icon: i ? 'coach' : 'engine', brg, z: 9 - i, o: me.old ? .5 : 1}});
+    cars.push({type: 'Feature', geometry: {type: 'Point', coordinates: at}, properties: {icon: i ? 'coach' : z < 11 ? 'marker' : 'engine', brg, z: 9 - i, o: me.old ? .5 : 1}});
   }
   map.getSource('train')?.setData({type: 'FeatureCollection', features: cars});
 }

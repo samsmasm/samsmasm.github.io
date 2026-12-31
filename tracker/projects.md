@@ -144,7 +144,7 @@ Order within a status is the order shown.
 - folder: railmap
 - url: /railmap
 - summary: Vietnam's rail lines in black over pale grey roads, with each road type hidden, grey or highlighted.
-- last: 2026-12-31 train now follows and turns along the track, compass pointer, and seen / couldn't see buttons for each sight. Before that, built and put live, with a live train at the phone GPS position and 58 things to see between Da Nang and Ho Chi Minh City, filtered by kind and by side.
+- last: 2026-12-31 small train marker when zoomed out. Before that, train now follows and turns along the track, compass pointer, and seen / couldn't see buttons for each sight. Before that, built and put live, with a live train at the phone GPS position and 58 things to see between Da Nang and Ho Chi Minh City, filtered by kind and by side.
 - functional: Paste checkin/firestore.rules into the coldwar-d8109 console (newest marker railmapConfirms) so confirmations are shared; until then they stay on the phone.
 - features: Confirm the unsure sides from the train; Things to see from Hanoi to Da Nang
 
