@@ -7,7 +7,7 @@ sure: 1 = a written source gives the side, the sea settles it, or the place is w
       0 = worked out from the simplified line in overview.json, or close to the track. Shown as "likely".
 The script prints any side that disagrees with the geometry, for a person to judge.
 """
-import heapq, json, math, os
+import heapq, json, math, os, re, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = "https://vietnamwherestay.com/how-to-get-from-nha-trang-to-quy-nhon-by-train/"
 T = "https://talesfromrails.com/posts/trips/2024-10-07-the-reunification-express-vietnam/"
@@ -76,6 +76,10 @@ SIGHTS = [
  ("Landmark 81", "landmark", 10.795, 106.722, "E", 1, "The tallest building in Vietnam, seen from around the Bình Lợi bridge.", ""),
 ]
 
+def slug(n):   # confirmations are stored under this, so renaming a sight starts its count again
+    n = unicodedata.normalize("NFD", n.lower().replace("đ", "d"))
+    return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in n if not unicodedata.combining(c))).strip("-")
+
 def dist(a, b):
     return math.hypot((a[0]-b[0]) * math.cos(math.radians((a[1]+b[1])/2)), a[1]-b[1]) * 111.2
 
@@ -119,8 +123,9 @@ out = []
 for n, tag, lat, lon, side, sure, note, src in SIGHTS:
     r, km, g = locate(lon, lat)
     if side in "EW" and g != side: print(f"check: {n} is {side}, geometry says {g} ({r:.1f} km off)")
-    out.append((km, {"n": n, "tag": tag, "at": [lon, lat], "side": side, "sure": sure, "km": round(r), "note": note, "src": src}))
+    out.append((km, {"id": slug(n), "n": n, "tag": tag, "at": [lon, lat], "side": side, "sure": sure, "km": round(r), "note": note, "src": src}))
 out.sort(key=lambda o: o[0])
 with open(HERE + "/sights.json", "w") as f:
     f.write("[\n" + ",\n".join(json.dumps(o, ensure_ascii=False) for _, o in out) + "\n]\n")
+assert len({o["id"] for _, o in out}) == len(out)
 print(len(out), "sights")

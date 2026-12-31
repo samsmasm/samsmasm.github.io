@@ -630,5 +630,23 @@ service cloud.firestore {
         allow delete: if signedIn() && (tid == uid() || huntOwner(room));
       }
     }
+
+    // ---- Vietnam rail map (/railmap): "I can see it" and
+    // "Couldn't see it" (side N) confirmations. Everyone is
+    // an anonymous account, one confirmation per sight per device, which that
+    // device can change or take back. Anyone on the page can read the counts.
+    // Holds no names and no locations. Marker: railmapConfirms.
+    match /railmapConfirms/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['sight', 'uid', 'side', 'at'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.sight is string
+        && request.resource.data.sight.matches('^[a-z0-9-]{2,40}$')
+        && id == request.resource.data.sight + '__' + uid()
+        && request.resource.data.side in ['E', 'W', 'B', 'N']
+        && request.resource.data.at == request.time;
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
   }
 }

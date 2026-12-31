@@ -35,6 +35,7 @@ main{flex:1;position:relative;min-height:0}
 .maplibregl-popup-content h2{font:600 18px/1.2 'Fraunces',Georgia,serif;margin-bottom:4px}
 .maplibregl-popup-content p{margin-top:5px}
 .maplibregl-popup-close-button{font-size:22px;width:36px;height:36px}
+.pop{max-height:46vh;overflow:auto}
 .pop a{color:var(--ink)}
 summary{cursor:pointer;padding:11px 14px;font-weight:700}
 .in{padding:0 14px 12px}
@@ -54,12 +55,24 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #train{position:absolute;right:10px;bottom:44px;z-index:2;margin:0;font-weight:700;display:flex;align-items:center;gap:8px;min-height:46px}
 #train svg{width:38px;height:24px}
 #train[aria-pressed=true]{background:var(--masthead);color:#fff}
-.me{width:62px;height:40px;pointer-events:none}
-.me svg{width:62px;height:40px;display:block}
-.me.west svg{transform:scaleX(-1)}
-.me.old{opacity:.5}
-#msg{pointer-events:none;position:absolute;left:10px;right:10px;bottom:100px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-@media(max-width:600px){header h1{font-size:19px}#panel{width:300px}}
+#point{position:absolute;left:10px;bottom:44px;z-index:2;margin:0;font-weight:700;min-height:46px}
+#point[aria-pressed=true]{background:var(--masthead);color:#fff}
+#aim{position:absolute;left:10px;right:10px;bottom:98px;z-index:3;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:12px;padding:8px 12px 12px}
+#tape{position:relative;height:74px;overflow:hidden;border-bottom:2px solid var(--ink)}
+#tape::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--amber)}
+#tape div{position:absolute;left:50%;bottom:0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap;font-size:13px;line-height:1.2;color:var(--c)}
+#tape div::after{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);margin:2px 0 3px}
+#tape div.up{padding-bottom:26px}
+#tape div.dir{color:#8a8a8a;top:0;bottom:auto;justify-content:flex-start}
+#tape div.dir::after{display:none}
+#tape div.hit{font-weight:700}
+#aim h2{font:600 19px/1.2 'Fraunces',Georgia,serif;margin-top:8px}
+#aim .btn{margin-top:8px}
+.seen .btn[aria-pressed=true]{background:#18634f;border-color:#18634f;color:#fff}
+.seen .btn.no[aria-pressed=true]{background:#8a1c1c;border-color:#8a1c1c}
+.seen small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+#msg{pointer-events:none;position:absolute;left:10px;right:10px;top:122px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-width:600px){header h1{font-size:19px}}
 </style>
 </head>
 <body>
@@ -87,6 +100,13 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
     </div>
   </details>
   </div>
+  <button class="btn" id="point" aria-pressed="false">Point my phone</button>
+  <section id="aim" aria-label="Phone pointer" hidden>
+    <div id="tape" aria-hidden="true"></div>
+    <h2 id="aimh"></h2><p id="aimp"></p>
+    <div id="aimc"></div>
+    <button class="btn" id="lineup">Line up with the train</button><button class="btn" id="any" hidden>Any sight</button><button class="btn" id="aimx">Close</button>
+  </section>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
 </main>
@@ -121,6 +141,7 @@ const round = {'line-cap': 'round', 'line-join': 'round'};
 const text = (size, font = 'Noto Sans Regular') => ({'text-font': [font], 'text-size': size});
 const halo = (color, width = 1.6) => ({'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': width});
 
+const NONE = {type: 'FeatureCollection', features: []};
 function style() {
   const L = [
     {id: 'bg', type: 'background', paint: {'background-color': '#fff'}},
@@ -167,9 +188,14 @@ function style() {
     layout: {...text(13, 'Noto Sans Bold'), 'text-field': ['format', ['get', 'n'], {}, ['concat', '\n', ['get', 'label']], {'font-scale': .85}],
       'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .9, 'text-justify': 'auto', 'text-max-width': 9},
     paint: {...halo(tagColor, 2)}});
+  L.push({id: 'wedge', type: 'fill', source: 'wedge', paint: {'fill-color': '#f4a629', 'fill-opacity': .4}});
+  L.push({id: 'train', type: 'symbol', source: 'train', layout: {'icon-image': ['get', 'icon'], 'icon-size': 1.3, 'icon-rotate': ['get', 'brg'], 'icon-rotation-alignment': 'map',
+    'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'z']}, paint: {'icon-opacity': ['get', 'o']}});
   return {version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
       osm: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'},
+      wedge: {type: 'geojson', data: NONE},
+      train: {type: 'geojson', data: NONE},
       sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
       overview: {type: 'geojson', data: new URL('overview.json', location.href).href, attribution: 'Overview rail: Natural Earth'},
     }, layers: L};
@@ -180,7 +206,17 @@ const map = window.railmap = new maplibregl.Map({container: 'map', style: style(
 map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
-map.on('styleimagemissing', e => { // station marker: white dot, black ring
+// Train seen from above, nose up: an engine and carriages, turned to follow the track
+function trainIcon(id) {
+  const c = Object.assign(document.createElement('canvas'), {width: 54, height: 78}), g = c.getContext('2d'), nose = id === 'engine';
+  g.scale(3, 3); g.lineWidth = 2; g.strokeStyle = '#fff';
+  g.beginPath(); g.roundRect(3, 1.5, 12, 23, nose ? [6, 6, 2, 2] : 2); g.fillStyle = nose ? '#d62828' : '#1e4fa3'; g.stroke(); g.fill();
+  if (nose) { g.beginPath(); g.moveTo(5.5, 9); g.quadraticCurveTo(9, 3, 12.5, 9); g.closePath(); g.fillStyle = '#dff1fb'; g.fill(); g.fillStyle = '#fff'; g.fillRect(8, 11.5, 2, 11); }
+  else { g.fillStyle = '#fff'; g.fillRect(5, 5, 8, 1.6); g.fillRect(5, 12, 8, 1.6); g.fillRect(5, 19, 8, 1.6); }
+  map.addImage(id, g.getImageData(0, 0, 54, 78), {pixelRatio: 3});
+}
+map.on('styleimagemissing', e => {
+  if ((e.id === 'engine' || e.id === 'coach') && !map.hasImage(e.id)) return trainIcon(e.id); // station marker: white dot, black ring
   if (e.id !== 'dot' || map.hasImage('dot')) return;
   const c = Object.assign(document.createElement('canvas'), {width: 28, height: 28}), g = c.getContext('2d');
   g.beginPath(); g.arc(14, 14, 10, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.stroke();
@@ -198,29 +234,88 @@ const TRAIN = `<svg viewBox="0 0 62 40" aria-hidden="true"><path d="M3 9q0-4 4-4
   <g fill="#222" stroke="#fff" stroke-width="1.5"><circle cx="13" cy="32" r="4.5"/><circle cx="24" cy="32" r="4.5"/><circle cx="38" cy="32" r="4.5"/><circle cx="49" cy="32" r="4.5"/></g></svg>`;
 $('train').firstElementChild.innerHTML = TRAIN;
 $('train').firstElementChild.style.display = 'flex';
-let watch = null, follow = false, me = null, last = null;
+let watch = null, follow = false, me = null, OVER = [];
+const rad = Math.PI / 180, turn = (a, b) => ((a - b + 540) % 360) - 180; // turn: from b to a, -180 to 180
+const metres = (a, b) => [(b[0] - a[0]) * 111320 * Math.cos(a[1] * rad), (b[1] - a[1]) * 110574];
+const shift = (p, brg, d) => [p[0] + d * Math.sin(brg * rad) / (111320 * Math.cos(p[1] * rad)), p[1] + d * Math.cos(brg * rad) / 110574];
+const bearing = (a, b) => { const [x, y] = metres(a, b); return (Math.atan2(x, y) / rad + 360) % 360; };
+const away = (a, b) => Math.hypot(...metres(a, b));
+const perPixel = () => 78271.5 * Math.cos((me ? me.at[1] : 14) * rad) / 2 ** map.getZoom();
+
+// Track pieces near a point: the exact OSM line once its tiles are in, or the simplified overview line when zoomed out
+function trackNear(p, reach) {
+  const exact = map.getZoom() >= 8, dx = reach / 105000, dy = reach / 110574, out = [];
+  const lines = !exact ? OVER : map.querySourceFeatures('osm', {sourceLayer: 'transportation', filter: ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]]})
+    .flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates);
+  for (const l of lines) for (let i = 1; i < l.length; i++) {
+    const a = l[i - 1], b = l[i];
+    if (Math.max(a[0], b[0]) > p[0] - dx && Math.min(a[0], b[0]) < p[0] + dx && Math.max(a[1], b[1]) > p[1] - dy && Math.min(a[1], b[1]) < p[1] + dy) out.push([a, b]);
+  }
+  return out;
+}
+function nearest(p, track) {
+  let best = null;
+  for (const [a, b] of track) {
+    const [ax, ay] = metres(p, a), [bx, by] = metres(p, b), dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy;
+    if (!q) continue;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / q)), d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (!best || d < best.d) best = {d, at: [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], brg: (Math.atan2(dx, dy) / rad + 360) % 360};
+  }
+  return best;
+}
+const along = (brg, want) => Math.abs(turn(brg, want)) > 90 ? (brg + 180) % 360 : brg;
+function drawTrain() {
+  if (!me) return;
+  const step = 32 * perPixel(), exact = map.getZoom() >= 8, track = me.track || [], cars = [];
+  let n = nearest(me.show, track), at = me.show, brg = me.dir;
+  me.on = !!n && n.d < (exact ? Math.max(400, me.acc * 2) : 5000);
+  if (me.on) { at = n.at; brg = along(n.brg, me.dir); }
+  me.brg = brg; me.drawn = at;
+  for (let i = 0; i < 4; i++) {
+    if (i) {
+      const back = shift(at, brg + 180, step); n = me.on && nearest(back, track);
+      if (n && n.d < step * .6) { at = n.at; brg = along(n.brg, brg); } else at = back;
+    }
+    cars.push({type: 'Feature', geometry: {type: 'Point', coordinates: at}, properties: {icon: i ? 'coach' : 'engine', brg, z: 9 - i, o: me.old ? .5 : 1}});
+  }
+  map.getSource('train')?.setData({type: 'FeatureCollection', features: cars});
+}
+const findTrack = () => { if (me) { me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); drawTrain(); } };
+let glide = 0;
+function glideTo(to) { // slide smoothly between GPS readings
+  const from = me.show, t0 = performance.now(), id = ++glide;
+  const go = now => { if (id !== glide) return; const k = Math.min(1, Math.max(0, (now - t0) / 900)); me.show = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; drawTrain(); if (k < 1) requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+}
+map.on('zoom', () => { if (me) drawTrain(); });
+map.on('idle', () => { // tiles for a new view or zoom have arrived
+  if (me && (me.view !== `${map.getZoom() >= 8}${Math.round(map.getZoom())}` || !me.on)) { me.view = `${map.getZoom() >= 8}${Math.round(map.getZoom())}`; const was = me.track?.length; me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); if (was !== me.track.length) drawTrain(); }
+});
+fetch('overview.json').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
 const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? 'Show my train' : follow ? 'Following' : 'Back to my train'; };
 function moved(p) {
-  const at = [p.coords.longitude, p.coords.latitude], first = !me;
-  if (first) {
-    const el = document.createElement('div'); el.className = 'me'; el.innerHTML = TRAIN; el.setAttribute('aria-label', 'Your train');
-    me = new maplibregl.Marker({element: el}).setLngLat(at).addTo(map); last = at; say('');
-  }
-  me.setLngLat(at); me.getElement().classList.remove('old');
-  if (Math.abs(at[0] - last[0]) > .0002) { me.getElement().classList.toggle('west', at[0] < last[0]); last = at; } // nose points the way we are going
-  if (follow) first ? map.flyTo({center: at, zoom: Math.max(map.getZoom(), 11)}) : map.easeTo({center: at, duration: 800});
+  const at = [p.coords.longitude, p.coords.latitude], first = !me, acc = p.coords.accuracy || 50;
+  if (first) { me = {at, show: at, anchor: at, dir: 180, acc}; say(''); }
+  me.at = at; me.acc = acc; me.old = false;
+  // Which way we are going: the GPS heading when moving, or how far we have come since the last sure point
+  if (p.coords.speed > 2 && p.coords.heading !== null && !isNaN(p.coords.heading)) { me.dir = p.coords.heading; me.sureDir = true; me.anchor = at; }
+  else if (away(me.anchor, at) > Math.max(40, Math.min(acc, 150))) { me.dir = bearing(me.anchor, at); me.sureDir = true; me.anchor = at; }
+  me.track = trackNear(at, Math.max(4000, 160 * perPixel()));
+  if (first || away(me.show, at) > 3000) { glide++; me.show = at; drawTrain(); } else glideTo(at);
+  if (follow) first ? map.flyTo({center: at, zoom: Math.max(map.getZoom(), 12)}) : map.easeTo({center: at, duration: 900, easing: t => t});
+  if (aiming) buildTape();
 }
 function lost(e) {
   if (e.code === 1) { navigator.geolocation.clearWatch(watch); watch = null; follow = false; button(); say('Location is blocked. Allow location for this site in your browser settings, then tap Show my train again.'); }
-  else if (me) me.getElement().classList.add('old');
+  else if (me) { me.old = true; drawTrain(); }
   else say('Looking for GPS. It works best beside a window.');
 }
 function start() {
   if (!navigator.geolocation) return say('This browser cannot share its location.');
   follow = true;
   if (watch === null) { say('Finding your train...'); watch = navigator.geolocation.watchPosition(moved, lost, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); }
-  else if (me) map.flyTo({center: me.getLngLat(), zoom: Math.max(map.getZoom(), 11)});
+  else if (me) map.flyTo({center: me.at, zoom: Math.max(map.getZoom(), 12)});
   button();
 }
 $('train').onclick = start;
@@ -230,8 +325,9 @@ navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 
 const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
 const seen = () => SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || (s.side === 'B' && S.sides !== '?')));
 const sideText = s => s.side === '?' || s.side === 'B' ? SIDES[s.side] : SIDES[s.side] + (s.sure ? '' : ', likely');
+const sightData = () => map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, label: sideText(s) + (tally(s) ? ', ' + tally(s) : '')}}))});
 function apply() {
-  map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, label: sideText(s)}}))});
+  sightData();
   for (const r of ROADS) {
     const v = S.roads[r.id], id = 'road-' + r.id;
     show(id, v !== 'hide');
@@ -241,6 +337,155 @@ function apply() {
   for (const id of ['place-small', 'place-town', 'place-city']) show(id, S.places);
   show('refs', S.refs);
 }
+// Confirmations. Kept on this phone first, then shared through Firestore (coldwar-d8109, collection railmapConfirms) when there is signal
+let mine = {}, shared = {}, uid = null, db = null, F = null, link = 'waiting';
+try { mine = JSON.parse(localStorage.getItem('railmap-seen')) || {}; } catch (e) {}
+const keep = () => { try { localStorage.setItem('railmap-seen', JSON.stringify(mine)); } catch (e) {} };
+const iSaw = s => mine[s.id] && !mine[s.id].gone;
+const votes = s => { const v = Object.entries(shared[s.id] || {}).filter(([u]) => u !== uid).map(([, side]) => side); if (iSaw(s)) v.push(mine[s.id].side); return v; }; // side N means "couldn't see it"
+const count = s => votes(s).filter(v => v !== 'N').length, missed = s => votes(s).filter(v => v === 'N').length;
+const tally = s => [count(s) && `seen by ${count(s)}`, missed(s) && `not seen by ${missed(s)}`].filter(Boolean).join(', ');
+async function connect() {
+  if (db) return sync();
+  try {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-';
+    const [A, U, D] = await Promise.all([import(V + 'app.js'), import(V + 'auth.js'), import(V + 'firestore.js')]);
+    // Own app name, so this never signs anyone out of the other tools that use the same project
+    const app = A.getApps().find(a => a.name === 'railmap') || A.initializeApp({apiKey: 'AIzaSyDMlxhx94WHh-nVOyLPDEfEIY-ohGX7KRY', authDomain: 'coldwar-d8109.firebaseapp.com', projectId: 'coldwar-d8109', appId: '1:329049097500:web:fd7184fb4c0ba011db66d9'}, 'railmap');
+    const auth = U.getAuth(app); await auth.authStateReady();
+    uid = (auth.currentUser || (await U.signInAnonymously(auth)).user).uid;
+    F = D; db = D.getFirestore(app);
+    D.onSnapshot(D.collection(db, 'railmapConfirms'), q => {
+      shared = {}; q.forEach(d => { const v = d.data(); (shared[v.sight] ||= {})[v.uid] = v.side; });
+      link = 'ok'; refresh();
+    }, () => { link = 'closed'; db = null; refresh(); });
+    sync();
+  } catch (e) { link = 'offline'; refresh(); }
+}
+async function sync() {
+  if (!db) return;
+  for (const [id, m] of Object.entries(mine)) if (!m.sent) {
+    try {
+      const at = F.doc(db, 'railmapConfirms', id + '__' + uid);
+      if (m.gone) { await F.deleteDoc(at); if (mine[id] === m) delete mine[id]; }
+      else { await F.setDoc(at, {sight: id, uid, side: m.side, at: F.serverTimestamp()}); m.sent = true; }
+      keep();
+    } catch (e) { return; }
+  }
+  refresh();
+}
+addEventListener('online', connect);
+setInterval(() => { if (Object.values(mine).some(m => !m.sent)) connect(); }, 60000);
+function confirmBox(s) {
+  const el = document.createElement('div'); el.className = 'seen'; el.dataset.id = s.id;
+  const fill = () => {
+    const n = tally(s), note = document.createElement('small'), pick = s.sure || s.side === 'B' ? [[s.side, 'I can see it']] : [['E', 'I see it, east side'], ['W', 'I see it, west side']];
+    pick.push(['N', "Couldn't see it"]);
+    note.textContent = (n ? n[0].toUpperCase() + n.slice(1) : 'Not checked yet') + (iSaw(s) && !mine[s.id].sent ? '. Saved on this phone, not shared yet' : '');
+    el.replaceChildren(...pick.map(([side, t]) => {
+      const b = document.createElement('button'), on = iSaw(s) && mine[s.id].side === side;
+      b.className = side === 'N' ? 'btn no' : 'btn'; b.textContent = on ? '\u2713 ' + t : t; b.setAttribute('aria-pressed', !!on);
+      b.onclick = () => { mine[s.id] = on ? {gone: true} : {side, t: Date.now()}; keep(); refresh(); connect(); };
+      return b;
+    }), note);
+  };
+  el.fill = fill; fill(); return el;
+}
+function refresh() { document.querySelectorAll('.seen').forEach(e => e.fill?.()); drawSights(); if (map.style?._loaded) sightData(); }
+
+// Pointer: which sight is the phone pointing at?
+let aiming = false, target = null, head = null, off = 0, near = [], hit = null, heard = 0, sensor = null;
+try { off = +sessionStorage.getItem('railmap-off') || 0; } catch (e) {}
+const reachOf = s => s.tag === 'mountain' ? 40 : 12; // km
+function hear(east, north) { // smoothed direction, as a vector
+  const l = Math.hypot(east, north); if (l < .05) return;
+  heard = Date.now(); const k = head ? .2 : 1; head ||= [0, 0];
+  head[0] += (east / l - head[0]) * k; head[1] += (north / l - head[1]) * k;
+}
+// Works flat (top of the phone points) and upright (the back camera points): add both directions, whichever is level wins
+function pose(x, y, z) {
+  const a = screen.orientation?.angle ?? 0, up = a === 90 ? x : a === 270 ? [-x[0], -x[1]] : a === 180 ? [-y[0], -y[1]] : y;
+  hear(up[0] - z[0], up[1] - z[1]);
+}
+function orient(e) {
+  if (typeof e.webkitCompassHeading === 'number') { const h = (e.webkitCompassHeading + (screen.orientation?.angle ?? 0)) * rad; return hear(Math.sin(h), Math.cos(h)); }
+  if (e.alpha === null || !(e.absolute || e.type === 'deviceorientationabsolute')) return;
+  const [sa, ca, sb, cb, sg, cg] = [e.alpha, e.beta, e.gamma].flatMap(v => [Math.sin(v * rad), Math.cos(v * rad)]);
+  pose([ca * cg - sa * sb * sg, sa * cg + ca * sb * sg], [-sa * cb, ca * cb], [ca * sg + sa * sb * cg, sa * sg - ca * sb * cg]);
+}
+function listen() {
+  for (const t of ['deviceorientationabsolute', 'deviceorientation']) { removeEventListener(t, orient); addEventListener(t, orient); }
+  setTimeout(() => { // some Android phones only answer through the newer sensor
+    if (heard || !('AbsoluteOrientationSensor' in window)) return;
+    try {
+      sensor?.stop(); sensor = new AbsoluteOrientationSensor({frequency: 30});
+      sensor.onreading = () => { const [x, y, z, w] = sensor.quaternion; pose([1 - 2 * (y * y + z * z), 2 * (x * y + z * w)], [2 * (x * y - z * w), 1 - 2 * (x * x + z * z)], [2 * (x * z + y * w), 2 * (y * z - x * w)]); };
+      sensor.onerror = () => {}; sensor.start();
+    } catch (e) {}
+  }, 1200);
+}
+async function aim(s) {
+  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('any').hidden = !target; $('point').setAttribute('aria-pressed', true);
+  if (innerWidth < 700) $('see').open = $('panel').open = false;
+  popup?.remove();
+  const D = window.DeviceOrientationEvent; let ok = 'granted';
+  if (D?.requestPermission) try { ok = await D.requestPermission(true); } catch (e) { ok = 'error'; } // must come straight after the tap
+  listen();
+  if (ok === 'denied') say('The compass is blocked. Allow Motion sensors for this site in your browser settings, then reload.');
+  if (watch === null || !me) start();
+  map.easeTo({padding: {bottom: Math.min(300, innerHeight * .4), top: 0, left: 0, right: 0}, ...(me && follow ? {center: me.at} : {})}); // keep the train above the card
+  buildTape(); requestAnimationFrame(tick);
+}
+function stopAim() {
+  map.easeTo({padding: {bottom: 0, top: 0, left: 0, right: 0}, ...(me && follow ? {center: me.at} : {})});
+  aiming = false; $('aim').hidden = true; $('point').setAttribute('aria-pressed', false); map.getSource('wedge')?.setData(NONE);
+  for (const t of ['deviceorientationabsolute', 'deviceorientation']) removeEventListener(t, orient);
+  sensor?.stop(); sensor = null; head = null; heard = 0;
+}
+function buildTape() {
+  if (!me) return;
+  near = seen().filter(s => s.side !== 'B' || s === target).map(s => ({s, km: away(me.at, s.at) / 1000, brg: bearing(me.at, s.at)})).filter(o => o.km < reachOf(o.s) || o.s === target);
+  if (target && !near.some(o => o.s === target)) near.push({s: target, km: away(me.at, target.at) / 1000, brg: bearing(me.at, target.at)});
+  near.sort((a, b) => a.brg - b.brg);
+  const item = (name, brg, cls, c) => { const d = document.createElement('div'); d.textContent = name; d.className = cls; d.dataset.b = brg; if (c) d.style.setProperty('--c', c); return d; };
+  $('tape').replaceChildren(...['North', 'East', 'South', 'West'].map((n, i) => item(n, i * 90, 'dir')),
+    ...near.map((o, i) => { o.el = item(o.s.n, o.brg, i % 2 ? 'up' : '', TAGS[o.s.tag][1]); return o.el; }));
+}
+let painted = 0;
+function tick(now) {
+  if (!aiming) return;
+  requestAnimationFrame(tick);
+  if (now - painted < 60) return; painted = now;
+  if (!me || !head) { $('aimh').textContent = !me ? 'Finding where you are...' : 'Waiting for the compass...'; $('aimp').textContent = me && !heard ? 'Move the phone in a figure of eight. This needs a phone with a compass.' : ''; return; }
+  if (/^The compass is blocked/.test($('msg').textContent)) say('');
+  const h = (Math.atan2(head[0], head[1]) / rad + off + 720) % 360;
+  for (const d of $('tape').children) { const t = turn(+d.dataset.b, h); d.style.display = Math.abs(t) < 62 ? '' : 'none'; d.style.left = 50 + t + '%'; }
+  const wide = 12, slack = o => Math.min(45, Math.max(wide, Math.atan(.4 / Math.max(o.km, .05)) / rad)); // close sights: our dots may be 400 m out
+  const list = target ? near.filter(o => o.s === target) : near;
+  let best = null; for (const o of list) { o.t = turn(o.brg, h); if (Math.abs(o.t) < slack(o) && (!best || Math.abs(o.t) / slack(o) < Math.abs(best.t) / slack(best))) best = o; }
+  for (const o of near) o.el.classList.toggle('hit', o === best);
+  const far = o => o.km < 1 ? 'under 1 km away' : `about ${Math.round(o.km)} km away`;
+  if (best) { $('aimh').textContent = `You are pointing at ${best.s.n}`; $('aimp').textContent = `${TAGS[best.s.tag][0]}, ${far(best)}`; }
+  else {
+    const next = list.slice().sort((a, b) => Math.abs(a.t) - Math.abs(b.t))[0];
+    $('aimh').textContent = next ? (Math.abs(next.t) > 135 ? 'Turn right around' : next.t > 0 ? 'Turn right' : 'Turn left') + ` for ${next.s.n}` : 'Nothing listed near here';
+    $('aimp').textContent = next ? far(next) : 'Sights appear when they are within about 12 km, or 40 km for mountains.';
+  }
+  const s = best?.s || null;
+  if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); if (s) navigator.vibrate?.(30); }
+  const r = 120 * perPixel(), o = me.drawn || me.at, ring = [o]; for (let a = -wide; a <= wide; a += 4) ring.push(shift(o, h + a, r)); ring.push(o);
+  map.getSource('wedge')?.setData({type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [ring]}});
+}
+$('point').onclick = () => aiming ? stopAim() : aim();
+$('aimx').onclick = stopAim;
+$('any').onclick = () => { target = null; hit = undefined; $('any').hidden = true; buildTape(); };
+$('lineup').onclick = () => { // the train's steel can pull the compass off, so set it from the track
+  if (!head || !me) return;
+  if (!me.sureDir) return say('This works once the train is moving.');
+  off = turn(me.brg, Math.atan2(head[0], head[1]) / rad); try { sessionStorage.setItem('railmap-off', off); } catch (e) {}
+  say('Compass set. That works if the phone was pointing straight ahead, the way the train is going.'); setTimeout(() => say(''), 6000);
+};
+
 let popup = null;
 function open(s) {
   const el = document.createElement('div'), add = (t, x) => { const e = document.createElement(t); e.textContent = x; el.append(e); return e; };
@@ -250,17 +495,19 @@ function open(s) {
   if (!s.sure && s.side !== '?') add('p', 'The side is likely but not confirmed.');
   add('p', s.note);
   add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track'));
+  el.append(confirmBox(s));
+  const pt = add('button', 'Point me to it'); pt.className = 'btn'; pt.onclick = () => aim(s);
   if (s.src) { const a = document.createElement('a'); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read more'; add('p', '').append(a); }
   popup?.remove();
-  popup = new maplibregl.Popup({maxWidth: '290px'}).setLngLat(s.at).setDOMContent(el).addTo(map);
+  popup = new maplibregl.Popup({maxWidth: '290px', anchor: 'bottom', offset: 8}).setLngLat(s.at).setDOMContent(el).addTo(map);
 }
 function drawSights() {
   for (const b of document.querySelectorAll('#tags button')) b.setAttribute('aria-pressed', S.tags.includes(b.dataset.t));
   for (const b of document.querySelectorAll('#sides button')) b.setAttribute('aria-pressed', S.sides === b.dataset.s);
   $('list').replaceChildren(...seen().map(s => {
     const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), m = document.createElement('small');
-    i.style.setProperty('--c', TAGS[s.tag][1]); m.textContent = {E: 'East', W: 'West', B: 'Both', '?': 'Unsure'}[s.side]; b.append(i, s.n, m); li.append(b);
-    b.onclick = () => { follow = false; button(); if (innerWidth < 700) $('see').open = false; map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5)}); open(s); };
+    i.style.setProperty('--c', TAGS[s.tag][1]); m.textContent = (count(s) ? `\u2713 ${count(s)}  ` : '') + (missed(s) ? `\u2717 ${missed(s)}  ` : '') + {E: 'East', W: 'West', B: 'Both', '?': 'Unsure'}[s.side]; li.dataset.id = s.id; b.append(i, s.n, m); li.append(b);
+    b.onclick = () => { follow = false; button(); if (innerWidth < 700) $('see').open = false; open(s); map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5), offset: [0, map.getContainer().clientHeight * .2]}); };
     return li;
   }));
 }
@@ -278,14 +525,14 @@ $('tags').innerHTML = Object.entries(TAGS).map(([k, t]) => `<button data-t="${k}
 $('sides').innerHTML = [['all', 'All'], ['E', 'East'], ['W', 'West'], ['?', 'Unsure']].map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
 $('tags').onclick = e => { const t = e.target.dataset.t; if (t) { S.tags = S.tags.includes(t) ? S.tags.filter(x => x !== t) : [...S.tags, t]; change(); } };
 $('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset.s; change(); } };
-$('see').ontoggle = () => { if ($('see').open && innerHeight < 900) $('panel').open = false; };
+$('see').ontoggle = () => { if ($('see').open && me) { const s = seen().sort((a, b) => away(me.at, a.at) - away(me.at, b.at))[0]; if (s) document.querySelector(`#list [data-id="${s.id}"]`)?.scrollIntoView({block: 'center'}); } if ($('see').open && innerHeight < 900) $('panel').open = false; };
 $('panel').ontoggle = () => { if ($('panel').open && innerHeight < 900) $('see').open = false; };
 for (const id of ['sights', 'sight-names']) {
-  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s) open(s); });
+  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
 }
-fetch('sights.json').then(r => r.json()).then(d => { SIGHTS = d; change(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
+fetch('sights.json?v=2').then(r => r.json()).then(d => { SIGHTS = d; change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
