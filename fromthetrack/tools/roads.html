@@ -7,15 +7,18 @@
 import Pbf from 'https://esm.sh/pbf@3.2.1';
 import {VectorTile} from 'https://esm.sh/@mapbox/vector-tile@1.3.1';
 const q = new URLSearchParams(location.search), out = [], el = document.getElementById('out'), show = t => { out.push(t); el.textContent = out.join('\n'); };
-const D = await (await fetch('roads.json?' + Date.now())).json(), id = q.get('line') || 'akl-wgtn', what = q.get('show') || 'stats', rad = Math.PI / 180;
-const url = (await (await fetch('https://tiles.openfreemap.org/planet')).json()).tiles[0], cache = {};
+const wait = q.get('wait'); // wait=1: loads one tile at a time and holds the page until it is done, for readers that take the text as soon as a page opens
+const get = async u => { if (!wait) return new Uint8Array(await (await fetch(u)).arrayBuffer()); const x = new XMLHttpRequest(); x.open('GET', u, false); x.overrideMimeType('text/plain; charset=x-user-defined'); x.send(); return Uint8Array.from(x.responseText, c => c.charCodeAt(0) & 255); };
+const json = async u => JSON.parse(new TextDecoder().decode(await get(u)));
+const D = await json('roads.json?' + Date.now()), id = q.get('line') || 'akl-wgtn', what = q.get('show') || 'stats', rad = Math.PI / 180;
+const url = (await json('https://tiles.openfreemap.org/planet')).tiles[0], cache = {};
 const each = (L, fn) => { for (let i = 0; L && i < L.length; i++) fn(L.feature(i)); };
 const G = (Z, la, lo) => [(lo + 180) / 360 * 2 ** Z * 4096, (1 - Math.asinh(Math.tan(la * rad)) / Math.PI) / 2 * 2 ** Z * 4096];
 const LL = (Z, X, Y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / 4096 / 2 ** Z))) / rad, X / 4096 / 2 ** Z * 360 - 180];
 const m = (a, b) => Math.hypot((a[1] - b[1]) * Math.cos((a[0] + b[0]) / 2 * rad), a[0] - b[0]) * 111200;
 const f = p => p[0].toFixed(5) + ', ' + p[1].toFixed(5);
 let failed = 0;
-const load = (Z, x, y, n = 3) => cache[[Z, x, y]] ||= (async () => { for (;;) try { const r = await fetch(url.replace('{z}', Z).replace('{x}', x).replace('{y}', y)); return new VectorTile(new Pbf(new Uint8Array(await r.arrayBuffer()))); } catch (e) { if (!n--) { failed++; return null; } } })();
+const load = (Z, x, y, n = 3) => cache[[Z, x, y]] ||= (async () => { for (;;) try { return new VectorTile(new Pbf(await get(url.replace('{z}', Z).replace('{x}', x).replace('{y}', y)))); } catch (e) { if (!n--) { failed++; return null; } } })();
 async function around(pts, Z, k) { // tiles within k of a set of points
   const keys = new Map(); for (const p of pts) { const [X, Y] = G(Z, ...p).map(v => Math.floor(v / 4096)); for (let x = X - k; x <= X + k; x++) for (let y = Y - k; y <= Y + k; y++) keys.set(x + '/' + y, [x, y]); }
   const list = [...keys.values()], got = []; for (let i = 0; i < list.length; i += 16) { got.push(...await Promise.all(list.slice(i, i + 16).map(async ([x, y]) => ({x, y, v: await load(Z, x, y)})))); document.title = `${i} of ${list.length}`; } return got.filter(t => t.v);
