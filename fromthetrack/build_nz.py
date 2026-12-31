@@ -12,21 +12,67 @@ import json, math, os, re, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/nz/"
 TA, NZTA, DOC = "https://teara.govt.nz/en/", "https://www.nzta.govt.nz/", "https://www.doc.govt.nz/"
 CHECKED = "31 December 2026"
-ROUTES = [{"id": "akl-wgtn", "name": "Auckland to Wellington", "a": "Auckland", "b": "Wellington", "road": "SH1", "refs": ["1"],
-  # km from, km to, usual speed, 1 = expressway or motorway (no slowing for bends)
-  "speeds": [(0, 24, 85, 1), (24, 147.5, 98, 1), (147.5, 171.8, 84, 0), (171.8, 173.6, 48, 0), (173.6, 181, 90, 0), (181, 185, 52, 0), (185, 203, 90, 0),
+# Traced roads: km from, km to, usual speed, 1 = expressway or motorway (no slowing for bends), along each road's own line
+SPEEDS = {"sh1": [(0, 24, 85, 1), (24, 147.5, 98, 1), (147.5, 171.8, 84, 0), (171.8, 173.6, 48, 0), (173.6, 181, 90, 0), (181, 185, 52, 0), (185, 203, 90, 0),
     (203, 206, 50, 0), (206, 259, 92, 0), (259, 272, 88, 0), (272, 319, 84, 0), (319, 321, 65, 0), (321, 381, 92, 0), (381, 383.5, 60, 0), (383.5, 408.5, 92, 0),
     (408.5, 411.5, 50, 0), (411.5, 456.6, 90, 0), (456.6, 458.4, 50, 0), (458.4, 490.4, 90, 0), (490.4, 492.4, 50, 0), (492.4, 496.8, 90, 0), (496.8, 498.8, 50, 0),
     (498.8, 527.8, 92, 0), (527.8, 530, 60, 0), (530, 545.5, 90, 0), (545.5, 549.4, 48, 0), (549.4, 561, 80, 0), (561, 600, 97, 1), (600, 627, 95, 1), (627, 700, 85, 1)],
-  "towns": [("Auckland", -36.8632, 174.7651), ("Pōkeno", -37.2460, 175.0269), ("Hamilton turn-off", -37.8061, 175.3482), ("Tīrau", -37.97701, 175.75631), ("Putāruru", -38.05139, 175.77855),
+  "mid": [(0, 4, 95, 1), (4, 25.3, 85, 0), (25.3, 29, 48, 0), (29, 30.3, 75, 0), (30.3, 31.8, 50, 0), (31.8, 55, 90, 0), (55, 57.3, 48, 0), (57.3, 73.5, 92, 0), (73.5, 77.5, 48, 0), (77.5, 155, 90, 0), (155, 162, 52, 0),
+    (162, 233.2, 90, 0), (233.2, 235, 50, 0), (235, 308, 90, 0), (308, 309.5, 60, 0), (309.5, 315, 85, 0), (315, 325, 50, 0), (325, 341.4, 92, 0), (341.4, 342.7, 60, 0), (342.7, 361.5, 92, 0), (361.5, 999, 50, 0)],
+  "west": [(0, 1.5, 50, 0), (1.5, 22, 90, 0), (22, 23.3, 50, 0), (23.3, 77, 90, 0), (77, 78.5, 60, 0), (78.5, 143.5, 90, 0), (143.5, 147, 60, 0), (147, 154, 90, 0), (154, 165.5, 45, 0), (165.5, 179, 88, 0), (179, 181, 50, 0), (181, 200, 92, 0),
+    (200, 203, 50, 0), (203, 212, 92, 0), (212, 214.3, 50, 0), (214.3, 229.5, 92, 0), (229.5, 234, 48, 0), (234, 258, 92, 0), (258, 260, 50, 0), (260, 275, 92, 0), (275, 277, 50, 0), (277, 314, 90, 0), (314, 999, 48, 0)],
+  "coast": [(0, 6, 48, 0), (6, 13, 80, 0), (13, 14.6, 50, 0), (14.6, 24, 90, 0), (24, 25.5, 60, 0), (25.5, 60, 90, 0), (60, 62.5, 50, 0), (62.5, 89, 92, 0), (89, 90.4, 50, 0), (90.4, 101, 92, 0), (101, 999, 50, 0)],
+  "east": [(0, 60, 88, 0), (60, 105, 92, 0), (105, 106.3, 60, 0), (106.3, 109.5, 90, 0), (109.5, 113, 50, 0), (113, 999, 92, 0)]}
+TOWNS = {"sh1": [("Auckland", -36.8632, 174.7651), ("Pōkeno", -37.2460, 175.0269), ("Hamilton turn-off", -37.8061, 175.3482), ("Tīrau", -37.97701, 175.75631), ("Putāruru", -38.05139, 175.77855),
     ("Tokoroa", -38.21862, 175.87349), ("Taupō turn-off", -38.6097, 176.0922), ("Tūrangi", -38.98959, 175.81048), ("Waiouru", -39.47954, 175.66835), ("Taihape", -39.67650, 175.79947),
     ("Mangaweka", -39.80963, 175.78889), ("Hunterville", -39.93602, 175.56979), ("Bulls", -40.17439, 175.38549), ("Foxton", -40.47447, 175.28119), ("Levin", -40.62146, 175.28619),
-    ("Paraparaumu", -40.89873, 175.01129), ("Wellington", -41.2746, 174.7749)]}]
+    ("Paraparaumu", -40.89873, 175.01129), ("Wellington", -41.2746, 174.7749)],
+  "mid": [("Te Awamutu", -38.0080, 175.3278), ("Ōtorohanga", -38.1849, 175.2120), ("Te Kūiti", -38.3345, 175.1664), ("Taumarunui", -38.8830, 175.2600), ("Waimarino", -39.1724, 175.3977), ("Raetihi", -39.4278, 175.2809), ("Whanganui", -39.9335, 175.0598), ("Turakina", -40.0462, 175.2137)],
+  "west": [("Piopio", -38.4658, 175.0166), ("Mōkau", -38.6977, 174.6195), ("Waitara turn-off", -39.0054, 174.2419), ("New Plymouth", -39.0589, 174.0769), ("Inglewood", -39.1561, 174.2067), ("Stratford", -39.3395, 174.2850), ("Hāwera", -39.5907, 174.2849), ("Pātea", -39.7542, 174.4722), ("Waverley", -39.7641, 174.6323)],
+  "coast": [("Ōakura", -39.1171, 173.9567), ("Rāhotu", -39.3250, 173.8000), ("Ōpunake", -39.4549, 173.8601), ("Manaia", -39.5511, 174.1241)],
+  "east": [("Maramarua", -37.2529, 175.2339), ("Matamata", -37.8091, 175.7718)]}
+# Each route is made of pieces of those roads: (road, first point, last point) by point number, None = to the end. A tuple of two numbers is a joining point.
+# own = the parts of the map where a road number belongs to the route: number, west, south, east, north. Close in, the map's own road is drawn black there.
+N, S = ("sh1", 0, 171), ("sh1", 832, None)              # Auckland to Hamilton, Bulls to Wellington
+CITY = (-39.9362, 175.0579)                             # Whanganui's City Bridge, straight down Victoria Avenue
+SH1N, SH1S = ["1", 174.6, -37.83, 175.40, -36.8], ["1", 174.7, -41.4, 175.42, -40.17]
+WAIP, RANG = [["21", 175.2, -37.95, 175.45, -37.8], ["3", 175.1, -38.44, 175.45, -37.85]], ["3", 175.03, -40.19, 175.42, -39.93]
+R = lambda id, via, road, parts, own: dict(id=id, name="Auckland to Wellington", via=via, a="Auckland", b="Wellington", road=road, parts=parts, own=own)
+ROUTES = [
+  R("akl-wgtn", "Taupō", "SH1", [("sh1", 0, None)], [["1", 174.6, -41.4, 176.3, -36.8]]),
+  R("akl-wgtn-matamata", "Matamata and Taupō", "SH27 and SH1", [("sh1", 0, 58), ("east", 8, None), ("sh1", 249, None)], [["1", 174.6, -37.25, 175.05, -36.8], ["2", 175.0, -37.3, 175.45, -37.2], ["27", 175.3, -38.0, 175.85, -37.2], ["1", 174.7, -41.4, 176.3, -37.96]]),
+  R("akl-wgtn-whanganui", "Whanganui", "SH3 and SH4", [N, ("mid", 1, 764), S], [SH1N, *WAIP, ["4", 175.0, -39.96, 175.5, -38.40], RANG, SH1S]),
+  R("akl-wgtn-taranaki", "New Plymouth and Whanganui", "SH3", [N, ("mid", 1, 149), ("west", 1, None), CITY, ("mid", 704, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.94, 175.2, -38.40], RANG, SH1S]),
+  R("akl-wgtn-surf", "New Plymouth and the coast road", "SH3 and SH45", [N, ("mid", 1, 149), ("west", 1, 345), ("coast", 0, None), ("west", 420, None), CITY, ("mid", 704, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.13, 175.2, -38.40], ["45", 173.7, -39.65, 174.3, -39.05], ["3", 174.27, -39.94, 175.2, -39.592], RANG, SH1S])]
+
+def slug(n):
+    n = unicodedata.normalize("NFD", n.lower().replace("'", ""))
+    return "nz-" + re.sub(r"[^a-z0-9]+", "-", "".join(c for c in n if not unicodedata.combining(c))).strip("-")[:36].strip("-")
+def xy(p, o): return (p[1]-o[1]) * 111.2 * math.cos(math.radians((p[0]+o[0])/2)), (p[0]-o[0]) * 111.2
+def dist(a, b): return math.hypot(*xy(a, b))
+
+def read(f): return [tuple(map(float, p.split())) for l in open(HERE + f + ".line.txt") for p in l.strip().split(",")]
+def length(L):
+    K = [0]
+    for a, b in zip(L, L[1:]): K.append(K[-1] + dist(a, b))
+    return K
+def nearest(L, K, p):                               # km from the road, km along it, side, where between points
+    best = (1e9,)
+    for i in range(1, len(L)):
+        (ax, ay), (bx, by) = xy(L[i-1], p), xy(L[i], p); dx, dy = bx-ax, by-ay; q = dx*dx + dy*dy
+        if not q: continue
+        t = max(0, min(1, -(ax*dx + ay*dy) / q)); d = math.hypot(ax+t*dx, ay+t*dy)
+        if d < best[0]: best = (d, K[i-1] + t*(K[i]-K[i-1]), "L" if dx*ay - dy*ax < 0 else "R", i-1, t)
+    return best
+BASE = {f: read("akl-wgtn" if f == "sh1" else f) for f in SPEEDS}; BK = {f: length(L) for f, L in BASE.items()}
+def along(f, k):                                    # the point k km along a traced road
+    L, K = BASE[f], BK[f]; i = next(i for i in range(1, len(K)) if K[i] >= k); t = (k-K[i-1]) / (K[i]-K[i-1])
+    return tuple(round(L[i-1][j] + t*(L[i][j]-L[i-1][j]), 5) for j in (0, 1))
 
 def see(n, tags, lat, lon, side, sure, note, src): return dict(n=n, kind="see", tags=tags.split(), at=(lat, lon), side=side, sure=sure, note=note, src=src)
 def stop(n, tags, lat, lon, off, stay, cost, kids, note, src, **more): return dict(n=n, kind="stop", tags=tags.split(), at=(lat, lon), side="", sure=1, off=off, stay=stay, cost=cost, kids=kids, note=note, src=src, **more)
 # Tags, first one gives the colour: sea mountain water landmark history maori quirky lookout walk wildlife waterfall play food toilets garden paid (paid is a label only, never a filter)
-PLACES = {"akl-wgtn": [
+PLACES = {"sh1": [
  see("Maungawhau / Mount Eden", "mountain maori", -36.877, 174.764, "R", 0, "At 196 m, the highest volcano in Auckland. It was a huge pā, home to thousands of people.", "https://maunga.nz/maunga/maungawhau"),
  stop("Auckland Botanic Gardens", "garden play toilets food", -37.01283, 174.90770, .6, "1 hour", "Free", "Good for children: the Potter Children's Garden has a jungle, a desert and a maze.", "A big garden right beside the motorway, with outdoor sculpture and a café.", "https://www.aucklandbotanicgardens.co.nz/visit-us/"),
  stop("Whangamarino Redoubt and Te Teoteo's Pā", "history maori walk", -37.29403, 175.06306, .4, "30 min", "Free", "Easy, but it is a hill walk with few things for small children.", "A 25 minute walk to a British redoubt and an older pā, both used in the Waikato War. Get there from Oram Road.", DOC + "link/5d46e0456edc4f1e801547c8e5a15b2c.aspx"),
@@ -79,51 +125,185 @@ PLACES = {"akl-wgtn": [
  see("Wellington Harbour and Matiu / Somes Island", "sea maori wildlife", -41.25773, 174.86533, "L", 1, "The harbour is Te Whanganui-a-Tara. The island in the middle belongs to Taranaki Whānui, and is a wildlife reserve.", "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/matiu-somes-island/"),
 ]}
 
-def slug(n):
-    n = unicodedata.normalize("NFD", n.lower().replace("'", ""))
-    return "nz-" + re.sub(r"[^a-z0-9]+", "-", "".join(c for c in n if not unicodedata.combining(c))).strip("-")[:36].strip("-")
-def xy(p, o): return (p[1]-o[1]) * 111.2 * math.cos(math.radians((p[0]+o[0])/2)), (p[0]-o[0]) * 111.2
-def dist(a, b): return math.hypot(*xy(a, b))
+def story(n, tags, at, side, note, src, where=""): return dict(n=n, kind="story", tags=tags.split(), at=at, side=side, sure=1, note=note, src=src, where=where)
+# "What happened here": history with nothing much to see. at is (lat, lon), or a number: km along that road's own line, for things known only by stretch of road.
+# where = how roughly the spot is known, in plain words. It shows on the page, and the pin is drawn hollow. Leave it empty only when the exact place is known.
+KC, WH, WK, TK, MH, VP, WN = (TA + p + "-places/page-" for p in ("king-country", "whanganui", "waikato", "taranaki", "manawatu-and-horowhenua", "volcanic-plateau", "wellington"))
+PLACES["sh1"] += [
+ story("Mount Eden Prison", "maori history", (-36.867154, 174.766838), "R", "In the First World War, Māori in Waikato and Maniapoto were conscripted too. Many men of Ngāti Pāoa refused while their land was still taken, and some were jailed here.", "https://whakatau.govt.nz/assets/Treaty-Settlements/FIND_Treaty_Settlements/Ngati-Paoa/DOS_documents/Ngati-Paoa-Deed-of-Settlement-Historical-Claims-signed-3-March-2021.pdf"),
+ story("The soldiers' road", "history", 43.5, "B", "Soldiers built the Great South Road from Drury to Pōkeno in 1862 and 1863, to carry an army into Waikato. The motorway runs close to it.", WK + "2", "The old road is beside the motorway here, not under it."),
+ stop("Queen's Redoubt, Pōkeno", "history", -37.2460, 175.0269, 1, "30 min", "Free to look, check the website for tours", "Grassy banks to walk on, but not much else for small children.", "The fort where the 1863 invasion of Waikato began, with a deep ditch and banks rebuilt. The centre opens on Sundays from 10am to 2pm.", "https://queensredoubt.co.nz/", where="The pin is on the motorway at Pōkeno. The redoubt is at 22 Great South Road, in the village, about 1 km away."),
+ story("The line at the Mangatāwhiri", "maori history water", 53.6, "B", "The Kīngitanga had said that no soldiers should cross this stream. British troops crossed it on 12 July 1863, and the Waikato War began.", "https://nzhistory.govt.nz/british-forces-invade-the-waikato", "They crossed about 3 km south of Pōkeno. The exact spot isn't marked."),
+ stop("Mercer's gunboat turret", "history quirky", -37.27987, 175.04701, .6, "10 min", "Free", "Quick to look at. Stay back from the road.", "An iron gun turret from the river gunboat Pioneer, which shelled Meremere and Rangiriri in 1863. It now holds up a First World War memorial.", "https://www.heritage.org.nz/list-details/7647/Pioneer-Gun-Turret-and-War-Memorial", where="The pin is Mercer's museum. The turret is close by, near the river."),
+ story("Meremere Pā", "maori history", (-37.3185, 175.07021), "L", "A strong pā stood on this hill. On 31 October 1863 gunboats took soldiers past it in the dark. The British then built a redoubt here, and its banks can still be seen.", WK + "2"),
+ story("Huntly's mine explosion", "history", (-37.5594, 175.1594), "R", "On 12 September 1914 an explosion in Ralph's mine killed 43 miners. Coal from the river bank here had also fuelled the gunboats of the Waikato War.", WK + "4", "The pin is the middle of Huntly, not the mine."),
+ stop("The Point, Ngāruawāhia", "maori history water", -37.66358, 175.14735, 9.1, "30 min", "Free", "Open grass to run on. Keep them close: two rivers meet here.", "Pōtatau Te Wherowhero became the first Māori King at Ngāruawāhia in 1858, and lived by this meeting of the Waikato and Waipā rivers. Tūrangawaewae marae is across the water. It is only sometimes open to visitors.", WK + "5"),
+ story("Cambridge's two kings", "quirky history", (-37.89634, 175.47183), "R", "The post office door got an iron grille for King Edward VII in 1908. A second door got one for Edward VIII in 1936, just before he gave up the throne.", WK + "12", "The post office is in the middle of Cambridge, about 2 km from the expressway."),
+ story("The drowned power station", "history water", (-37.94432, 175.56512), "R", "Under Lake Karāpiro is Horahora, a power station from 1913. It was flooded in 1947 when the new dam filled.", WK + "12", "It is somewhere under the lake. The pin is the middle of the lake."),
+ story("Lichfield, once the big town", "history", (-38.10917, 175.82079), "B", "In the 1880s Lichfield was bigger than Putāruru. Farming failed because stock got sick, and in the 1930s people found out why: the soil had no cobalt.", WK + "16"),
+ stop("Taupō Museum and the redoubt", "maori history paid", -38.68732, 176.0674, 4.3, "45 min", "Adult $6.50, children free", "Fine for children. They get in free.", "A carved meeting house, a Tūwharetoa gallery and a volcano display. Beside it are the remains of an 1870s Armed Constabulary fort. Open 10am to 4:30pm.", "https://www.taupodc.govt.nz/community/taupo-museum/location-and-hours"),
+ see("Waitahanui's picket fence", "water quirky", -38.78464, 176.07643, "R", 0, "At dawn and dusk, people fishing for trout stand in a line in the lake, up to their chests. Locals call it the picket fence.", VP + "10"),
+ stop("Tokaanu thermal walk", "walk quirky", -38.96782, 175.76412, 5.1, "30 min", "The walk is free, the hot pools cost extra", "Good for children who hold hands. The pools beside the track are very hot.", "A flat 20 minute loop past steaming pools and mud, next to public hot pools. The pools close on Christmas Day and New Year's Day.", "https://www.visitruapehu.com/see-and-do/all-activities/tokaanu-thermal-pools-soak-soothe-relax"),
+ story("Rangipō, the night sky", "maori history", (-39.07493, 175.81787), "L", "The name Rangipō means night sky, and goes back to the travels of Ngātoroirangi of Te Arawa. In the Second World War, men who refused to fight were held at a prison camp near here.", VP + "14", "The camp was at Hautū. The pin is today's Rangipō Prison, which is close to it."),
+ stop("Tangiwai memorial", "history", -39.4625, 175.5769, 9, "20 min", "Free", "A short walk, but a sad place. Keep children close to you near the road.", "On Christmas Eve 1953 a flood of mud from Ruapehu broke the railway bridge here, and 151 people on the night train died.", WH + "7", where="The pin was placed from written coordinates. The memorial is beside SH49."),
+ story("A navy base in the hills", "quirky history", 390, "B", "HMNZS Irirangi was a navy radio station, a long way from the sea. It opened in 1942 and closed in 1993.", WH + "7", "It was about 8 km south of Waiōuru."),
+ story("Utiku", "maori history", 418, "L", "This village has the baptismal name of Utiku Pōtaka, a chief of Ngāti Hauiti.", WH + "9", "The village is just east of the road, about 8 km south of Taihape."),
+ story("Ōhingaiti waits for the train", "history", 437, "B", "In 1892 the railway was only 7 km away. It took ten more years to arrive, because the Makōhine viaduct had to be built first.", WH + "9", "Ōhingaiti is beside the road, about 55 km from Bulls."),
+ story("Sanson's own railway", "history quirky", 500.8, "B", "A tramway ran from Sanson to the main railway at Hīmatangi from 1883 to 1945.", MH + "4", "The pin is on the road through Sanson."),
+ story("Ōhakea air base", "landmark history", 497, "B", "One of the main airfields of the air force, opened in 1939.", MH + "4", "The base is beside the road, just south of the Rangitīkei River."),
+ story("Manakau's street names", "maori history", (-40.71395, 175.21701), "B", "The streets here are named after Māori members of Parliament. Its railway station was the first one built on the Wellington to Manawatū line.", MH + "9"),
+ story("Rangiātea Church", "maori history", (-40.75002, 175.13756), "R", "Te Rauparaha and the missionary Octavius Hadfield organised the building of this great Māori church, opened in 1851. It was burnt down in 1995, and a copy opened in 2003.", "http://teara.govt.nz/en/photograph/13380/rangiatea-church"),
+ story("Where Hau spoke", "maori history", 568.5, "B", "The traveller Hau named many places down this coast. At Ōtaki he held his staff as he spoke, and that is what the name means.", WN + "15", "This is told of Ōtaki as a whole, not one spot."),
+ story("The Marines' camps", "history", (-40.96995, 174.97857), "R", "More than 15,000 American Marines lived in three camps here between 1942 and 1944. They practised landings on the beach. Signs and flags mark Camp Russell, inside the park.", "https://www.kapiticoast.govt.nz/explore-kapiti/heritage-trail/paekakariki-heritage-trail/us-marine-corps-camps"),
+ story("Horokiri valley, 1846", "maori history", 606.8, "B", "Ngāti Toa had not agreed to the sale of this land. In 1846 some of them, led by Te Rangihaeata, fought British troops in this valley, and then withdrew.", WN + "14", "The fighting was in the Horokiri valley, which the motorway follows. The pin is only the middle of it."),
+ story("Pipitea Pā", "maori history sea", (-41.2735, 174.7825), "L", "Taranaki people built a pā here in the 1820s, on what was then the beach. They fished in the stream and grew food on the slopes where Parliament is now.", "https://teara.govt.nz/en/artwork/1293/pipitea-pa-1842", "It was around Thorndon Quay and today's Pipitea Marae. The shore has since been filled in."),
+ stop("Old St Paul's", "history", -41.2763, 174.78006, .5, "30 min", "Free, donations welcome", "Fine for children who can be quiet.", "A wooden church built in 1866, once Wellington's cathedral. Open 10am to 4pm.", "https://visitheritage.co.nz/visit/wellington/old-st-pauls"),
+]
+PLACES["mid"] = [
+ story("Ōhaupō's soldier farmers", "history", 16.5, "B", "Ōhaupō was a military post in the Waikato War. It was settled by soldiers from Bohemia, who were given land here.", WK + "10", "Their redoubt was about 1 km north of the village."),
+ stop("Te Awamutu Museum", "maori history", -38.01138, 175.32385, .4, "45 min", "Koha (donation)", "Fine for children.", "Known for its collection from the Waikato War, with an exhibition on Rewi Maniapoto. Open weekdays 10am to 4pm and Saturdays to 2pm. Closed until 5 January 2027.", "https://tamuseum.org.nz/"),
+ see("Kakepuku", "mountain maori", -38.06607, 175.24979, "R", 0, "A lone hill, 449 m high, with the remains of four pā. It is named after Kahupeka of Tainui, who climbed it on her travels after her husband died.", WK + "11"),
+ story("Hui-te-rangiora, Kihikihi", "maori history", (-38.03653, 175.34513), "B", "Before the war, leaders of the Kīngitanga met in a house called Hui-te-rangiora in this village of Ngāti Maniapoto.", WK + "11", "The house was in Kihikihi. The pin is only the middle of the village."),
+ story("The Pūniu River, edge of the King Country", "maori history water", 33.6, "B", "After the war, King Tāwhiao and his people went south of this river. Until the early 1880s it was a border, and Pākehā needed permission to cross.", "https://teara.govt.nz/en/king-country-region/page-6", "The border was the river itself. The pin is about where the road crosses it."),
+ stop("Ōtorohanga Kiwi House", "wildlife paid", -38.17995, 175.21368, .8, "1 to 1.5 hours", "Adult $29.50, child $13.50, under 5 free, family $75", "Good for children: real kiwi, awake in the daytime.", "Kiwi, tuatara, kea and eels, with keeper talks through the day. Open 9am to 5pm.", "https://www.kiwihouse.org.nz/"),
+ story("Te Kooti's last journey", "maori history", 56.5, "L", "The prophet Te Kooti lived at Ōtewa, near here, from 1883 to 1893. Fighting dogs tipped a cart onto him as he left for a new home, and he died two months later. He had said a small accident would kill him.", KC + "2", "Ōtewa is about 9 km south-east of Ōtorohanga. The pin is on the road through town."),
+ stop("Waitomo Glowworm Caves", "quirky paid", -38.26087, 175.10354, 8, "1.5 hours", "Tours only, book first and check the price online", "Good for children who don't mind the dark.", "A boat ride under thousands of glowworms. Tours run every day from 9am to 5pm.", "https://waitomo.com/glowworms-and-caves/waitomo-glowworm-caves"),
+ see("Te Tokanganui-a-Noho", "maori history", -38.33811, 175.16796, "L", 1, "A great carved meeting house, built under Te Kooti's direction in the early 1870s. He gave it to Ngāti Maniapoto to thank them for sheltering him. It is a working marae, so look from the street.", "https://tekuitipa.co.nz/history/"),
+ stop("Te Kūiti's giant shearer", "quirky", -38.33705, 175.1684, .1, "10 min", "Free", "Good for children: a very big sheep and a very big man.", "A 7 m statue of a shearer at work, in the town that calls itself the shearing capital of the world.", TA + "photograph/34652/shearing-capital-of-the-world"),
+ story("The spring at Waimiha", "maori", 118, "L", "Kahupeka came to these hills in the 1400s, looking for her son. She was ill, and was blessed in a small spring. She named the stream Waimiha, for the karakia.", KC + "4", "Waimiha is a valley or two east of this road."),
+ story("Where the rivers meet, Taumarunui", "maori history water", (-38.888, 175.255), "R", "The Whanganui and Ōngarue rivers were highways for Māori, and the village of Taumarunui stood where they join. In 1874 Alexander Bell became the first Pākehā allowed to live in the closed King Country, and traded here.", KC + "7", "The pin is close to where the rivers meet, not on the old village."),
+ stop("Piriaka lookout", "lookout water", -38.93233, 175.34377, 0, "5 min", "Free", "Keep children away from the edge and the road.", "A lookout beside the road, over the Whanganui River. Māori villages stood on both banks here.", KC + "7"),
+ story("Ōwhango, a place to meet", "maori history", (-38.998, 175.377), "B", "Before the railway, travellers from Taupō, Whanganui and Taranaki rested and met here.", KC + "7", "This is told of Ōwhango as a whole."),
+ stop("Raurimu Spiral lookout", "history lookout", *along("mid", 193.3), .3, "15 min", "Free", "Good for children who like trains.", "Trains climb a steep hill here by going round in a full circle and through two tunnels. About 1,500 people lived in tents to build it, from 1905 to 1908.", "https://engineeringnz.org/programmes/heritage/heritage-register/raurimu-spiral", where="The pin is on the highway at Raurimu. The lookout is just off it: look for the sign."),
+ see("Mount Tongariro", "mountain maori", -39.12988, 175.63538, "L", 0, "A wide, broken volcano, 1,967 m high. Its national park was New Zealand's first, begun by a deed from Horonuku Te Heuheu in 1887.", "https://www.teara.govt.nz/en/node/9394"),
+ see("Mount Ngāuruhoe", "mountain", -39.15679, 175.63195, "L", 0, "The steep, even cone, 2,287 m high. It last erupted in the 1970s.", "https://www.tripideas.nz/desert-road"),
+ story("Waimarino gets its name back", "maori history", 199.5, "B", "The village was Waimarino, calm waters, until 1926, when it was renamed National Park. The old name came back in 2024.", KC + "8"),
+ see("Mount Ruapehu", "mountain", -39.28120, 175.56429, "L", 0, "The highest mountain in the North Island, 2,797 m, and an active volcano. It last erupted in 2007.", "https://www.gns.cri.nz/assets/Our-Science/Subfiles/Natural-Hazards-and-Risks/Subfiles/Volcanoes/Volcano-Fact-Sheet-Ruapehu.pdf"),
+ stop("Makatote Viaduct", "history lookout landmark", -39.26657, 175.39113, 0, "10 min", "Free", "Good for children who like trains. Stay off the road.", "A steel railway bridge, 79 m high, beside the road. It was the highest in the country when it opened in 1908.", "https://nzhistory.govt.nz/media/photo/makatote-viaduct"),
+ stop("The Last Spike", "history", -39.27638, 175.38919, 0, "5 min", "Free", "A quick stop.", "The Prime Minister, Joseph Ward, hammered in the last spike of the Auckland to Wellington railway here on 6 November 1908.", "https://nzhistory.govt.nz/last-spike-completes-north-island-main-trunk-railway"),
+ stop("Smash Palace, Horopito", "quirky history paid", -39.348, 175.379, .4, "45 min", "About $10", "Better for older children. Watch out for sharp metal.", "Thousands of old cars rusting in a yard, from the film Smash Palace. Ring before you go to check that it is open.", "https://horopitomotors.com/about-us", where="The pin is close to Horopito. Look for the signs."),
+ story("Raetihi's great fire", "history", 234.1, "B", "In March 1918 forest fires burnt farms, sawmills and houses around Raetihi, and three people died. More than 20 mills were working here by the 1920s.", WH + "7", "The fire covered the whole district."),
+ see("Raetihi's Rātana church", "maori landmark", -39.42945, 175.28814, "L", 0, "One of the churches of the Rātana faith, which began near Whanganui in the 1920s.", WH + "7"),
+ stop("Raukawa Falls", "waterfall lookout", -39.62659, 175.3145, 0, "15 min", "Free", "A few minutes' walk. Keep children close at the platform.", "A wide waterfall on the Mangawhero River, 15 m high and up to 50 m across. The car park is small.", "https://explorewhanganui.co.nz/raukawa-falls-whanganui/"),
+ story("Ōtoko, the last village", "maori history", 281, "B", "Many Māori villages once stood along this river. Ōtoko is the only one left on the Parapara Road. Its meeting house was first built in 1870.", WH + "4", "Ōtoko is about 40 km from Whanganui. The marae is people's home, so please don't call in."),
+ story("St Mary's, Ūpokongaro", "history", 309, "B", "This church from 1877 is the oldest in the district still standing where it was built.", WH + "6", "The church is in Ūpokongaro, about 12 km from Whanganui. The pin is on the road."),
+ stop("Kowhai Park", "play", -39.92566, 175.05664, .2, "45 min", "Free", "Made for children: a dinosaur slide, an octopus with swings, a pirate ship.", "A big old playground beside the Whanganui River, full of storybook creatures.", "https://whanganui.govt.nz/Services/Parks-and-Reserves/Find-a-Park/Kowhai-Park"),
+ stop("Pākaitore / Moutoa Gardens", "maori history", -39.93174, 175.05692, .7, "15 min", "Free", "A small park by the river. Treat it with respect.", "Māori shared out their fish catch here, and later traded with the town. In 1995 Whanganui iwi occupied the park for 79 days to protest about their land. It ended peacefully.", TA + "whanganui-tribes/page-3"),
+ stop("Paddle steamer Waimarie", "history water paid", -39.93295, 175.05821, .6, "20 min to look, 2 hours for a cruise", "Free to look from the bank, cruises cost extra", "Good for children: they can see the engine and the coal fire.", "New Zealand's last operating paddle steamer, driven by coal. Cruises run from September to May. Check the days first.", "https://www.waimarie.co.nz/"),
+ stop("Sarjeant Gallery", "history food toilets", -39.93103, 175.05361, 1, "45 min", "Free", "Fine for children. There is a café.", "A domed art gallery from 1919, reopened in 2024 with a new wing. Open 10am to 5pm.", "https://sarjeant.org.nz/visit/"),
+ story("Pūtiki, where Tamatea tied his hair", "maori history", 322.6, "R", "The explorer Tamatea stopped here and tied up his topknot with flax. The place's full name, Pūtiki-Wharanui-a-Tamatea-Pōkaiwhenua, tells the story.", WH + "2", "Pūtiki is the oldest part of Whanganui, just off the highway."),
+ story("The river that broke the bridge", "history water", 336, "B", "The Whangaehu River starts on Ruapehu. In 1953 it carried the flood that broke the bridge at Tangiwai, far upstream. In 2004 it rose 11 m in places and flooded this settlement.", WH + "7", "The pin is about where the road meets the river."),
+ story("Rātana", "maori history", (-40.04015, 175.177), "R", "The prophet and healer T. W. Rātana founded a faith here in the 1920s. Its temple has two towers. The village fills with people for his birthday on 25 January.", WH + "4"),
+ story("Turakina's Highland Games", "quirky history", (-40.0462, 175.2137), "B", "The first settlers here were Scots who spoke Gaelic. They have held Highland Games since 1864.", WH + "4"),
+]
+PLACES["west"] = [
+ story("Piopio's school bus", "quirky history", (-38.46583, 175.01661), "B", "New Zealand's first school bus ran here in 1924, when small country schools were joined into one.", KC + "5"),
+ stop("Mōkau's mine", "quirky history", -38.69774, 174.61955, 0, "10 min", "Free to look, the museum may charge", "Quick to look at.", "A live sea mine floated into the river in the Second World War. It was made safe, painted, and put up beside the road.", KC + "5", where="The pin is Mōkau's museum. The mine faces the highway, but nobody has checked lately that it is still there."),
+ story("Māhoenui's caves", "quirky", 50, "B", "There are limestone caves under these hills. From 1965 a caving club used an old farmhouse here as its base.", KC + "5", "The caves are around Māhoenui, on private farms."),
+ story("Awakino, bought and then closed", "maori history", 72.5, "B", "The government bought land here from Māori in 1854. Then the King Country closed, and no settlers could move in until 1893.", KC + "5", "This is told of the land around Awakino."),
+ story("Mōkau, the old border", "maori history water", 79, "B", "The Mōkau River was the border between the Tainui and Taranaki tribes.", KC + "5", "The border was the river. The pin is about where the bridge is."),
+ stop("The Three Sisters", "sea walk", -38.81735, 174.59125, .7, "1 hour", "Free", "Only with an adult who has checked the tide. You may have to wade.", "Tall rock stacks on a wild beach, and a view of Taranaki on a clear day. You can only reach them near low tide, in calm seas.", "https://taranaki.co.nz/explore/listing/three-sisters-and-elephant-rock"),
+ story("Ahitītī, fires for the birds", "maori", 99.5, "B", "Māori lit fires on these ridges at night. Tītī, or muttonbirds, were drawn to the light as they came home to nest.", TK + "1", "The fires were on the hilltops around here."),
+ story("A tunnel for cows, Parininihi", "maori history sea", (-38.89456, 174.50409), "R", "The White Cliffs, Parininihi, are 245 m high, and the way round them was very dangerous. In 1889 a tunnel was finished so that travellers and cattle could get past.", TK + "1", "The cliffs are on the coast, about 5 km from this road. You can't see them from here."),
+ story("The new road round Mount Messenger", "landmark", (-38.89397, 174.59436), "B", "A new 6 km road is being built to miss this steep hill, with two bridges and a 235 m tunnel. The tunnel was finished in January 2026.", "https://nzta.govt.nz/projects/mt-messenger-bypass/about-the-project"),
+ story("Urenui", "maori history", 129, "B", "This is the centre of the Ngāti Mutunga people. The town began in 1865 as a military settlement around a redoubt.", TK + "1", "The pin is on the road through Urenui."),
+ story("Petrol from gas, Motunui", "landmark history", 141, "B", "The big plant here was built in the 1980s to turn natural gas into petrol. It makes methanol now.", TK + "1", "It is about 3 km east of the Waitara River."),
+ story("Waitara and the magic dart", "maori", 145, "B", "Whare Matangi was looking for his father, Ngārue. He threw a magic dart and followed where it went, until it struck his father's house at this river mouth. That is one story of how Waitara got its name.", TK + "1", "The river mouth is about 2 km from the road."),
+ story("The first shots at Te Kōhia", "maori history", 148, "B", "Wiremu Kīngi would not let his people's land at Waitara be sold. They built a small L-shaped pā here. Troops fired on it on 17 March 1860, and the Taranaki wars began.", "https://nzhistory.govt.nz/taranaki-war-erupts-after-shots-exchanged-at-waitara", "It was beside Devon Road, just west of Waitara, and there is a small sign. The pin is on the right stretch of road, not the exact spot."),
+ stop("Puke Ariki", "maori history", -39.05702, 174.07189, .4, "1 hour", "Free", "Good for children.", "Taranaki's museum, on the site of a great pā. The hill was dug away in the 1800s and tipped into the river mouth. Open 10am to 5pm, but closed on New Year's Day.", TK + "3"),
+ stop("Brooklands Zoo, Pukekura Park", "wildlife play garden toilets", -39.06988, 174.0824, 1.6, "1 to 1.5 hours", "Free", "Good for children: monkeys, otters and a playground.", "A small free zoo inside New Plymouth's best park. Open 9:30am to 4pm.", "https://npdc.govt.nz/brooklands-zoo/your-visit"),
+ stop("Fun Ho! toy museum", "quirky history paid", -39.15608, 174.2067, 0, "30 min", "About $8, child less", "Good for children: about 3,000 metal toys.", "Inglewood once made metal cars and trucks that almost never broke. Open 10am to 4pm, or 2pm at weekends.", "https://funhotoys.co.nz/Visit-the-Museum.aspx"),
+ see("Taranaki Maunga", "mountain maori", -39.29609, 174.0639, "R", 0, "In one story the mountain came here from the centre of the island, after losing a fight over Pīhanga. Since 2025 the law has treated it and its peaks as a person, called Te Kāhui Tupua.", "https://tekahuitupua.nz"),
+ stop("Stratford's glockenspiel", "quirky", -39.33953, 174.28495, 0, "10 min", "Free", "Good for children if you arrive in time.", "Wooden figures of Romeo and Juliet come out of the clock tower and speak. The show lasts about five minutes.", "https://www.stratford.govt.nz/our-district/discover-stratford/glockenspiel", release={"summer": [10, 13, 15, 19], "winter": [10, 13, 15, 19], "word": "show"}),
+ story("Tītokowaru vanishes", "maori history", 207.5, "B", "This was a huge swamp. In 1869 Tītokowaru of Ngāti Ruanui used its maze of paths to escape from the Armed Constabulary. It has since been drained for farms.", TK + "9", "The swamp was about 4,000 hectares. Ngaere is on its western edge."),
+ story("Chew Chong's butter", "history", 213, "B", "Chew Chong, a Chinese merchant, opened one of New Zealand's first dairy factories here in 1887.", TK + "9", "It stood beside the Waingongoro Stream in Eltham."),
+ stop("Tawhiti Museum", "history maori food paid", -39.56834, 174.31167, 3, "2 hours", "Adult $20, child $7. Traders and Whalers boat ride the same again", "Good for children: model battles and a boat ride in the dark.", "Taranaki's history told with hundreds of lifelike figures, all made by one man. In summer it opens Friday to Monday, 10am to 4pm, and in winter only on Sundays.", "https://www.tawhitimuseum.co.nz/"),
+ see("Hāwera's water tower", "landmark", -39.59066, 174.28486, "L", 0, "A concrete tower from 1914, 55 m high. It is closed for repairs, so you can't climb it.", "https://www.southtaranaki.com/our-community/hawera-water-tower"),
+ story("The soldier who changed sides", "history", 246, "B", "Kimble Bent, an American in the British army, ran away from a fort near here in the 1860s. He lived with Māori for years.", TK + "7", "The fort was near the mouth of the Manawapou River, towards the coast from Manutahi."),
+ stop("Pātea's Aotea waka", "maori history quirky", -39.75366, 174.47202, 0, "10 min", "Free", "Good for children to spot. Please don't climb on it.", "A 17 m concrete canoe on the main street, for the Aotea waka, with nine painted paddlers.", TK + "7"),
+ story("Poi E", "maori history", 259.3, "B", "The meat works closed in 1982 and Pātea lost most of its jobs. Two years later the Pātea Māori Club had a hit song with Poi E.", TK + "7"),
+ story("The old Taranaki border", "history", 266, "B", "A sign marks the old border between the provinces of Taranaki and Wellington.", TK + "7", "It is about 7 km east of Pātea."),
+ story("Waverley, for a book and a horse", "quirky history", (-39.76407, 174.63227), "B", "Settlers from Scotland named the town after Walter Scott's Waverley novels. A horse from here called Kiwi won the Melbourne Cup in 1983.", WH + "3"),
+ story("Waitōtara under water", "history water", 286, "B", "The river flooded the whole of this village in February 2004.", WH + "3"),
+ story("Taurangaika, the empty fort", "maori history", 291.6, "L", "Tītokowaru built his strongest pā here, 140 m across. In February 1869 about 1,000 troops got ready to attack. In the morning they found that everyone had gone in the night.", "https://nzhistory.govt.nz/war/titokowarus-war/taurangaika", "The highway may run through it. The pin is only the right stretch of road."),
+ story("Pākaraka", "maori history", 296.5, "B", "This was called Maxwell, after a settler killed in the fighting. In 2022 it was renamed Pākaraka, the name of the marae here.", WH + "3", "The pin is on the road through the settlement."),
+ stop("Bushy Park Tarapuruhi", "wildlife walk", -39.79793, 174.93071, 8.6, "1 to 1.5 hours", "Free, donations welcome", "Good for children who like birds.", "Old lowland forest, kept as a sanctuary for native birds. Open 8am to 8pm.", "https://bushypark.nz"),
+]
+PLACES["coast"] = [
+ story("The ambush at Ōakura", "maori history sea", 11.5, "B", "In May 1863 soldiers were ambushed on the beach near here and nine of them were killed. The second Taranaki war had begun.", TK + "4", "It was near the mouth of the Wairau Stream, on the beach."),
+ see("Taranaki Maunga", "mountain maori", -39.29609, 174.0639, "L", 0, "In one story the mountain came here from the centre of the island, after losing a fight over Pīhanga. Since 2025 the law has treated it and its peaks as a person, called Te Kāhui Tupua.", "https://tekahuitupua.nz"),
+ see("Stony River / Hangatahua", "water", -39.1911, 173.866, "B", 1, "It starts in a swamp high on the mountain.", TK + "4"),
+ stop("Cape Egmont Lighthouse", "sea history", -39.2761, 173.755, 4.7, "20 min", "Free", "An easy look. Don't go inside the fence.", "An iron tower made in Britain in 1864. It stood on Mana Island first, and was moved here in 1881. You can walk up to it but not go in.", "https://maritimenz.govt.nz/about-us/who-we-are/our-history-and-heritage/lighthouses-of-new-zealand/cape-egmont", where="The pin was placed from written coordinates. It is at the end of Cape Road."),
+ story("Parihaka", "maori history", 41, "L", "Te Whiti-o-Rongomai and Tohu Kākahi led a peaceful protest here against the taking of Māori land. On 5 November 1881 about 1,600 troops marched in. Nobody fought back. The leaders were arrested, and houses and crops were destroyed.", "https://parihaka.maori.nz/", "Parihaka is about 3 km inland, and the pin is on the highway. People live there, so go only if you are invited."),
+ stop("The Harriet's anchor, Rāhotu", "history maori", -39.325, 173.8, .4, "5 min", "Free", "Quick to look at.", "The ship Harriet was wrecked near here in 1834. Soldiers sent to rescue the survivors fought the first battle between British troops and Māori.", TK + "4", where="The pin is only the middle of Rāhotu. The anchor is outside the hotel."),
+ story("One musket at Te Namu", "maori history", 60.4, "R", "In 1833 Wiremu Kīngi Moki Matakātea held off a war party for weeks at Te Namu pā, with a single musket, and won.", TK + "4", "The pā is on the coast just north of Ōpunake."),
+ stop("Ōpunake Beach", "sea play", -39.45789, 173.8578, 1, "45 min", "Free", "Good for children: a sheltered beach with a paddling pool. Watch the waves.", "A popular holiday beach, just below the town.", TK + "4"),
+ story("Turi's headland", "maori history", 84.2, "R", "Turi, captain of the Aotea waka, named Kaūpokonui, the great headland. People were hunting moa at the river mouth by about 1300.", TK + "5", "The river mouth is about 2 km from the road."),
+ story("Manaia's blockhouses", "history", (-39.54667, 174.13684), "L", "Two wooden forts from the 1880s still stand in Manaia. The town is also known for its bakery, Yarrows, which began in 1923.", TK + "5"),
+ story("The Republic of Hāwera", "quirky history", 97.7, "R", "In 1879 settlers at Ōhawe were angry that the government had not stopped Te Whiti's ploughmen. They declared their own republic, but it did not last long.", TK + "6", "Ōhawe is about 1.5 km from the road."),
+]
+PLACES["east"] = [
+ story("Maramarua's prisoners", "history", (-37.25285, 175.23386), "B", "In the Second World War, men who refused to fight were held in a camp near here and put to work cutting trees.", WK + "3", "The camp was in or near the forest. The exact spot isn't given."),
+ story("The Hauraki Plains", "history", 40, "B", "This was once bog, swamp and kahikatea forest. Canals, drains, banks and pumps turned it into farms. Look for old tree stumps and roads that stand above the fields.", TA + "hauraki-coromandel-places/page-1", "This is told of the whole plain."),
+ stop("Kaihere lookout", "lookout", -37.35946, 175.41792, 0, "10 min", "Free", "Room for a picnic. Keep them away from the road.", "Picnic tables beside the road, looking over the Hauraki Plains.", "https://www.openstreetmap.org/#map=17/-37.35946/175.41792"),
+ see("Mount Te Aroha", "mountain maori", -37.5333, 175.7417, "L", 0, "The highest peak of the Kaimai Mamaku park, 952 m. Kahupeka of Tainui climbed it and named it Te Aroha-o-Kahu, for her love of the husband she had lost.", WK + "14"),
+ story("Te Waharoa's pā", "maori history", 100.5, "R", "The Ngāti Hauā chief Te Waharoa built a pā on a ridge near here in 1830. A mission station followed, but closed in 1836 when war broke out.", WK + "15", "It was a few kilometres north of today's Waharoa, above the Waitoa River."),
+ see("Wairere Falls", "waterfall mountain", -37.73419, 175.87957, "L", 0, "Two drops of 91 m and 60 m down the Kaimai Range. The old Māori track to the Bay of Plenty came out beside them.", WK + "15"),
+ stop("Firth Tower Museum", "history paid", -37.80171, 175.80758, 3.8, "1 hour", "Adult $10, child $5", "Good for children: old farm buildings and lots of grass.", "A tower from 1882, built by Josiah Firth to look out over his huge farm. The tower itself is closed, but the museum is open Thursday to Monday, 10am to 4pm. Closed on public holidays.", "https://www.firthtower.co.nz/"),
+ story("Peria, Tāmihana's village", "maori history", 107.5, "B", "In the 1840s Wiremu Tāmihana, called the Kingmaker, set up a Christian village near here with a mill, a school and a post office. Nothing of it is left.", WK + "15", "Its exact place isn't given, only that it was north-west of Matamata."),
+ stop("Hobbiton", "quirky food paid", -37.87273, 175.68356, 10.3, "2.5 hours", "Adult $130, age 11 to 17 $65, under 11 free with a ticket", "Good for children who know the films.", "The film set for The Lord of the Rings and The Hobbit. Tours only, so book first.", "https://www.hobbitontours.com/experiences/"),
+ story("Ōkoroire's hot springs", "maori history", 128.5, "L", "Ngāti Raukawa have long valued the hot pools here. Their ancestor Raukawa was born at Ōkoroire. A hotel was built beside the springs in 1889.", WK + "16", "The springs are about 4 km from the road."),
+]
 
-index = []
+for f, ps in PLACES.items():
+    for p in ps:
+        if not isinstance(p["at"], tuple): p["at"], p["onroad"] = along(f, p["at"]), 1   # the pin is on the road, the side says which way the place lies
+        p["base"] = nearest(BASE[f], BK[f], p["at"])[1]
+
+index, shown = [], {}
 for R in ROUTES:
-    L = [tuple(map(float, p.split())) for l in open(HERE + R["id"] + ".line.txt") for p in l.strip().split(",")]
-    K = [0]
-    for a, b in zip(L, L[1:]): K.append(K[-1] + dist(a, b))
-    turn = [0] * len(L)                         # degrees the road bends at each point
+    L, V, inside, G = [], [], [], []                 # points, (road, km along it) for each, and which stretch of each road is used
+    for part in R["parts"]:
+        if len(part) == 2: L.append(part); V.append(V[-1]); continue
+        f, a, b = part; b = len(BASE[f]) if b is None else b + 1; inside.append((f, BK[f][a] - .3, BK[f][b-1] + .3))
+        if L: G.append(round(dist(L[-1], BASE[f][a]), 2))
+        L += BASE[f][a:b]; V += [(f, k) for k in BK[f][a:b]]
+    K = length(L); turn = [0] * len(L)               # degrees the road bends at each point
     for i in range(1, len(L)-1):
         (ax, ay), (bx, by) = xy(L[i], L[i-1]), xy(L[i+1], L[i])
         turn[i] = abs((math.degrees(math.atan2(bx, by) - math.atan2(ax, ay)) + 540) % 360 - 180)
     M = [0]
     for i in range(1, len(L)):
-        mid = (K[i-1] + K[i]) / 2; v, fast = next((s[2], s[3]) for s in R["speeds"] if s[0] <= mid < s[1])
+        mid = (K[i-1] + K[i]) / 2; (f, k0), (g, k1) = V[i-1], V[i]; at = (k0 + k1) / 2 if f == g else k1; v, fast = next((s[2], s[3]) for s in SPEEDS[g] if s[0] <= at < s[1])
         bend = sum(t for t, k in zip(turn, K) if abs(k - mid) < 1) / 2          # degrees per km, over 2 km
         if not fast: v /= 1 + max(0, bend - 25) / 450
         M.append(M[-1] + (K[i] - K[i-1]) / (v * .93) * 60)                      # .93: trucks, roadworks and other cars
-    def near(p):
-        best = (1e9,)
-        for i in range(1, len(L)):
-            (ax, ay), (bx, by) = xy(L[i-1], p), xy(L[i], p); dx, dy = bx-ax, by-ay; q = dx*dx + dy*dy
-            if not q: continue
-            t = max(0, min(1, -(ax*dx + ay*dy) / q)); d = math.hypot(ax+t*dx, ay+t*dy)
-            if d < best[0]: best = (d, K[i-1] + t*(K[i]-K[i-1]), "L" if dx*ay - dy*ax < 0 else "R", M[i-1] + t*(M[i]-M[i-1]))
-        return best
-    out = []
-    for p in PLACES[R["id"]]:
-        d, k, g, m = near(p["at"])
-        if p["side"] in ("L", "R") and p["side"] != g: print("check side:", p["n"], "is", p["side"], "but the road says", g, round(d, 2), "km")
-        o = {"id": slug(p["n"]), "n": p["n"], "kind": p["kind"], "tags": p["tags"], "at": [p["at"][1], p["at"][0]], "side": p["side"] or g, "sure": p["sure"], "k": round(k, 1), "km": round(d, 1)}
-        if p["side"] == "B": assert d < .1, p["n"] + " is not on the road"
-        if p["kind"] == "stop": o.update(off=p["off"], extra=max(1, round(p["off"] * 2 / 50 * 60)) if p["off"] >= .2 else 0, stay=p["stay"], cost=p["cost"], kids=p["kids"])
-        if "release" in p: o["release"] = p["release"]
-        o.update(note=p["note"], src=p["src"]); out.append(o)
+    out, used = [], lambda f, k: any(f == g and a <= k <= b for g, a, b in inside)
+    for f, ps in PLACES.items():
+        for p in ps:
+            if not used(f, p["base"]): continue
+            d, k, g, i, t = nearest(L, K, p["at"]); m = M[i] + t*(M[i+1]-M[i])
+            if p["side"] in ("L", "R") and p["side"] != g and not p.get("onroad"): print("check side:", R["id"], p["n"], "is", p["side"], "but the road says", g, round(d, 2), "km")
+            o = {"id": slug(p["n"]), "n": p["n"], "kind": p["kind"], "tags": p["tags"], "at": [p["at"][1], p["at"][0]], "side": p["side"] or g, "sure": p["sure"], "k": round(k, 1), "km": round(d, 1)}
+            if p["side"] == "B": assert d < .3, p["n"] + " is not on the road"
+            if p["kind"] == "stop": o.update(off=p["off"], extra=max(1, round(p["off"] * 2 / 50 * 60)) if p["off"] >= .2 else 0, stay=p["stay"], cost=p["cost"], kids=p["kids"])
+            for x in ("release", "where"):
+                if p.get(x): o[x] = p[x]
+            o.update(note=p["note"], src=p["src"]); out.append(o)
     out.sort(key=lambda o: o["k"])
     assert len({o["id"] for o in out}) == len(out) and all(re.fullmatch(r"[a-z0-9-]{2,40}", o["id"]) for o in out)
     assert "\u2014" not in json.dumps(out, ensure_ascii=False)
-    data = {**{k: R[k] for k in ("id", "name", "a", "b", "road", "refs")}, "checked": CHECKED, "km": round(K[-1], 1), "min": round(M[-1]),
-      "line": [[p[1], p[0], round(k, 3), round(m, 2)] for p, k, m in zip(L, K, M)], "towns": [[n, round(near((a, b))[1], 1)] for n, a, b in R["towns"]], "places": out}
+    towns = sorted(((n, round(nearest(L, K, (a, b))[1], 1)) for f, ts in TOWNS.items() for n, a, b in ts if used(f, nearest(BASE[f], BK[f], (a, b))[1])), key=lambda t: t[1])
+    data = {**{k: R[k] for k in ("id", "name", "via", "a", "b", "road", "own")}, "checked": CHECKED, "km": round(K[-1], 1), "min": round(M[-1]),
+      "line": [[p[1], p[0], round(k, 3), round(m, 2)] for p, k, m in zip(L, K, M)], "towns": towns, "places": out}
     json.dump(data, open(HERE + R["id"] + ".json", "w"), ensure_ascii=False, separators=(",", ":"))
-    index.append({**{k: data[k] for k in ("id", "name", "a", "b", "road", "km", "min")}, "shape": [data["line"][i][:2] for i in range(0, len(L), 25)] + [data["line"][-1][:2]]})
-    gaps = [(b["k"]-a["k"], a["n"], b["n"]) for a, b in zip(out, out[1:]) if b["k"]-a["k"] > 25]
-    print(R["name"], round(K[-1], 1), "km", f"{int(M[-1]//60)} h {int(M[-1]%60):02d}", len(out), "places", sum(o["kind"] == "stop" for o in out), "stops; gaps", gaps)
+    shape, last = [], None                           # a point every 1.5 km or so, to tell which route you are on
+    for i, k in enumerate(K):
+        if last is None or k - last > 1.5 or i == len(K)-1: shape.append([round(L[i][1], 4), round(L[i][0], 4)]); last = k
+    index.append({**{k: data[k] for k in ("id", "name", "via", "a", "b", "road", "km", "min")}, "shape": shape})
+    gaps = [(round(b["k"]-a["k"]), a["n"], b["n"]) for a, b in zip(out, out[1:]) if b["k"]-a["k"] > 25]
+    n = lambda k: sum(o["kind"] == k for o in out)
+    print(R["via"], "|", round(K[-1], 1), "km", f"{int(M[-1]//60)} h {int(M[-1]%60):02d}", len(out), "places:", n("see"), "see", n("stop"), "stop", n("story"), "story; joins", G, "gaps", gaps)
+    shown.update({o["n"]: 1 for o in out})
+print(len(shown), "different places;", "not on any route:", [p["n"] for ps in PLACES.values() for p in ps if p["n"] not in shown])
 json.dump(index, open(HERE + "routes.json", "w"), ensure_ascii=False, separators=(",", ":"))

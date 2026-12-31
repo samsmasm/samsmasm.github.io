@@ -144,9 +144,9 @@ Order within a status is the order shown.
 - folder: fromthetrack
 - url: /fromthetrack
 - summary: Things to see on the way: Vietnam by train, with the rail lines in black over pale grey roads, and New Zealand by car, starting with Auckland to Wellington.
-- last: 2026-12-31 tracing the roads via Whanganui, New Plymouth and Matamata. Before that, New Zealand road trips: Auckland to Wellington on SH1, with 50 sights and stops, a live car, sights spoken aloud and saving for offline. Before that, renamed from Vietnam rail map (/railmap forwards here). Before that, closed railways now pale and dashed. Before that, sights for Hanoi to Da Nang and the Lào Cai, Lạng Sơn, Hải Phòng, Hạ Long and Đà Lạt lines (152 in all). Before that, clearer country borders (pale band, dashed line).
+- last: 2026-12-31 four more ways from Auckland to Wellington (Matamata, Whanganui, New Plymouth, the coast road), and 161 places with history told along the road, including Māori history where the spot is only roughly known. Before that, New Zealand road trips: Auckland to Wellington on SH1, with 50 sights and stops, a live car, sights spoken aloud and saving for offline. Before that, renamed from Vietnam rail map (/railmap forwards here). Before that, closed railways now pale and dashed. Before that, sights for Hanoi to Da Nang and the Lào Cai, Lạng Sơn, Hải Phòng, Hạ Long and Đà Lạt lines (152 in all). Before that, clearer country borders (pale band, dashed line).
 - functional: Paste checkin/firestore.rules into the coldwar-d8109 console (newest marker railmapConfirms) so confirmations are shared; until then they stay on the phone.
-- features: Sam to judge Auckland to Wellington before the next New Zealand routes; Filter for how far off the route to go; Confirm the likely New Zealand sights on a real drive; Confirm the unsure sides from the train; Timetables for the Lào Cai and Hải Phòng lines; Android app so the beeps work with the screen off
+- features: Sam to judge the five Auckland to Wellington routes and the held-back list (fromthetrack/confirm-later.md); Filter for how far off the route to go; Confirm the likely New Zealand sights on a real drive; Confirm the unsure sides from the train; Timetables for the Lào Cai and Hải Phòng lines; Android app so the beeps work with the screen off
 
 ## Where am I
 - status: check
