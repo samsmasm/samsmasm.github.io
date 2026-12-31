@@ -195,10 +195,12 @@ function style() {
     {id: 'bg', type: 'background', paint: {'background-color': '#fff'}},
     {id: 'water', type: 'fill', source: 'osm', 'source-layer': 'water', paint: {'fill-color': '#e9eef1'}},
     {id: 'river', type: 'line', source: 'osm', 'source-layer': 'waterway', minzoom: 9, paint: {'line-color': '#e3eaee', 'line-width': 1}},
-    {id: 'border', type: 'line', source: 'osm', 'source-layer': 'boundary',
-      filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
-      paint: {'line-color': '#b5b5b5', 'line-width': 1, 'line-dasharray': [4, 3]}},
   ];
+  // Country borders: a wide pale band with a fine dashed line in it, clear at a glance but never as strong as the rail
+  const border = (id, paint) => L.push({id, type: 'line', source: 'osm', 'source-layer': 'boundary', layout: {'line-join': 'round'},
+    filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint});
+  border('border-band', {'line-color': '#e3d9ec', 'line-width': ramp(4, 5, 8, 9, 14, 16)});
+  border('border', {'line-color': '#a08db3', 'line-width': ramp(4, 1.2, 8, 1.8, 14, 2.6), 'line-dasharray': [4, 2]});
   for (const r of [...ROADS].reverse()) L.push({id: 'road-' + r.id, type: 'line', source: 'osm', 'source-layer': 'transportation',
     filter: isIn('class', r.cls), layout: round, paint: {'line-color': r.grey, 'line-width': roadW(r.w)}});
   // Rail sits above every road, with a white edge so it stays clear where a road runs beside it
