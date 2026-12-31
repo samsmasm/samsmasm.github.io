@@ -68,8 +68,15 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #stops td{border-top:1px solid var(--line);padding:7px 6px 7px 0}
 #stops .s td{font-size:14px;color:var(--muted)}
 #stops td:nth-child(n+2),#stops th:nth-child(n+2){text-align:right;white-space:nowrap}
-#look{position:absolute;right:9px;top:80px;z-index:2;width:33px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #dcdad3;border-radius:6px;cursor:pointer}
+#look,#bell,#moon{position:absolute;right:9px;top:80px;z-index:2;width:33px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #dcdad3;border-radius:6px;cursor:pointer}
 #look svg{width:28px;height:28px}
+#bell{top:130px}#moon{top:180px}#moon[hidden]{display:none}
+#bell svg,#moon svg{width:22px;height:22px;fill:var(--ink)}
+#bell[aria-pressed=true]{background:var(--masthead);border-color:var(--masthead)}#bell[aria-pressed=true] svg{fill:var(--amber)}
+#dark{position:fixed;inset:0;z-index:50;background:#000;color:#5a5a5a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer;user-select:none}
+#dark[hidden]{display:none}
+#dark b{font:600 30px/1.2 'Fraunces',Georgia,serif}#dark small{font-size:14px;color:#3d3d3d}
+#dark.now{color:#fff}#dark.now b{font-size:38px;color:var(--amber)}
 #point{position:absolute;left:10px;bottom:44px;z-index:2;margin:0;font-weight:700;min-height:46px}
 #point[aria-pressed=true]{background:var(--masthead);color:#fff}
 #aim{position:absolute;left:10px;right:10px;bottom:98px;z-index:3;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:12px;padding:6px 12px 9px}
@@ -96,8 +103,8 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 .seen .btn[aria-pressed=true]{background:#18634f;border-color:#18634f;color:#fff}
 .seen .btn.no[aria-pressed=true]{background:#8a1c1c;border-color:#8a1c1c}
 .seen small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
-#msg{pointer-events:none;position:absolute;left:10px;right:10px;top:122px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-@media(max-height:500px){#aim,#trip{left:158px;right:206px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}#side{max-height:calc(100% - 70px)}}
+#msg{pointer-events:none;position:absolute;left:10px;right:54px;top:122px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-height:500px){#bell{right:52px;top:10px}#moon{right:52px;top:60px}#aim,#trip{left:158px;right:206px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}#side{max-height:calc(100% - 70px)}}
 @media(max-width:600px){header h1{font-size:19px}}
 </style>
 </head>
@@ -127,6 +134,8 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   </details>
   </div>
   <button id="look"></button>
+  <button id="bell" aria-pressed="false" aria-label="Beep before each sight" title="Beep before each sight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6A6 6 0 0 0 6 10.5V16l-2 2v1h16v-1l-2-2v-5.5a6 6 0 0 0-4-5.9V4a2 2 0 0 0-2-2zM10 20a2 2 0 0 0 4 0z"/></svg></button>
+  <button id="moon" aria-label="Black screen" title="Black screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
   <button class="btn" id="point" aria-pressed="false">Point my phone</button>
   <details id="trip" hidden>
     <summary><span id="trip1"></span><span id="trip2"></span><span id="trip3"></span></summary>
@@ -149,6 +158,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   </section>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
+  <div id="dark" hidden><b id="dark1"></b><span id="dark2"></span><small>Tap twice to go back to the map</small></div>
 </main>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -455,7 +465,7 @@ function track() { // called on every GPS reading
   }
   const x = TT.trains[trip.pick || trip.guess], l = x && lateness(x, m.km, now);
   trip.late = l ? l.late : null; trip.day = l ? l.day : 0;
-  showTrip();
+  showTrip(); checkAlerts();
 }
 const running = () => trip.late === null ? null : TT.trains[trip.pick || trip.guess];
 function ahead() { // stations still to come: [{n, km, due, eta}], times on today's clock (over 1440 is tomorrow)
@@ -487,7 +497,14 @@ function etaAt(k) { // minutes from now to mark k, or null if behind us or unkno
 }
 const way = () => running()?.dir || trip.way;
 const hand = s => !way() || !'EW'.includes(s.side) ? '' : (s.side === 'E') === (way() > 0) ? 'left' : 'right';
-function sightEta(s) { if (!TT || trip.k === null) return null; s.mark ??= mark(s.at).km; return etaAt(s.mark); }
+function place(s) { if (s.mark === undefined) { const m = mark(s.at); s.mark = m.km; s.pass = m.d / 1000; } } // where on the line we come closest to it, and how close
+function sightEta(s) { if (!TT || trip.k === null) return null; place(s); return etaAt(s.mark); }
+const kms = d => d < 1 ? 'under 1 km' : `${Math.round(d)} km`;
+function passing(s, now) { // "Closest 2 km in 9 min. Now 8 km away"
+  const here = `Now ${kms(now)} away`; if (!TT || trip.k === null) return here;
+  place(s); const m = sightEta(s), gone = way() && (s.mark - trip.k) * way() < 0;
+  return gone ? `Passed. ${here}` : m === null ? `Closest ${kms(s.pass)}. ${here}` : m < 1 ? `Closest now, ${kms(now)}` : `Closest ${kms(s.pass)} ${soon(m)}. ${here}`;
+}
 const sightWhen = s => { const m = sightEta(s); return m === null ? '' : `${m < 1 ? 'Now' : soon(m).replace('in', 'In about')}${m < 1 ? '' : `, around ${clock(vnMin() + m)}`}${hand(s) ? `, on the ${hand(s)}` : ''}`; };
 function showTrip() {
   $('trip').hidden = !me || !TT || aiming; if ($('trip').hidden) return;
@@ -531,9 +548,51 @@ setInterval(() => { // without GPS (tunnels) the train keeps to its timetable pl
     const n = vnMin() + trip.day * 1440 - trip.late;
     for (let i = 1; i < tr.stops.length; i++) { const [a, , d] = tr.stops[i - 1], [b, t] = tr.stops[i]; if (n >= d && n <= t) { const k = TT.km[a] + (TT.km[b] - TT.km[a]) * (n - d) / (t - d); if ((k - trip.k) * tr.dir > 0) trip.k = k; } }
   }
-  showTrip();
+  showTrip(); checkAlerts();
 }, 15000);
 fetch('trains.json?v=2').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
+
+// Beep about a minute before we are closest to a sight. A web page only runs while the screen is on, so it keeps the
+// screen awake and offers a black screen (nearly no power on an OLED phone) in place of switching it off.
+let alerts = false, sound = null, awake = null, lit = 0;
+const told = new Map(); // sight id: when we last beeped for it
+function beep() {
+  navigator.vibrate?.([250, 120, 250, 120, 400]);
+  if (!sound) return; sound.resume?.();
+  for (const [at, hz] of [[0, 880], [.28, 1175], [.56, 1568]]) {
+    const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + at;
+    o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+    o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .27);
+  }
+}
+async function keepAwake() { if (alerts && !document.hidden) try { awake = await navigator.wakeLock.request('screen'); } catch (e) { awake = null; } }
+document.addEventListener('visibilitychange', () => { if (alerts && !document.hidden) { keepAwake(); sound?.resume?.(); track(); } });
+function checkAlerts() {
+  if (!alerts || !TT || trip.k === null) return;
+  const due = seen().filter(s => s.side !== 'B').map(s => ({s, m: sightEta(s)})).filter(o => o.m !== null && o.m <= 1.2 && Date.now() - (told.get(o.s.id) || 0) > 2 * 36e5);
+  if (due.length) {
+    due.forEach(o => told.set(o.s.id, Date.now())); lit = Date.now(); beep();
+    const names = due.map(o => o.s.n + (hand(o.s) ? `, on the ${hand(o.s)}` : '')).join('. ');
+    say(`Coming up: ${names}`); setTimeout(() => { if ($('msg').textContent.startsWith('Coming up')) say(''); }, 45000);
+    $('dark1').textContent = names; $('dark2').textContent = 'In about a minute'; $('dark').classList.add('now');
+  } else if (Date.now() - lit > 60000) {
+    const next = seen().filter(s => s.side !== 'B').map(s => ({s, m: sightEta(s)})).filter(o => o.m !== null && !told.has(o.s.id)).sort((a, b) => a.m - b.m)[0];
+    $('dark').classList.remove('now'); $('dark1').textContent = next ? next.s.n : 'No sights ahead'; $('dark2').textContent = next ? soon(next.m) : '';
+  }
+}
+$('bell').onclick = () => {
+  alerts = !alerts; $('bell').setAttribute('aria-pressed', alerts); $('moon').hidden = !alerts;
+  if (!alerts) { awake?.release?.(); awake = null; say(''); return; }
+  try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  beep(); keepAwake(); if (watch === null) start();
+  say('Beeps are on, about a minute before each sight. Leave this page open and use the moon button for a black screen: beeps stop if you switch the screen off.');
+  setTimeout(() => { if ($('msg').textContent.startsWith('Beeps are on')) say(''); }, 12000);
+  lit = 0; checkAlerts();
+};
+$('moon').onclick = () => { $('dark').hidden = false; checkAlerts(); $('dark').requestFullscreen?.().catch(() => {}); };
+let tapped = 0;
+$('dark').onclick = () => { if (Date.now() - tapped > 500) { tapped = Date.now(); return; } $('dark').hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('dark').hidden = true; }); // the phone's own back gesture
 
 // Confirmations. Kept on this phone first, then shared through Firestore (coldwar-d8109, collection railmapConfirms) when there is signal
 let mine = {}, shared = {}, uid = null, db = null, F = null, link = 'waiting';
@@ -640,9 +699,10 @@ function stopAim() {
   sensor?.stop(); sensor = null; head = null; heard = 0;
 }
 let auto = null;
+const behind = s => { if (!TT || trip.k === null || !way()) return false; place(s); return (s.mark - trip.k) * way() < -.3; }; // passed ones count as three times as far
 const aimAt = s => { target = s; $('any').hidden = false; popup?.remove(); buildTape(); };
 function closest() { // ignores "both sides" ones (a river or fields have no one direction); keeps the current one until another is clearly closer
-  let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1); if (x < d) { d = x; best = s; } }
+  let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1) * (behind(s) ? 3 : 1); if (x < d) { d = x; best = s; } }
   return auto = best;
 }
 function buildTape() {
@@ -695,8 +755,8 @@ function tick(now) {
     const t = Math.abs(o1.t), side = o1.t > 0 ? 'right' : 'left';
     $('aimh').textContent = o1.s.n;
     const m = sightEta(o1.s);
-    $('aimp').textContent = (on ? 'Straight ahead' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little ${side}`) + (o1.km < 1 ? ', under 1 km' : `, ${Math.round(o1.km)} km`) + (m === null ? '' : `, ${soon(m)}`);
-    $('aimw').textContent = (target ? 'You picked this one. ' : 'The closest sight. ') + (m === null ? '' : sightWhen(o1.s) + '.');
+    $('aimp').textContent = passing(o1.s, o1.km);
+    $('aimw').textContent = (on ? 'Straight ahead. ' : t > 150 ? 'Behind you. ' : t > 60 ? `Turn ${side}. ` : `A little to the ${side}. `) + (target ? 'You picked this one. ' : 'The closest sight. ') + (m === null ? '' : sightWhen(o1.s) + '.');
   } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on under Things to see.'; }
   const s = o1?.s || null;
   if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); }
