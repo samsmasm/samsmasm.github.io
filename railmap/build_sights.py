@@ -26,6 +26,8 @@ SIGHTS = [
  ("Chu Lai airfield", "landmark", 15.405, 108.706, "E", 0, "A big wartime air base, now an airport, on the sandy flats.", ""),
  ("Trà Khúc river", "water", 15.137, 108.777, "B", 1, "A wide, sandy river just before Quảng Ngãi station.", ""),
  ("Thiên Ấn hill", "mountain", 15.146, 108.815, "E", 1, "A flat-topped hill with a pagoda on it, across the river from Quảng Ngãi.", ""),
+ # position is approximate: north bank by the Cổ Lũy bridge (15.1426, 108.8854). Sam saw it from the train, 2026-12-31
+ ("Giant Quan Âm statue", "tower", 15.152, 108.880, "E", 1, "A 125 m Quan Âm, called the tallest in Vietnam, on Thiên Mã hill at the mouth of the river. Look downstream, beyond Thiên Ấn hill.", "https://www.vietnamplus.vn/den-quang-ngai-chiem-bai-tuong-phat-quan-am-cao-nhat-viet-nam-post1141878.vnp"),
  ("An Khê lagoon", "water", 14.717, 109.064, "E", 0, "A quiet freshwater lagoon behind the dunes. The 3,000-year-old Sa Huỳnh culture was found here.", "https://thanhnien.vn/muu-sinh-tren-dam-an-khe-noi-tien-nhan-va-hau-the-1851520070.htm"),
  ("Sa Huỳnh beach", "sea", 14.668, 109.074, "E", 1, "Open sea and golden sand after a long stretch inland.", "https://vietmaptravel.vn/sa-huynh-quang-ngai.html"),
  ("Sa Huỳnh salt fields", "farm", 14.655, 109.066, "E", 0, "Over 100 hectares of mirror-like pans with white heaps of salt. Best from March to August.", SA),
