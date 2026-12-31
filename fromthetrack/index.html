@@ -292,7 +292,7 @@ function style() {
       sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
       ...(NZ ? {route: {type: 'geojson', data: NONE}} : {
       oldrail: {type: 'geojson', data: new URL('oldrail.json', location.href).href},
-      overview: {type: 'geojson', data: new URL('overview.json?v=2', location.href).href, attribution: 'Overview rail: Natural Earth'}}),
+      overview: {type: 'geojson', data: new URL('overview.json?v=3', location.href).href, attribution: 'Overview rail: Natural Earth'}}),
     }, layers: L};
 }
 
@@ -461,7 +461,7 @@ map.on('zoom', () => { if (me) drawTrain(); });
 map.on('idle', () => { // tiles for a new view or zoom have arrived
   if (me && (me.view !== `${map.getZoom() >= 8}${Math.round(map.getZoom())}` || !me.on)) { me.view = `${map.getZoom() >= 8}${Math.round(map.getZoom())}`; const was = me.track?.length; me.track = trackNear(me.show, Math.max(4000, 160 * perPixel())); if (was !== me.track.length) drawTrain(); }
 });
-if (!NZ) fetch('overview.json?v=2').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
+if (!NZ) fetch('overview.json?v=3').then(r => r.json()).then(d => { OVER = d.geometry.coordinates; findTrack(); }).catch(() => {});
 const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 const button = () => { $('train').setAttribute('aria-pressed', follow); $('train').lastChild.data = watch === null ? `Show my ${RIDE}` : follow ? 'Following' : `Back to my ${RIDE}`; };
 function setCountry(c) { try { localStorage.setItem('railmap-country', c); } catch (e) {} const now = c === 'auto' ? last || (NZ ? 'nz' : 'vn') : c; if ((now === 'nz') !== NZ) { history.replaceState(null, '', location.pathname); location.reload(); } else { choice = c; draw(); } }
@@ -707,7 +707,7 @@ function changeRoute(d) { // nobody picked a route, and we have clearly left thi
 }
 const ownRoads = d => ['any', ...d.own.map(([ref, w, s, e, n]) => ['all', ['==', ['get', 'ref'], ref], ['within', {type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]]}]])]; // the same road number is also used off this route, so each has its own patch of the map
 async function openRoute(id) {
-  if (ROUTE?.id === id) return; const d = await (await fetch(`nz/${id}.json?v=2`)).json();
+  if (ROUTE?.id === id) return; const d = await (await fetch(`nz/${id}.json?v=3`)).json();
   for (const s of d.places) { s.tag = s.tags[0]; s.mark = s.k; s.pass = s.km; s.side = {L: 'E', R: 'W'}[s.side] || s.side; } // E is the left going out, as on the train lines
   ROUTE = d; TT = {line: [d.line.map(p => p.slice(0, 3))], km: {}, trains: {}}; SIGHTS = d.places; rows.clear(); $('stops').replaceChildren(); trip.k = null; trip.trail = []; trip.way = 0;
   const paint = () => { map.getSource('route').setData({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: d.line.map(p => p.slice(0, 2))}});
@@ -720,7 +720,7 @@ async function openRoute(id) {
 if (NZ) map.on('idle', () => { if (!ROUTE || !map.getLayer('route')) return; const own = map.getZoom() >= 13 && map.querySourceFeatures('osm', {sourceLayer: 'transportation_name', filter: ownRoads(ROUTE)}).length > 0, o = own ? 0 : 1;
   if (map.getPaintProperty('route', 'line-opacity') !== o) for (const l of ['route', 'route-edge']) map.setPaintProperty(l, 'line-opacity', o); });
 async function startDrives() {
-  LIST = await (await fetch('nz/routes.json?v=2')).json();
+  LIST = await (await fetch('nz/routes.json?v=3')).json();
   const [id, d] = (drive.pick || '').split(':'), known = LIST.find(r => r.id === id); if (!known) drive.pick = null; trip.fix = known ? +d : 0;
   await openRoute(known?.id || (me && nearestRoute(me.at)?.id) || LIST[0].id);
 }
@@ -729,7 +729,7 @@ async function keepOffline(d) {
   if (!('serviceWorker' in navigator)) return;
   try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; const tiles = new Set();
     for (let z = 4; z <= 11; z++) for (const [x, y] of d.line) { const n = 2 ** z, X = Math.floor((x + 180) / 360 * n), Y = Math.floor((1 - Math.asinh(Math.tan(y * rad)) / Math.PI) / 2 * n); for (let i = z > 9 ? 0 : -1; i <= (z > 9 ? 0 : 1); i++) for (let j = z > 9 ? 0 : -1; j <= (z > 9 ? 0 : 1); j++) tiles.add(`${z}/${X + i}/${Y + j}`); }
-    r.active.postMessage({keep: [location.pathname, `nz/routes.json?v=2`, `nz/${d.id}.json?v=2`, '/geocornsmall.png', ...document.querySelectorAll('link[rel=stylesheet],script[src*="unpkg"]')].map(e => typeof e === 'string' ? new URL(e, location.href).href : e.href || e.src), tiles: navigator.connection?.saveData ? [] : [...tiles]});
+    r.active.postMessage({keep: [location.pathname, `nz/routes.json?v=3`, `nz/${d.id}.json?v=3`, '/geocornsmall.png', ...document.querySelectorAll('link[rel=stylesheet],script[src*="unpkg"]')].map(e => typeof e === 'string' ? new URL(e, location.href).href : e.href || e.src), tiles: navigator.connection?.saveData ? [] : [...tiles]});
   } catch (e) {}
 }
 function drawWhich() {
@@ -752,7 +752,7 @@ setInterval(() => { // without GPS (tunnels) the train keeps to its timetable pl
   }
   showTrip(); checkAlerts();
 }, 15000);
-if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=2').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
+if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=3').then(r => r.json()).then(d => { TT = d; track(); }).catch(() => {});
 
 // Beep about a minute before we are closest to a sight. A web page only runs while the screen is on, so it keeps the
 // screen awake and offers a black screen (nearly no power on an OLED phone) in place of switching it off.

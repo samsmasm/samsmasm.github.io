@@ -20,7 +20,7 @@ SPEEDS = {"sh1": [(0, 24, 85, 1), (24, 147.5, 98, 1), (147.5, 171.8, 84, 0), (17
   "mid": [(0, 4, 95, 1), (4, 25.3, 85, 0), (25.3, 29, 48, 0), (29, 30.3, 75, 0), (30.3, 31.8, 50, 0), (31.8, 55, 90, 0), (55, 57.3, 48, 0), (57.3, 73.5, 92, 0), (73.5, 77.5, 48, 0), (77.5, 155, 90, 0), (155, 162, 52, 0),
     (162, 233.2, 90, 0), (233.2, 235, 50, 0), (235, 308, 90, 0), (308, 309.5, 60, 0), (309.5, 315, 85, 0), (315, 325, 50, 0), (325, 341.4, 92, 0), (341.4, 342.7, 60, 0), (342.7, 361.5, 92, 0), (361.5, 999, 50, 0)],
   "west": [(0, 1.5, 50, 0), (1.5, 22, 90, 0), (22, 23.3, 50, 0), (23.3, 77, 90, 0), (77, 78.5, 60, 0), (78.5, 143.5, 90, 0), (143.5, 147, 60, 0), (147, 154, 90, 0), (154, 165.5, 45, 0), (165.5, 179, 88, 0), (179, 181, 50, 0), (181, 200, 92, 0),
-    (200, 203, 50, 0), (203, 212, 92, 0), (212, 214.3, 50, 0), (214.3, 229.5, 92, 0), (229.5, 234, 48, 0), (234, 258, 92, 0), (258, 260, 50, 0), (260, 275, 92, 0), (275, 277, 50, 0), (277, 314, 90, 0), (314, 999, 48, 0)],
+    (200, 203, 50, 0), (203, 212, 92, 0), (212, 214.3, 50, 0), (214.3, 229.5, 92, 0), (229.5, 234, 48, 0), (234, 258, 92, 0), (258, 260, 50, 0), (260, 275, 92, 0), (275, 277, 50, 0), (277, 314, 90, 0), (314, 999, 52, 0)],
   "coast": [(0, 6, 48, 0), (6, 13, 80, 0), (13, 14.6, 50, 0), (14.6, 24, 90, 0), (24, 25.5, 60, 0), (25.5, 60, 90, 0), (60, 62.5, 50, 0), (62.5, 89, 92, 0), (89, 90.4, 50, 0), (90.4, 101, 92, 0), (101, 999, 50, 0)],
   "east": [(0, 60, 88, 0), (60, 105, 92, 0), (105, 106.3, 60, 0), (106.3, 109.5, 90, 0), (109.5, 113, 50, 0), (113, 999, 92, 0)]}
 TOWNS = {"sh1": [("Auckland", -36.8632, 174.7651), ("Pōkeno", -37.2460, 175.0269), ("Hamilton turn-off", -37.8061, 175.3482), ("Tīrau", -37.97701, 175.75631), ("Putāruru", -38.05139, 175.77855),
@@ -31,19 +31,18 @@ TOWNS = {"sh1": [("Auckland", -36.8632, 174.7651), ("Pōkeno", -37.2460, 175.026
   "west": [("Piopio", -38.4658, 175.0166), ("Mōkau", -38.6977, 174.6195), ("Waitara turn-off", -39.0054, 174.2419), ("New Plymouth", -39.0589, 174.0769), ("Inglewood", -39.1561, 174.2067), ("Stratford", -39.3395, 174.2850), ("Hāwera", -39.5907, 174.2849), ("Pātea", -39.7542, 174.4722), ("Waverley", -39.7641, 174.6323)],
   "coast": [("Ōakura", -39.1171, 173.9567), ("Rāhotu", -39.3250, 173.8000), ("Ōpunake", -39.4549, 173.8601), ("Manaia", -39.5511, 174.1241)],
   "east": [("Maramarua", -37.2529, 175.2339), ("Matamata", -37.8091, 175.7718)]}
-# Each route is made of pieces of those roads: (road, first point, last point) by point number, None = to the end. A tuple of two numbers is a joining point.
+# Each route is made of pieces of those roads: (road, first point, last point) by point number, None = to the end.
 # own = the parts of the map where a road number belongs to the route: number, west, south, east, north. Close in, the map's own road is drawn black there.
 N, S = ("sh1", 0, 171), ("sh1", 832, None)              # Auckland to Hamilton, Bulls to Wellington
-CITY = (-39.9362, 175.0579)                             # Whanganui's City Bridge, straight down Victoria Avenue
 SH1N, SH1S = ["1", 174.6, -37.83, 175.40, -36.8], ["1", 174.7, -41.4, 175.42, -40.17]
 WAIP, RANG = [["21", 175.2, -37.95, 175.45, -37.8], ["3", 175.1, -38.44, 175.45, -37.85]], ["3", 175.03, -40.19, 175.42, -39.93]
 R = lambda id, via, road, parts, own: dict(id=id, name="Auckland to Wellington", via=via, a="Auckland", b="Wellington", road=road, parts=parts, own=own)
 ROUTES = [
   R("akl-wgtn", "Taupō", "SH1", [("sh1", 0, None)], [["1", 174.6, -41.4, 176.3, -36.8]]),
   R("akl-wgtn-matamata", "Matamata and Taupō", "SH27 and SH1", [("sh1", 0, 58), ("east", 8, None), ("sh1", 249, None)], [["1", 174.6, -37.25, 175.05, -36.8], ["2", 175.0, -37.3, 175.45, -37.2], ["27", 175.3, -38.0, 175.85, -37.2], ["1", 174.7, -41.4, 176.3, -37.96]]),
-  R("akl-wgtn-whanganui", "Whanganui", "SH3 and SH4", [N, ("mid", 1, 764), S], [SH1N, *WAIP, ["4", 175.0, -39.96, 175.5, -38.40], RANG, SH1S]),
-  R("akl-wgtn-taranaki", "New Plymouth and Whanganui", "SH3", [N, ("mid", 1, 149), ("west", 1, None), CITY, ("mid", 704, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.94, 175.2, -38.40], RANG, SH1S]),
-  R("akl-wgtn-surf", "New Plymouth and the coast road", "SH3 and SH45", [N, ("mid", 1, 149), ("west", 1, 345), ("coast", 0, None), ("west", 420, None), CITY, ("mid", 704, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.13, 175.2, -38.40], ["45", 173.7, -39.65, 174.3, -39.05], ["3", 174.27, -39.94, 175.2, -39.592], RANG, SH1S])]
+  R("akl-wgtn-whanganui", "Whanganui", "SH3 and SH4", [N, ("mid", 1, 764), S], [SH1N, *WAIP, ["4", 175.0, -39.96, 175.5, -38.40], ["3", 175.0525, -40.19, 175.42, -39.93], SH1S]),
+  R("akl-wgtn-taranaki", "New Plymouth and Whanganui", "SH3", [N, ("mid", 1, 149), ("west", 1, None), ("mid", 708, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.96, 175.2, -38.40], RANG, SH1S]),
+  R("akl-wgtn-surf", "New Plymouth and the coast road", "SH3 and SH45", [N, ("mid", 1, 149), ("west", 1, 345), ("coast", 0, None), ("west", 420, None), ("mid", 708, 764), S], [SH1N, *WAIP, ["3", 173.9, -39.13, 175.2, -38.40], ["45", 173.7, -39.65, 174.3, -39.05], ["3", 174.27, -39.96, 175.2, -39.592], RANG, SH1S])]
 
 def slug(n):
     n = unicodedata.normalize("NFD", n.lower().replace("'", ""))
@@ -264,7 +263,6 @@ index, shown = [], {}
 for R in ROUTES:
     L, V, inside, G = [], [], [], []                 # points, (road, km along it) for each, and which stretch of each road is used
     for part in R["parts"]:
-        if len(part) == 2: L.append(part); V.append(V[-1]); continue
         f, a, b = part; b = len(BASE[f]) if b is None else b + 1; inside.append((f, BK[f][a] - .3, BK[f][b-1] + .3))
         if L: G.append(round(dist(L[-1], BASE[f][a]), 2))
         L += BASE[f][a:b]; V += [(f, k) for k in BK[f][a:b]]
