@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make sights.json: things to see from the train, in order along the main line and the northern branches.
 
-Edit SIGHTS, then run: python3 railmap/build_sights.py
+Edit SIGHTS, then run: python3 fromthetrack/build_sights.py
 Side: E or W of the track (E is the left going south), B both, ? not confirmed.
 sure: 1 = a written source gives the side, the sea settles it, or the place is well clear of the track.
       0 = worked out from the simplified line in overview.json, or close to the track. Shown as "likely".

@@ -3,7 +3,7 @@
 
 Source: Natural Earth 10m railroads (public domain).
   curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_railroads.geojson
-  python3 railmap/build_overview.py ne_10m_railroads.geojson      (needs shapely)
+  python3 fromthetrack/build_overview.py ne_10m_railroads.geojson      (needs shapely)
 """
 import json, os, sys
 from shapely.geometry import shape, box

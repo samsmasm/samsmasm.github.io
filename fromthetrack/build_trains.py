@@ -5,7 +5,7 @@ Times: timetables/*.csv from github.com/elpwc/VietnamRailwayData (CC BY 4.0, its
 against giotaugiave.dsvn.vn on 2026-12-31 (SE1 and SE21 identical), plus the trains in EXTRA, copied from that site
 the same day. SE23, SE24, SNT3 to SNT8, SE46 and SE62 look like holiday extras and may not run every day.
 Stations on branches (Quy Nhon, Phan Thiet) are left out: only the main line has kilometre marks.
-Run: python3 railmap/build_trains.py   (prints how well the drawn line matches the official distances)
+Run: python3 fromthetrack/build_trains.py   (prints how well the drawn line matches the official distances)
 """
 import csv, glob, json, os
 from build_sights import dist, HERE

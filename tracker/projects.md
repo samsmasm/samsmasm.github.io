@@ -138,15 +138,15 @@ Order within a status is the order shown.
 - functional: Only tested on synthetic tiles: make a real map from OpenFreeMap and print it.
 - features: Print one for mum and see what she finds hard; Link it somewhere when ready
 
-## Vietnam rail map
+## From the track
 - status: works
 - area: personal
-- folder: railmap
-- url: /railmap
+- folder: fromthetrack
+- url: /fromthetrack
 - summary: Vietnam's rail lines in black over pale grey roads, with each road type hidden, grey or highlighted.
-- last: 2026-12-31 closed railways now pale and dashed. Before that, sights for Hanoi to Da Nang and the Lào Cai, Lạng Sơn, Hải Phòng, Hạ Long and Đà Lạt lines (152 in all). Before that, clearer country borders (pale band, dashed line).
+- last: 2026-12-31 renamed from Vietnam rail map (/railmap forwards here). Before that, closed railways now pale and dashed. Before that, sights for Hanoi to Da Nang and the Lào Cai, Lạng Sơn, Hải Phòng, Hạ Long and Đà Lạt lines (152 in all). Before that, clearer country borders (pale band, dashed line).
 - functional: Paste checkin/firestore.rules into the coldwar-d8109 console (newest marker railmapConfirms) so confirmations are shared; until then they stay on the phone.
-- features: Confirm the unsure sides from the train; Timetables for the Lào Cai and Hải Phòng lines; Android app so the beeps work with the screen off
+- features: New Zealand attractions along common driving routes, with a car as the live marker; Confirm the unsure sides from the train; Timetables for the Lào Cai and Hải Phòng lines; Android app so the beeps work with the screen off
 
 ## Where am I
 - status: check
