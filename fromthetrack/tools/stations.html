@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Railway stations check</title></head>
+<body><h1>Stations along the railways</h1>
+<p>Lists every railway station and halt in the OpenFreeMap tiles within 3 km of the lines in overview.json. Copy the result into stations_raw.json, then run build_stations.py.</p>
+<p id="how">Working...</p><pre id="out"></pre>
+<script type="module">
+import Pbf from 'https://esm.sh/pbf@3.2.1';
+import {VectorTile} from 'https://esm.sh/@mapbox/vector-tile@1.3.1';
+const Z = +(new URLSearchParams(location.search).get('z') || 12), N = 2 ** Z, how = t => document.getElementById('how').textContent = t;
+const tx = lon => (lon + 180) / 360 * N, ty = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * N;
+const ll = (x, y) => [x / N * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / N))) * 180 / Math.PI];
+const geo = await (await fetch('../overview.json')).json(), pts = [], keys = new Set();
+for (const l of geo.geometry.coordinates) for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / .01); for (let s = 0; s <= n; s++) pts.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]); }
+for (const p of pts) for (const dx of [-.03, 0, .03]) for (const dy of [-.03, 0, .03]) keys.add(Math.floor(tx(p[0] + dx)) + '/' + Math.floor(ty(p[1] + dy)));
+const url = (await (await fetch('https://tiles.openfreemap.org/planet')).json()).tiles[0], list = [...keys], got = {}; let done = 0, bad = 0;
+const near = q => pts.some(p => Math.hypot((p[0] - q[0]) * .96, p[1] - q[1]) < .028);
+async function one(k) {
+  const [x, y] = k.split('/').map(Number);
+  for (let t = 0; t < 3; t++) try {
+    const r = await fetch(url.replace('{z}', Z).replace('{x}', x).replace('{y}', y)); if (!r.ok) throw 0; const b = await r.arrayBuffer();
+    if (b.byteLength) { const L = new VectorTile(new Pbf(new Uint8Array(b))).layers.poi; for (let i = 0; L && i < L.length; i++) { const f = L.feature(i), p = f.properties; if (p.class !== 'railway' || !/^(station|halt)$/.test(p.subclass)) continue;
+      const g = f.loadGeometry()[0][0], q = ll(x + g.x / 4096, y + g.y / 4096).map(v => +v.toFixed(5)); if (near(q)) got[q.map(v => v.toFixed(3))] = [p['name:vi'] || p.name || '', p.subclass, ...q]; } }
+    how(`${++done} of ${list.length} squares`); return;
+  } catch (e) { await new Promise(r => setTimeout(r, 500)); }
+  bad++; done++;
+}
+for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(one));
+document.getElementById('out').textContent = Object.values(got).sort((a, b) => b[3] - a[3]).map(s => s.join('|')).join('\n');
+how(`DONE. ${Object.keys(got).length} stations, ${list.length} squares, ${bad} failed`);
+</script></body></html>
