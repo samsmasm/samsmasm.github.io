@@ -4598,20 +4598,23 @@ const fakeSpeech = () => {
     await p4.setViewport({ width: 1180, height: 820 });
     await p4.goto(URL); await p4.evaluate(HELPERS);
     const bad = await p4.evaluate(() => {
-      const out = [], seen = {}, sets = [['addsub', 1], ['addsub', 2], ['addsub', 3], ['addsub', 4], ['addsub', 5], ['muldiv', 2], ['muldiv', 3], ['muldiv', 4], ['muldiv', 5], ['bal', 1], ['bal', 2], ['bal', 3], ['bal', 4], ['bal', 5], ['arrays', 0], ['sums', 0]];
+      const out = [], seen = {}, sets = [['addsub', 1], ['addsub', 2], ['addsub', 3], ['addsub', 4], ['addsub', 5], ['muldiv', 1], ['muldiv', 2], ['muldiv', 3], ['muldiv', 4], ['muldiv', 5], ['bal', 1], ['bal', 2], ['bal', 3], ['bal', 4], ['bal', 5], ['arrays', 0], ['sums', 0]];
       for (const [a, yr] of sets) for (let t = 0; t < 250; t++) {
         const c = { ...ACTS[a].defaults(8), ...(yr ? { yr } : {}), ...(ACTS[a].options && a !== 'bal' ? { ops: a === 'addsub' ? ['+', '-'] : ['*', '/'] } : {}) };
-        const q = ACTS[a].make(c), h = howFor(q); if (!h) continue;
-        seen[h.id] = (seen[h.id] || 0) + 1;
-        const n = howPick(h.id, h.big, q), S = HOW[h.id](n), text = S.caps.join(' ') + S.eq(9).map(x => x[0]).join('');
+        const q = ACTS[a].make(c), hh = howFor(q, yr || 4); if (!hh) continue;
+        for (const id of hh.ids) { const h = { ...hh, q, id };
+        seen[id] = (seen[id] || 0) + 1;
+        const n = howPick(h, id), S = HOW[id](n), text = S.caps.join(' ') + S.eq(9).map(x => x[0]).join('');
         if (howAns(h.id, n) === q.ans) out.push(`${h.id} gives away ${q.ans}`);
         if (!text.includes(String(howAns(h.id, n)))) out.push(h.id + ' never says its own answer');
         if (/NaN|undefined|-\d/.test(text + S.items.map(i => i.s).join('').replace(/[xy]\d?="-[^"]*"|h-3z/g, ''))) out.push(h.id + ' bad text ' + JSON.stringify(n));
-        if (h.id === 'split' && n.R * n.cut + n.R * (n.C - n.cut) !== n.R * n.C) out.push('split');
+        if (!howFit(id, n)) out.push(id + ' does not suit ' + JSON.stringify(n));
+        if (id === 'share' && (n.r >= n.d || (n.n - n.r) % n.d)) out.push('share ' + JSON.stringify(n));
+        if (id === 'divs' && n.n % n.d) out.push('divs ' + JSON.stringify(n));
         if (h.id === 'bal' && (n.b <= n.c - n.a || n.c > 10)) out.push('bal ' + JSON.stringify(n));
         if (h.id === 'brk' && (n.a % 10 >= n.b % 10 || n.a - n.b < 10)) out.push('brk ' + JSON.stringify(n));
         if (h.id === 'carry' && (n.a % 10 + n.b % 10 < 11 || n.a + n.b > 99)) out.push('carry ' + JSON.stringify(n));
-      }
+      } }
       for (const id in HOW) if (!seen[id]) out.push(id + ' never offered');
       const none = [{ kind: 'expr', text: '3 + 4', ans: 7 }, { kind: 'expr', text: '700 + 200', ans: 900 }, { kind: 'col', op: '+', a: 412, b: 35, ans: 447 }, { kind: 'col', op: '-', a: 48, b: 13, ans: 35 }, { kind: 'bal', text: '7 − ☐ = 4 + 1', ans: 2 }];
       for (const q of none) if (howFor(q)) out.push('offered on ' + (q.text || q.a + q.op + q.b));
@@ -4623,24 +4626,38 @@ const fakeSpeech = () => {
       buildSheet({ yr: 4, ops: ['*'], n: 6 }); show('sheet'); await w(100);
       const c = cards.find(c => howFor(c.q)), b = c.el.querySelector('.showme'), vis = () => b.offsetParent !== null;
       const before = vis(); sheetStart = Date.now() - 5000; writeNum(c, c.q.ans + 1); mark(); const wrong = vis(), strokes = JSON.stringify(c.strokes), start = sheetStart;
-      b.click(); const open = !$('#showS').hidden; $('#showNext').click(); await w(1300); const step = H.step, moved = H.p === 1;
+      b.click(); const open = !$('#showS').hidden; await w(500); $('#showNext').click(); await w(1300); const step = H.step, moved = H.p === 1;
       $('#showNew').click(); const again = H.step === 0; await w(300); $('#showX').click();
       return { before, wrong, open, step, moved, again, shut: $('#showS').hidden && H === null, same: JSON.stringify(c.strokes) === strokes && c.el.dataset.state === 'wrong' && c.first === false && c.tries === 1, paused: sheetStart - start >= 1500 };
     });
     ok(!r.before && r.wrong && r.open, 'show me: only on a card marked wrong, and it opens ' + JSON.stringify(r));
     ok(r.step === 1 && r.moved && r.again && r.shut && r.same && r.paused, 'show me: steps, other numbers, closes; her card is as it was and the clock waited');
-    const auto = await p4.evaluate(async () => { const w = n => new Promise(f => setTimeout(f, n)); year = 1; window.__said.length = 0; openHow({ id: 'ten' }); const u = H.voice; await w(100); u.onend(); await w(1300); const s = H.step, said = window.__said.slice(); closeHow(); await w(50); year = 4; return { s, said, bare: said.some(x => /[+=−×]/.test(x)) }; });
-    ok(auto.s === 1 && auto.said.length === 2 && !auto.bare, 'show me: Years 0 to 2 hear each step, and the next waits for the voice ' + JSON.stringify(auto));
+    const tap = await p4.evaluate(async () => {
+      const w = n => new Promise(f => setTimeout(f, n)), at = (x, y) => document.elementFromPoint(x, y).dispatchEvent(new MouseEvent('click', { bubbles: true })), out = {};
+      year = 4; openHow({ ids: ['split', 'near', 'half'], big: true });
+      await w(2500); out.waits = H.step === 0 && H.p === 0; // nothing moves on by itself
+      at(20, innerHeight - 20); at(20, innerHeight - 20); out.quick = H.step === 1; // a second tap while it moves is ignored
+      await w(1600); at(innerWidth / 2, innerHeight / 2); out.anywhere = H.step === 2;
+      await w(1600); $('#showNext').click(); out.next = H.step === 3;
+      await w(1600); $('#showBack').click(); out.back = H.step === 2; $('#showPlay').click(); out.start = H.step === 0;
+      H.nums = { R: 4, C: 18 }; $('#showTabs').children[2].click(); out.same = H.id === 'half' && H.nums.C === 18 && H.step === 0;
+      H.nums = { R: 4, C: 16 }; $('#showTabs').children[1].click(); out.other = H.id === 'near' && H.nums.C % 10 >= 7;
+      for (let i = 0; i < 9; i++) { H.busy = 0; nextHow(); } out.end = H.step === H.scene.caps.length - 1 && $('#showNext').disabled && !$('#showS').hidden;
+      closeHow(); return out;
+    });
+    ok(Object.values(tap).every(Boolean), 'show me: waits for Next or a tap anywhere, and swaps method on the same sum ' + JSON.stringify(tap));
+    const voice = await p4.evaluate(async () => { const w = n => new Promise(f => setTimeout(f, n)); year = 1; window.__said.length = 0; openHow({ ids: ['ten'] }); await w(500); nextHow(); await w(900); const s = H.step, said = window.__said.slice(), sp = $('#showSay').offsetParent !== null; closeHow(); await w(50); year = 4; return { s, said, sp, bare: said.some(x => /[+=−×÷]/.test(x)) }; });
+    ok(voice.s === 1 && voice.said.length === 2 && voice.sp && !voice.bare, 'show me: Years 0 to 2 hear each step ' + JSON.stringify(voice));
     for (const [w, h] of [[1180, 820], [820, 1180], [390, 844], [844, 390]]) {
       await p4.setViewport({ width: w, height: h });
-      const off = await p4.evaluate(() => { const out = []; for (const id in HOW) for (const big of [false, true]) { openHow({ id, big }); H.run++; clearTimeout(H.timer);
-        for (let s = 0; s < H.scene.caps.length; s++) { stepHow(s); H.run++; clearTimeout(H.timer); drawHow(s);
+      const off = await p4.evaluate(() => { const out = []; for (const id in HOW) for (const big of [false, true]) for (let go = 0; go < 4; go++) { year = go % 2 ? 1 : 4; openHow({ ids: TIMES_HOW.includes(id) ? [id, ...TIMES_HOW.filter(x => x !== id), 'divs'] : [id], big, rem: big }); H.run++;
+        for (let s = 0; s < H.scene.caps.length; s++) { stepHow(s); H.run++; drawHow(s);
           for (const e of [...document.querySelectorAll('#showS button, #showEq, #showCap, #showPic .hi')]) { if (e.closest('.hi') && +e.getAttribute('opacity') === 0) continue; const b = e.getBoundingClientRect(); if (b.width && (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)) out.push(id + s + ' ' + (e.id || e.textContent)); }
           const cap = $('#showCap').getBoundingClientRect(); for (const e of document.querySelectorAll('#showPic .hi')) if (+e.getAttribute('opacity') && e.getBoundingClientRect().bottom > cap.top + 6) out.push(id + s + ' over the words'); }
-        closeHow(); } return [...new Set(out)]; });
+        closeHow(); } year = 4; return [...new Set(out)]; });
       ok(!off.length, `show me: everything fits at ${w} by ${h} ${off.slice(0, 4).join('; ')}`);
     }
-    if (SHOTS) { await p4.setViewport({ width: 1180, height: 820 }); for (const id of ['split', 'ten', 'carry', 'brk', 'bal']) { await p4.evaluate(id => { openHow({ id, big: true }); const s = H.scene.caps.length - 1; stepHow(s); H.run++; drawHow(s); }, id); await p4.screenshot({ path: `${SHOTS}/show-${id}.png` }); await p4.evaluate(() => closeHow()); } }
+    if (SHOTS) { await p4.setViewport({ width: 1180, height: 820 }); for (const id of ['split', 'near', 'half', 'share', 'divs', 'ten', 'carry', 'brk', 'bal']) { await p4.evaluate(id => { openHow({ ids: [id], big: true, rem: true }); const s = H.scene.caps.length - 1; stepHow(s); H.run++; drawHow(s); }, id); await p4.screenshot({ path: `${SHOTS}/show-${id}.png` }); await p4.evaluate(() => closeHow()); } }
     await p4.close();
   }
 

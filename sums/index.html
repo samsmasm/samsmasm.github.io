@@ -428,15 +428,20 @@
   .showTop { align-self: stretch; min-height: var(--head); display: flex; align-items: center; gap: 10px; flex: none; }
   #showT { font-size: 20px; margin: 0; }
   #showNew { margin-left: auto; }
+  #showTabs { display: flex; gap: 6px; min-width: 0; overflow-x: auto; }
+  #showTabs button { flex: none; } #showTabs [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  #showTip { flex: none; height: 24px; padding-top: 4px; color: var(--faint); font-size: 15px; }
+  #showSay { display: none; min-width: 0 !important; line-height: 0; } .little #showSay { display: block; } #showSay svg { width: 28px; height: 28px; }
   .showTop button, .showBtns button { min-height: 42px; white-space: nowrap; }
   #showEq { flex: none; font-size: clamp(26px, 6vmin, 44px); font-weight: 700; white-space: pre; margin: 4px 0; }
   #showPic { flex: 1; min-height: 0; width: 100%; max-width: 900px; }
   #showPic text { font-family: inherit; }
-  #showCap { flex: none; border: 0; font-size: clamp(19px, 3.6vmin, 27px); font-weight: 600; line-height: 1.3; min-height: 4.1em; max-width: 27em; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; padding: 0 6px; background: none; }
+  #showCap { flex: none; margin: 0; font-size: clamp(19px, 3.6vmin, 27px); font-weight: 600; line-height: 1.3; min-height: 4.1em; max-width: 27em; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; padding: 0 6px; }
   .showBtns { flex: none; display: flex; gap: 10px; }
   .showBtns button { min-width: 92px; min-height: 50px; font-size: 18px; }
   .little .showBtns button { min-width: 104px; min-height: 62px; }
-  @media (max-width: 600px) { #showT { display: none; } }
+  @media (max-width: 900px) { .showTop:has(#showTabs:not([hidden])) { flex-wrap: wrap; padding-top: 5px; } #showTabs { order: 3; flex-basis: 100%; } }
+  @media (max-width: 600px) { #showT { display: none; } #showTabs { flex-wrap: wrap; } .showBtns { gap: 7px; } .showBtns button, .little .showBtns button { min-width: 0; padding-left: 12px; padding-right: 12px; } }
   @media (max-height: 480px) { #showCap { min-height: 2.7em; } .showBtns button { min-height: 42px; } }
 </style>
 </head>
@@ -563,11 +568,12 @@
 
 <!-- "Show me": a short animation of how it works (openHow) -->
 <section id="showS" role="dialog" aria-labelledby="showT" hidden>
-  <div class="showTop"><button id="showX">‹ Back</button><h2 id="showT"></h2><button id="showNew">Other numbers</button></div>
+  <div class="showTop"><button id="showX">‹ Back</button><h2 id="showT"></h2><div id="showTabs" hidden></div><button id="showNew">Other numbers</button></div>
   <div id="showEq"></div>
   <svg id="showPic" aria-hidden="true"></svg>
-  <button id="showCap" aria-live="polite"></button>
-  <div class="showBtns"><button id="showBack">‹ Back</button><button id="showPlay">Play again</button><button id="showNext" class="primary">Next ›</button></div>
+  <p id="showCap" aria-live="polite"></p>
+  <div class="showBtns"><button id="showSay" aria-label="Read it to me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button id="showBack">‹ Back</button><button id="showPlay">Start again</button><button id="showNext" class="primary">Next ›</button></div>
+  <div id="showTip"></div>
 </section>
 
 <!-- working area: a plain page to work things out, bottom third (portrait) or right third (landscape) -->
@@ -6737,24 +6743,25 @@ window.sumsReportContext = () => {
 };
 
 // ---------- "Show me": short animations of how it works ----------
-// Four of them, after Sam's own "Double one, halve the other": a few steps, Back and
-// Next, playing by themselves. Offered on a card that was marked wrong, on the setup
+// After Sam's own "Double one, halve the other": a few steps, each waiting for her to tap
+// (Next, or anywhere on the page). × and ÷ have several methods to switch between. Offered on a card that was marked wrong, on the setup
 // page, and in sums2 under a sheet that is new to her. ALWAYS other numbers than the
 // card's, with another answer, so the answer is still never shown.
 //
 // A scene is { eq, caps, box, items, rot?, ms? }. Each item is a bit of svg with one
 // state per step in k: { x, y, o (opacity), f (fill), at: [from, to] (its part of the
-// step's time) }; null means "as before". Everything between steps is worked out, so
+// step's time; ax and ay for one direction only) }; null means "as before". Everything between steps is worked out, so
 // Back plays the same thing the other way.
-const HOW_NAME = { split: 'Split it up', ten: 'Make ten first', carry: 'Make a new ten', brk: 'Break up a ten', bal: 'Keep it balanced' };
+const HOW_NAME = { split: 'Split it up', near: 'Use a nearby ten', half: 'Double and halve', share: 'Share it out', divs: 'Split it up', ten: 'Make ten first', carry: 'Make a new ten', brk: 'Break up a ten', bal: 'Keep it balanced' };
 const howText = (x, y, t, fs = 1.5, k = [{}], more = '') => ({ s: `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" ${more}>${t}</text>`, k });
 const howDot = (x, y) => `<circle cx="${x}" cy="${y}" r=".39"/>`;
 const howCube = (x, y) => `<rect x="${x + 0.05}" y="${y + 0.05}" width=".9" height=".9" rx=".1"/>`;
+const howBlock = (x0, y0, n, rows) => range(0, rows - 1).flatMap(r => range(0, n - 1).map(c => howDot(x0 + c + 0.5, y0 + r + 0.5))).join('');
 const OFF = { o: 0 }, ON = { o: 1 }, BLUE = { f: BLOCK.blue };
 const HOW = {
   // R rows of C: cut C at `cut`, work out each part, put them back together
-  split({ R, C, cut }) {
-    const B = C - cut, G = 0.9, dots = (x0, n) => range(0, R - 1).flatMap(r => range(0, n - 1).map(c => howDot(x0 + c + 0.5, r + 0.5))).join('');
+  split({ R, C }) {
+    const cut = C > 10 ? C - C % 10 : 5, B = C - cut, G = 0.9, dots = (x0, n) => howBlock(x0, 0, n, R);
     return {
       eq: s => [[`${R} × ${C}`, 1], [` = ${R * cut} + ${R * B} = ${R * C}`, s >= 4]],
       caps: [`Here are ${R} rows of ${C} dots. How many dots is that?`, `Cut it into two easier parts. ${C} is ${cut} and ${B}.`, `${R} rows of ${cut} is ${R * cut}.`, `${R} rows of ${B} is ${R * B}.`, `Put them back together. ${R * cut} + ${R * B} = ${R * C}. So ${R} × ${C} is ${R * C}!`],
@@ -6768,6 +6775,67 @@ const HOW = {
         howText(cut / 2, R + 1.1, R * cut, 1.7, [OFF, null, ON]), howText(cut + B / 2, R + 1.1, R * B, 1.7, [{ o: 0, x: G, ...BLUE }, null, null, ON, { x: 0 }]),
         howText((cut * 2 + C) / 4, R + 1.1, '+', 1.5, [OFF, null, null, null, ON]),
       ],
+    };
+  },
+  // 4 × 19: do 4 × 20, then take the extra ones off
+  near({ R, C }) {
+    const T = Math.ceil(C / 10) * 10, d = T - C;
+    return {
+      eq: s => [[`${R} × ${C}`, 1], [` = ${R * T} − ${R * d} = ${R * C}`, s >= 4]],
+      caps: [`Here are ${R} rows of ${C}. ${C} is nearly ${T}.`, `Pretend it is ${T}. Put ${d} more in every row.`, `${R} rows of ${T} is ${R * T}. That one is easier.`, `But we put in ${R * d} extra: ${R} rows of ${d}. Take them away again.`, `${R * T} − ${R * d} = ${R * C}. So ${R} × ${C} is ${R * C}!`],
+      box: [-2, -2.1, T + 2.6, R + 4.6],
+      items: [{ s: howBlock(0, 0, C, R), k: [ON] },
+        { s: howBlock(C, 0, d, R), k: [{ o: 0, y: -1.5, ...BLUE }, { o: 1, y: 0 }, null, { o: 0.15 }, null] },
+        howText(-1.1, R / 2, R), howText(C / 2, -1.1, C, 1.5, [ON, OFF, null, null, ON]), howText(T / 2, -1.1, T, 1.5, [OFF, ON, null, null, OFF]),
+        howText(T / 2 - 2.6, R + 1.1, R * T, 1.7, [OFF, null, ON]), howText(T / 2 + 2.6, R + 1.1, `− ${R * d}`, 1.7, [{ o: 0, ...BLUE }, null, null, ON])],
+    };
+  },
+  // Sam's: twice as many rows, half as long
+  half({ R, C }) {
+    const B = C / 2, G = 0.9;
+    return {
+      eq: s => [[`${R} × ${C}`, 1], [` = ${2 * R} × ${B} = ${R * C}`, s >= 3]],
+      caps: [`Here are ${R} rows of ${C} dots. How many dots is that?`, `Cut the block down the middle. Half of ${C} is ${B}.`, 'Slide one half underneath. No dots added, no dots taken away!', `Now it’s ${2 * R} rows of ${B}, which is ${R * C}. So ${R} × ${C} is ${R * C} too!`],
+      box: [-2.2, -2.1, C + G + 2.8, 2 * R + G + 2.5], ms: [0, 900, 2400, 900],
+      items: [
+        { s: `<rect x="${B + G}" y="0" width="${B}" height="${R}" rx=".4" fill="none" stroke="${INK}" stroke-width=".08" stroke-dasharray=".3 .3"/>`, k: [OFF, null, { o: 0.4 }] },
+        { s: `<line x1="${B + G / 2}" x2="${B + G / 2}" y1="-.7" y2="${R + 0.7}" stroke="${INK}" stroke-width=".12" stroke-dasharray=".35 .25"/>`, k: [OFF, ON, OFF] },
+        { s: howBlock(0, 0, B, R), k: [ON] },
+        { s: howBlock(B, 0, B, R), k: [{}, { x: G, ...BLUE }, { x: -B, y: R + G, ay: [0, 0.5], ax: [0.5, 1] }, { y: R }] },
+        howText(-1.2, R / 2, R, 1.5, [ON, null, null, OFF]), howText(-1.2, R * 1.5 + G, R, 1.5, [{ o: 0, ...BLUE }, null, { o: 1, at: [0.7, 1] }, OFF]), howText(-1.2, R, 2 * R, 1.5, [OFF, null, null, ON]),
+        howText(C / 2, -1.1, C, 1.5, [ON, OFF]), howText(B / 2, -1.1, B, 1.5, [OFF, ON]), howText(B * 1.5 + G, -1.1, B, 1.5, [{ o: 0, ...BLUE }, ON, OFF]),
+      ],
+    };
+  },
+  // n dealt out to d bags; r are left when they don't go round
+  share({ n, d, r = 0, bag }) {
+    const k = (n - r) / d, W = 3, GAP = 0.7, bags = d * W + (d - 1) * GAP, wide = Math.max(bags, Math.min(n, 10)), rows = Math.ceil(n / 10), y0 = rows + 1, bh = Math.ceil(k / 2) * 1.15 + 0.5;
+    const X = b => (wide - bags) / 2 + b * (W + GAP), x0 = (wide - Math.min(n, 10)) / 2, words = bag ? `${n} shared by ${d}` : `${n} ÷ ${d}`;
+    const items = range(0, d - 1).map(b => ({ s: `<rect x="${X(b)}" y="${y0}" width="${W}" height="${bh}" rx=".5" fill="none" stroke="${INK}" stroke-width=".09"/>`, k: [ON] }));
+    range(0, n - 1).forEach(i => {
+      const from = { x: x0 + i % 10 + 0.5, y: Math.floor(i / 10) + 0.5 };
+      if (i >= n - r) return items.push({ s: howDot(0, 0), k: [from, null, null, BLUE] });
+      const round = Math.floor(i / d), to = { x: X(i % d) + (round % 2 ? 2.1 : 0.9), y: y0 + 0.8 + Math.floor(round / 2) * 1.15 }, m = round ? i - d : i, w = 0.6 / (round ? n - r - d : d);
+      items.push({ s: howDot(0, 0), k: round ? [from, null, { ...to, at: [m * w, m * w + 0.4] }] : [from, { ...to, ...BLUE, at: [m * w, m * w + 0.4] }, { f: INK }] });
+    });
+    range(0, d - 1).forEach(b => items.push(howText(X(b) + W / 2, y0 + bh + 1, k, 1.4, [OFF, null, null, ON])));
+    return {
+      eq: s => [[words, 1], [` ${bag ? 'is' : '='} ${k}${r ? ` r ${r}` : ''}`, s >= 3]],
+      caps: [`Share ${n} between ${d} bags, so every bag gets the same.`, 'Give each bag one.', r ? 'Keep going round, until there aren’t enough for every bag.' : 'Keep going round, one each, until they are all gone.', r ? `Every bag has ${k}, and ${r} ${r === 1 ? 'is' : 'are'} left over. So ${words} is ${k}, remainder ${r}!` : `Every bag has ${k}. So ${words} is ${k}!`],
+      box: [-0.4, -0.3, wide + 0.8, y0 + bh + 2.3], ms: [0, 1400, 2600, 600], items,
+    };
+  },
+  // 65 ÷ 5: ten in each row first, then share what is left
+  divs({ n, d }) {
+    const k = n / d, B = k - 10, G = 0.9, more = d * B;
+    return {
+      eq: s => [[`${n} ÷ ${d}`, 1], [` = 10 + ${B} = ${k}`, s >= 3]],
+      caps: [`Here are ${n} dots in ${d} equal rows. How many are in each row?`, `Start with 10 in each row. ${d} rows of 10 is ${d * 10}.`, `${n} − ${d * 10} = ${more}, so ${more} are left. ${more} ÷ ${d} = ${B}, so that’s ${B} more in each row.`, `10 and ${B} is ${k}. So ${n} ÷ ${d} is ${k}!`],
+      box: [-2, -2.1, k + G + 2.6, d + 4.6],
+      items: [{ s: howBlock(0, 0, 10, d), k: [ON, null, { o: 0.22 }, ON] }, { s: howBlock(10, 0, B, d), k: [ON, { o: 0.22, x: G, ...BLUE }, ON, { x: 0 }] },
+        howText(-1.1, d / 2, d), howText(k / 2, -1.1, '?', 1.5, [ON, OFF]), howText(5, -1.1, 10, 1.5, [OFF, ON]), howText(10 + B / 2, -1.1, B, 1.5, [{ o: 0, x: G, ...BLUE }, null, ON, { x: 0 }]),
+        howText((10 + B / 2 + 5) / 2, -1.1, '+', 1.3, [OFF, null, null, ON]),
+        howText(5, d + 1.1, d * 10, 1.7, [OFF, ON]), howText(10 + B / 2, d + 1.1, more, 1.7, [{ o: 0, x: G, ...BLUE }, null, ON, { x: 0 }])],
     };
   },
   // a + b past a ten (a may have a full ten already): fill a's frame from b
@@ -6857,55 +6925,87 @@ const howMat = {
       howText(M.TX + 5, 0.6, 'Tens', 1.1), howText(M.OX + 2.9, 0.6, 'Ones', 1.1), { s: `<path d="M19.400 .1V9" stroke="#bbb" stroke-width=".08"/>`, k: [{}] }];
   },
 };
-// numbers for one, big: with a ten in front / a two-digit number
+// numbers for one. h: { big (a two-digit number, or a ten in front), bag (Year 1: no signs), rem }
+const howTimes = h => ({ R: rnd(3, 6), C: h.big ? pickOne([12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 26, 28]) : rnd(6, 9) });
+const howShare = h => { const d = rnd(h.rem ? 3 : 2, 5), k = rnd(3, Math.min(6, Math.floor((h.bag ? 20 : 24) / d))), r = h.rem ? rnd(1, d - 1) : 0; return { n: d * k + r, d, r, bag: h.bag }; };
 const howNums = {
-  split: big => { const cut = big ? pickOne([10, 10, 20]) : 5; return { R: rnd(3, 6), C: cut + (big ? rnd(2, cut === 20 ? 6 : 9) : rnd(1, 4)), cut }; },
-  ten: big => { const u = rnd(6, 9), b = rnd(11 - u, 9); return { a: u + (big ? 10 : 0), b }; },
+  split: howTimes, near: howTimes, half: howTimes,
+  share: howShare,
+  divs: () => { const d = rnd(3, 6), k = rnd(12, 16); return { n: d * k, d }; },
+  ten: h => { const u = rnd(6, 9), b = rnd(11 - u, 9); return { a: u + (h.big ? 10 : 0), b }; },
   carry: () => { const ta = rnd(1, 3), tb = rnd(1, 5 - ta), u = rnd(3, 9); return { a: ta * 10 + u, b: tb * 10 + rnd(11 - u, 9) }; },
   brk: () => { const ta = rnd(3, 5), u = rnd(1, 6); return { a: ta * 10 + u, b: rnd(1, ta - 2) * 10 + rnd(u + 1, 9) }; },
   bal: () => { let m, a, b; do { m = rnd(1, 3); a = rnd(4, 10 - m); b = rnd(m + 1, 9); } while (b === a || b === a + m); return { a, b, c: a + m }; }, // never the same number twice
 };
-const howAns = (id, n) => id === 'split' ? n.R * n.C : id === 'brk' ? n.a - n.b : id === 'bal' ? n.b - (n.c - n.a) : n.a + n.b;
+// can this method show these numbers? (switching method keeps them if so)
+const howFits = {
+  split: n => n.C > 5 && n.C % 10 > 0, near: n => n.C % 10 >= 7, half: n => n.C % 2 === 0,
+  share: n => n.n <= 28 && n.d <= 5, divs: n => n.n / n.d > 10 && !n.r,
+};
+const TIMES_HOW = ['split', 'near', 'half'], DIV_HOW = ['share', 'divs'];
+const howFit = (id, n) => (TIMES_HOW.includes(id) ? !!n.R : DIV_HOW.includes(id) ? !!n.d : true) && (!howFits[id] || howFits[id](n));
+const howAns = (id, n) => n.R ? n.R * n.C : n.d ? Math.floor(n.n / n.d) : id === 'brk' ? n.a - n.b : id === 'bal' ? n.b - (n.c - n.a) : n.a + n.b;
 // numbers that share no answer with the card, and are not the last ones shown
-function howPick(id, big, q, last) {
-  const card = q ? [q.a, q.b, q.r, q.c, ...(String(q.text || '').match(/\d+/g) || []).map(Number)].filter(x => x > 0) : [];
-  let n;
-  for (let t = 0; t < 60; t++) {
-    n = howNums[id](big);
-    const shown = id === 'split' ? [n.R, n.C] : id === 'bal' ? [n.a, n.b, n.c] : [n.a, n.b];
-    if (q && (howAns(id, n) === q.ans || (id === 'bal' && n.a + n.b === q.ans) || shown.every(x => card.includes(x)))) continue;
-    if (last && JSON.stringify(n) === JSON.stringify(last)) continue;
-    break;
-  }
-  return n;
+function howOk(id, n, q, last) {
+  if (!howFit(id, n) || (last && JSON.stringify(n) === JSON.stringify(last))) return false;
+  if (!q) return true;
+  const card = [q.a, q.b, q.r, q.c, q.g, q.k, q.kind === 'mgrp' ? q.g * q.k : 0, ...(String(q.text || '').match(/\d+/g) || []).map(Number)].filter(x => x > 0);
+  const shown = n.R ? [n.R, n.C] : n.d ? [n.n, n.d] : id === 'bal' ? [n.a, n.b, n.c] : [n.a, n.b], a = howAns(id, n);
+  return a !== q.ans && !(q.rem && a === q.parts[0]) && !(id === 'bal' && n.a + n.b === q.ans) && !shown.every(x => card.includes(x));
 }
-// which one helps with this card? { id, big } or null: only where it really is that idea
+function howPick(h, id, last) {
+  const got = [];
+  for (let t = 0; t < 400 && got.length < 30; t++) { const n = howNums[id](h); if (howOk(id, n, h.q, last)) got.push(n); }
+  // the first ones shown suit most of the methods, so she can see them on the same sum
+  if (!last && got.length) { const f = n => h.ids.filter(i => howFit(i, n)).length, best = Math.max(...got.map(f)); return pickOne(got.filter(n => f(n) === best)); }
+  return got[0] || howNums[id](h);
+}
+// which ones help with this card? { ids, big... } or null: only where it really is that idea
 const past10 = (a, b, op) => { let c = 0; while (a || b) { const x = a % 10, y = b % 10; if (op === '+' ? x + y + c > 9 : x - y - c < 0) return true; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
-function howFor(q) {
-  const times = (a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); return lo < 2 || lo > 9 || hi < 6 || hi === 10 ? null : { id: 'split', big: hi > 10 }; };
+// × by one digit: the methods that suit these two numbers, the best one first
+function howForTimes(a, b, yr) {
+  const lo = Math.min(a, b), hi = Math.max(a, b), big = hi > 10, ids = [];
+  if (lo < 2 || lo > 9 || yr <= 2) return null;
+  if (hi < 100 && hi % 10 === 9) ids.push('near');
+  if (hi > 5 && hi % 10) ids.push('split');
+  if (hi < 100 && hi % 10 === 8) ids.push('near');
+  if (yr >= 4 && hi > 5 && hi < 100 && hi % 2 === 0 && hi !== 10) ids.push('half');
+  return ids.length ? { ids, big } : null;
+}
+const howForDiv = (n, d) => d < 2 || n / d < 2 ? null : { ids: [n / d > 10 ? 'divs' : 'share'] };
+function howFor(q, yr = (cfg && cfg.yr) || year) {
+  if (q.kind === 'mgrp') return q.form === 'share' ? { ids: ['share'], bag: true } : null;
+  if (q.kind === 'div') return q.rem ? { ids: ['share', 'divs'], rem: true } : howForDiv(q.a, q.b);
   if (q.kind === 'col') {
-    if (q.op === '*') return times(q.a, q.b);
-    if (q.op === '+' && q.a < 10 && q.b < 10) return q.a + q.b > 10 ? { id: 'ten', big: false } : null;
+    if (q.op === '*') return howForTimes(q.a, q.b, Math.max(3, yr));
+    if (q.op === '+' && q.a < 10 && q.b < 10) return q.a + q.b > 10 ? { ids: ['ten'] } : null;
     if (q.op === '-' && q.a < 20) return null;
-    return past10(q.a, q.b, q.op) ? { id: q.op === '+' ? 'carry' : 'brk' } : null;
+    return past10(q.a, q.b, q.op) ? { ids: [q.op === '+' ? 'carry' : 'brk'] } : null;
   }
-  if (q.kind === 'array') return times(q.r, q.c);
+  if (q.kind === 'array') return howForTimes(q.r, q.c, Math.max(3, yr));
   if (q.kind === 'expr' && !q.two) {
-    const m = /^(\d+) \+ (\d+)$/.exec(q.text); if (!m) return null;
-    const a = +m[1], b = +m[2];
-    return Math.min(a, b) < 10 && Math.max(a, b) < 100 && a % 10 + b % 10 > 10 ? { id: 'ten', big: Math.max(a, b) > 9 } : null;
+    const m = /^(\d+) ([+×÷]) (\d+)$/.exec(q.text); if (!m) return null;
+    const a = +m[1], b = +m[3];
+    if (m[2] === '×') return howForTimes(a, b, yr);
+    if (m[2] === '÷') return howForDiv(a, b);
+    return Math.min(a, b) < 10 && Math.max(a, b) < 100 && a % 10 + b % 10 > 10 ? { ids: ['ten'], big: Math.max(a, b) > 9 } : null;
   }
-  if (q.kind === 'bal') return /^[\d☐]+ \+ [\d☐]+ = [\d☐]+ \+ [\d☐]+$/.test(q.text) ? { id: 'bal' } : null;
+  if (q.kind === 'bal') return /^[\d☐]+ \+ [\d☐]+ = [\d☐]+ \+ [\d☐]+$/.test(q.text) ? { ids: ['bal'] } : null;
   return null;
 }
 // and with a whole sheet of these settings?
 function howForSheet(a, c) {
   if (!c) return null;
   const has = o => (c.ops || []).includes(o);
-  if (a === 'addsub' && c.yr > 0) return c.yr <= 2 ? has('+') ? { id: 'ten', big: c.yr === 2 } : null : { id: has('+') ? 'carry' : 'brk' };
-  if (a === 'muldiv' && c.yr >= 3 && c.yr <= 5 && has('*')) return { id: 'split', big: true };
-  if (a === 'arrays') return c.pb.some(x => x > 5) ? { id: 'split', big: false } : null;
-  if (a === 'bal' && c.yr <= 4) return { id: 'bal' };
+  if (a === 'addsub' && c.yr > 0) return c.yr <= 2 ? has('+') ? { ids: ['ten'], big: c.yr === 2 } : null : { ids: [...(has('+') ? ['carry'] : []), ...(has('-') ? ['brk'] : [])] };
+  if (a === 'muldiv' && c.yr <= 5) {
+    const y = c.yr, t = !has('*') || y <= 2 ? [] : y === 3 ? ['split', 'near'] : ['split', 'near', 'half'];
+    const v = !has('/') ? [] : y <= 2 ? ['share'] : y === 5 ? ['share', 'divs'] : ['divs', 'share'];
+    if (!t.length && !v.length) return null;
+    return { ids: [...t, ...v], big: y >= 4, bag: y === 1, rem: y === 5 };
+  }
+  if (a === 'arrays') return c.pb.some(x => x > 5) ? { ids: ['split', 'near'] } : null;
+  if (a === 'bal' && c.yr <= 4) return { ids: ['bal'] };
   return null;
 }
 
@@ -6916,19 +7016,28 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const ease = x => x * x * (3 - 2 * x), clamp1 = x => Math.max(0, Math.min(1, x));
 function openHow(h, q = null) {
   if (!h) return;
-  H = { ...h, q, run: 0, timer: 0, t0: Date.now() };
+  H = { ...h, q, run: 0, busy: performance.now() + 400, t0: Date.now() };
   $('#showS').classList.toggle('little', reads());
-  $('#showT').textContent = HOW_NAME[h.id];
   $('#showX').textContent = q || screen === 'sheet' ? '‹ Back to my sheet' : '‹ Back';
+  const both = h.ids.some(i => TIMES_HOW.includes(i)) && h.ids.some(i => DIV_HOW.includes(i));
+  $('#showT').hidden = h.ids.length > 1; $('#showTabs').hidden = h.ids.length < 2;
+  $('#showTabs').innerHTML = h.ids.map(i => `<button data-how="${i}">${both ? (TIMES_HOW.includes(i) ? '× ' : '÷ ') : ''}${HOW_NAME[i]}</button>`).join('');
   $('#showS').hidden = false;
-  newHow();
+  setHow(h.ids[0]);
 }
-function newHow() {
-  H.nums = howPick(H.id, H.big, H.q, H.nums);
+// another method: on the same sum when it suits
+function setHow(id) {
+  const keep = H.nums && howOk(id, H.nums, H.q) ? H.nums : null;
+  H.id = id; $('#showT').textContent = HOW_NAME[id];
+  for (const b of $('#showTabs').children) b.setAttribute('aria-pressed', b.dataset.how === id);
+  newHow(keep || howPick(H, id));
+}
+function newHow(nums) {
+  H.nums = nums;
   const S = H.scene = HOW[H.id](H.nums), n = S.caps.length;
   for (const it of S.items) { // fill in every step's state from the one before
     let was = { x: 0, y: 0, o: 1, f: INK };
-    it.st = range(0, n - 1).map(i => { was = { ...was, at: undefined, ...(it.k[i] || {}) }; return was; });
+    it.st = range(0, n - 1).map(i => { was = { ...was, at: undefined, ax: undefined, ay: undefined, ...(it.k[i] || {}) }; return was; });
   }
   const g = it => `<g class="hi">${it.s}</g>`;
   const pic = $('#showPic');
@@ -6942,8 +7051,8 @@ function drawHow(p) {
   const S = H.scene, i = Math.min(Math.floor(p), S.caps.length - 1), j = Math.min(i + 1, S.caps.length - 1), t = p - i;
   H.p = p;
   for (const it of S.items) {
-    const a = it.st[i], b = it.st[j], [lo, hi] = b.at || [0, 1], e = ease(clamp1((t - lo) / (hi - lo))), mix = (x, y) => x + (y - x) * e;
-    it.el.setAttribute('transform', `translate(${mix(a.x, b.x).toFixed(3)} ${mix(a.y, b.y).toFixed(3)})`);
+    const a = it.st[i], b = it.st[j], part = ([lo, hi] = [0, 1]) => ease(clamp1((t - lo) / (hi - lo))), e = part(b.at), mix = (x, y, k = e) => x + (y - x) * k;
+    it.el.setAttribute('transform', `translate(${mix(a.x, b.x, b.ax ? part(b.ax) : e).toFixed(3)} ${mix(a.y, b.y, b.ay ? part(b.ay) : e).toFixed(3)})`);
     it.el.setAttribute('opacity', mix(a.o, b.o).toFixed(3));
     const A = rgb(a.f), B = rgb(b.f);
     it.el.setAttribute('fill', `rgb(${A.map((v, k) => Math.round(mix(v, B[k]))).join(',')})`);
@@ -6951,48 +7060,44 @@ function drawHow(p) {
   if (S.rot) { const e = ease(clamp1((t - 0.5) / 0.5)); $('#showPlank').setAttribute('transform', `rotate(${(S.rot[i] + (S.rot[j] - S.rot[i]) * e).toFixed(2)})`); }
 }
 const howSay = () => { if (reads()) say(signWords(H.scene.caps[H.step])); };
-function stepHow(s, then) {
+function stepHow(s) {
   const h = H, S = h.scene, id = ++h.run, from = h.p, last = S.caps.length - 1, ms = Math.abs(s - from) * ((S.ms || [])[Math.max(s, Math.ceil(from))] || 1100);
-  clearTimeout(h.timer); h.step = s;
+  h.step = s;
   $('#showEq').innerHTML = S.eq(s).map(([t, on]) => on ? `<span>${t}</span>` : '').join('');
   $('#showCap').textContent = S.caps[s];
   $('#showBack').disabled = s === 0; $('#showNext').disabled = s === last;
-  const live = () => H === h && h.run === id, t0 = performance.now();
-  // the next step waits for the reading: hers, or the voice (with a limit, in case it never says it has finished)
-  const wait = Math.max(2600, S.caps[s].split(' ').length * 330) + ms;
-  if (then) {
-    const go = () => { if (live()) { clearTimeout(h.timer); then(); } };
-    h.timer = setTimeout(go, reads() ? wait * 2.2 : wait);
-    if (reads()) sayThen(signWords(S.caps[s]), () => { if (live()) { clearTimeout(h.timer); h.timer = setTimeout(go, Math.max(900, ms + 900 - (performance.now() - t0))); } });
-  } else howSay();
+  $('#showTip').textContent = s === last ? '' : 'or tap anywhere';
+  howSay();
   if (howStill() || !ms) return drawHow(s);
+  const t0 = performance.now(); h.busy = Math.max(h.busy, t0 + ms);
   requestAnimationFrame(function f(t) {
-    if (!live()) return;
+    if (H !== h || h.run !== id) return;
     const k = clamp1((t - t0) / ms); drawHow(from + (s - from) * k);
     if (k < 1) requestAnimationFrame(f);
   });
 }
-function sayThen(text, done) {
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.onend = done; H.voice = u; speechSynthesis.speak(u); } catch (e) {}
+// one step on, when she asks (Sam: so they take each step in). A tap while things are
+// still moving does nothing, so quick tapping can't skip a step.
+function nextHow() {
+  if (!H || performance.now() < H.busy || H.step >= H.scene.caps.length - 1) return;
+  H.busy = performance.now() + 400;
+  stepHow(H.step + 1);
 }
-function playHow() {
-  H.p = 0; drawHow(0);
-  const on = () => { if (H.step < H.scene.caps.length - 1) stepHow(H.step + 1, H.step + 1 < H.scene.caps.length - 1 ? on : null); };
-  stepHow(0, on);
-}
+function playHow() { H.p = 0; drawHow(0); stepHow(0); }
 function closeHow() {
   if (!H) return;
-  clearTimeout(H.timer); H.run++;
+  H.run++;
   if (sheetStart && !sheetDone) sheetStart += Date.now() - H.t0; // watching is not part of her time
   H = null; $('#showS').hidden = true;
   try { speechSynthesis.cancel(); } catch (e) {}
 }
 $('#showX').onclick = closeHow;
-$('#showNext').onclick = () => stepHow(Math.min(H.scene.caps.length - 1, H.step + 1));
-$('#showBack').onclick = () => stepHow(Math.max(0, H.step - 1));
+$('#showS').onclick = e => { if (!e.target.closest('button') || e.target.closest('#showNext')) nextHow(); }; // Next, or anywhere that isn't another button
+$('#showBack').onclick = () => { H.busy = 0; stepHow(Math.max(0, H.step - 1)); };
 $('#showPlay').onclick = playHow;
-$('#showNew').onclick = newHow;
-$('#showCap').onclick = howSay;
+$('#showNew').onclick = () => newHow(howPick(H, H.id, H.nums));
+$('#showTabs').onclick = e => { const b = e.target.closest('[data-how]'); if (b) setHow(b.dataset.how); };
+$('#showSay').onclick = howSay;
 $('#howBtn').onclick = () => openHow(howForSheet(act, draft));
 addEventListener('keydown', e => { if (e.key === 'Escape') closeHow(); });
 addEventListener('popstate', closeHow);
