@@ -128,6 +128,16 @@ Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.
 
 **Then:** protest (quickest, about ten leads already in the crime list), disasters, war, ghost stories and legends.
 
+## Ho Chi Minh City, District 1 (started 2026-12-31)
+
+**Status:** round 1 is done: 60 leads, 25 starred, in `hcmc/leads-d1.md`. Sam asked for "a round of research for D1 HCMC" with no theme, so Claude covered all themes. Leads only: nothing is on the site and no positions are worked out. Next: Sam gives the numbers to drop, then the starred ones are researched in full into `hcmc/events-d1.md`, in the same form as `auckland/events-crime.md`.
+
+- **Choices Claude made, not confirmed by Sam:** the folder name `hcmc/`; the old District 1 boundary (the district was abolished on 1 July 2025 and is now four wards); the crime rules above used for all themes.
+- **Held:** 10, 14, 22 and 48 have no exact place yet. 22 (a massacre whose authors are disputed) and 59 (a former cemetery) are sensitive too.
+- **Both sides:** Vietnamese official accounts and American ones differ on numbers and names. Give both.
+- **Street names changed two or three times.** The old names are at the top of the lead list. House numbers may have changed too, so don't trust an old number without a second source.
+- **Good sources:** historicvietnam.com (Tim Doling, address by address), saigoneer.com, history.state.gov, indochine.uqam.ca, and the Vietnamese papers (tuoitre.vn, thanhnien.vn, vnexpress.net, sggp.org.vn). TinyFish opens all of them, and its search shows extracts. Doling's posts are about ten years old, so check that a building still stands.
+
 ## Start of a session
 
 1. Read this file. The repo's own `CLAUDE.md` still applies: `git pull` first, commit only named paths (never `git add -A`), update the tracker in the same commit.
