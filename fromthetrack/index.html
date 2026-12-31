@@ -1042,7 +1042,8 @@ function fillStation(s, add) {
   const tr = running(), st = tr && !s.line && tr.stops.find(o => o[0] === s.n), m = sightEta(s), at = here() === s;
   if (at) add('strong', 'You are here');
   else if (m !== null) add('strong', `${m < 1 ? 'Now' : soon(m).replace('in', 'In about')}, around ${clock(vnMin() + m)}`);
-  else if (trip.k !== null && !s.line && way()) add('strong', 'Already passed');
+  else if (trip.k !== null && !s.line && way()) add('strong', `Already passed, ${kms(Math.abs(s.mark - trip.k))} back`);
+  else if (!s.line) add('strong', trip.k === null ? 'No time yet: this needs your position on the main line' : 'No time yet: it appears once the train is moving');
   if (tr && !s.line) { const name = trip.pick || trip.guess; add('p', st ? `${name} stops here, due ${clock(st[1])}${st[2] - st[1] > 0 && st[2] !== st[1] ? `, leaving ${clock(st[2])}` : ''}.` : `${name} is not timetabled to stop here.`); }
   add('p', s.line ? `Station, ${lineOf(s).name}. No timetable for this line here.` : `Station, ${Math.round(s.mark)} km from Hanoi, ${1726 - Math.round(s.mark)} km from Saigon`);
 }
@@ -1106,11 +1107,19 @@ $('country').onclick = e => { if (e.target.dataset.c) setCountry(e.target.datase
 if (NZ) { $('showh').textContent = 'Only show'; $('sides').after($('tags')); $('sides').setAttribute('aria-label', 'Seen from the car, or worth a stop'); $('whichl').textContent = 'Route'; $('home').textContent = 'Whole route'; $('lineup').textContent = 'Line up with the car';
   $('belltext').innerHTML = 'Say each sight aloud<small>About a minute ahead, while the screen is on. The driver never needs to look</small>'; }
 $('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset.s; change(); } };
+const openTapped = s => { if (aiming) return aimAt(s); follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); };
 for (const id of NZ ? ['sights', 'sight-stops', 'sight-names'] : ['sights', 'sight-names', 'station-small', 'station-small-name', 'station-big', 'station-big-name']) {
-  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s && aiming) aimAt(s); else if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
+  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s) openTapped(s); });
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
 }
+// A finger is wider than a dot: a tap that just misses opens the nearest station or sight within 18 pixels
+if (!NZ) map.on('click', e => {
+  const layers = ['station-big', 'station-big-name', 'station-small', 'station-small-name', 'sights', 'sight-names'], {x, y} = e.point;
+  if (map.queryRenderedFeatures(e.point, {layers}).length) return;
+  const off = f => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
+  const f = map.queryRenderedFeatures([[x - 18, y - 18], [x + 18, y + 18]], {layers}).sort((a, b) => off(a) - off(b))[0], s = f && SIGHTS[f.properties.i]; if (s) openTapped(s);
+});
 if (!NZ) Promise.all(['sights.json?v=6', 'stations.json?v=1'].map(u => fetch(u).then(r => r.json()))).then(d => { SIGHTS = d.flat(); change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
