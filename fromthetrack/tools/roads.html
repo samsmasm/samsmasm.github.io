@@ -73,7 +73,8 @@ const slim = (L, tol) => { const keep = new Uint8Array(L.length); keep[0] = keep
   while (st.length) { const [a, b] = st.pop(), c = Math.cos(L[a][0] * rad); let w = 0, at = -1; for (let i = a + 1; i < b; i++) { const ay = (L[a][0] - L[i][0]) * 111200, ax = (L[a][1] - L[i][1]) * 111200 * c, dy = (L[b][0] - L[a][0]) * 111200, dx = (L[b][1] - L[a][1]) * 111200 * c, Q = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / Q)), d = Math.hypot(ax + t * dx, ay + t * dy); if (d > w) { w = d; at = i; } } if (w > tol) { keep[at] = 1; st.push([a, at], [at, b]); } } return L.filter((_, i) => keep[i]); };
 if (what === 'line') { // plain coordinates, ten to a row: lat lon
   const L = slim(R, +(q.get('tol') || 25)); show(`${L.length} points, ${K.at(-1).toFixed(3)} km`);
-  if (!q.get('count')) for (let i = 0; i < L.length; i += 10) show(L.slice(i, i + 10).map(p => p[0].toFixed(4) + ' ' + p[1].toFixed(4)).join(','));
+  const at = +(q.get('at') || 0), many = +(q.get('many') || 1e6); // at=300&many=300: only those points
+  if (!q.get('count')) for (let i = at; i < Math.min(L.length, at + many); i += 10) show(L.slice(i, i + 10).map(p => p[0].toFixed(4) + ' ' + p[1].toFixed(4)).join(','));
 }
 if (what === 'detour') for (const [n, la, lo] of D.stops[id]) { // shortest drive from the route to each stop, on any public road, from the zoom 14 tiles
   const c = near([la, lo]), on = R[K.findIndex(k => k >= c.km - .001)] || R.at(-1), N2 = new Map(), Q = [], A = [], tips = [], seg2 = [];
@@ -102,7 +103,7 @@ if (what === 'peaks' || what === 'stops') { const rows = new Map(), peak = what 
     const n = near(p); if (n.d > (/picnic|toilets|playground/.test(kind) ? 250 : reach * 1000)) return; const k = kind + (t.name || '') + p.map(c => c.toFixed(3)); rows.set(k, [n.km, `${n.km.toFixed(1)} | ${(n.d / 1000).toFixed(2)} km ${n.side} | ${peak ? t.ele + ' m' : kind} | ${t.name || '-'} | ${f(p)}`]); });
   show([...rows.values()].sort((a, b) => a[0] - b[0]).map(r => r[1]).join('\n'));
 }
-if (what === 'find') for (const [n, re, la, lo] of D.find) { const X = new RegExp(re, 'i'), got = new Map();
+if (what === 'find') for (const [n, re, la, lo] of D.find[id] || []) { const X = new RegExp(re, 'i'), got = new Map();
   for (const {x, y, v} of await around([[la, lo]], 14, 1)) for (const k of ['poi', 'mountain_peak', 'water_name', 'waterway', 'park', 'landuse']) each(v.layers[k], o => { const t = o.properties.name; if (!t || !X.test(t)) return; const a = o.loadGeometry()[0], g = a[a.length >> 1], p = LL(14, x * 4096 + g.x, y * 4096 + g.y); got.set(t + k + p.map(c => c.toFixed(3)), `   ${t} [${o.properties.subclass || o.properties.class || k}] ${f(p)} | ${tag(p)}`); });
   show(n + '\n' + [...got.values()].slice(0, 7).join('\n')); }
 show('DONE'); document.title = 'DONE';
