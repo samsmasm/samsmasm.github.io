@@ -110,6 +110,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
     <div id="aimt"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 43 24 34 7 43z"/></svg><div><h2 id="aimh"></h2><p id="aimp"></p></div></div>
     <div id="aimc"></div>
     <button class="btn" id="lineup">Line up with the train</button><button class="btn" id="any" hidden>Closest</button><button class="btn" id="aimx">Close</button>
+    <p class="note">Tap any sight on the map or in the list to point at that one instead.</p>
   </section>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
@@ -394,11 +395,10 @@ setInterval(() => { if (Object.values(mine).some(m => !m.sent)) connect(); }, 60
 function confirmBox(s) {
   const el = document.createElement('div'); el.className = 'seen'; el.dataset.id = s.id;
   const fill = () => {
-    const n = tally(s), note = document.createElement('small'), pick = s.sure || s.side === 'B' ? [[s.side, 'I can see it']] : [['E', 'I see it, east side'], ['W', 'I see it, west side']];
-    pick.push(['N', "Couldn't see it"]);
+    const n = tally(s), note = document.createElement('small'), pick = [[s.side === '?' ? 'B' : s.side, 'I can see it'], ['N', "Couldn't see it"]];
     note.textContent = (n ? n[0].toUpperCase() + n.slice(1) : 'Not checked yet') + (iSaw(s) && !mine[s.id].sent ? '. Saved on this phone, not shared yet' : '');
     el.replaceChildren(...pick.map(([side, t]) => {
-      const b = document.createElement('button'), on = iSaw(s) && mine[s.id].side === side;
+      const b = document.createElement('button'), on = iSaw(s) && (mine[s.id].side === 'N') === (side === 'N');
       b.className = side === 'N' ? 'btn no' : 'btn'; b.textContent = on ? '\u2713 ' + t : t; b.setAttribute('aria-pressed', !!on);
       b.onclick = () => { mine[s.id] = on ? {gone: true} : {side, t: Date.now()}; keep(); refresh(); connect(); };
       return b;
@@ -458,6 +458,7 @@ function stopAim() {
   sensor?.stop(); sensor = null; head = null; heard = 0;
 }
 let auto = null;
+const aimAt = s => { target = s; $('any').hidden = false; popup?.remove(); buildTape(); };
 function closest() { // ignores "both sides" ones (a river or fields have no one direction); keeps the current one until another is clearly closer
   let best = null, d = 1e12; for (const s of seen()) if (s.side !== 'B') { const x = away(me.at, s.at) * (s === auto ? .93 : 1); if (x < d) { d = x; best = s; } }
   return auto = best;
@@ -471,7 +472,7 @@ function buildTape() {
   const item = (name, brg, cls, c) => { const d = document.createElement('div'); d.textContent = name; d.className = cls; d.dataset.b = brg; if (c) d.style.setProperty('--c', c); return d; };
   $('tape').replaceChildren(...['North', 'East', 'South', 'West'].map((n, i) => item(n, i * 90, 'dir')),
     ...near.map((o, i) => { o.el = item('', o.brg, i % 2 ? 'up' : '', TAGS[o.s.tag][1]);
-      const b = document.createElement('button'); b.textContent = o.s.n; b.onclick = () => { target = o.s; $('any').hidden = false; buildTape(); }; o.el.append(b); return o.el; }));
+      const b = document.createElement('button'); b.textContent = o.s.n; b.onclick = () => aimAt(o.s); o.el.append(b); return o.el; }));
 }
 let painted = 0, was = false;
 function tick(now) {
@@ -490,7 +491,7 @@ function tick(now) {
     $('arrow').style.transform = `rotate(${o1.t}deg)`;
     const t = Math.abs(o1.t), side = o1.t > 0 ? 'right' : 'left';
     $('aimh').textContent = o1.s.n;
-    $('aimp').textContent = (on ? 'You are pointing at it' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little to the ${side}`) + (o1.km < 1 ? ', under 1 km away' : `, ${Math.round(o1.km)} km away`) + (target ? '' : '. The closest sight');
+    $('aimp').textContent = (on ? 'You are pointing at it' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little to the ${side}`) + (o1.km < 1 ? ', under 1 km away' : `, ${Math.round(o1.km)} km away`) + (target ? '. You picked this one' : '. The closest sight');
   } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on under Things to see.'; }
   const s = o1?.s || null;
   if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); }
@@ -529,7 +530,7 @@ function drawSights() {
   $('list').replaceChildren(...seen().map(s => {
     const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), m = document.createElement('small');
     i.style.setProperty('--c', TAGS[s.tag][1]); m.textContent = (count(s) ? `\u2713 ${count(s)}  ` : '') + (missed(s) ? `\u2717 ${missed(s)}  ` : '') + {E: 'East', W: 'West', B: 'Both', '?': 'Unsure'}[s.side]; li.dataset.id = s.id; b.append(i, s.n, m); li.append(b);
-    b.onclick = () => { follow = false; button(); if (innerWidth < 700) $('see').open = false; open(s); map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5), offset: [0, map.getContainer().clientHeight * .2]}); };
+    b.onclick = () => { if (innerWidth < 700) $('see').open = false; if (aiming) return aimAt(s); follow = false; button(); open(s); map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5), offset: [0, map.getContainer().clientHeight * .2]}); };
     return li;
   }));
 }
@@ -550,7 +551,7 @@ $('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset
 $('see').ontoggle = () => { if ($('see').open && me) { const s = seen().sort((a, b) => away(me.at, a.at) - away(me.at, b.at))[0]; if (s) document.querySelector(`#list [data-id="${s.id}"]`)?.scrollIntoView({block: 'center'}); } if ($('see').open && innerHeight < 900) $('panel').open = false; };
 $('panel').ontoggle = () => { if ($('panel').open && innerHeight < 900) $('see').open = false; };
 for (const id of ['sights', 'sight-names']) {
-  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
+  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s && aiming) aimAt(s); else if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
 }
