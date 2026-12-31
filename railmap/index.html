@@ -21,7 +21,21 @@ header h1{font:600 21px/1.1 'Fraunces',Georgia,serif}
 header a{margin-left:auto;color:#fff;text-decoration:none;font-size:15px}
 main{flex:1;position:relative;min-height:0}
 #map{position:absolute;inset:0;font-family:inherit}
-#panel{position:absolute;left:10px;top:10px;z-index:2;width:312px;max-width:calc(100% - 64px);max-height:calc(100% - 50px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+#side{position:absolute;left:10px;top:10px;z-index:2;width:312px;max-width:calc(100% - 64px);max-height:calc(100% - 110px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#side details{pointer-events:auto;overflow:auto;flex:0 1 auto;min-height:46px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
+.chips button{font:inherit;font-size:14px;min-height:36px;padding:0 10px;border:2px solid var(--c,var(--masthead));border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--c,var(--masthead));color:#fff}
+#list{list-style:none;border-top:1px solid var(--line)}
+#list button{font:inherit;font-size:15px;text-align:left;width:100%;min-height:44px;padding:6px 0;display:flex;align-items:center;gap:9px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+#list i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+#list small{margin-left:auto;flex:none;color:var(--muted);font-size:13px}
+.note{font-size:14px;color:var(--muted);padding:8px 0 0}
+.maplibregl-popup-content{font:15px/1.4 'Atkinson Hyperlegible',sans-serif;color:var(--ink);border-radius:10px;padding:12px 34px 12px 14px;box-shadow:none;border:1px solid #b9b5aa}
+.maplibregl-popup-content h2{font:600 18px/1.2 'Fraunces',Georgia,serif;margin-bottom:4px}
+.maplibregl-popup-content p{margin-top:5px}
+.maplibregl-popup-close-button{font-size:22px;width:36px;height:36px}
+.pop a{color:var(--ink)}
 summary{cursor:pointer;padding:11px 14px;font-weight:700}
 .in{padding:0 14px 12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
@@ -44,7 +58,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 .me svg{width:62px;height:40px;display:block}
 .me.west svg{transform:scaleX(-1)}
 .me.old{opacity:.5}
-#msg{position:absolute;left:10px;right:10px;bottom:100px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#msg{pointer-events:none;position:absolute;left:10px;right:10px;bottom:100px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 @media(max-width:600px){header h1{font-size:19px}#panel{width:300px}}
 </style>
 </head>
@@ -52,6 +66,16 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 <header><img src="/geocornsmall.png" alt=""><h1>Vietnam rail map</h1><a href="/">unisam.nz</a></header>
 <main>
   <div id="map"></div>
+  <div id="side">
+  <details id="see">
+    <summary>Things to see</summary>
+    <div class="in">
+      <div class="chips" id="tags" role="group" aria-label="Kinds of sight"></div>
+      <div class="chips" id="sides" role="group" aria-label="Side of the train"></div>
+      <ol id="list"></ol>
+      <p class="note">Da Nang to Ho Chi Minh City, in order going south. East is on the left going south and on the right going north.</p>
+    </div>
+  </details>
   <details id="panel">
     <summary>Roads and labels</summary>
     <div class="in">
@@ -62,6 +86,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
       <button class="btn" id="home">Whole country</button><button class="btn" id="reset">Reset</button>
     </div>
   </details>
+  </div>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
 </main>
@@ -79,7 +104,10 @@ const ROADS = [
   {id: 'tertiary',  name: 'Local roads',       cls: ['tertiary'],  from: 11, grey: '#dadada', hi: '#be185d', w: [.3, .7, 2.4, 11]},
   {id: 'minor',     name: 'Streets and lanes', cls: ['minor', 'service', 'track'], from: 12, grey: '#e4e4e4', hi: '#854d0e', w: [.2, .4, 1.4, 9]},
 ];
-const DEF = () => ({roads: Object.fromEntries(ROADS.map(r => [r.id, 'grey'])), places: true, refs: true});
+const TAGS = {sea: ['Sea', '#0369a1'], mountain: ['Mountains', '#4d7c0f'], tower: ['Towers and temples', '#b91c1c'], water: ['Rivers and lagoons', '#0e7490'], farm: ['Farms and salt', '#a16207'], landmark: ['Landmarks', '#7e22ce']};
+const SIDES = {E: 'East', W: 'West', B: 'Both sides', '?': 'Side not confirmed'};
+let SIGHTS = [];
+const DEF = () => ({roads: Object.fromEntries(ROADS.map(r => [r.id, 'grey'])), places: true, refs: true, tags: Object.keys(TAGS), sides: 'all'});
 let S = DEF();
 try { const o = JSON.parse(localStorage.getItem('railmap')); if (o) S = {...S, ...o, roads: {...S.roads, ...o.roads}}; } catch (e) {}
 const save = () => { try { localStorage.setItem('railmap', JSON.stringify(S)); } catch (e) {} };
@@ -133,9 +161,16 @@ function style() {
   place('small', ['village', 'suburb', 'quarter', 'neighbourhood'], 11, 12, '#808080');
   place('town', ['town'], 7.5, ramp(8, 11, 13, 15), '#666');
   place('city', ['city'], 4, ramp(5, 12, 10, 17), '#444', 'Noto Sans Bold');
+  const tagColor = ['match', ['get', 'tag'], ...Object.entries(TAGS).flatMap(([k, t]) => [k, t[1]]), '#000'];
+  L.push({id: 'sights', type: 'circle', source: 'sights', paint: {'circle-color': tagColor, 'circle-radius': ramp(5, 4, 9, 7, 14, 10), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
+  L.push({id: 'sight-names', type: 'symbol', source: 'sights', minzoom: 7,
+    layout: {...text(13, 'Noto Sans Bold'), 'text-field': ['format', ['get', 'n'], {}, ['concat', '\n', ['get', 'label']], {'font-scale': .85}],
+      'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .9, 'text-justify': 'auto', 'text-max-width': 9},
+    paint: {...halo(tagColor, 2)}});
   return {version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
       osm: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'},
+      sights: {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
       overview: {type: 'geojson', data: new URL('overview.json', location.href).href, attribution: 'Overview rail: Natural Earth'},
     }, layers: L};
 }
@@ -193,7 +228,10 @@ map.on('dragstart', () => { if (follow) { follow = false; button(); } });
 navigator.permissions?.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') start(); }).catch(() => {});
 
 const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+const seen = () => SIGHTS.filter(s => S.tags.includes(s.tag) && (S.sides === 'all' || s.side === S.sides || (s.side === 'B' && S.sides !== '?')));
+const sideText = s => s.side === '?' || s.side === 'B' ? SIDES[s.side] : SIDES[s.side] + (s.sure ? '' : ', likely');
 function apply() {
+  map.getSource('sights').setData({type: 'FeatureCollection', features: seen().map(s => ({type: 'Feature', geometry: {type: 'Point', coordinates: s.at}, properties: {i: SIGHTS.indexOf(s), n: s.n, tag: s.tag, label: sideText(s)}}))});
   for (const r of ROADS) {
     const v = S.roads[r.id], id = 'road-' + r.id;
     show(id, v !== 'hide');
@@ -203,7 +241,31 @@ function apply() {
   for (const id of ['place-small', 'place-town', 'place-city']) show(id, S.places);
   show('refs', S.refs);
 }
+let popup = null;
+function open(s) {
+  const el = document.createElement('div'), add = (t, x) => { const e = document.createElement(t); e.textContent = x; el.append(e); return e; };
+  el.className = 'pop';
+  add('h2', s.n);
+  add('strong', s.side === 'E' ? 'East: left going south, right going north' : s.side === 'W' ? 'West: right going south, left going north' : s.side === 'B' ? 'Both sides' : 'Side not confirmed: look both ways');
+  if (!s.sure && s.side !== '?') add('p', 'The side is likely but not confirmed.');
+  add('p', s.note);
+  add('p', TAGS[s.tag][0] + (s.km > 1 ? `, about ${s.km} km from the track` : ', close to the track'));
+  if (s.src) { const a = document.createElement('a'); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read more'; add('p', '').append(a); }
+  popup?.remove();
+  popup = new maplibregl.Popup({maxWidth: '290px'}).setLngLat(s.at).setDOMContent(el).addTo(map);
+}
+function drawSights() {
+  for (const b of document.querySelectorAll('#tags button')) b.setAttribute('aria-pressed', S.tags.includes(b.dataset.t));
+  for (const b of document.querySelectorAll('#sides button')) b.setAttribute('aria-pressed', S.sides === b.dataset.s);
+  $('list').replaceChildren(...seen().map(s => {
+    const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), m = document.createElement('small');
+    i.style.setProperty('--c', TAGS[s.tag][1]); m.textContent = {E: 'East', W: 'West', B: 'Both', '?': 'Unsure'}[s.side]; b.append(i, s.n, m); li.append(b);
+    b.onclick = () => { follow = false; button(); if (innerWidth < 700) $('see').open = false; map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5)}); open(s); };
+    return li;
+  }));
+}
 function draw() {
+  drawSights();
   for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', S.roads[b.dataset.r] === b.dataset.v);
   $('places').checked = S.places; $('refs').checked = S.refs;
 }
@@ -212,13 +274,25 @@ $('roads').innerHTML = ROADS.map(r => `<div class="row"><span>${r.name}${r.from 
     `<button data-r="${r.id}" data-v="${v}"${v === 'hi' ? ` style="--c:${r.hi}"` : ''}>${t}</button>`).join('')}</span></div>`).join('');
 const far = () => document.querySelectorAll('.far').forEach(e => e.hidden = map.getZoom() >= +e.dataset.from);
 const change = () => { draw(); save(); if (map.style?._loaded) apply(); };
+$('tags').innerHTML = Object.entries(TAGS).map(([k, t]) => `<button data-t="${k}" style="--c:${t[1]}">${t[0]}</button>`).join('');
+$('sides').innerHTML = [['all', 'All'], ['E', 'East'], ['W', 'West'], ['?', 'Unsure']].map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
+$('tags').onclick = e => { const t = e.target.dataset.t; if (t) { S.tags = S.tags.includes(t) ? S.tags.filter(x => x !== t) : [...S.tags, t]; change(); } };
+$('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset.s; change(); } };
+$('see').ontoggle = () => { if ($('see').open && innerHeight < 900) $('panel').open = false; };
+$('panel').ontoggle = () => { if ($('panel').open && innerHeight < 900) $('see').open = false; };
+for (const id of ['sights', 'sight-names']) {
+  map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s) open(s); });
+  map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
+}
+fetch('sights.json').then(r => r.json()).then(d => { SIGHTS = d; change(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
 $('reset').onclick = () => { S = DEF(); change(); };
 $('home').onclick = () => { follow = false; button(); map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
-$('panel').open = innerWidth > 700;
+$('see').open = innerWidth > 700;
 draw(); far();
 }
 </script>

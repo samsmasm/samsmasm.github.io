@@ -144,9 +144,9 @@ Order within a status is the order shown.
 - folder: railmap
 - url: /railmap
 - summary: Vietnam's rail lines in black over pale grey roads, with each road type hidden, grey or highlighted.
-- last: 2026-12-31 built and put live, with a live train at the phone GPS position.
+- last: 2026-12-31 built and put live, with a live train at the phone GPS position and 58 things to see between Da Nang and Ho Chi Minh City, filtered by kind and by side.
 - functional: nothing
-- features: Things to see from the window between Da Nang and Ho Chi Minh City; Then the rest of the main line
+- features: Confirm the unsure sides from the train; Things to see from Hanoi to Da Nang
 
 ## Where am I
 - status: check
