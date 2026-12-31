@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Tile carrier</title>
+<style>*{margin:0;padding:0}html,body{overflow:hidden;background:#000}canvas{display:block;image-rendering:pixelated}p{position:fixed;top:0;left:0;background:#fff;font:14px sans-serif}</style></head>
+<body><p id="s">Working...</p><canvas id="c"></canvas>
+<!-- Packs OpenFreeMap tiles near a line into the pixels of the window, so a saved screenshot carries them to a sandbox that
+     can't reach the tile server. tools/uncarry.py reads the screenshots back.
+     ?z=12&k=1&step=2&w=lat,lon;lat,lon (k: tiles each side of the line, layers=poi,water keeps nothing else out: whole tiles are carried)
+     Press n for the next picture. Title says how many there are. -->
+<script type="module">
+const q = new URLSearchParams(location.search), Z = +q.get('z'), k = +(q.get('k') || 0), W = q.get('w').split(';').map(s => s.split(',').map(Number));
+const say = t => { document.getElementById('s').textContent = t; document.title = t; };
+const url = (await (await fetch('https://tiles.openfreemap.org/planet')).json()).tiles[0], N = 2 ** Z, R = Math.PI / 180;
+const T = (la, lo) => [(lo + 180) / 360 * N, (1 - Math.asinh(Math.tan(la * R)) / Math.PI) / 2 * N], keys = new Map();
+W.forEach((a, i) => { const b = W[i + 1] || a, n = q.get('dots') ? 1 : Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * 111 / 1) + 1;
+  for (let s = 0; s < n; s++) { const [x, y] = T(a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n).map(Math.floor); for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) keys.set((x + i) + '/' + (y + j), [x + i, y + j]); } });
+const list = [...keys.values()], got = []; let bad = 0;
+const one = async ([x, y], tries = 3) => { try { const r = await fetch(url.replace('{z}', Z).replace('{x}', x).replace('{y}', y)); if (r.status === 404 || r.status === 204) return; if (!r.ok) throw 0; got.push([x, y, new Uint8Array(await r.arrayBuffer())]); } catch (e) { if (tries) return one([x, y], tries - 1); bad++; } };
+for (let i = 0; i < list.length; i += 16) { await Promise.all(list.slice(i, i + 16).map(t => one(t))); say(`Loading ${i} of ${list.length}`); }
+const total = got.reduce((s, g) => s + g[2].length + 13, 0), all = new Uint8Array(total), v = new DataView(all.buffer); let o = 0;
+for (const [x, y, b] of got) { v.setUint8(o, Z); v.setUint32(o + 1, x); v.setUint32(o + 5, y); v.setUint32(o + 9, b.length); all.set(b, o + 13); o += b.length + 13; }
+const zip = new Uint8Array(await new Response(new Blob([all]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const crc = b => { let c = ~0; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+const c = document.getElementById('c'), w = c.width = innerWidth, h = c.height = innerHeight, g = c.getContext('2d'), room = w * h * 3 - 24, pages = Math.ceil(zip.length / room); let page = +(q.get('page') || 0);
+document.getElementById('s').hidden = true;
+function paint() { // header: magic, page, pages, length, crc
+  const part = zip.subarray(page * room, (page + 1) * room), im = g.createImageData(w, h), head = new DataView(new ArrayBuffer(24));
+  [0x46545431, page, pages, part.length, crc(part), zip.length].forEach((n, i) => head.setUint32(i * 4, n));
+  const put = (i, b) => im.data[Math.floor(i / 3) * 4 + i % 3] = b; for (let i = 0; i < w * h; i++) im.data[i * 4 + 3] = 255;
+  new Uint8Array(head.buffer).forEach((b, i) => put(i, b)); part.forEach((b, i) => put(i + 24, b)); g.putImageData(im, 0, 0);
+  document.title = `READY ${page + 1} of ${pages}, ${got.length} tiles, ${bad} failed, ${zip.length} bytes, dpr ${devicePixelRatio}`; }
+addEventListener('keydown', e => { if (e.key === 'n') { page = (page + 1) % pages; paint(); } }); paint();
+</script></body></html>
