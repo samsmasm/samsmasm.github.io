@@ -72,25 +72,32 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #look svg{width:28px;height:28px}
 #point{position:absolute;left:10px;bottom:44px;z-index:2;margin:0;font-weight:700;min-height:46px}
 #point[aria-pressed=true]{background:var(--masthead);color:#fff}
-#aim{position:absolute;left:10px;right:10px;bottom:98px;z-index:3;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:12px;padding:8px 12px 12px}
-#tape{position:relative;height:74px;overflow:hidden;border-bottom:2px solid var(--ink)}
-#tape::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--amber)}
-#tape button{all:unset;cursor:pointer;padding:4px 2px}
-#tape div{position:absolute;left:50%;bottom:0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap;font-size:13px;line-height:1.2;color:var(--c)}
-#tape div::after{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);margin:2px 0 3px}
-#tape div.up{padding-bottom:26px}
-#tape div.dir{color:#8a8a8a;top:0;bottom:auto;justify-content:flex-start}
-#tape div.dir::after{display:none}
-#tape div.hit{font-weight:700}
-#aim h2{font:600 19px/1.2 'Fraunces',Georgia,serif;margin-top:8px}
-#aimt{display:flex;align-items:center;gap:12px;min-height:64px}
-#arrow{flex:none;width:50px;height:50px;fill:var(--ink);visibility:hidden}
+#aim{position:absolute;left:10px;right:10px;bottom:98px;z-index:3;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:12px;padding:6px 12px 9px}
+#tape{position:relative;height:106px;overflow:hidden;border-bottom:2px solid var(--ink);margin:0 -12px}
+#tape::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--amber);opacity:.8;pointer-events:none}
+#tape div{position:absolute;left:0;bottom:0;width:0;height:100%;color:var(--c);will-change:transform}
+#tape div::after{content:'';position:absolute;left:-6px;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+#tape div::before{content:'';position:absolute;left:-.5px;bottom:12px;width:1px;height:calc(var(--row) * 19px + 4px);background:var(--c);opacity:.4}
+#tape button{all:unset;cursor:pointer;position:absolute;bottom:calc(var(--row) * 19px + 15px);transform:translateX(-50%);white-space:nowrap;font-size:13px;line-height:19px;background:var(--surface);padding:0 3px}
+#tape div.dir{color:#8a8a8a}#tape div.dir::before,#tape div.dir::after{display:none}
+#tape div.dir span{position:absolute;top:1px;transform:translateX(-50%);font-size:12px}
+#tape div.bare button,#tape div.bare::before{display:none}
+#tape div.hit{z-index:1}#tape div.hit button{font-weight:700;font-size:15px}
+#tape div.hit::after{width:16px;height:16px;left:-8px;bottom:0}
+#aim h2{font:600 18px/1.2 'Fraunces',Georgia,serif}
+#aimp{font-size:14px;line-height:1.3}
+#aimt{display:flex;align-items:center;gap:10px;padding-top:8px}
+#aimt>div{flex:1;min-width:0}
+#aim #aimt .btn{margin:0;flex:none;padding:0 11px}
+#aimw:not(:empty){padding-top:6px}
+#arrow{flex:none;width:38px;height:38px;fill:var(--ink);visibility:hidden}
 #arrow.on{fill:#18634f}
 #aim .btn{margin-top:8px}
 .seen .btn[aria-pressed=true]{background:#18634f;border-color:#18634f;color:#fff}
 .seen .btn.no[aria-pressed=true]{background:#8a1c1c;border-color:#8a1c1c}
 .seen small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 #msg{pointer-events:none;position:absolute;left:10px;right:10px;top:122px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-height:500px){#aim,#trip{left:158px;right:206px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}#side{max-height:calc(100% - 70px)}}
 @media(max-width:600px){header h1{font-size:19px}}
 </style>
 </head>
@@ -131,10 +138,14 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
   </details>
   <section id="aim" aria-label="Phone pointer" hidden>
     <div id="tape"></div>
-    <div id="aimt"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 43 24 34 7 43z"/></svg><div><h2 id="aimh"></h2><p id="aimp"></p></div></div>
-    <div id="aimc"></div>
-    <button class="btn" id="lineup">Line up with the train</button><button class="btn" id="any" hidden>Closest</button><button class="btn" id="aimx">Close</button>
-    <p class="note">Tap any sight on the map or in the list to point at that one instead.</p>
+    <div id="aimt"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 43 24 34 7 43z"/></svg><div><h2 id="aimh"></h2><p id="aimp"></p></div>
+      <button class="btn" id="more" aria-expanded="false">More</button><button class="btn" id="aimx" aria-label="Close">&times;</button></div>
+    <div id="aimm" hidden>
+      <p id="aimw"></p>
+      <div id="aimc"></div>
+      <button class="btn" id="lineup">Line up with the train</button><button class="btn" id="any" hidden>Closest</button>
+      <p class="note">Tap any sight on the strip, the map or in the list to point at that one instead.</p>
+    </div>
   </section>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
   <p id="msg" role="status" hidden></p>
@@ -582,7 +593,7 @@ function refresh() { if (aiming) buildTape(); document.querySelectorAll('.seen')
 // Pointer: which sight is the phone pointing at?
 let aiming = false, target = null, head = null, off = 0, near = [], hit = null, heard = 0, sensor = null;
 try { off = +sessionStorage.getItem('railmap-off') || 0; } catch (e) {}
-const reachOf = s => s.tag === 'mountain' ? 25 : 12; // km, for the strip only
+const reachOf = s => s.tag === 'mountain' ? 45 : 25; // km, for the strip only
 function hear(east, north) { // smoothed direction, as a vector
   const l = Math.hypot(east, north); if (l < .05) return;
   heard = Date.now(); const k = head ? .2 : 1; head ||= [0, 0];
@@ -611,7 +622,7 @@ function listen() {
   }, 1200);
 }
 async function aim(s) {
-  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; $('point').setAttribute('aria-pressed', true);
+  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; if (innerHeight < 500) $('see').open = $('panel').open = false; $('point').setAttribute('aria-pressed', true);
   if (innerWidth < 700) $('see').open = $('panel').open = false;
   popup?.remove();
   const D = window.DeviceOrientationEvent; let ok = 'granted';
@@ -619,7 +630,7 @@ async function aim(s) {
   listen();
   if (ok === 'denied') say('The compass is blocked. Allow Motion sensors for this site in your browser settings, then reload.');
   if (watch === null || !me) start();
-  map.easeTo({padding: {bottom: Math.min(300, innerHeight * .4), top: 0, left: 0, right: 0}, ...(me && follow ? {center: me.at} : {})}); // keep the train above the card
+  map.easeTo({padding: {bottom: innerHeight < 500 ? 150 : 200, top: 0, left: 0, right: 0}, ...(me && follow ? {center: me.at} : {})}); // keep the train above the card
   buildTape(); requestAnimationFrame(tick);
 }
 function stopAim() {
@@ -639,21 +650,42 @@ function buildTape() {
   const want = target || closest();
   near = seen().filter(s => s.side !== 'B' || s === want).map(s => ({s, km: away(me.at, s.at) / 1000, brg: bearing(me.at, s.at)})).filter(o => o.km < reachOf(o.s) || o.s === want);
   if (want && !near.some(o => o.s === want)) near.push({s: want, km: away(me.at, want.at) / 1000, brg: bearing(me.at, want.at)});
-  near.sort((a, b) => a.brg - b.brg);
-  const item = (name, brg, cls, c) => { const d = document.createElement('div'); d.textContent = name; d.className = cls; d.dataset.b = brg; if (c) d.style.setProperty('--c', c); return d; };
-  $('tape').replaceChildren(...['North', 'East', 'South', 'West'].map((n, i) => item(n, i * 90, 'dir')),
-    ...near.map((o, i) => { o.el = item('', o.brg, i % 2 ? 'up' : '', TAGS[o.s.tag][1]);
-      const b = document.createElement('button'); b.textContent = o.s.n; b.onclick = () => aimAt(o.s); o.el.append(b); return o.el; }));
+  near = near.sort((a, b) => (b.s === want) - (a.s === want) || a.km - b.km).slice(0, 10).sort((a, b) => a.brg - b.brg);
+  const ids = new Set(near.map(o => o.s.id));
+  for (const [id, el] of strip) if (!ids.has(id)) { el.remove(); strip.delete(id); }
+  if (!$('tape').querySelector('.dir')) for (const [i, n] of ['North', 'East', 'South', 'West'].entries()) {
+    const d = document.createElement('div'), t = document.createElement('span'); d.className = 'dir'; d.dataset.b = i * 90; t.textContent = n; d.append(t); d.style.visibility = 'hidden'; $('tape').append(d);
+  }
+  const lines = [[], [], [], []], px = $('tape').clientWidth / (2 * SPAN); // nearest first, each name takes the lowest line with room
+  for (const o of near) {
+    o.el = strip.get(o.s.id);
+    if (!o.el) { // kept from one GPS reading to the next, so nothing jumps
+      o.el = document.createElement('div'); const b = document.createElement('button'); b.textContent = o.s.n; b.onclick = () => aimAt(o.s);
+      o.el.append(b); o.el.style.setProperty('--c', TAGS[o.s.tag][1]); o.el.style.visibility = 'hidden'; strip.set(o.s.id, o.el); $('tape').append(o.el);
+    }
+    o.el.dataset.b = o.brg;
+  }
+  for (const o of [...near].sort((a, b) => (b.s === want) - (a.s === want) || a.km - b.km)) {
+    const half = o.s.n.length * (o.s === want ? 4.4 : 3.7) + 5, k = lines.findIndex(l => l.every(q => Math.abs(turn(q.brg, o.brg)) * px > q.half + half));
+    if (k >= 0) { lines[k].push({brg: o.brg, half}); o.el.style.setProperty('--row', k); }
+    o.el.classList.toggle('bare', k < 0); // no room for the name: the dot still shows, and can be tapped on the map
+  }
 }
+const strip = new Map(), SPAN = 75; // the strip shows this many degrees each side of where the phone points
 let painted = 0, was = false;
 function tick(now) {
   if (!aiming) return;
   requestAnimationFrame(tick);
-  if (now - painted < 60) return; painted = now;
+  if (now - painted < 30) return; painted = now;
   if (!me || !head) { $('aimh').textContent = !me ? 'Finding where you are...' : 'Waiting for the compass...'; $('aimp').textContent = me && !heard ? 'Move the phone in a figure of eight. This needs a phone with a compass.' : ''; return; }
   if (/^The compass is blocked/.test($('msg').textContent)) say('');
   const h = (Math.atan2(head[0], head[1]) / rad + off + 720) % 360;
-  for (const d of $('tape').children) { const t = turn(+d.dataset.b, h); d.style.display = Math.abs(t) < 62 ? '' : 'none'; d.style.left = 50 + t + '%'; }
+  const wideOf = $('tape').clientWidth;
+  for (const d of $('tape').children) { // the chosen sight waits at the edge when it is out of view; the rest slide right across
+    const t = turn(+d.dataset.b, h), mainOne = d.classList.contains('hit');
+    let x = wideOf * (.5 + t / (2 * SPAN)); if (mainOne) { const w = d.firstChild.offsetWidth / 2 + 6; x = Math.max(w, Math.min(wideOf - w, x)); }
+    d.style.visibility = mainOne || Math.abs(t) < SPAN + 25 ? 'visible' : 'hidden'; d.style.transform = `translateX(${x.toFixed(1)}px)`;
+  }
   const wide = 12, slack = o => Math.min(45, Math.max(wide, Math.atan(.4 / Math.max(o.km, .05)) / rad)); // close sights: our dots may be 400 m out
   const o1 = near.find(o => o.s === (target || auto)), on = !!o1 && Math.abs(o1.t = turn(o1.brg, h)) < slack(o1);
   for (const o of near) o.el.classList.toggle('hit', o === o1);
@@ -662,7 +694,9 @@ function tick(now) {
     $('arrow').style.transform = `rotate(${o1.t}deg)`;
     const t = Math.abs(o1.t), side = o1.t > 0 ? 'right' : 'left';
     $('aimh').textContent = o1.s.n;
-    $('aimp').textContent = (on ? 'You are pointing at it' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little to the ${side}`) + (o1.km < 1 ? ', under 1 km away' : `, ${Math.round(o1.km)} km away`) + (target ? '. You picked this one' : '. The closest sight') + (sightWhen(o1.s) ? '. ' + sightWhen(o1.s) : '');
+    const m = sightEta(o1.s);
+    $('aimp').textContent = (on ? 'Straight ahead' : t > 150 ? 'Behind you' : t > 60 ? `Turn ${side}` : `A little ${side}`) + (o1.km < 1 ? ', under 1 km' : `, ${Math.round(o1.km)} km`) + (m === null ? '' : `, ${soon(m)}`);
+    $('aimw').textContent = (target ? 'You picked this one. ' : 'The closest sight. ') + (m === null ? '' : sightWhen(o1.s) + '.');
   } else { $('aimh').textContent = 'No sights to point at'; $('aimp').textContent = 'Turn some kinds back on under Things to see.'; }
   const s = o1?.s || null;
   if (s !== hit) { hit = s; $('aimc').replaceChildren(...(s ? [confirmBox(s)] : [])); }
@@ -672,6 +706,7 @@ function tick(now) {
 }
 $('point').onclick = () => aiming ? stopAim() : aim();
 $('aimx').onclick = stopAim;
+$('more').onclick = () => { const open = $('aimm').hidden; $('aimm').hidden = !open; $('more').textContent = open ? 'Less' : 'More'; $('more').setAttribute('aria-expanded', open); };
 $('any').onclick = () => { target = null; $('any').hidden = true; buildTape(); };
 $('lineup').onclick = () => { // the train's steel can pull the compass off, so set it from the track
   if (!head || !me) return;
@@ -734,7 +769,7 @@ $('refs').onchange = e => { S.refs = e.target.checked; change(); };
 $('reset').onclick = () => { S = {...DEF(), dot: S.dot}; change(); };
 $('home').onclick = () => { follow = false; button(); map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
-$('see').open = innerWidth > 700;
+$('see').open = innerWidth > 700 && innerHeight > 500;
 draw(); far();
 }
 </script>
