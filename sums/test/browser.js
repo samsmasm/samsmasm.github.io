@@ -4618,6 +4618,7 @@ const fakeSpeech = () => {
       for (const id in HOW) if (!seen[id]) out.push(id + ' never offered');
       const none = [{ kind: 'expr', text: '3 + 4', ans: 7 }, { kind: 'expr', text: '700 + 200', ans: 900 }, { kind: 'col', op: '+', a: 412, b: 35, ans: 447 }, { kind: 'col', op: '-', a: 48, b: 13, ans: 35 }, { kind: 'bal', text: '7 − ☐ = 4 + 1', ans: 2 }];
       for (const q of none) if (howFor(q)) out.push('offered on ' + (q.text || q.a + q.op + q.b));
+      for (const yr of [2, 3, 4, 5]) if (howForSheet('muldiv', { yr, ops: ['*', '/'] }).ids[0] !== 'share') out.push('share it out is not first in Year ' + yr);
       return [...new Set(out)];
     });
     ok(!bad.length, 'show me: right kind, own numbers, never the answer ' + bad.slice(0, 5).join('; '));

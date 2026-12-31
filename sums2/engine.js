@@ -6370,7 +6370,7 @@ function howForTimes(a, b, yr) {
   if (yr >= 4 && hi > 5 && hi < 100 && hi % 2 === 0 && hi !== 10) ids.push('half');
   return ids.length ? { ids, big } : null;
 }
-const howForDiv = (n, d) => d < 2 || n / d < 2 ? null : { ids: [n / d > 10 ? 'divs' : 'share'] };
+const howForDiv = (n, d) => d < 2 || n / d < 2 ? null : { ids: n / d > 10 ? ['share', 'divs'] : ['share'] };
 function howFor(q, yr = (cfg && cfg.yr) || year) {
   if (q.kind === 'mgrp') return q.form === 'share' ? { ids: ['share'], bag: true } : null;
   if (q.kind === 'div') return q.rem ? { ids: ['share', 'divs'], rem: true } : howForDiv(q.a, q.b);
@@ -6398,9 +6398,9 @@ function howForSheet(a, c) {
   if (a === 'addsub' && c.yr > 0) return c.yr <= 2 ? has('+') ? { ids: ['ten'], big: c.yr === 2 } : null : { ids: [...(has('+') ? ['carry'] : []), ...(has('-') ? ['brk'] : [])] };
   if (a === 'muldiv' && c.yr <= 5) {
     const y = c.yr, t = !has('*') || y <= 2 ? [] : y === 3 ? ['split', 'near'] : ['split', 'near', 'half'];
-    const v = !has('/') ? [] : y <= 2 ? ['share'] : y === 5 ? ['share', 'divs'] : ['divs', 'share'];
+    const v = !has('/') ? [] : y <= 2 ? ['share'] : ['share', 'divs']; // Sam: share it out opens first, it's the easier one
     if (!t.length && !v.length) return null;
-    return { ids: [...t, ...v], big: y >= 4, bag: y === 1, rem: y === 5 };
+    return { ids: [...v, ...t], big: y >= 4, bag: y === 1, rem: y === 5 };
   }
   if (a === 'arrays') return c.pb.some(x => x > 5) ? { ids: ['split', 'near'] } : null;
   if (a === 'bal' && c.yr <= 4) return { ids: ['bal'] };
