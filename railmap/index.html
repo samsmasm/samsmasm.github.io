@@ -21,15 +21,21 @@ header h1{font:600 21px/1.1 'Fraunces',Georgia,serif}
 header a{margin-left:auto;color:#fff;text-decoration:none;font-size:15px}
 main{flex:1;position:relative;min-height:0}
 #map{position:absolute;inset:0;font-family:inherit}
-#side{position:absolute;left:10px;top:10px;z-index:2;width:312px;max-width:calc(100% - 64px);max-height:calc(100% - 110px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
-#side details{pointer-events:auto;overflow:auto;flex:0 1 auto;min-height:46px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
+#panel{position:absolute;left:10px;top:10px;z-index:4;max-height:calc(100% - 20px);overflow:auto;background:var(--surface);border:1px solid #b9b5aa;border-radius:10px}
+#panel summary{list-style:none;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary svg{width:21px;height:21px;fill:var(--ink)}
+#panel summary span{display:none}
+#panel[open]{width:312px;max-width:calc(100% - 64px)}
+#panel[open] summary{width:auto;height:44px;justify-content:flex-start;gap:9px;padding:0 10px}
+#panel[open] summary span{display:inline}
+#panel h2{font-size:14px;margin:14px 0 4px;color:var(--muted)}
+#panel h2:first-child{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
 .chips button{font:inherit;font-size:14px;min-height:36px;padding:0 10px;border:2px solid var(--c,var(--masthead));border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--c,var(--masthead));color:#fff}
-#list{list-style:none;border-top:1px solid var(--line)}
-#list button{font:inherit;font-size:15px;text-align:left;width:100%;min-height:44px;padding:6px 0;display:flex;align-items:center;gap:9px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-#list i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
-#list small{margin-left:auto;flex:none;color:var(--muted);font-size:13px}
+#stops button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:#b9b5aa;text-underline-offset:3px;min-height:30px}
+#stops button:focus-visible{outline:3px solid var(--amber)}
 .note{font-size:14px;color:var(--muted);padding:8px 0 0}
 .maplibregl-popup-content{font:15px/1.4 'Atkinson Hyperlegible',sans-serif;color:var(--ink);border-radius:10px;padding:12px 34px 12px 14px;box-shadow:none;border:1px solid #b9b5aa}
 .maplibregl-popup-content h2{font:600 18px/1.2 'Fraunces',Georgia,serif;margin-bottom:4px}
@@ -68,11 +74,10 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 #stops td{border-top:1px solid var(--line);padding:7px 6px 7px 0}
 #stops .s td{font-size:14px;color:var(--muted)}
 #stops td:nth-child(n+2),#stops th:nth-child(n+2){text-align:right;white-space:nowrap}
-#look,#bell,#moon{position:absolute;right:9px;top:80px;z-index:2;width:33px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #dcdad3;border-radius:6px;cursor:pointer}
+#look,#moon{position:absolute;right:9px;top:80px;z-index:2;width:33px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #dcdad3;border-radius:6px;cursor:pointer}
 #look svg{width:28px;height:28px}
-#bell{top:130px}#moon{top:180px}#moon[hidden]{display:none}
-#bell svg,#moon svg{width:22px;height:22px;fill:var(--ink)}
-#bell[aria-pressed=true]{background:var(--masthead);border-color:var(--masthead)}#bell[aria-pressed=true] svg{fill:var(--amber)}
+#moon{top:130px}#moon[hidden]{display:none}
+#moon svg{width:22px;height:22px;fill:var(--ink)}
 #dark{position:fixed;inset:0;z-index:50;background:#000;color:#5a5a5a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer;user-select:none}
 #dark[hidden]{display:none}
 #dark b{font:600 30px/1.2 'Fraunces',Georgia,serif}#dark small{font-size:14px;color:#3d3d3d}
@@ -103,8 +108,8 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 .seen .btn[aria-pressed=true]{background:#18634f;border-color:#18634f;color:#fff}
 .seen .btn.no[aria-pressed=true]{background:#8a1c1c;border-color:#8a1c1c}
 .seen small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
-#msg{pointer-events:none;position:absolute;left:10px;right:54px;top:122px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-@media(max-height:500px){#bell{right:52px;top:10px}#moon{right:52px;top:60px}#aim,#trip{left:158px;right:206px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}#side{max-height:calc(100% - 70px)}}
+#msg{pointer-events:none;position:absolute;left:10px;right:54px;top:56px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-height:500px){#moon{right:52px;top:10px}#aim,#trip{left:158px;right:206px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}}
 @media(max-width:600px){header h1{font-size:19px}}
 </style>
 </head>
@@ -112,29 +117,22 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
 <header><img src="/geocornsmall.png" alt=""><h1>Vietnam rail map</h1><a href="/">unisam.nz</a></header>
 <main>
   <div id="map"></div>
-  <div id="side">
-  <details id="see">
-    <summary>Things to see</summary>
-    <div class="in">
-      <div class="chips" id="tags" role="group" aria-label="Kinds of sight"></div>
-      <div class="chips" id="sides" role="group" aria-label="Side of the train"></div>
-      <ol id="list"></ol>
-      <p class="note">Da Nang to Ho Chi Minh City, in order going south. East is on the left going south and on the right going north.</p>
-    </div>
-  </details>
   <details id="panel">
-    <summary>Roads and labels</summary>
+    <summary aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.700 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.700 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1)"/></svg><span>Settings</span></summary>
     <div class="in">
-      <div class="row rail"><span>Rail lines</span><i></i></div>
+      <h2>Warnings</h2>
+      <label class="row"><span>Beep before each sight<small>About a minute ahead, while the screen is on</small></span> <input type="checkbox" id="bell"></label>
+      <h2>Sights to show</h2>
+      <div class="chips" id="tags" role="group" aria-label="Kinds of sight"></div>
+      <div class="chips" id="sides" role="group" aria-label="Side of the track"></div>
+      <h2>Roads and labels</h2>
       <div id="roads"></div>
       <label class="row">Place names <input type="checkbox" id="places"></label>
       <label class="row">Road numbers <input type="checkbox" id="refs"></label>
       <button class="btn" id="home">Whole country</button><button class="btn" id="reset">Reset</button>
     </div>
   </details>
-  </div>
   <button id="look"></button>
-  <button id="bell" aria-pressed="false" aria-label="Beep before each sight" title="Beep before each sight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6A6 6 0 0 0 6 10.5V16l-2 2v1h16v-1l-2-2v-5.5a6 6 0 0 0-4-5.9V4a2 2 0 0 0-2-2zM10 20a2 2 0 0 0 4 0z"/></svg></button>
   <button id="moon" aria-label="Black screen" title="Black screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
   <button class="btn" id="point" aria-pressed="false">Point my phone</button>
   <details id="trip" hidden>
@@ -153,7 +151,7 @@ label.row input{width:20px;height:20px;accent-color:var(--masthead)}
       <p id="aimw"></p>
       <div id="aimc"></div>
       <button class="btn" id="lineup">Line up with the train</button><button class="btn" id="any" hidden>Closest</button>
-      <p class="note">Tap any sight on the strip, the map or in the list to point at that one instead.</p>
+      <p class="note">Tap any sight on the strip, or on the map, to point at that one instead.</p>
     </div>
   </section>
   <button class="btn" id="train" aria-pressed="false"><span></span>Show my train</button>
@@ -522,8 +520,12 @@ function showTrip() {
   if ($('trip').open) {
     const row = (cells, cls, tag = 'td') => { const e = document.createElement('tr'); e.className = cls || ''; for (const c of cells) { const d = document.createElement(tag); d.textContent = c; e.append(d); } return e; };
     const all = [...list.map(o => ({m: o.eta - now, c: [o.n, o.due === undefined ? '' : clock(o.due), clock(o.eta), soon(o.eta - now)]})),
-      ...seen().filter(s => s.side !== 'B').map(s => ({m: sightEta(s), c: [s.n + (hand(s) ? ` (${hand(s)})` : ''), '', '', ''], sight: true})).filter(o => o.m !== null).map(o => { o.c[2] = '~' + clock(now + o.m); o.c[3] = soon(o.m); return o; })].sort((a, b) => a.m - b.m);
-    const now2 = JSON.stringify(all.map(o => o.c)); if (now2 !== $('stops').was) $('stops').replaceChildren(row(['', 'Due', 'Expect', ''], '', 'th'), ...all.map(o => row(o.c, o.sight ? 's' : ''))); $('stops').was = now2;
+      ...seen().filter(s => s.side !== 'B').map(s => ({m: sightEta(s), c: [s.n + (hand(s) ? ` (${hand(s)})` : ''), '', '', ''], sight: s})).filter(o => o.m !== null).map(o => { o.c[2] = '~' + clock(now + o.m); o.c[3] = soon(o.m); return o; })].sort((a, b) => a.m - b.m);
+    const now2 = JSON.stringify(all.map(o => o.c)); if (now2 !== $('stops').was) $('stops').replaceChildren(row(['', 'Due', 'Expect', ''], '', 'th'), ...all.map(o => {
+      const e = row(o.c, o.sight ? 's' : '');
+      if (o.sight) { const b = document.createElement('button'); b.textContent = o.c[0]; b.onclick = () => pick(o.sight); e.firstChild.replaceChildren(b); }
+      return e;
+    })); $('stops').was = now2;
     const note = (tr ? 'Timetable from Vietnam Railways (data by elpwc, CC BY 4.0), checked 31 December 2026. ' : 'Without a timetable these come from our speed alone. ') + 'Times are estimates: the line is single track, so trains wait for each other. Sights are rougher than stations.'; if ($('tripnote').textContent !== note) $('tripnote').textContent = note;
   }
   // Never touch the menu while it may be open, or without a real change: a phone redraws its open list on every edit
@@ -540,7 +542,7 @@ function drawWhich() {
   $('which').value = trip.pick || 'auto';
 }
 $('which').onchange = e => { trip.pick = e.target.value === 'auto' ? null : e.target.value; try { localStorage.setItem('railmap-trip', JSON.stringify({pick: trip.pick, t: Date.now()})); } catch (e) {} $('which').blur(); track(); };
-$('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('see').open = $('panel').open = false; showTrip(); };
+$('trip').ontoggle = () => { if ($('trip').open && innerWidth < 700) $('panel').open = false; showTrip(); };
 setInterval(() => { // without GPS (tunnels) the train keeps to its timetable plus the lateness we last knew
   if (!TT || !me) return;
   const tr = running();
@@ -580,15 +582,19 @@ function checkAlerts() {
     $('dark').classList.remove('now'); $('dark1').textContent = next ? next.s.n : 'No sights ahead'; $('dark2').textContent = next ? soon(next.m) : '';
   }
 }
-$('bell').onclick = () => {
-  alerts = !alerts; $('bell').setAttribute('aria-pressed', alerts); $('moon').hidden = !alerts;
-  if (!alerts) { awake?.release?.(); awake = null; say(''); return; }
-  try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-  beep(); keepAwake(); if (watch === null) start();
-  say('Beeps are on, about a minute before each sight. Leave this page open and use the moon button for a black screen: beeps stop if you switch the screen off.');
+function setAlerts(on, quiet) {
+  alerts = S.beep = on; save(); $('bell').checked = on; $('moon').hidden = !on;
+  if (!on) { awake?.release?.(); awake = null; say(''); return; }
+  keepAwake(); lit = 0;
+  if (quiet) return addEventListener('pointerdown', () => { if (alerts) unmute(); }, {once: true}); // remembered from last time: phones allow sound only after a tap
+  unmute(); beep(); if (watch === null) start();
+  say('Beeps are on. Keep the screen on: tap the moon to make it black.');
   setTimeout(() => { if ($('msg').textContent.startsWith('Beeps are on')) say(''); }, 12000);
-  lit = 0; checkAlerts();
-};
+  checkAlerts();
+}
+const unmute = () => { try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); sound.resume?.(); } catch (e) {} };
+$('bell').onchange = e => setAlerts(e.target.checked);
+if (S.beep) setAlerts(true, true);
 $('moon').onclick = () => { $('dark').hidden = false; checkAlerts(); $('dark').requestFullscreen?.().catch(() => {}); };
 let tapped = 0;
 $('dark').onclick = () => { if (Date.now() - tapped > 500) { tapped = Date.now(); return; } $('dark').hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
@@ -681,8 +687,7 @@ function listen() {
   }, 1200);
 }
 async function aim(s) {
-  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; if (innerHeight < 500) $('see').open = $('panel').open = false; $('point').setAttribute('aria-pressed', true);
-  if (innerWidth < 700) $('see').open = $('panel').open = false;
+  target = s || null; aiming = true; hit = undefined; $('aim').hidden = false; $('trip').hidden = true; $('any').hidden = !target; $('panel').open = false; $('point').setAttribute('aria-pressed', true);
   popup?.remove();
   const D = window.DeviceOrientationEvent; let ok = 'granted';
   if (D?.requestPermission) try { ok = await D.requestPermission(true); } catch (e) { ok = 'error'; } // must come straight after the tap
@@ -794,12 +799,10 @@ function open(s) {
 function drawSights() {
   for (const b of document.querySelectorAll('#tags button')) b.setAttribute('aria-pressed', S.tags.includes(b.dataset.t));
   for (const b of document.querySelectorAll('#sides button')) b.setAttribute('aria-pressed', S.sides === b.dataset.s);
-  $('list').replaceChildren(...seen().map(s => {
-    const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), m = document.createElement('small');
-    i.style.setProperty('--c', TAGS[s.tag][1]); m.textContent = (count(s) ? `\u2713 ${count(s)}  ` : '') + (missed(s) ? `\u2717 ${missed(s)}  ` : '') + {E: 'East', W: 'West', B: 'Both', '?': 'Unsure'}[s.side]; li.dataset.id = s.id; b.append(i, s.n, m); li.append(b);
-    b.onclick = () => { if (innerWidth < 700) $('see').open = false; if (aiming) return aimAt(s); follow = false; button(); open(s); map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5), offset: [0, map.getContainer().clientHeight * .2]}); };
-    return li;
-  }));
+}
+function pick(s) { // from the stops list
+  $('trip').open = false; if (aiming) return aimAt(s);
+  follow = false; button(); open(s); map.flyTo({center: s.at, zoom: Math.max(map.getZoom(), 10.5), offset: [0, map.getContainer().clientHeight * .2]});
 }
 function draw() {
   drawSights();
@@ -815,8 +818,6 @@ $('tags').innerHTML = Object.entries(TAGS).map(([k, t]) => `<button data-t="${k}
 $('sides').innerHTML = [['all', 'All'], ['E', 'East'], ['W', 'West'], ['?', 'Unsure']].map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
 $('tags').onclick = e => { const t = e.target.dataset.t; if (t) { S.tags = S.tags.includes(t) ? S.tags.filter(x => x !== t) : [...S.tags, t]; change(); } };
 $('sides').onclick = e => { if (e.target.dataset.s) { S.sides = e.target.dataset.s; change(); } };
-$('see').ontoggle = () => { if ($('see').open && me) { const s = seen().sort((a, b) => away(me.at, a.at) - away(me.at, b.at))[0]; if (s) document.querySelector(`#list [data-id="${s.id}"]`)?.scrollIntoView({block: 'center'}); } if ($('see').open && innerHeight < 900) $('panel').open = false; };
-$('panel').ontoggle = () => { if ($('panel').open && innerHeight < 900) $('see').open = false; };
 for (const id of ['sights', 'sight-names']) {
   map.on('click', id, e => { const s = SIGHTS[e.features[0].properties.i]; if (s && aiming) aimAt(s); else if (s) { follow = false; button(); open(s); map.easeTo({center: s.at, offset: [0, map.getContainer().clientHeight * .2]}); } });
   map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
@@ -826,10 +827,10 @@ fetch('sights.json?v=2').then(r => r.json()).then(d => { SIGHTS = d; change(); c
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
-$('reset').onclick = () => { S = {...DEF(), dot: S.dot}; change(); };
-$('home').onclick = () => { follow = false; button(); map.fitBounds(VN, {padding: 20}); };
+$('reset').onclick = () => { S = {...DEF(), dot: S.dot, beep: S.beep}; change(); };
+addEventListener('pointerdown', e => { if ($('panel').open && !$('panel').contains(e.target)) $('panel').open = false; });
+$('home').onclick = () => { $('panel').open = false; follow = false; button(); map.fitBounds(VN, {padding: 20}); };
 map.on('style.load', apply); map.on('zoom', far);
-$('see').open = innerWidth > 700 && innerHeight > 500;
 draw(); far();
 }
 </script>
