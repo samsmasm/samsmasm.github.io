@@ -105,6 +105,9 @@ for i, part in enumerate(parts):
         if h == i and 0 < t < 1: a, b = part[j], part[j + 1]; pts.append((m, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
     new.append([[round(x, 4), round(y, 4), round(max(0, warp(m)), 2)] for m, x, y in sorted(pts)])
 parts = new
+# The overview line is up to 4 km out between Dĩ An and Saigon, so that stretch runs from station to station instead. Sóng Thần is officially at 1710.6
+where = {n: (x, y) for l, n, x, y in load()}
+parts[1] = [p for p in parts[1] if p[2] < 1707] + [[round(where[n][0], 4), round(where[n][1], 4), k] for n, k in (("Dĩ An", 1707.0), ("Sóng Thần", 1710.6), ("Bình Triệu", 1718.0), ("Gò Vấp", 1721.9), ("Sài Gòn", 1726.0))]
 json.dump({"checked": "2026-12-31", "km": dict(sorted(KM.items(), key=lambda x: x[1])), "line": parts, "trains": trains},
           open(HERE + "/trains.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(trains), "trains,", os.path.getsize(HERE + "/trains.json"), "bytes")

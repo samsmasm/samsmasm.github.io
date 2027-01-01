@@ -476,8 +476,14 @@ function moved(p) {
   if (first) { me = {at, show: at, anchor: at, dir: 180, acc}; say(''); }
   me.at = at; me.acc = acc; me.old = false;
   // Which way we are going: the GPS heading when moving, or how far we have come since the last sure point
-  if (p.coords.speed > 2 && p.coords.heading !== null && !isNaN(p.coords.heading)) { me.dir = p.coords.heading; me.sureDir = true; me.anchor = at; }
-  else if (away(me.anchor, at) > Math.max(40, Math.min(acc, 150))) { me.dir = bearing(me.anchor, at); me.sureDir = true; me.anchor = at; }
+  const from = me.anchor, far = away(from, at), known = !NZ && !!running() && !!(trip.pick || trip.run?.since), dn = !NZ && away(at, DANANG) < 6000;
+  // A train cannot spin round, but GPS drift at a stop can. So a sharp turn needs real distance, and once we know the train it must also agree with the way that train goes.
+  // Đà Nẵng is the exception: a dead end, where trains leave the way they came in
+  const sharp = d => { if (NZ || !(me.sureDir || me.lined) || Math.abs(turn(me.dir, d)) <= 60) return false; if (far < (dn ? 150 : 400)) return true;
+    if (!known || dn) return false; const a = mark(from), b = mark(at); return (b.km - a.km) * running().dir < .2; };
+  const face = d => { if (sharp(d)) return; me.dir = d; me.sureDir = true; me.anchor = at; };
+  if (p.coords.speed > (NZ ? 2 : 5) && p.coords.heading !== null && !isNaN(p.coords.heading)) face(p.coords.heading);
+  else if (NZ ? far > Math.max(40, Math.min(acc, 150)) : far > Math.max(dn ? 150 : 250, acc * 2) || !(me.sureDir || me.lined) && far > 80) face(bearing(from, at));
   me.track = trackNear(at, Math.max(4000, 160 * perPixel()));
   if (first || away(me.show, at) > 3000) { glide++; me.show = at; drawTrain(); } else glideTo(at);
   if (follow) first ? map.flyTo({center: at, zoom: Math.max(map.getZoom(), 12)}) : map.easeTo({center: at, duration: 900, easing: t => t});
@@ -539,15 +545,22 @@ const vnDay = t => Math.floor((t / 60000 + 420) / 1440);
 const vnMin = (t = Date.now()) => (t / 60000 + 420) % 1440; // minutes since midnight in Vietnam
 const clock = m => { m = Math.round(m); return `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`; };
 const soon = m => m < 1 ? 'now' : m < 60 ? `in ${Math.round(m)} min` : `in ${Math.floor(Math.round(m / 5) * 5 / 60)} h ${String(Math.round(m / 5) * 5 % 60).padStart(2, '0')}`;
-function mark(p) { // nearest point on the main line: {km, d}
+const DANANG = [108.2093, 16.07157];
+function mark(p, only) { // nearest point on the main line: {km, d}
   let best = null;
-  for (const part of TT.line) for (let i = 1; i < part.length; i++) {
+  for (const part of only === undefined ? TT.line : [TT.line[only]]) for (let i = 1; i < part.length; i++) {
     const a = part[i - 1], b = part[i], [ax, ay] = metres(p, a), [bx, by] = metres(p, b), dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy;
     if (!q) continue;
     const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / q)), d = Math.hypot(ax + t * dx, ay + t * dy);
     if (!best || d < best.d) best = {d, km: a[2] + t * (b[2] - a[2])};
   }
   return best;
+}
+function lineAhead(p, dir) { // which way the main line runs here for a train going that way
+  let best = 1e9, b = null;
+  for (const part of TT.line) for (let i = 1; i < part.length; i++) { const u = part[i - 1], v = part[i], c = Math.cos(p[1] * rad), ax = (u[0] - p[0]) * c, ay = u[1] - p[1], dx = (v[0] - u[0]) * c, dy = v[1] - u[1], q = dx * dx + dy * dy; if (!q) continue;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / q)), d = Math.hypot(ax + t * dx, ay + t * dy); if (d < best) { best = d; b = dir > 0 ? bearing(u, v) : bearing(v, u); } }
+  return b;
 }
 function due(tr, k) { // minutes after midnight of its first day: [arrive, leave] at mark k, or null if off its route
   const f = tr.dir, at = tr.stops;
@@ -605,10 +618,14 @@ function letGo(t = Date.now()) { // true if the train was forgotten
 }
 function track() { // called on every GPS reading
   if (!TT || !me) return; letGo();
-  const m = mark(me.at), now = vnMin(), t = Date.now(); if (NZ && m) changeRoute(m.d); if (!m || m.d > 6000) { trip.k = null; return showTrip(); }
+  let m = mark(me.at); const now = vnMin(), t = Date.now(); if (NZ && m) changeRoute(m.d); if (!m || m.d > 6000) { trip.k = null; return showTrip(); }
   if (NZ && trip.k !== null && Math.abs(m.km - trip.k) > 5) trip.trail = []; // a jump: lost GPS for a while
   const wayWas = way(), off = NZ && m.d > 250; // on a side trip to a stop: the direction stays as it was, and the voice waits
   if (NZ) { trip.off = off; const n = !off && !trip.way && me.sureDir && nearest(me.at, routeNear(me.at, 1500)), t = n && Math.abs(turn(me.dir, n.brg)); if (n && t < 60) trip.way = 1; else if (n && t > 120) trip.way = -1; }
+  if (!NZ && away(me.at, DANANG) < 6000) { // trains come in and go out over the same track here: before the station we are on the first half of our trip, after it on the second
+    if (away(me.at, DANANG) < 400) trip.turned = true;
+    const tr = running(), half = tr && (tr.dir > 0) === !!trip.turned ? 1 : 0, h = tr && mark(me.at, half); if (h && h.d < 1500) m = h;
+  } else trip.turned = false;
   trip.k = m.km; trip.seen = t;
   const tr = trip.trail; if (off) tr.length = 0; tr.push([t, m.km]); while (tr.length > 2 && t - tr[0][0] > 6 * 60000) tr.shift();
   const gone = m.km - tr[0][1]; if (Math.abs(gone) > .4) trip.way = Math.sign(gone);
@@ -618,6 +635,7 @@ function track() { // called on every GPS reading
   const x = TT.trains[trip.pick || trip.guess], l = x && lateness(x, m.km, now, 720, !trip.pick ? [vnDay(t) - trip.run.d0] : trip.life?.n === trip.pick ? [vnDay(t) - trip.life.d0] : [0, 1, 2]);
   if (l) live(trip.pick || trip.guess, vnDay(t) - l.day, l.late, m.km, t);
   trip.late = l ? l.late : null; trip.day = l ? l.day : 0;
+  if (!NZ && l && !me.sureDir && !me.lined) { const b = lineAhead(me.at, x.dir); if (b !== null) { me.dir = b; me.lined = true; drawTrain(); } } // after a reload: face the way the timetable goes until we have really moved
   showTrip(); checkAlerts(); freshLabels();
 }
 const running = () => trip.late === null ? null : TT.trains[trip.pick || trip.guess];
@@ -795,7 +813,7 @@ setInterval(() => { // without GPS (tunnels) the train keeps to its timetable pl
   }
   showTrip(); checkAlerts();
 }, 15000);
-if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=3').then(r => r.json()).then(d => { TT = d; if (letGo()) showTrip(); track(); }).catch(() => {});
+if (NZ) startDrives().catch(() => say('The route did not load. Reload the page to try again.')); else fetch('trains.json?v=4').then(r => r.json()).then(d => { TT = d; if (letGo()) showTrip(); track(); }).catch(() => {});
 
 // Beep about a minute before we are closest to a sight. A web page only runs while the screen is on, so it keeps the
 // screen awake and offers a black screen (nearly no power on an OLED phone) in place of switching it off.
@@ -1120,7 +1138,7 @@ if (!NZ) map.on('click', e => {
   const off = f => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
   const f = map.queryRenderedFeatures([[x - 18, y - 18], [x + 18, y + 18]], {layers}).sort((a, b) => off(a) - off(b))[0], s = f && SIGHTS[f.properties.i]; if (s) openTapped(s);
 });
-if (!NZ) Promise.all(['sights.json?v=6', 'stations.json?v=1'].map(u => fetch(u).then(r => r.json()))).then(d => { SIGHTS = d.flat(); change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
+if (!NZ) Promise.all(['sights.json?v=6', 'stations.json?v=2'].map(u => fetch(u).then(r => r.json()))).then(d => { SIGHTS = d.flat(); change(); connect(); }).catch(() => say('The things to see did not load. Reload the page to try again.'));
 $('roads').onclick = e => { const b = e.target.closest('button'); if (b) { S.roads[b.dataset.r] = b.dataset.v; change(); } };
 $('places').onchange = e => { S.places = e.target.checked; change(); };
 $('refs').onchange = e => { S.refs = e.target.checked; change(); };
