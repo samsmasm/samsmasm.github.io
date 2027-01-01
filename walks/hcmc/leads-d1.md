@@ -1,6 +1,6 @@
 # Ho Chi Minh City, District 1: leads, round 1
 
-Collected 2026-12-31. All themes. 60 leads: 58 in, 2 held for later review (22 and 57). 24 starred. **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. It does not mean the fact was checked against a second source. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
+Collected 2026-12-31. All themes. 60 leads: 59 in, 1 held for later review (22). 24 starred. **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. It does not mean the fact was checked against a second source. "Search extract only" is weaker. They went on the site on 2027-01-01, each marked "Not checked yet". The live list, with positions, is `places.json`: edit that, not this.
 
 A star means it would show by default. To answer, give the numbers to drop. The rest stay in.
 
@@ -276,7 +276,7 @@ A star means it would show by default. To answer, give the numbers to drop. The 
 
 ## For later review
 
-Sam said no to these for now, but wants them kept (2026-12-31). Don't research or publish them until he comes back to them.
+Sam said no to 22 for now, but wants it kept (2026-12-31). Don't research or publish it until he comes back to it. He put 57 back in on 2027-01-01.
 
 22. **The Hérault massacre.** Night of 24 September 1945. French and mixed-race families were taken hostage and many were killed. Who did it is still argued over.
    - Where: A housing estate in the Tân Định area. Street not found. Exactness: **hold**: sensitive, and no exact place.
@@ -286,7 +286,7 @@ Sam said no to these for now, but wants them kept (2026-12-31). Don't research o
    - Where: The block of Nam Kỳ Khởi Nghĩa, Lê Lợi, Lê Thánh Tôn and Nguyễn Trung Trực. Exactness: exact block. Check what is there now.
    - Source: opened, https://tuoitre.vn/10-nam-sau-vu-chay-itc-518010.htm; opened, https://vnexpress.net/xet-xu-phuc-tham-vu-chay-toa-nha-itc-2018141.html
    - Note: Recent, with living families.
-   - Sam: no for now, keep for later review (2026-12-31)
+   - Sam: yes, put it in (2027-01-01)
 
 ## Outside District 1, so left out
 

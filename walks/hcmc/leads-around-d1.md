@@ -1,6 +1,6 @@
 # Ho Chi Minh City, around District 1: leads, round 2
 
-Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 33 leads, 14 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. Nothing here goes on the site until it is researched in full. No positions have been worked out yet.
+Collected 2026-12-31. Sam asked to "expand outward from D1 including d4". All themes. 33 leads, 14 starred, numbered on from round 1 (`leads-d1.md`). **These are leads, not checked facts.** "Opened" means Claude opened the page and read the part it needed. "Search extract only" is weaker. They went on the site on 2027-01-01, each marked "Not checked yet". The live list, with positions, is `places.json`: edit that, not this.
 
 A star means it would show by default. To answer, give the numbers to drop. The rest stay in. The numbers have gaps.
 
@@ -167,7 +167,7 @@ A star means it would show by default. To answer, give the numbers to drop. The 
    - Note: Exact end date to check.
    - Sam: 
 
-## Held: burial place
+## Burial place (Sam: put it in at the best guess, and say it is disputed, 2027-01-01)
 
 98. **The grave of the 1,831.** 1835. Rebels and their families were killed after the citadel fell and put in one pit.
    - Where: Around Điện Biên Phủ, Cách Mạng Tháng Tám and Ba Tháng Hai. Exactness: **hold**: burial place, and the exact spot is disputed.

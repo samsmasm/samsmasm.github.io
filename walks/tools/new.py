@@ -3,6 +3,8 @@
 
     python3 walks/tools/new.py hoian "Hội An: a walk through the old port"
     python3 walks/tools/new.py cuchi "Củ Chi: a ride to the tunnels" --ride
+
+Then add the walk to its city in cities.py, and point the link in the page's header at that city.
 """
 import json, pathlib, re, sys
 
@@ -19,6 +21,7 @@ here.mkdir()
 
 page = (walks / "hue/index.html").read_text()          # Huế's page is the pattern, so there is no second copy to keep up
 page = page.replace("Huế 1968: a walk through the battle", title)
+page = page.replace('<a href="/walks/huecity/">Huế</a>', '<a href="/walks/">Walks</a>')
 page = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + f"A {'motorbike' if ride else 'walking'} map of historic places, on today's streets.", page)
 if ride:
     page = page.replace("Walk details", "Ride details").replace("Loading the walk", "Loading the ride").replace("Map of the walk", "Map of the ride")

@@ -9,7 +9,19 @@ Maps of historic places on today's streets. Each one has a route, a story for ev
 | `devonport/` | Devonport, Auckland, about 1350 to 1994 | On foot, 10.7 km, 25 stops, longer stories |
 | `auckland/` | Auckland: what happened here | One map of 113 events with filters, and a walk maker. See "The Auckland map" below |
 
-The front page is `/walks/`. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
+| `hcmc/` | Ho Chi Minh City | City page: 153 places, 134 on the map, most not checked yet |
+| `huecity/` | Huế | City page: the 22 mapped places of the Huế walk |
+
+The front page is `/walks/`, a list of cities and nothing else. All of it is noindex and not linked from the homepage, `/tools` or `/find`. Leave it that way until Sam says otherwise.
+
+## Cities first (Sam, 2027-01-01)
+
+- **Front page:** only a list of cities. **City page:** opens on a map of all its dots, so people can wander. Planned walks are a folded list on that page.
+- **No new planned walks yet.** Sam wants to think about them first. His ideas: a crime walk, an everything walk, a District 1 walk, a District 7 walk. The three finished walks are listed under their cities.
+- **How it works:** `city.js` and `city.css` are shared by every city page (they were `auckland/map.js` and `map.css`). `cities.py` holds each city's name, first view, filters, planned walks and notes. `build_cities.py` builds Ho Chi Minh City and Huế; `auckland/build.py` builds Auckland. Only Auckland has a walk maker (it needs a `graph/`).
+- **To add a city:** a folder with an `index.html` copied from `hcmc/`, an entry in `cities.py`, and its places in `build_cities.py`.
+- **Dots:** zoomed out they are small and group only when they nearly touch, because Sam wants to see all of them.
+- **Choices Claude made, not confirmed:** Huế's city page is at `/walks/huecity/`, so that links to the walk at `/walks/hue/` still work. The first view of Ho Chi Minh City covers District 1 to Chợ Lớn; the District 7 dots are just off it to the south-east.
 
 ## The Auckland map (built 2026-12-26, first version)
 
@@ -130,14 +142,14 @@ Sam has said crime has enough leads to start with (80, in `auckland/leads-crime.
 
 ## Ho Chi Minh City, District 1 and around it (started 2026-12-31)
 
-**Status:** round 1 is done: 60 leads, 25 starred, in `hcmc/leads-d1.md`. Sam asked for "a round of research for D1 HCMC" with no theme, so Claude covered all themes. Leads only: nothing is on the site and no positions are worked out. Sam said no to 22 and 57 for now but wants them kept, so they sit under "For later review" in that file. The rest of round 1 stays in.
+**On the site since 2027-01-01.** Sam asked for all of them to be up so he can see them. This is an exception to "only researched events on the map", for this city only. Every one says "Not checked yet" until its facts have been read again at the source. Never drop that label to tidy up.
 
-Round 2 is done too: 33 leads, 14 starred, numbered 61 to 98 with gaps, in `hcmc/leads-around-d1.md`. Sam asked to "expand outward from D1 including d4". Claude chose the areas: District 4 and District 3 properly, then the best known events in Bình Thạnh, Phú Nhuận, Chợ Lớn, District 10 and Thủ Thiêm. Those last ones had only a light search. Number any further round from 100.
-
-**Paused by Sam, 2026-12-31.** Later work on this city is kept outside this repo, because everything here is public. Ask Sam before going on, and put nothing new about it here until he has picked what to publish.
-
-- **Choices Claude made, not confirmed by Sam:** the folder name `hcmc/`; the old District 1 boundary (the district was abolished on 1 July 2025 and is now four wards); the crime rules above used for all themes.
-- **Held:** 10, 14, 48 and 90 have no exact place yet. 98 is a burial place. 59 (a former cemetery) is sensitive.
+- **The list is `hcmc/places.json`**, one place a line, edited by hand. Then run `python3 walks/build_cities.py`. Set `"checked": true` when a place is fully checked. The stops of the southern Saigon ride are added from its `walk.json` and count as checked.
+- **Numbers** (`n`) match the lead lists: 1 to 60 District 1 (`hcmc/leads-d1.md`), 61 to 99 around it (`hcmc/leads-around-d1.md`), 101 to 152 Chợ Lớn. Gaps are deliberate: leave them, and ask Sam before filling one. Number new ones from 153.
+- **Civilian deaths are not a reason to leave a place out. They should be recognised** (Sam, 2027-01-01). An event that Vietnam officially honours can go in. Burial places can go in here too: pin the best guess and say that it is disputed. The Māori history rule on burial places has not changed.
+- **Positions** were worked out on 2027-01-01 from Overture Maps (buildings, corners, address points), never from memory. 17 places have no exact spot and are listed under the map. Pins near an old house number (16, 113, 114) say so.
+- **Next:** check the facts, starred ones first; find the 17 missing spots; walk it. More detailed notes on the starred places are kept outside this repo, so ask Sam.
+- **Choices Claude made, not confirmed:** the tags and areas, the old district names, which pins count as exact.
 - **Both sides:** Vietnamese official accounts and American ones differ on numbers and names. Give both.
 - **Street names changed two or three times.** The old names are at the top of the lead list. House numbers may have changed too, so don't trust an old number without a second source.
 - **Good sources:** historicvietnam.com (Tim Doling, address by address), saigoneer.com, history.state.gov, indochine.uqam.ca, and the Vietnamese papers (tuoitre.vn, thanhnien.vn, vnexpress.net, sggp.org.vn). TinyFish opens all of them, and its search shows extracts. Doling's posts are about ten years old, so check that a building still stands.
@@ -191,13 +203,13 @@ A small TinyFish result is shown in the chat and not saved to a file. Add a long
 
 **7. Write the text** in `build.py`, then run `python3 walks/hoian/build.py`. It stops if a paragraph has no source or a source is never used. It prints every line marked as ours: read that list and make sure none of them is a fact.
 
-**8. Add it to the front page.** Put one line in `WALKS` in `build_front.py`: folder, place, short title, one or two plain sentences.
+**8. Add it to its city.** Put one line in that city's `walks` in `cities.py`, and point the link in the page's header at the city. Its stops should also be dots on the city page: see `stops()` in `build_cities.py`.
 
 **9. Stamp and test.**
 
 ```
-python3 walks/tools/stamp.py        raises the version numbers and rebuilds the front page
-node walks/tools/test.js            every walk, phone and desktop
+python3 walks/tools/stamp.py        raises the version numbers and rebuilds the city and front pages
+node walks/tools/test.js            every walk and city, phone and desktop
 ```
 
 Look at the screenshots in `/tmp/walks`. The test leaves out map tiles and photos, so check those on the live page.
@@ -240,10 +252,11 @@ Sam chose AESTHETIC.md Option C, "Handout" (he calls it the white and yellow one
 
 - `walk.js`, `walk.css`: the page itself, shared by every walk. A change here changes all of them, so test all of them.
 - `walkbuild.py`: sources, photos and checks, used by every `build.py`.
-- `build_front.py`: writes `index.html`, the front page.
+- `cities.py`, `city.js`, `city.css`, `build_cities.py`: the city pages. See "Cities first".
+- `build_front.py`: writes `index.html`, the list of cities.
 - `tools/`: `new.py`, `mapdata.py`, `stamp.py`, `test.js`.
 - `<folder>/build.py`: **the text lives here.** `plan.json` and `places.json` hold the map data.
-- Built, never edit by hand: `walks/index.html` and every `walk.json`.
+- Built, never edit by hand: `walks/index.html`, every `walk.json` and every `events.json`.
 - Borrowed: MapLibre from `/dods/vendor/maplibre/`. Map tiles from OpenFreeMap. Routes from routing.openstreetmap.de (`foot`, or `bike` for motorbikes, since it has no motorbike planner). Photos load from Wikimedia.
 
 ## Notes on the walks so far

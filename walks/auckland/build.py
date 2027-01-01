@@ -12,9 +12,11 @@ This file adds what the map needs: position, tags, year, and the wording of the 
 An event appears only if it is listed below. Held ones are in confirm-later.md: never add one from there until Sam says so.
 A fact whose only source is Wikipedia is left out (rule at the top of events-maori.md).
 """
-import json, pathlib, re
+import json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+from cities import config
 
 # number in events-maori.md: id, year, (lat, lon), kind, tags, place, what is there now, not certain, then options
 # kind: exact, area (hollow pin) or stretch (hollow pin, dashed line). stand: where to stand, if not at the pin. line: the stretch.
@@ -190,7 +192,7 @@ def devonport():
 events = sorted([*maori(), *crime(), *devonport()], key=lambda e: e["year"])
 assert len(events) == len(M) + len(C) + len(D) == len({e["id"] for e in events}), (len(events), len(M), len(C), len(D))
 events = [{k: v for k, v in e.items() if v not in (None, [], False)} for e in events]
-(HERE / "events.json").write_text(json.dumps({"events": events}, ensure_ascii=False, separators=(",", ":")) + "\n")
+(HERE / "events.json").write_text(json.dumps({"city": config("auckland"), "events": events}, ensure_ascii=False, separators=(",", ":")) + "\n")
 count = {}
 for e in events:
     for t in e["tags"]: count[t] = count.get(t, 0) + 1
