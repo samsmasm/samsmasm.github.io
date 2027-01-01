@@ -14,6 +14,7 @@ Status (2026-12-23): first full version. Sam is sharing it with colleagues and w
 
 ## STOP: nothing gets rebuilt or corrected yet
 Sam, 2026-12-23: "do not make any corrections" and "Do not regenerate." Known problems wait under "For later". Do none of them until Sam says so.
+The website was rebuilt on 2027-01-01 only to add the source line Sam asked for. Nothing else on it changed.
 
 ## Files
 ```
@@ -107,6 +108,7 @@ python3 system/build_student_site.py     website, into student-site/ (ignored by
 **Website**
 - For laptops, with at most two clicks to a reading. Text size, spacing and a dyslexia-friendly font can be changed.
 - No logins, no Schoology links, no typing answers on screen, no printables.
+- Each reading opens with a short source line, "This is an excerpt from...", so students know it is authoritative. The full credit stays at the bottom. Website only (Sam, 2027-01-01). The wording is `FROM` in `build_student_site.py`.
 - Tab icon: the world on its foundations, not a letter.
 - Noindex, and not linked from any index, until Sam says otherwise. `robots.txt` asks search engines to stay out of `homework-packs/` and `planning/`. Sam decides when students get the link.
 

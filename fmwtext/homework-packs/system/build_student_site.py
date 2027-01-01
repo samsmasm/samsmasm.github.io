@@ -19,6 +19,12 @@ PICTURES = {}  # file name on the site -> original
 OUT = b.ROOT / "student-site"
 e = html.escape
 
+# The short source line above each reading. The full credit stays below it.
+FROM = {
+    "OpenStax": "<i>World History, Volume 2: from 1400</i>, a college textbook from OpenStax",
+    "LibreTexts": "<i>Modern World History: New Perspectives</i>, a college textbook on LibreTexts",
+}
+
 # Lines that differ from the paper packs, because the text is already on the page
 SITE = {
     "read": "Read the text on the left. The paragraphs are numbered, so write the number next to anything you want to find again. You do not need to understand every word.",
@@ -203,7 +209,7 @@ def pack(p, pages, index):
     extra = f"<p>{e(p['extra'])}</p>" if p["extra"] else ""
     return f'''<article id="{p["id"].lower()}" data-title="{e(p["next"])}" hidden>
 <div class="pane text" tabindex="0" role="region" aria-label="Textbook reading">{helps(p)}<div class="in">
-<h2>{e(p["sec_title"])}</h2>{key}{care}
+<h2>{e(p["sec_title"])}</h2><p class="from">This is an excerpt from {FROM[p["book"]]}.</p>{key}{care}
 {reading(p, pages, index)}
 <footer><p><b>Source:</b> {e(r.BOOKS[p["book"]])}, section {e(p["num"])}, <a href="{e(p["url"])}" target="_blank" rel="noopener">"{e(p["sec_title"])}"</a>.{" " + e(r.FREE) + "." if p["book"] == "OpenStax" else ""}</p>
 <p><b>License:</b> <a href="{r.CC}" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. This is an excerpt, shared under the same license. The wording is unchanged. Paragraph numbers, key word meanings and everything in blue or green are added, and long paragraphs are broken into smaller pieces. Each picture has its own credit. Any picture the text mentions that is not here is on the textbook's own page.</p></footer>
@@ -233,7 +239,9 @@ def main():
             rows.append(f'<li><a href="#{p["id"].lower()}">{body}</a></li>')
         lists.append(f'<section><h2>{e(u)}</h2><ol>{"".join(rows)}</ol></section>')
     font = lambda f: base64.b64encode((b.HERE / "fonts" / f"{f}.woff2").read_bytes()).decode()
-    fill = {"LISTS": "\n".join(lists), "ICON": base64.b64encode((b.HERE / "icons" / "favicon.svg").read_bytes()).decode(),
+    icon = (b.HERE / "icons" / "favicon.svg").read_text(encoding="utf-8")
+    icon = re.sub(r'<metadata>.*?</metadata>| xmlns:c2pa="[^"]*"', "", icon, flags=re.S)  # the drawing only
+    fill = {"LISTS": "\n".join(lists), "ICON": base64.b64encode(icon.encode()).decode(),
             "PACKS": "\n".join(pack(p, pages, index) for p in packs),
             "A400": font("texgyreadventor-regular"), "A700": font("texgyreadventor-bold"), "AITAL": font("texgyreadventor-italic"),
             "D400": font("opendyslexic-latin-400-normal"), "D700": font("opendyslexic-latin-700-normal")}
