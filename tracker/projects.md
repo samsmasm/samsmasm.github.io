@@ -165,7 +165,7 @@ Order within a status is the order shown.
 - folder: walks
 - url: /walks
 - summary: Maps of places where something happened, on today's streets. The front page is a list of cities: Auckland (113 sourced events and a walk maker), Ho Chi Minh City (134 dots, most not checked yet) and Huế (22). Each city opens on a map of all its dots, with its planned walks in a list: Devonport, southern Saigon by motorbike, and the Battle of Huế 1968.
-- last: 2027-01-01 front page became a list of cities, each opening on all its dots. All the Ho Chi Minh City places went up, marked as not checked yet. Before that (2026-12-31) two rounds of leads for that city.
+- last: 2027-01-01 added the GoatCounter visit counter to every walks page. Same day: front page became a list of cities, each opening on all its dots. All the Ho Chi Minh City places went up, marked as not checked yet. Before that (2026-12-31) two rounds of leads for that city.
 - functional: nothing
 - features: Decide on planned walks for each city (crime, everything, District 1, District 7); Check the facts of the Ho Chi Minh City places; Find the 17 Ho Chi Minh City spots still missing; Try the walk maker on a real walk; Go through the confirm-later list; Finish the held Auckland crime events; Fix the Rīria pin in Devonport; Walk the route in Huế and correct it; Ride the southern Saigon route and correct it; Walk the Devonport route and correct it
 - added: 2026-12-26

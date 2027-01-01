@@ -42,6 +42,7 @@ for folder, c in CITIES.items():
 </ul>
 </main>
 </div>
+<script data-goatcounter="https://samsmasm.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 ''')
